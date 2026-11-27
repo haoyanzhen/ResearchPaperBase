@@ -184,11 +184,22 @@ def test_chapter_pending_generation_edit_and_scoped_regeneration(subject):
     old_issue = updated["review_history"][0]["issues"][0]
     assert old_issue["source_revision"] == draft["revision"] != updated["revision"]
     assert old_issue["knowledge_version_id"] == version and old_issue["resolution"] == "open"
+
+    def unchanged_content(expected, confirmable=True):
+        actual = c.get(chapter_url).json()["data"]
+        proofs = actual.pop("confirmations")
+        assert actual == {k: v for k, v in expected.items() if k != "confirmations"}
+        if confirmable:
+            assert len(proofs) == 1 and proofs[0]["subject_revision"] == expected["revision"]
+            assert proofs[0]["action"] == "confirm" and proofs[0]["target"]["id"] == expected["id"]
+        else:
+            assert proofs == []
+
     generate["expected_revision"] = updated["revision"]
     assert (
         post(c, h, chapter_url + "/generate", generate, "unconfirmed-overwrite").status_code == 409
     )
-    assert c.get(chapter_url).json()["data"] == updated
+    unchanged_content(updated)
 
     def preview(current):
         return c.post(
@@ -209,7 +220,7 @@ def test_chapter_pending_generation_edit_and_scoped_regeneration(subject):
     assert (
         post(c, h, chapter_url + "/generate", generate, "stale-overwrite-token").status_code == 409
     )
-    assert c.get(chapter_url).json()["data"] == latest
+    unchanged_content(latest)
     generate["confirmation_token"] = preview(latest)["confirmation_token"]
     replacement = post(c, h, chapter_url + "/generate", generate, "allowed-replacement")
     assert replacement.status_code == 202, replacement.text
@@ -217,7 +228,7 @@ def test_chapter_pending_generation_edit_and_scoped_regeneration(subject):
         post(c, h, chapter_url + "/generate", generate, "allowed-replacement").json()["data"]
         == replacement.json()["data"]
     )
-    assert c.get(chapter_url).json()["data"] == latest
+    unchanged_content(latest, confirmable=False)
     job = store.claim()
     commit_markdown("Replacement draft")
     new = c.get(chapter_url).json()["data"]
@@ -226,6 +237,97 @@ def test_chapter_pending_generation_edit_and_scoped_regeneration(subject):
         and new["content"]["content"] == "Replacement draft"
     )
     assert new["revision"] != latest["revision"]
+
+    def confirm_body(target, proof):
+        return dict(
+            expected_revision=target["revision"],
+            acknowledged_risk_ids=[],
+            confirmation_token=proof["confirmation_token"],
+        )
+
+    def confirm_chapter(target, proof, key):
+        return post(c, h, chapter_url + "/confirm", confirm_body(target, proof), key)
+
+    draft_confirm = confirm_chapter(new, new["confirmations"][0], "accept-agent-draft")
+    assert draft_confirm.status_code == 200
+    confirmed = draft_confirm.json()["data"]
+    assert confirmed["confirmed_revision"] == new["revision"] == confirmed["revision"]
+    assert confirmed["content"]["content_state"] == "manual_confirm"
+    assert (
+        confirmed["trace"] == new["trace"] and confirmed["review_history"] == new["review_history"]
+    )
+    updated = edit(confirmed, "易混术语改为白光耀发 [999]").json()["data"]
+    assert updated["confirmed_revision"] is None and updated["revision"] != new["revision"]
+    stale = confirm_chapter(updated, new["confirmations"][0], "stale-chapter-token")
+    assert stale.status_code == 409 and stale.json()["error"]["code"] == "STATE_CONFIRMATION_STALE"
+    assert (
+        confirm_chapter(new, new["confirmations"][0], "stale-chapter-revision").status_code == 412
+    )
+    assert (
+        c.post(chapter_url + "/action-preview", headers=h, json={"action": "confirm"}).status_code
+        == 428
+    )
+    seed_version(engine, root.split("/")[-1])
+    regenerate_proof = preview(updated)
+    proof = c.post(
+        chapter_url + "/action-preview",
+        headers=h,
+        json={"action": "confirm", "expected_revision": updated["revision"]},
+    ).json()["data"]
+    assert proof["affected_items"] == [] and proof["knowledge_version_id"] == version
+    assert proof["target"] == {"type": "review_chapter", "id": updated["id"]}
+    unchanged_content(updated)
+    assert confirm_chapter(updated, regenerate_proof, "wrong-action-proof").status_code == 409
+    approval = confirm_chapter(updated, proof, "confirm-human-chapter")
+    assert approval.status_code == 200
+    accepted = approval.json()["data"]
+    assert accepted == dict(updated, confirmed_revision=updated["revision"], confirmations=[])
+    assert accepted["content"]["content_state"] == "manual_edit" and accepted["citation_issues"]
+    assert accepted["review_history"][-1]["content_revision"] == new["revision"]
+    assert confirm_chapter(updated, proof, "confirm-human-chapter").json()["data"] == accepted
+    assert confirm_chapter(updated, proof, "confirm-human-again").status_code == 409
+    assert c.get(chapter_url).json()["data"] == accepted
+    stale_generate = post(
+        c,
+        h,
+        chapter_url + "/generate",
+        dict(model_selection=model, **confirm_body(accepted, regenerate_proof)),
+        "before-chapter-confirmation",
+    )
+    assert stale_generate.status_code == 409
+    assert stale_generate.json()["error"]["code"] == "STATE_CONFIRMATION_STALE"
+    effects = preview(accepted)["affected_items"]
+    assert [e["kind"] for e in effects] == ["content_change", "confirmation_invalidation"]
+    assert effects[1]["confirmation_revision"] == accepted["revision"]
+    with engine.connect() as conn:
+        state = conn.scalar(sa.select(runs.c.data))
+        decisions = state["chapter_confirmations"]
+        assert [d["revision"] for d in decisions] == [new["revision"], updated["revision"]]
+        assert decisions[-1]["actor_id"] == accepted["trace"]["actor_id"]
+        assert decisions[-1]["at"] >= accepted["trace"]["at"]
+        assert len(c.get(url).json()["data"]["tasks"]) == 3
+
+    # Invalid registered association cannot be blessed, including after preview.
+    edited = edit(accepted, "another revision").json()["data"]
+    with engine.begin() as conn:
+        state = conn.scalar(sa.select(runs.c.data))
+        state["chapters"][edited["id"]]["evidence"] = [{"id": str(uuid4())}]
+        conn.execute(runs.update().values(data=state))
+    assert c.get(chapter_url).status_code == 404
+    denied = confirm_chapter(edited, edited["confirmations"][0], "forbidden-association")
+    assert denied.status_code == 404
+    assert (
+        c.post(
+            chapter_url + "/action-preview",
+            headers=h,
+            json={"action": "confirm", "expected_revision": edited["revision"]},
+        ).status_code
+        == 404
+    )
+    with engine.connect() as conn:
+        state = conn.scalar(sa.select(runs.c.data))
+        assert state["chapters"][edited["id"]]["confirmed_revision"] is None
+        assert state["chapter_confirmations"] == decisions
 
 
 def test_version_pin_survives_default_head_removal(subject):

@@ -57,7 +57,7 @@ def protected(chapter):
 
 
 def confirmation(run, target, owner, action, version, parameters, *, token=None, risks=()):
-    chapter = action == "generate"
+    chapter = "id" in target
     identity = target["id"] if chapter else str(run["id"])
     target_type = "review_chapter" if chapter else "review_outline"
     risk_ids = sorted(set(risks))
@@ -72,6 +72,13 @@ def confirmation(run, target, owner, action, version, parameters, *, token=None,
         parameters,
         risk_ids,
     ]
+    if chapter:
+        basis.extend(
+            [
+                target["confirmed_revision"],
+                target["content"]["content_state"] if target["content"] else None,
+            ]
+        )
     basis_hash = hashlib.sha256(json.dumps(basis, sort_keys=True).encode()).hexdigest()
     try:
         expires = (
@@ -94,7 +101,7 @@ def confirmation(run, target, owner, action, version, parameters, *, token=None,
         f"/api/v1/projects/{run['project_id']}/review-runs/{run['id']}/chapters/{identity}"
     )
     affected = []
-    if chapter and protected(target):
+    if chapter and action == "generate" and protected(target):
         affected.append(
             {
                 "kind": "content_change",
@@ -111,6 +118,15 @@ def confirmation(run, target, owner, action, version, parameters, *, token=None,
                 },
             }
         )
+        if target["confirmed_revision"]:
+            affected.append(
+                {
+                    "kind": "confirmation_invalidation",
+                    "object": affected[0]["object"],
+                    "confirmation_revision": target["confirmed_revision"],
+                    "reason": "新稿成功提交后，当前章节的确认失效。",
+                }
+            )
     return {
         "confirmation_id": str(uuid5(NAMESPACE_URL, valid)),
         "action": action,

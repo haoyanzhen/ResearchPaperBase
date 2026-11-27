@@ -1,0 +1,37 @@
+{
+  "baseline_commit": "32dd12fc91e1465e8c6bfb553933189fee570628",
+  "exit_code": 1,
+  "working_tree_failure_messages_match": true,
+  "verified_source_sha256": {
+    "backend/tests/integration/test_ingestion_preview.py": "77699cdf62ce1e5a33e980f4aa1367ad6647c4f3e136a471373c042276d8ccb4",
+    "backend/src/rpb/adapters/knowledge_graph_builder.py": "b37c141d5b8202ec90e245d2f5db1bdbcff54075f0ebe782aeb40eca1fb71e24",
+    "scripts/run_storage_tests.py": "8adbbc25b6fa73e03e4f4381ecbcdd5eb10b8e1073ae1d1a2db457d31f787670"
+  },
+  "cases": [
+    {
+      "class": "tests.integration.test_ingestion_preview",
+      "case": "test_internal_confirmation_atomically_freezes_candidate_without_publishing[ambiguous]",
+      "assertion": "AssertionError: assert ({'graph_schem...-mentions-v2'} == {}\n  \n  Left contains 1 more item:\n  {'graph_schema_revision': 'entity-mentions-v2'}\n  Use -v to get more diff)"
+    },
+    {
+      "class": "tests.integration.test_ingestion_preview",
+      "case": "test_internal_confirmation_atomically_freezes_candidate_without_publishing[empty]",
+      "assertion": "AssertionError: assert ({'graph_schem...-mentions-v2'} == {}\n  \n  Left contains 1 more item:\n  {'graph_schema_revision': 'entity-mentions-v2'}\n  Use -v to get more diff)"
+    },
+    {
+      "class": "tests.integration.test_ingestion_preview",
+      "case": "test_internal_confirmation_atomically_freezes_candidate_without_publishing[failure]",
+      "assertion": "AssertionError: assert ({'graph_schem...-mentions-v2'} == {}\n  \n  Left contains 1 more item:\n  {'graph_schema_revision': 'entity-mentions-v2'}\n  Use -v to get more diff)"
+    },
+    {
+      "class": "tests.integration.test_ingestion_preview",
+      "case": "test_internal_confirmation_atomically_freezes_candidate_without_publishing[semantic]",
+      "assertion": "AssertionError: assert ({'graph_schem...-mentions-v2'} == {}\n  \n  Left contains 1 more item:\n  {'graph_schema_revision': 'entity-mentions-v2'}\n  Use -v to get more diff)"
+    },
+    {
+      "class": "tests.integration.test_ingestion_preview",
+      "case": "test_internal_confirmation_atomically_freezes_candidate_without_publishing[semantic_multi]",
+      "assertion": "AssertionError: assert ({'graph_schem...-mentions-v2'} == {}\n  \n  Left contains 1 more item:\n  {'graph_schema_revision': 'entity-mentions-v2'}\n  Use -v to get more diff)"
+    }
+  ]
+}

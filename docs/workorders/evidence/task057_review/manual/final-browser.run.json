@@ -1,0 +1,1 @@
+{"command": ["backend/.venv/bin/python", "docs/workorders/evidence/task057_review/manual/browser_manual.py", "manual/readback-final"], "exit_code": 0}

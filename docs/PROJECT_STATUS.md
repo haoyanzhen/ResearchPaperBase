@@ -1,6 +1,6 @@
 # 项目进度与待完成项
 
-文档版本：v1.241
+文档版本：v1.243
 更新日期：2026-11-27
 适用项目大版本：v1
 
@@ -12,7 +12,7 @@
 
 ## 2. 当前进度概览
 
-[task057 综述浏览器工作流](../tasks/057-review-browser-workflow.md)已按用户选定的 A 实现待写章节。原三篇论文联合版与 27B 的浏览器实测完成六章大纲确认、首章生成和人工编辑；该章 17 处引用逐条回到原版 PDF。取消覆盖、直接无令牌请求及刷新均保留人工稿。2026-11-27 用户已验收本轮里程碑。[实测记录](workorders/evidence/task057_review/milestone/observations.json)。 同一 Run 的引言已在明确确认后由同一 27B 重新生成。新正文、修订、修改记录和全部 17 处引用经新浏览器会话回读，用户于 2026-11-27 已验收此次明确确认替换里程碑。[重新生成实测](workorders/evidence/task057_review/confirmed/live/observations.json)。
+[task057 综述浏览器工作流](../tasks/057-review-browser-workflow.md)已按用户选定的 A 实现待写章节。原三篇论文联合版与 27B 的浏览器实测完成六章大纲确认、首章生成和人工编辑；该章 17 处引用逐条回到原版 PDF。取消覆盖、直接无令牌请求及刷新均保留人工稿。2026-11-27 用户已验收本轮里程碑。[实测记录](workorders/evidence/task057_review/milestone/observations.json)。 同一 Run 的引言已在明确确认后由同一 27B 重新生成。新正文、修订、修改记录和全部 17 处引用经新浏览器会话回读，用户于 2026-11-27 已验收此次明确确认替换里程碑。[重新生成实测](workorders/evidence/task057_review/confirmed/live/observations.json)。 已按快照在本地提交 `32dd12fc`。同一引言的“白光耀发”人工修订已保存并确认，原审查归属与 17 条引用经新浏览器会话核实，用户于 2026-11-27 已验收本次章节确认里程碑。[确认后回读](workorders/evidence/task057_review/manual/readback-final/observations.json)。
 
 2026-11-27 用户阶段性通过已发布的三篇论文联合版本上的 27B 多轮研究会话。真实 Chromium 完成三轮问答、关页恢复和再次追问，四处引用逐字匹配源文。[阶段范围与独立核验](workorders/evidence/task056_real_eval/browser-session-20261127/report.md)。
 

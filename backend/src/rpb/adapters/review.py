@@ -8,6 +8,7 @@ from uuid import UUID, uuid4
 import sqlalchemy as sa
 
 from rpb.adapters.knowledge_baseline_papers import content_digest
+from rpb.adapters.knowledge_evidence_tables import evidence
 from rpb.adapters.knowledge_read import latest_published
 from rpb.adapters.llm import event_record, public_error, require_revision
 from rpb.adapters.research_turns import stamp
@@ -212,6 +213,23 @@ def run_view(conn, run, latest):
     }
 
 
+def verify_chapter_references(conn, project_id, chapter):
+    refs = chapter["evidence"]
+    if not refs:
+        return
+    # Registered evidence is immutable and scoped to both Project and published version.
+    registered = conn.scalars(
+        sa.select(evidence.c.body).where(
+            evidence.c.project_id == project_id,
+            evidence.c.knowledge_version_id == UUID(chapter["knowledge_version_id"]),
+            evidence.c.id.in_([UUID(ref["id"]) for ref in refs]),
+        )
+    )
+    by_id = {ref["id"]: ref for ref in registered}
+    if any(by_id.get(ref["id"]) != ref for ref in refs):
+        raise AccountError("PERMISSION_RESOURCE_UNAVAILABLE", 404)
+
+
 def persist(conn, run, now):
     run.update(revision=uuid4(), updated_at=now)
     conn.execute(
@@ -229,6 +247,7 @@ class ReviewStore(ReviewExecution):
         writable = operation in {
             "create",
             "confirm",
+            "confirm_chapter",
             "generate",
             "generate_outline",
             "edit",
@@ -397,16 +416,51 @@ class ReviewStore(ReviewExecution):
         chapter = state["chapters"].get(data["chapter_id"])
         if chapter is None:
             raise AccountError("PERMISSION_RESOURCE_UNAVAILABLE", 404)
+        busy = any(
+            j["status"] in ACTIVE and str(j["chapter_id"]) == chapter["id"]
+            for j in run_jobs(conn, run)
+        )
+        confirm_args = (run, chapter, actor, "confirm", chapter["knowledge_version_id"], {})
+        can_confirm = (
+            chapter["content"] is not None
+            and not chapter["confirmed_revision"]
+            and outline["confirmed_revision"]
+            and project["status"] == "active"
+            and not busy
+        )
+        # Only return a chapter or a token when its evidence belongs to this scope.
+        if op in {"chapter", "edit", "confirm_chapter"} or (
+            op == "preview_chapter" and body["action"] == "confirm"
+        ):
+            verify_chapter_references(conn, project["id"], chapter)
         if op == "chapter":
-            return dict(chapter, confirmations=[])
+            proofs = [confirmation(*confirm_args)] if can_confirm else []
+            return dict(chapter, confirmations=proofs)
         if not outline["confirmed_revision"]:
             raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
         require_revision(chapter["revision"], body.get("expected_revision"))
-        if any(
-            j["status"] in ACTIVE and str(j["chapter_id"]) == chapter["id"]
-            for j in run_jobs(conn, run)
-        ):
+        if busy:
             raise AccountError("LOCK_CONTENT_BUSY", 409)
+        if op == "confirm_chapter" or (op == "preview_chapter" and body["action"] == "confirm"):
+            if not can_confirm:
+                raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+            if op == "preview_chapter":
+                return confirmation(*confirm_args)
+            verify(confirm_args, body)
+            chapter["confirmed_revision"] = chapter["revision"]
+            if chapter["content"]["content_state"] == "agent_draft":
+                chapter["content"]["content_state"] = "manual_confirm"
+            state.setdefault("chapter_confirmations", []).append(
+                {
+                    "chapter_id": chapter["id"],
+                    "revision": chapter["revision"],
+                    "knowledge_version_id": chapter["knowledge_version_id"],
+                    "actor_id": str(actor),
+                    "at": stamp(now),
+                }
+            )
+            persist(conn, run, now)
+            return dict(chapter, confirmations=[])
         if op == "edit":
             if chapter["content"] is None:
                 raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
@@ -414,7 +468,7 @@ class ReviewStore(ReviewExecution):
             write_content(chapter, body["markdown"], actor, "Review.EditChapter", stamp(now))
             check_edited_markers(chapter)
             persist(conn, run, now)
-            return dict(chapter, confirmations=[])
+            return dict(chapter, confirmations=[confirmation(*confirm_args)])
         model = (body.get("proposed_changes", {}) if op == "preview_chapter" else body)[
             "model_selection"
         ]

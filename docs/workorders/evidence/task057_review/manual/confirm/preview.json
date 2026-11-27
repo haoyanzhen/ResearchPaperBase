@@ -1,0 +1,12 @@
+{
+  "action": "confirm",
+  "target": {
+    "type": "review_chapter",
+    "id": "0a79b826-c8c1-4311-890a-7e03313f14e5"
+  },
+  "subject_revision": "84cd244f-a5b9-4d7b-9cde-2eab4a6aeb91",
+  "knowledge_version_id": "60dca950-8224-4096-898e-44453cfc720f",
+  "risks": [],
+  "affected_items": [],
+  "blocked_reasons": []
+}

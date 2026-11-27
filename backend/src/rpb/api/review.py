@@ -52,7 +52,7 @@ class Edit(Revision):
     markdown: Text
 
 
-class OutlinePreview(Revision):
+class ConfirmPreview(Revision):
     action: Literal["confirm"]
 
 
@@ -60,7 +60,7 @@ class GenerateParameters(Command):
     model_selection: ModelSelection
 
 
-class ChapterPreview(Revision):
+class ChapterGeneratePreview(Revision):
     action: Literal["generate"]
     proposed_changes: GenerateParameters
 
@@ -99,7 +99,14 @@ def router_for(store, origin):
             request.headers.get("x-expected-actor"),
         )
         meta = {"request_id": request.state.request_id}
-        if operation in {"create", "generate", "generate_outline", "confirm", "cancel"}:
+        if operation in {
+            "create",
+            "generate",
+            "generate_outline",
+            "confirm",
+            "confirm_chapter",
+            "cancel",
+        }:
             meta["idempotency_expires_at"] = result["expires_at"]
             if result["original_request_id"] != request.state.request_id:
                 meta["original_request_id"] = result["original_request_id"]
@@ -133,7 +140,7 @@ def router_for(store, origin):
         return call(request, project_id, "outline", rid=run_id)
 
     @router.post("/{run_id}/outline/action-preview")
-    def outline_preview(request: Request, project_id: UUID, run_id: UUID, body: OutlinePreview):
+    def outline_preview(request: Request, project_id: UUID, run_id: UUID, body: ConfirmPreview):
         return call(request, project_id, "preview_outline", rid=run_id, body=body)
 
     @router.post("/{run_id}/outline/confirm")
@@ -154,9 +161,19 @@ def router_for(store, origin):
 
     @router.post("/{run_id}/chapters/{chapter_id}/action-preview")
     def chapter_preview(
-        request: Request, project_id: UUID, run_id: UUID, chapter_id: UUID, body: ChapterPreview
+        request: Request,
+        project_id: UUID,
+        run_id: UUID,
+        chapter_id: UUID,
+        body: ChapterGeneratePreview | ConfirmPreview,
     ):
         return call(request, project_id, "preview_chapter", rid=run_id, cid=chapter_id, body=body)
+
+    @router.post("/{run_id}/chapters/{chapter_id}/confirm")
+    def confirm_chapter(
+        request: Request, project_id: UUID, run_id: UUID, chapter_id: UUID, body: Confirm
+    ):
+        return call(request, project_id, "confirm_chapter", rid=run_id, cid=chapter_id, body=body)
 
     @router.post("/{run_id}/chapters/{chapter_id}/generate", status_code=202)
     def generate(

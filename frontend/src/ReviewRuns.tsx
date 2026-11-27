@@ -16,8 +16,14 @@ type Run = { id: string; topic: string; latest_knowledge_version_id: string; las
   lifecycle_status: string; brief_source_id?: string; outline: Outline | null; tasks: Task[] };
 type Issue = { id: string; description: string; suggestion: string | null; source_revision: string };
 type Chapter = { citation_issues?: Issue[]; review_history?: {id:string; content_revision:string; issues:Issue[]}[];
-  id: string; revision: string; knowledge_version_id: string | null; evidence: Evidence[];
+  id: string; revision: string; confirmed_revision: string | null; knowledge_version_id: string | null; evidence: Evidence[];
   content: { content: string; content_state: string } | null; trace: Trace | null };
+const previewLabels = {
+  outline: {dialog:'大纲确认', title:'确认当前大纲', cancel:'返回大纲', submit:'确认并开始写作'},
+  regenerate: {dialog:'覆盖人工修改', title:'替换当前章节的人工修改？', cancel:'保留人工修改', submit:'确认替换人工修改'},
+  confirmChapter: {dialog:'章节确认', title:'确认当前章节的已保存修订？', cancel:'返回章节', submit:'确认当前修订'},
+};
+type PreviewKind = keyof typeof previewLabels;
 type Preview = { confirmation_token: string; risks: { id: string; message: string }[];
   affected_items: { reason: string }[]; blocked_reasons: string[] };
 type Project = { id: string; status: string; default_knowledge_version_id: string | null };
@@ -46,7 +52,7 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
   const [topic, setTopic] = useState('');
   const [scope, setScope] = useState('');
   const [requirements, setRequirements] = useState('');
-  const [preview, setPreview] = useState<{ kind: 'outline'|'chapter'; data: Preview; revision: string; model: string } | null>(null);
+  const [preview, setPreview] = useState<{ kind: PreviewKind; data: Preview; revision: string; model: string } | null>(null);
   const [acknowledged, setAcknowledged] = useState<string[]>([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -221,13 +227,14 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
       displayRun(data.run); displayChapter(null); setTopic(''); setScope(''); setRequirements('');
     });
   }
-  function openPreview(kind: 'outline'|'chapter') {
+  function openPreview(kind: PreviewKind) {
     const revision = kind === 'outline' ? outline?.revision : chapter?.revision;
     if (!revision) return;
     void perform(async () => {
       const path = kind === 'outline' ? runPath + '/outline' : chapterPath;
-      const body = kind === 'outline' ? {action: 'confirm', expected_revision: revision} :
-        {action: 'generate', expected_revision: revision, proposed_changes: {model_selection: JSON.parse(model)}};
+      const body = kind === 'regenerate'
+        ? {action: 'generate', expected_revision: revision, proposed_changes: {model_selection: JSON.parse(model)}}
+        : {action: 'confirm', expected_revision: revision};
       const data = await write<Preview>(path + '/action-preview', body, undefined, actor);
       if (mounted.current) { setPreview({kind, revision, data, model}); setAcknowledged([]); }
     });
@@ -246,7 +253,7 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
   }
   function generate() {
     if (!chapter || !model || dirty) return;
-    if (chapter.content && chapter.content.content_state !== 'agent_draft') { openPreview('chapter'); return; }
+    if (chapter.content && (chapter.confirmed_revision === chapter.revision || chapter.content.content_state !== 'agent_draft')) { openPreview('regenerate'); return; }
     void perform(async () => {
       await command(chapterPath + '/generate', {expected_revision: chapter.revision, model_selection: JSON.parse(model), acknowledged_risk_ids: []});
       await reloadChapterAndRun();
@@ -263,6 +270,19 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
     void perform(async () => {
       const body = {expected_revision: preview.revision, confirmation_token: preview.data.confirmation_token, acknowledged_risk_ids: acknowledged};
       if (preview.kind === 'outline') { await command(runPath + '/outline/confirm', body); await refreshRun(); }
+      else if (preview.kind === 'confirmChapter') {
+        try {
+          const updated = await command<Chapter>(chapterPath + '/confirm', body);
+          if (mounted.current) displayChapter(updated);
+        } catch (reason) {
+          const issue = reason as {status?: number; code?: string};
+          if (issue.status === 412 || issue.code === 'STATE_CONFIRMATION_STALE') {
+            if (mounted.current) setPreview(null);
+            await reloadChapterAndRun();
+          }
+          throw reason;
+        }
+      }
       else { await command(chapterPath + '/generate', {...body, model_selection: JSON.parse(preview.model)}); await reloadChapterAndRun(); }
       if (mounted.current) setPreview(null);
     });
@@ -354,6 +374,9 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
               <dt>来源动作</dt><dd>{chapter.trace.source_action}</dd>
             </dl>
           </section>}
+          {chapter.confirmed_revision === chapter.revision
+            ? <p>已确认修订 {chapter.confirmed_revision}</p>
+            : <button disabled={locked || chapterBusy || !canWrite || dirty || !!conflict} onClick={() => openPreview('confirmChapter')}>确认章节</button>}
           <label>章节正文<textarea rows={12} value={canWrite ? draft : chapter.content.content} disabled={locked || chapterBusy || !canWrite} onChange={event => updateDraft(event.target.value)}/></label>
           <button disabled={locked || chapterBusy || !canWrite || !!conflict || !dirty || !draft.trim()} onClick={save}>保存人工修改</button>
           {canWrite && conflict === 'reload' && <button disabled={locked} onClick={readConflict}>读取最新保存稿</button>}
@@ -377,13 +400,14 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
         </> : <p>待写章节</p>}
         <button disabled={locked || chapterBusy || !model || !canWrite || dirty} onClick={generate}>{chapter.content ? '重新生成章节' : '生成章节草稿'}</button>
       </section>}
-      {preview && <section role="dialog" aria-label={preview.kind === 'outline' ? '大纲确认' : '覆盖人工修改'}>
-        <h4>{preview.kind === 'outline' ? '确认当前大纲' : '替换当前章节的人工修改？'}</h4>
+      {preview && <section role="dialog" aria-label={previewLabels[preview.kind].dialog}>
+        <h4>{previewLabels[preview.kind].title}</h4>
+        {preview.kind === 'confirmChapter' && <p>{selected?.title} · 章节修订 {preview.revision}</p>}
         {preview.data.affected_items.map((item, i) => <p key={i}>{item.reason}</p>)}
         {preview.data.blocked_reasons.map(reason => <p key={reason}>{reason}</p>)}
         {preview.data.risks.map(risk => <label key={risk.id}><input type="checkbox" checked={acknowledged.includes(risk.id)} disabled={busy} onChange={event => setAcknowledged(ids => event.target.checked ? [...ids, risk.id] : ids.filter(id => id !== risk.id))}/>{risk.message}</label>)}
-        <button disabled={busy} onClick={() => setPreview(null)}>{preview.kind === 'outline' ? '返回大纲' : '保留人工修改'}</button>
-        <button disabled={busy || !!preview.data.blocked_reasons.length || preview.data.risks.some(risk => !acknowledged.includes(risk.id))} onClick={confirm}>{preview.kind === 'outline' ? '确认并开始写作' : '确认替换人工修改'}</button>
+        <button disabled={busy} onClick={() => setPreview(null)}>{previewLabels[preview.kind].cancel}</button>
+        <button disabled={busy || !!preview.data.blocked_reasons.length || preview.data.risks.some(risk => !acknowledged.includes(risk.id))} onClick={confirm}>{previewLabels[preview.kind].submit}</button>
       </section>}
     </article>}
   </section>;

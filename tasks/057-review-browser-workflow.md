@@ -1,12 +1,14 @@
 # 联合知识版本综述工作流
 
-版本 v1.4　2026-11-27
+版本 v1.7　2026-11-27
 
 ## 8. 顺序交付检查点
 
 2026-11-27 用户已决定 D1 选 A。待写章节可以打开，首次成功时原子写入正文和修改记录。同一联合版和 27B 完成从浏览器确认大纲到人工保存、引用回读及拒绝未经确认的覆盖。2026-11-27，用户确认“这轮里程碑验收通过，补进项目状态”。该接受覆盖前述流程；明确确认后的替换进入下一轮单独验证。
 
-当前检查点：2026-11-27 用户已验收原 Run 的引言明确确认替换里程碑。新修订已生成并持久化，新会话已复核，见[本轮实测](#明确确认后的章节重新生成)。
+当前检查点：2026-11-27 用户已验收原 Run 的[引言人工修订与确认](#章节自审后的人工修订和确认)，此前已验收首次生成与明确确认替换。
+
+最新检查点：用户接受明确确认替换里程碑，本地提交 `32dd12fc`。同一引言已完成术语修订及人工确认，见[本轮验证](#章节自审后的人工修订和确认)。
 
 初始 S1。用户授权在上次联合版与 27B 上通过浏览器验证大纲、章节草稿、人工编辑、引用回源和再生成保护，已设计问题可修复，遇未设计问题、冲突或里程碑停下。采用 V1/V2 作为本轮范围，终稿汇总和下载留待后续。上次通过仅限研究会话。原始证据目录为 [task057_review](../docs/workorders/evidence/task057_review/)。
 
@@ -69,8 +71,29 @@ D1 选 A 已写入 04-01 §7.1 与 P27。新增 Review Run 持久化、受理/�
 | 成功写入与追溯 | 引言从人工修订 `363a83fc-45a2-4b65-ba38-4eea1cf50d9b` 切换到 Agent 草稿 `627e50b0-1210-41a5-93e5-a62fdeace71b`。浏览器显示最后修改者、修改时间及动作，旧自审和新自审按对应修订展示，大纲未变。[完整前后值](../docs/workorders/evidence/task057_review/confirmed/live/observations.json) |
 | 持久化与引文 | 独立浏览器重开同一 Run，读取成功任务与同一修订，逐一点击 17 个引用，并核对冻结文本修订、字符偏移、摘录及下载 PDF 的散列，涉及第 1、2 页。[新会话记录](../docs/workorders/evidence/task057_review/confirmed/readback/observations.json) |
 
-补齐章节界面最后修改者与来源动作的显示。明确确认后生成、刷新和回源两次运行均退出 0。新增组件用例在同一界面验证人工稿到新 Agent 稿的替换；[38 项前端测试](../docs/workorders/evidence/task057_review/confirmed/ui-test.summary.json)及[生产构建](../docs/workorders/evidence/task057_review/confirmed/ui-build.summary.json)通过。使用 delivery_context.py entry/read 与 delivery_summary.py --log，见[定向读取记录](../docs/workorders/evidence/task057_review/confirmed/reader-ledger.json)、[实测摘要](../docs/workorders/evidence/task057_review/confirmed/confirmed-browser.summary.json)及[回读摘要](../docs/workorders/evidence/task057_review/confirmed/final-readback.summary.json)。后台执行仍由测试程序驱动正式 worker。新稿的“白道耀发”误译及频率外推的能量阈值等问题已记录在新自审中，供作者处理。
+补齐章节界面最后修改者与来源动作的显示。明确确认后生成、刷新和回源两次运行均退出 0。新增组件用例在同一界面验证人工稿到新 Agent 稿的替换；[38 项前端测试](../docs/workorders/evidence/task057_review/confirmed/ui-test.summary.json)及[生产构建](../docs/workorders/evidence/task057_review/confirmed/ui-build.summary.json)通过。使用 delivery_context.py entry/read 与 delivery_summary.py --log，见[定向读取记录](../docs/workorders/evidence/task057_review/confirmed/reader-ledger.json)、[实测摘要](../docs/workorders/evidence/task057_review/confirmed/confirmed-browser.summary.json)及[回读摘要](../docs/workorders/evidence/task057_review/confirmed/final-readback.summary.json)。后台执行仍由测试程序驱动正式 worker。新稿包含“白道耀发”误译。经下一轮逐条核对，模型自审指出了频率外推的能量阈值，未指出中文误译。
 
 ### 明确确认替换的人工验收与提交范围
 
 2026-11-27 用户明确“这轮里程碑验收通过，补进项目状态，按本轮快照核对并提交已验收范围”。本次提交覆盖前后两轮已接受的 task057 工作流及必要记录。以 confirmed/final-snapshot 归档的实际文件为准，单独提取 04-01 的待写章节契约和项目状态的综述条目。原 Run 第三项任务、新旧修订以及 17 项引用已在独立核对中通过，见[复核结果](../docs/workorders/evidence/task057_review/confirmed/regen-contract-audit.summary.json)。
+
+本地提交 `32dd12fc91e1465e8c6bfb553933189fee570628`（父提交 `1374611c`）已逐个核对 76 个变更文件，提交后暂存区为空。必要产物及验收回执随提交保存；另有本地[提交范围清单](../docs/workorders/evidence/task057_review/manual/accepted-scope.json)及[提交后核验](../docs/workorders/evidence/task057_review/manual/commit.summary.json)。提交树中复核了任务单当时的全部相对链接以及浏览器脚本依赖的 joint 运行入口、版本成员审计和模型配置证明。复现真实浏览器生成仍需保留的隔离数据库、冻结原版 PDF、本地账号和原 27B 服务。源快照含混合工作区，完整归档留在原本地证据位置；其他任务改动与下一里程碑实现保留在工作区。
+
+### 章节自审后的人工修订和确认
+
+用户授权沿用 Run `c9ff141f-fc5d-4015-bad1-912b0950770a`、三篇论文联合版本 `60dca950-8224-4096-898e-44453cfc720f` 以及原 `qwen3.8-27b` 撰写并自审的引言。浏览器选择同一模型。人工保存与人工确认使用既有自审结果，两者均没有派发模型任务。FR-017、FR-033、FR-035 及 04-01 §7 是本轮依据。按交付配方执行 task entry 和定向 read，见[读取记录](../docs/workorders/evidence/task057_review/manual/ledger.json)。
+
+| 核对项 | 实际观察 |
+|---|---|
+| 正文与修订 | 浏览器仅将引言第二段的“白道耀发”改为“白光耀发”。保存后修订由 `627e50b0-1210-41a5-93e5-a62fdeace71b` 变为 `84cd244f-a5b9-4d7b-9cde-2eab4a6aeb91`，此时尚未确认。[保存后实测](../docs/workorders/evidence/task057_review/manual/edit/observations.json) |
+| 确认与修改记录 | 用户操作“确认章节”并在预览中选择“确认当前修订”。确认绑定已保存的章节修订与证据版本；内容修改时间、人工作者及来源动作 `Review.EditChapter` 保留。刷新及新会话均读回同一已确认修订，Run 仍有原来的 3 个任务。[预览](../docs/workorders/evidence/task057_review/manual/confirm/preview.json) · [确认结果](../docs/workorders/evidence/task057_review/manual/confirm/observations.json) |
+| 审查意见归属 | 两次历史自审各有 4 条意见。前次绑定 `3ce12942…`，最近一次绑定 `627e50b0…`。页面逐条显示在对应旧稿下，修订和确认均保留全部内容与处理状态。最近一次自审引用英文“66 white-light flares”，并未要求修正中文译词；此次术语更正来自用户。 |
+| 引用回源 | 在人工保存、确认和新会话回读三个阶段均逐条打开 17 个编号。引文文本、证据 ID、冻结文本修订、页内位置及原件 SHA-256 与上轮记录逐项一致，位于原论文第 1、2 页。[重开实测](../docs/workorders/evidence/task057_review/manual/readback-final/observations.json) · [原文截图](../docs/workorders/evidence/task057_review/manual/readback/source.png) |
+
+本轮补齐章节确认预览、提交及页面状态，沿用章节锁、幂等回执和已注册证据校验。确认人、确认时间单独持久化。确认后旧的重新生成令牌失效，之后再编辑会撤销旧确认。[16 项后端单测](../docs/workorders/evidence/task057_review/manual/backend-unit-junit.json)、[5 项隔离数据库综述用例](../docs/workorders/evidence/task057_review/manual/backend-scope-final-junit.json)、[40 项前端测试](../docs/workorders/evidence/task057_review/manual/ui-test.summary.json)、[生产构建](../docs/workorders/evidence/task057_review/manual/ui-build.summary.json)通过。各验证均记录真实退出码并执行 delivery_summary.py。宽筛选同时选中入库预览，5 项预期空图技术配置的断言失败；在验收提交的隔离副本精确复现相同 5 项，见[基线核验](../docs/workorders/evidence/task057_review/manual/accepted/ingestion-baseline.json)。限定范围独立复审通过，见[实测审计](../docs/workorders/evidence/task057_review/manual/manual-review-audit.summary.json)和[最终核查](../docs/workorders/evidence/task057_review/manual/independent-s6.summary.json)。工程已收口，用户于 2026-11-27 已验收本次章节修订与确认里程碑，并授权按快照提交与推送。
+
+### 后续工作
+
+六章均为必需章节。引言已确认；测光、光谱与能量、耀发频率、观测局限、宜居性与结论这五章仍需撰写和确认。章节工作流还需补齐同章独立重审、应用或忽略建议、拒绝对过期修订执行操作，以及人工编辑大纲后使受影响的下游确认失效。
+
+随后按已确认的来源修订汇总并终审。终稿流程还需支持保存当前 accepted 稿、拒绝稿件、下载 Markdown 及显式完成后只读。其他项目范围沿用已有任务地图。本节记录剩余工作，具体执行依用户后续授权。
