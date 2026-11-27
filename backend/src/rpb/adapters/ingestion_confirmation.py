@@ -157,7 +157,7 @@ def accept_locked(
         raise AccountError("STATE_CONFIRMATION_STALE", 409)
     accepted_attempt = run["attempt_id"]
     run["attempt_id"] = str(uuid4())
-    run["lease_until"] = (datetime.now(UTC) + timedelta(minutes=30)).isoformat()
+    run["lease_until"] = (datetime.now(UTC) + timedelta(hours=1)).isoformat()
     run["ingestion_confirmation"] = {
         "actor_id": str(actor),
         "at": now(),

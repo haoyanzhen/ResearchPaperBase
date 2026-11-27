@@ -31,7 +31,7 @@ class Extractor:
         self.inputs = []
 
     def extract(self, config, model, secret, text, metadata, authorize):
-        assert metadata == {}
+        assert metadata == {"graph_schema_revision": "entity-mentions-v2"}
         with authorize():
             self.inputs.append(text)
         offset = text.index("e")

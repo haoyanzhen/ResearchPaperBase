@@ -80,7 +80,12 @@ def create_business_app(
     from rpb.api.research import router_for as research_router
     from rpb.modules.research.application.sessions import ResearchService
 
-    app.include_router(research_router(ResearchService(ResearchStore(terms), origin)))
+    research_store = ResearchStore(terms)
+    app.state.research_store = research_store
+    app.include_router(research_router(ResearchService(research_store, origin)))
+    from rpb.api.knowledge_evidence import router_for as evidence_router
+
+    app.include_router(evidence_router(ResearchService(research_store, origin)))
     app.state.run_store = run_store
     app.include_router(runs_router(TermService(run_store, origin)))
     app.include_router(terms_router(TermService(terms, origin)))
@@ -90,7 +95,12 @@ def create_business_app(
         llm_router(
             LLMService(
                 ConfigurationTasks(
-                    LLMStore(account, encryption_key), sources, smtp, terms, run_store
+                    LLMStore(account, encryption_key),
+                    sources,
+                    smtp,
+                    terms,
+                    run_store,
+                    research_store,
                 ),
                 origin,
             )

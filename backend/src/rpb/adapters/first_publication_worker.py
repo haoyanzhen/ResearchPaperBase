@@ -17,8 +17,11 @@ from rpb.adapters.runs import persist
 
 
 class FirstPublicationWorker:
-    def __init__(self, store: Any, root: Path, embedding: Any, graph: Any):
+    def __init__(
+        self, store: Any, root: Path, embedding: Any, graph: Any, *, table_source: Any = None
+    ):
         self.store, self.root, self.embedding, self.graph = store, root, embedding, graph
+        self.table_source = table_source
         self.root.mkdir(parents=True, exist_ok=True)
         store.first_publication_enabled = True
         self.removals = AssociationRemovalWorker(store, root)
@@ -89,7 +92,9 @@ class FirstPublicationWorker:
                 if proof is not None:
                     commit_no_change(*args, claim, proof)
                     return True
-            build_vector_view(*args, self.embedding, publication_claim_id=claim)
+            build_vector_view(
+                *args, self.embedding, publication_claim_id=claim, table_source=self.table_source
+            )
             build_graph_view(*args, self.graph, publication_claim_id=claim)
             ready = build_graph_view(
                 *args,

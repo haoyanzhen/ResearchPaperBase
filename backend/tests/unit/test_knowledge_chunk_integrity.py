@@ -48,8 +48,11 @@ def fixture():
     return text, obj, rows
 
 
-def test_unicode_chunks_and_page_spans_cover_original_text():
+@pytest.mark.parametrize("revision", ["paragraph-token-v1", "paragraph-token-table-gate-v2"])
+def test_unicode_chunks_and_page_spans_cover_original_text(revision):
     text, obj, rows = fixture()
+    for row in rows:
+        row["chunker_revision"] = revision
     verify_chunk_closure(text, obj, "full_text", rows)
 
 

@@ -9,6 +9,7 @@ import sqlalchemy as sa
 
 from rpb.adapters.auth import ACCOUNT_GOVERNANCE_LOCK
 from rpb.adapters.construction_slots import is_current
+from rpb.adapters.llm_provider import ProviderFailure
 from rpb.adapters.project import projects
 from rpb.adapters.run_tables import runs, slots
 from rpb.modules.account_config.application.ports import AccountError
@@ -95,6 +96,27 @@ def record_failure(
             ):
                 run["candidate_version"]["state"] = "preparing"
             fallback = claim_key.removesuffix("_build_claim").upper() + "_BUILD_FAILED"
-            claim.update(state="failed", error=getattr(failure, "code", fallback))
-            transition(run, "failed", getattr(failure, "code", "PROVIDER_RESPONSE_INVALID"))
+            public_code = (
+                failure.code
+                if isinstance(failure, (AccountError, ProviderFailure))
+                else "PROVIDER_RESPONSE_INVALID"
+            )
+            claim.update(
+                state="failed",
+                error=(
+                    failure.code
+                    if isinstance(failure, (AccountError, ProviderFailure))
+                    else fallback
+                ),
+            )
+            report = getattr(failure, "graph_validation_report", None)
+            if claim_key == "graph_build_claim" and report is not None:
+                claim["validation_chunk_id"] = getattr(failure, "graph_validation_chunk_id", None)
+                claim["validation_report"] = {
+                    key: copy.deepcopy(value) for key, value in report.items() if key != "proposal"
+                }
+            table_review = getattr(failure, "table_structure_review", None)
+            if claim_key == "vector_build_claim" and table_review is not None:
+                run["table_structure_review"] = copy.deepcopy(table_review)
+            transition(run, "failed", public_code)
         persist(conn, run)

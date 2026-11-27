@@ -30,8 +30,8 @@ _DNS_SLOTS = BoundedSemaphore(4)
 def resolve_addresses(host: str, port: int, deadline: float) -> Any:
     # OS resolution itself is not cancellable. Bound both caller wait and the number
     # of detached resolver threads; none receives credentials or sends API requests.
-    if not _DNS_SLOTS.acquire(blocking=False):
-        raise ProviderFailure("PROVIDER_UNAVAILABLE")
+    if not _DNS_SLOTS.acquire(timeout=max(0, deadline - monotonic())):
+        raise ProviderFailure("PROVIDER_TIMEOUT", submitted=False)
     result: Queue[tuple[bool, Any]] = Queue(maxsize=1)
 
     def resolve() -> None:

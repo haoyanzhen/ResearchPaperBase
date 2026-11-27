@@ -18,11 +18,13 @@ class ConfigurationTasks(LLMStore):
         smtp: SMTPStore | None = None,
         terms: TermStore | None = None,
         runs: RunStore | None = None,
+        research: Any = None,
     ) -> None:
         self.account, self.cipher = llm.account, llm.cipher
         self.llm, self.sources = llm, sources
         self.terms = terms
         self.runs = runs
+        self.research = research
         self.smtp = smtp or SMTPStore(llm.account)
         self.system_sources = SourceStore(llm.account, system=True)
         self.system_llm = LLMStore(llm.account, system=True)
@@ -37,6 +39,8 @@ class ConfigurationTasks(LLMStore):
         key: str | None,
         expected_actor: str | None = None,
     ) -> Any:
+        if operation == "output" and self.research is not None:
+            return self.research.invoke(operation, token, csrf, target, data, key, expected_actor)
         try:
             return self.llm.invoke(operation, token, csrf, target, data, key, expected_actor)
         except AccountError as exc:
@@ -69,4 +73,9 @@ class ConfigurationTasks(LLMStore):
         except AccountError as exc:
             if exc.status != 404 or self.runs is None:
                 raise
-        return self.runs.invoke(operation, token, csrf, target, data, key, expected_actor)
+        try:
+            return self.runs.invoke(operation, token, csrf, target, data, key, expected_actor)
+        except AccountError as exc:
+            if exc.status != 404 or self.research is None:
+                raise
+        return self.research.invoke(operation, token, csrf, target, data, key, expected_actor)

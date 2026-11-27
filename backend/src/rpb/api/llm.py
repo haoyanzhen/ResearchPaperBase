@@ -5,6 +5,7 @@ import json
 from contextlib import AbstractContextManager
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any
+from uuid import UUID
 
 from anyio import CancelScope
 from fastapi import APIRouter, Header, Query, Request, Response
@@ -84,6 +85,11 @@ def router_for(service: LLMService, *, system: bool = False) -> APIRouter:
         data: dict[str, Any] | None = None,
         write: bool = False,
     ) -> Any:
+        if op in {"task", "result", "output", "events"}:
+            try:
+                UUID(str(target))
+            except ValueError as exc:
+                raise AccountError("VALIDATION_BAD_REQUEST", 400) from exc
         return service.call(
             op,
             request.cookies.get("rpb_session", ""),
@@ -179,6 +185,12 @@ def router_for(service: LLMService, *, system: bool = False) -> APIRouter:
     def result(request: Request, task_id: str) -> Any:
         return env(request, call(request, "result", task_id))
 
+    @router.get("/tasks/{task_id}/output")
+    def output(request: Request, task_id: str) -> Any:
+        if request.query_params:
+            raise AccountError("VALIDATION_BAD_REQUEST", 400)
+        return env(request, call(request, "output", task_id))
+
     @router.get("/tasks/{task_id}/events")
     async def events(
         request: Request,
@@ -232,6 +244,9 @@ def router_for(service: LLMService, *, system: bool = False) -> APIRouter:
                             "execution_status": state,
                             "result_refs": view["result_refs"],
                         }
+                    kind = item.get("event_type", "done" if final else "status")
+                    if "event_payload" in item:
+                        payload = item["event_payload"]
                     event = {
                         "event_id": item["cursor"],
                         "sequence": index,
@@ -239,9 +254,11 @@ def router_for(service: LLMService, *, system: bool = False) -> APIRouter:
                         "project_id": view["project_id"],
                         "target": view["target"],
                         "attempt_id": view["attempt_id"],
-                        "knowledge_version_id": None,
+                        "knowledge_version_id": view.get("knowledge_version_id"),
                         "task_revision": item["revision"],
-                        "target_revision": None,
+                        "target_revision": item["revision"]
+                        if view["target"]["type"] == "research_response_attempt"
+                        else None,
                         "occurred_at": item["occurred_at"],
                         "payload": payload,
                     }
@@ -249,7 +266,7 @@ def router_for(service: LLMService, *, system: bool = False) -> APIRouter:
                         "id: "
                         + item["cursor"]
                         + "\nevent: "
-                        + ("done" if final else "status")
+                        + kind
                         + "\ndata: "
                         + json.dumps(event)
                         + "\n\n"

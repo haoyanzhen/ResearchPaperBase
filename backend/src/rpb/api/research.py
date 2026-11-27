@@ -1,6 +1,6 @@
 """Authenticated session creation and recovery; reading never starts generation."""
 
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Query, Request, Response
@@ -22,6 +22,37 @@ class ResearchCreate(BaseModel):
         return value
 
 
+class ModelSelection(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    source: Literal["user", "system"]
+    config_id: UUID
+    model_id: Annotated[str, Field(min_length=1, max_length=200, pattern=r"\S")]
+
+
+class ResearchMessageSend(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    expected_revision: str | None = None
+    text: Annotated[str, Field(min_length=1, max_length=200000)]
+    model_selection: ModelSelection
+
+    @field_validator("text")
+    @classmethod
+    def nonblank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Blank message")
+        return value
+
+
+class RevisionCommand(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    expected_revision: str | None = None
+
+
+class ContinueWithoutEvidence(RevisionCommand):
+    confirmation_token: Annotated[str, Field(min_length=1, max_length=256)]
+    acknowledged_risk_ids: list[str]
+
+
 def router_for(service: ResearchService) -> APIRouter:
     router = APIRouter(prefix="/api/v1/projects/{project_id}/research-sessions")
 
@@ -34,16 +65,16 @@ def router_for(service: ResearchService) -> APIRouter:
             str(project_id),
             data,
             request.headers.get("idempotency-key"),
-            operation == "create",
+            operation in {"create", "send_message", "cancel_response", "continue_without_evidence"},
             request.headers.get("x-expected-actor"),
         )
         meta: dict[str, Any] = {"request_id": request.state.request_id}
-        if operation == "create":
+        if operation in {"create", "send_message", "cancel_response", "continue_without_evidence"}:
             meta["idempotency_expires_at"] = result["expires_at"]
             if result["original_request_id"] != request.state.request_id:
                 meta["original_request_id"] = result["original_request_id"]
             result = result["value"]
-        if operation == "list":
+        if operation in {"list", "turns"}:
             cursor = result.pop("next_cursor")
             meta.update(next_cursor=cursor, has_more=cursor is not None)
         return {"data": result, "meta": meta}
@@ -77,5 +108,97 @@ def router_for(service: ResearchService) -> APIRouter:
         if request.query_params:
             raise AccountError("VALIDATION_BAD_REQUEST", 400)
         return call(request, project_id, "read", {"session_id": str(session_id)})
+
+    @router.get("/{session_id}/turns")
+    def turns(
+        request: Request,
+        project_id: UUID,
+        session_id: UUID,
+        page_size: Annotated[int, Query(ge=1, le=100)] = 20,
+        cursor: Annotated[str | None, Query(max_length=4096)] = None,
+    ) -> Any:
+        if set(request.query_params) - {"page_size", "cursor"}:
+            raise AccountError("VALIDATION_BAD_REQUEST", 400)
+        return call(
+            request,
+            project_id,
+            "turns",
+            {"session_id": str(session_id), "page_size": page_size, "cursor": cursor},
+        )
+
+    @router.post("/{session_id}/messages", status_code=202)
+    def send(
+        request: Request,
+        response: Response,
+        project_id: UUID,
+        session_id: UUID,
+        body: ResearchMessageSend,
+    ) -> Any:
+        result = call(
+            request,
+            project_id,
+            "send_message",
+            {
+                "session_id": str(session_id),
+                "body": body.model_dump(mode="json"),
+                "request_id": request.state.request_id,
+            },
+        )
+        response.headers["Location"] = result["data"]["task"]["status_url"]
+        return result
+
+    @router.get("/{session_id}/attempts/{attempt_id}")
+    def attempt(request: Request, project_id: UUID, session_id: UUID, attempt_id: UUID) -> Any:
+        if request.query_params:
+            raise AccountError("VALIDATION_BAD_REQUEST", 400)
+        return call(
+            request,
+            project_id,
+            "attempt",
+            {"session_id": str(session_id), "attempt_id": str(attempt_id)},
+        )
+
+    @router.post("/{session_id}/attempts/{attempt_id}/cancel")
+    def cancel(
+        request: Request,
+        project_id: UUID,
+        session_id: UUID,
+        attempt_id: UUID,
+        body: RevisionCommand,
+    ) -> Any:
+        return call(
+            request,
+            project_id,
+            "cancel_response",
+            {
+                "session_id": str(session_id),
+                "attempt_id": str(attempt_id),
+                "body": body.model_dump(),
+                "request_id": request.state.request_id,
+            },
+        )
+
+    @router.post("/{session_id}/attempts/{attempt_id}/continue-without-evidence", status_code=202)
+    def continue_without_evidence(
+        request: Request,
+        response: Response,
+        project_id: UUID,
+        session_id: UUID,
+        attempt_id: UUID,
+        body: ContinueWithoutEvidence,
+    ) -> Any:
+        result = call(
+            request,
+            project_id,
+            "continue_without_evidence",
+            {
+                "session_id": str(session_id),
+                "attempt_id": str(attempt_id),
+                "body": body.model_dump(),
+                "request_id": request.state.request_id,
+            },
+        )
+        response.headers["Location"] = result["data"]["status_url"]
+        return result
 
     return router

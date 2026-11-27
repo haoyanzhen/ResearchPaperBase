@@ -1,0 +1,20 @@
+{
+  "build": {
+    "exit_code": 0,
+    "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> rpb-workspace@1.0.0 build\n> tsc --noEmit && vite build\n\nvite v8.3.5 building client environment for production...\ntransforming...\n✓ 33 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.36 kB │ gzip:   0.27 kB\ndist/assets/index-DPrcnsmt.css    5.84 kB │ gzip:   1.92 kB\ndist/assets/index-BIgrO111.js   370.06 kB │ gzip: 109.02 kB\n\n✓ built in 108ms\n"
+  },
+  "conversation": {
+    "exit_code": 0,
+    "output": "Current model identity and no-thinking tokenizer: 3/3 exact usage matches.\nturn 1 38倍 [1]\nturn 2 论文估计在人眼时间尺度上，超级耀发的亮度达到了比邻星通量的68倍。 [1]\n该估计是通过拟合瞬时通量耀发模板（instantaneous-flux flare template）得到的。 [1]\nturn 3 HARPS 光谱在耀发峰值后 27 分钟取得。 [1]\n单次曝光持续 1200 秒。 [2]\n"
+  },
+  "history": {
+    "exit_code": 0,
+    "output": "prior messages 0, citations 1, model history and current question verified\nprior messages 2, citations 1, model history and current question verified\nprior messages 4, citations 2, model history and current question verified\n"
+  },
+  "commit_verification": {
+    "backend_unit_passed": 1376,
+    "frontend_tests_passed": 27,
+    "frontend_production_build": "passed",
+    "baseline_python_files_matched": 200
+  }
+}

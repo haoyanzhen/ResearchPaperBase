@@ -1,0 +1,13 @@
+{
+  "run": "2236f8c6-4f7f-4ef0-89b4-34ac0498c901",
+  "status": "succeeded",
+  "version": "60dca950-8224-4096-898e-44453cfc720f",
+  "project": "06cda321-d2a5-4f8f-9ef2-2a1a79a4cac7",
+  "versions": 1,
+  "documents": 3,
+  "chunks": 73,
+  "nodes": 530,
+  "edges": 1173,
+  "vector_view": "9aea012a-dc6a-4e80-b3ae-a3d6b036cd6b",
+  "graph_view": "d2da6ad3-3301-4c56-9a3a-953c75c756d3"
+}

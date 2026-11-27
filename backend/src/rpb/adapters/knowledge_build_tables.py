@@ -30,6 +30,7 @@ chunks = sa.Table(
     sa.Column("chunker_revision", sa.Text, nullable=False),
     sa.Column("locators", JSONB, nullable=False),
     sa.Column("dependencies", JSONB, nullable=False),
+    sa.Column("table_structure", JSONB(none_as_null=True), nullable=True),
     sa.UniqueConstraint("project_id", "id", name="uq_chunk_project_id"),
     sa.UniqueConstraint(
         "project_id",
@@ -174,6 +175,7 @@ graph_extractions = sa.Table(
     sa.Column("chunk_id", sa.Uuid, primary_key=True),
     sa.Column("extractor_revision", sa.Text, nullable=False),
     sa.Column("result_digest", sa.Text, nullable=False),
+    sa.Column("validation_report", JSONB(none_as_null=True), nullable=True),
     sa.Column("dependencies", JSONB, nullable=False),
     sa.ForeignKeyConstraint(
         ["project_id", "view_id"],
@@ -243,6 +245,8 @@ graph_edges = sa.Table(
     sa.Column("predicate", sa.Text, nullable=False),
     sa.Column("extractor_revision", sa.Text, nullable=False),
     sa.Column("confidence", sa.Float),
+    sa.Column("scientific_assertion", JSONB(none_as_null=True), nullable=True),
+    sa.Column("endpoint_mentions", JSONB(none_as_null=True), nullable=True),
     sa.Column("dependencies", JSONB, nullable=False),
     sa.ForeignKeyConstraint(
         ["project_id", "view_id", "source_id"],
@@ -266,7 +270,7 @@ graph_edges = sa.Table(
         initially="DEFERRED",
     ),
     sa.CheckConstraint(
-        "predicate IN ('belongs_to','authored_by','cites','mentions','uses_method','uses_dataset','related_to')",
+        "predicate IN ('belongs_to','authored_by','cites','mentions','uses_method','uses_dataset','related_to')",  # noqa: E501 - existing SQL literal
         name="ck_graph_edge_predicate",
     ),
     sa.CheckConstraint(
@@ -309,7 +313,7 @@ graph_supports = sa.Table(
         initially="DEFERRED",
     ),
     sa.CheckConstraint(
-        """(kind = 'text' AND chunk_id IS NOT NULL AND text_revision_id IS NOT NULL AND start_offset IS NOT NULL AND end_offset IS NOT NULL AND start_offset >= 0 AND end_offset > start_offset AND asset_id IS NULL AND asset_revision IS NULL AND metadata_revision IS NULL AND field IS NULL) OR (kind = 'metadata' AND chunk_id IS NULL AND text_revision_id IS NULL AND start_offset IS NULL AND end_offset IS NULL AND asset_id IS NOT NULL AND asset_revision IS NOT NULL AND metadata_revision IS NOT NULL AND field IS NOT NULL)""",
+        """(kind = 'text' AND chunk_id IS NOT NULL AND text_revision_id IS NOT NULL AND start_offset IS NOT NULL AND end_offset IS NOT NULL AND start_offset >= 0 AND end_offset > start_offset AND asset_id IS NULL AND asset_revision IS NULL AND metadata_revision IS NULL AND field IS NULL) OR (kind = 'metadata' AND chunk_id IS NULL AND text_revision_id IS NULL AND start_offset IS NULL AND end_offset IS NULL AND asset_id IS NOT NULL AND asset_revision IS NOT NULL AND metadata_revision IS NOT NULL AND field IS NOT NULL)""",  # noqa: E501 - existing SQL literal
         name="ck_graph_support_shape",
     ),
 )

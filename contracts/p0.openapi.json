@@ -2,9 +2,9 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Research Paper Base P0 typed contract subset",
-    "version": "1.26",
+    "version": "1.34",
     "description": "Bounded request/success and public error field contracts; endpoint error applicability and runtime invariants remain in p0.coverage.json.",
-    "x-updated": "2026-11-05"
+    "x-updated": "2026-11-25"
   },
   "servers": [
     {
@@ -5602,8 +5602,78 @@
           }
         ],
         "responses": {
-          "default": {
-            "description": "Success and error schema are not transcribed/closed. Request-only contract; see coverage. No response body is asserted here."
+          "400": {
+            "$ref": "#/components/responses/PublicError400"
+          },
+          "401": {
+            "$ref": "#/components/responses/PublicError401"
+          },
+          "403": {
+            "$ref": "#/components/responses/PublicError403"
+          },
+          "404": {
+            "$ref": "#/components/responses/PublicError404"
+          },
+          "409": {
+            "$ref": "#/components/responses/PublicError409"
+          },
+          "412": {
+            "$ref": "#/components/responses/PublicError412"
+          },
+          "422": {
+            "$ref": "#/components/responses/PublicError422"
+          },
+          "428": {
+            "$ref": "#/components/responses/PublicError428"
+          },
+          "500": {
+            "$ref": "#/components/responses/PublicError500"
+          },
+          "413": {
+            "$ref": "#/components/responses/PublicError413"
+          },
+          "415": {
+            "$ref": "#/components/responses/PublicError415"
+          },
+          "202": {
+            "description": "Research turn acceptance/read slice; generation not yet connected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "turn": {
+                          "$ref": "#/components/schemas/ResearchTurnView"
+                        },
+                        "attempt_id": {
+                          "$ref": "#/components/schemas/ID"
+                        },
+                        "task": {
+                          "$ref": "#/components/schemas/ResearchTaskView"
+                        }
+                      },
+                      "required": [
+                        "turn",
+                        "attempt_id",
+                        "task"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/IdempotentMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -5615,8 +5685,7 @@
               }
             }
           }
-        },
-        "x-coverage": "request-only"
+        }
       }
     },
     "/projects/{project_id}/research-sessions/{session_id}/attempts/{attempt_id}/cancel": {
@@ -5682,8 +5751,70 @@
           }
         ],
         "responses": {
-          "default": {
-            "description": "Success and error schema are not transcribed/closed. Request-only contract; see coverage. No response body is asserted here."
+          "400": {
+            "$ref": "#/components/responses/PublicError400"
+          },
+          "401": {
+            "$ref": "#/components/responses/PublicError401"
+          },
+          "403": {
+            "$ref": "#/components/responses/PublicError403"
+          },
+          "404": {
+            "$ref": "#/components/responses/PublicError404"
+          },
+          "409": {
+            "$ref": "#/components/responses/PublicError409"
+          },
+          "412": {
+            "$ref": "#/components/responses/PublicError412"
+          },
+          "422": {
+            "$ref": "#/components/responses/PublicError422"
+          },
+          "428": {
+            "$ref": "#/components/responses/PublicError428"
+          },
+          "500": {
+            "$ref": "#/components/responses/PublicError500"
+          },
+          "413": {
+            "$ref": "#/components/responses/PublicError413"
+          },
+          "415": {
+            "$ref": "#/components/responses/PublicError415"
+          },
+          "200": {
+            "description": "Research turn acceptance/read slice; generation not yet connected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "task": {
+                          "$ref": "#/components/schemas/ResearchTaskView"
+                        }
+                      },
+                      "required": [
+                        "task"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/IdempotentMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -5695,8 +5826,7 @@
               }
             }
           }
-        },
-        "x-coverage": "request-only"
+        }
       }
     },
     "/projects/{project_id}/research-sessions/{session_id}/attempts/{attempt_id}/continue-without-evidence": {
@@ -5761,8 +5891,61 @@
           }
         ],
         "responses": {
-          "default": {
-            "description": "Success and error schema are not transcribed/closed. Request-only contract; see coverage. No response body is asserted here."
+          "400": {
+            "$ref": "#/components/responses/PublicError400"
+          },
+          "401": {
+            "$ref": "#/components/responses/PublicError401"
+          },
+          "403": {
+            "$ref": "#/components/responses/PublicError403"
+          },
+          "404": {
+            "$ref": "#/components/responses/PublicError404"
+          },
+          "409": {
+            "$ref": "#/components/responses/PublicError409"
+          },
+          "412": {
+            "$ref": "#/components/responses/PublicError412"
+          },
+          "422": {
+            "$ref": "#/components/responses/PublicError422"
+          },
+          "428": {
+            "$ref": "#/components/responses/PublicError428"
+          },
+          "500": {
+            "$ref": "#/components/responses/PublicError500"
+          },
+          "413": {
+            "$ref": "#/components/responses/PublicError413"
+          },
+          "415": {
+            "$ref": "#/components/responses/PublicError415"
+          },
+          "202": {
+            "description": "Research turn acceptance/read slice; generation not yet connected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ResearchTaskView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/IdempotentMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -5775,7 +5958,7 @@
             }
           }
         },
-        "x-coverage": "request-only"
+        "x-coverage": "request-success-partial"
       }
     },
     "/projects/{project_id}/review-runs": {
@@ -13619,6 +13802,671 @@
             }
           }
         }
+      }
+    },
+    "/projects/{project_id}/research-sessions/{session_id}/turns": {
+      "get": {
+        "operationId": "Research.ReadTurns",
+        "x-use-case": "Research.ReadTurns",
+        "x-fr": [
+          "FR-014",
+          "FR-018",
+          "FR-028"
+        ],
+        "x-phase": "P0",
+        "x-authorization": "project-owner-readable",
+        "x-version-binding": "not-applicable",
+        "x-errors": "#/components/schemas/PublicError",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          },
+          {
+            "name": "X-Expected-Actor",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 4096
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/PublicError400"
+          },
+          "401": {
+            "$ref": "#/components/responses/PublicError401"
+          },
+          "403": {
+            "$ref": "#/components/responses/PublicError403"
+          },
+          "404": {
+            "$ref": "#/components/responses/PublicError404"
+          },
+          "409": {
+            "$ref": "#/components/responses/PublicError409"
+          },
+          "412": {
+            "$ref": "#/components/responses/PublicError412"
+          },
+          "422": {
+            "$ref": "#/components/responses/PublicError422"
+          },
+          "428": {
+            "$ref": "#/components/responses/PublicError428"
+          },
+          "500": {
+            "$ref": "#/components/responses/PublicError500"
+          },
+          "413": {
+            "$ref": "#/components/responses/PublicError413"
+          },
+          "415": {
+            "$ref": "#/components/responses/PublicError415"
+          },
+          "200": {
+            "description": "Research turn acceptance/read slice; generation not yet connected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/ResearchTurnView"
+                          }
+                        }
+                      },
+                      "required": [
+                        "items"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PageMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/projects/{project_id}/research-sessions/{session_id}/attempts/{attempt_id}": {
+      "get": {
+        "operationId": "Research.ReadAttempt",
+        "x-use-case": "Research.ReadAttempt",
+        "x-fr": [
+          "FR-014",
+          "FR-018",
+          "FR-028"
+        ],
+        "x-phase": "P0",
+        "x-authorization": "project-owner-readable",
+        "x-version-binding": "not-applicable",
+        "x-errors": "#/components/schemas/PublicError",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          },
+          {
+            "name": "X-Expected-Actor",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          },
+          {
+            "name": "attempt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/PublicError400"
+          },
+          "401": {
+            "$ref": "#/components/responses/PublicError401"
+          },
+          "403": {
+            "$ref": "#/components/responses/PublicError403"
+          },
+          "404": {
+            "$ref": "#/components/responses/PublicError404"
+          },
+          "409": {
+            "$ref": "#/components/responses/PublicError409"
+          },
+          "412": {
+            "$ref": "#/components/responses/PublicError412"
+          },
+          "422": {
+            "$ref": "#/components/responses/PublicError422"
+          },
+          "428": {
+            "$ref": "#/components/responses/PublicError428"
+          },
+          "500": {
+            "$ref": "#/components/responses/PublicError500"
+          },
+          "413": {
+            "$ref": "#/components/responses/PublicError413"
+          },
+          "415": {
+            "$ref": "#/components/responses/PublicError415"
+          },
+          "200": {
+            "description": "Research turn acceptance/read slice; generation not yet connected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ResearchAttemptView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tasks/{task_id}/output": {
+      "get": {
+        "operationId": "Task.ReadOutput",
+        "x-use-case": "Task.ReadOutput",
+        "x-fr": [
+          "FR-028"
+        ],
+        "x-phase": "P0",
+        "x-authorization": "task-current-owner-or-system-admin",
+        "x-version-binding": "admitted-task-version",
+        "x-errors": "#/components/schemas/PublicError",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success; business prerequisites and runtime checks remain mandatory.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ResearchOutputSnapshot"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error envelope and status mapping: 04 section 5. Safe details/recovery vocabulary not yet fully typed; see GAP-ERROR."
+          }
+        },
+        "x-contract-scope": "Research accumulated output only; other task outputs remain open."
+      }
+    },
+    "/projects/{project_id}/papers/{asset_id}": {
+      "get": {
+        "operationId": "Knowledge.ReadAsset",
+        "x-use-case": "Knowledge.ReadAsset",
+        "x-fr": [
+          "FR-012",
+          "FR-028"
+        ],
+        "x-phase": "P0",
+        "x-authorization": "project-owner-readable",
+        "x-version-binding": "admitted-task-version",
+        "x-errors": "#/components/schemas/PublicError",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          },
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          },
+          {
+            "name": "knowledge_version_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success; business prerequisites and runtime checks remain mandatory.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PublishedPaperView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error envelope and status mapping: 04 section 5. Safe details/recovery vocabulary not yet fully typed; see GAP-ERROR."
+          }
+        },
+        "x-contract-scope": "P0 published paper slice; non-paper materials and extended graph capabilities remain open."
+      }
+    },
+    "/projects/{project_id}/graph": {
+      "get": {
+        "operationId": "Knowledge.ReadGraph",
+        "x-use-case": "Knowledge.ReadGraph",
+        "x-fr": [
+          "FR-012",
+          "FR-028"
+        ],
+        "x-phase": "P0",
+        "x-authorization": "project-owner-readable",
+        "x-version-binding": "admitted-task-version",
+        "x-errors": "#/components/schemas/PublicError",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          },
+          {
+            "name": "knowledge_version_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          },
+          {
+            "name": "focus_node_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success; business prerequisites and runtime checks remain mandatory.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PublishedGraphView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error envelope and status mapping: 04 section 5. Safe details/recovery vocabulary not yet fully typed; see GAP-ERROR."
+          }
+        },
+        "x-contract-scope": "P0 published paper slice; non-paper materials and extended graph capabilities remain open."
+      }
+    },
+    "/projects/{project_id}/evidence/{evidence_id}": {
+      "get": {
+        "operationId": "Knowledge.ResolveEvidence",
+        "x-use-case": "Knowledge.ResolveEvidence",
+        "x-fr": [
+          "FR-012",
+          "FR-028"
+        ],
+        "x-phase": "P0",
+        "x-authorization": "project-owner-readable",
+        "x-version-binding": "admitted-task-version",
+        "x-errors": "#/components/schemas/PublicError",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          },
+          {
+            "name": "evidence_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          },
+          {
+            "name": "knowledge_version_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success; business prerequisites and runtime checks remain mandatory.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ResolvedPublishedEvidence"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error envelope and status mapping: 04 section 5. Safe details/recovery vocabulary not yet fully typed; see GAP-ERROR."
+          }
+        },
+        "x-contract-scope": "P0 published paper slice; non-paper materials and extended graph capabilities remain open."
+      }
+    },
+    "/projects/{project_id}/papers/{asset_id}/file-access": {
+      "get": {
+        "operationId": "Knowledge.AccessFile",
+        "x-use-case": "Knowledge.AccessFile",
+        "x-fr": [
+          "FR-012",
+          "FR-028"
+        ],
+        "x-phase": "P0",
+        "x-authorization": "project-owner-readable",
+        "x-version-binding": "admitted-task-version",
+        "x-errors": "#/components/schemas/PublicError",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          },
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          },
+          {
+            "name": "knowledge_version_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          },
+          {
+            "name": "document_asset_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success; business prerequisites and runtime checks remain mandatory.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PublishedFileAccess"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error envelope and status mapping: 04 section 5. Safe details/recovery vocabulary not yet fully typed; see GAP-ERROR."
+          }
+        },
+        "x-contract-scope": "P0 published paper slice; non-paper materials and extended graph capabilities remain open."
       }
     }
   },
@@ -22610,6 +23458,20 @@
             "minimum": 1,
             "maximum": 1000
           },
+          "graph_extraction_strategy": {
+            "type": "string",
+            "enum": [
+              "evidence-first-v1",
+              "evidence-first-v2"
+            ],
+            "description": "Optional versioned graph proposal strategy for narrative slices."
+          },
+          "graph_timeout_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 180,
+            "description": "Optional graph extraction transport timeout in seconds. When omitted, use the frozen model timeout."
+          },
           "model_selection": {
             "$ref": "#/components/schemas/ModelSelection"
           },
@@ -22830,6 +23692,20 @@
       "RetrievalRuntimeConfig": {
         "type": "object",
         "properties": {
+          "graph_extraction_strategy": {
+            "type": "string",
+            "enum": [
+              "evidence-first-v1",
+              "evidence-first-v2"
+            ],
+            "description": "Optional versioned graph proposal strategy for narrative slices."
+          },
+          "graph_timeout_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 180,
+            "description": "Optional graph extraction transport timeout in seconds. When omitted, use the frozen model timeout."
+          },
           "model_selection": {
             "$ref": "#/components/schemas/ModelSelection"
           },
@@ -24289,6 +25165,28 @@
                         "manual",
                         "confirmed",
                         "busy"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "table_structure_review": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": "pending"
+                        },
+                        "affected_asset_count": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "candidate_count": {
+                          "type": "integer",
+                          "minimum": 1
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "affected_asset_count",
+                        "candidate_count"
                       ],
                       "additionalProperties": false
                     }
@@ -27733,6 +28631,1568 @@
           "no_project_evidence"
         ],
         "additionalProperties": false
+      },
+      "ResearchTaskView": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "attempt_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "operation_id": {
+            "const": "Research.SendMessage"
+          },
+          "target": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "research_response_attempt"
+              },
+              "id": {
+                "$ref": "#/components/schemas/ID"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          "project_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "knowledge_version_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "execution_status": {
+            "enum": [
+              "queued",
+              "running",
+              "waiting_user",
+              "succeeded",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "status_url": {
+            "type": "string"
+          },
+          "events_url": {
+            "type": "string"
+          },
+          "cancel_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "result_refs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResultRef"
+            }
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "created_at": {
+            "$ref": "#/components/schemas/Time"
+          },
+          "updated_at": {
+            "$ref": "#/components/schemas/Time"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stage": {
+            "enum": [
+              "retrieval",
+              "generation",
+              "waiting_user",
+              "completed"
+            ]
+          },
+          "business_state": {
+            "$ref": "#/components/schemas/BusinessState"
+          },
+          "waiting_items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResearchWaitingRef"
+            }
+          },
+          "cancel_requested_at": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaskError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "event_cursor": {
+            "type": "string"
+          },
+          "partial_result_ref": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResearchPartialResultRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "target_location": {
+            "type": "object",
+            "properties": {
+              "parent_type": {
+                "const": "research_session"
+              },
+              "parent_id": {
+                "$ref": "#/components/schemas/ID"
+              },
+              "read_url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "parent_type",
+              "parent_id",
+              "read_url"
+            ],
+            "additionalProperties": false
+          },
+          "material_use_notices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MaterialUseNotice"
+            }
+          }
+        },
+        "required": [
+          "task_id",
+          "attempt_id",
+          "operation_id",
+          "target",
+          "project_id",
+          "knowledge_version_id",
+          "execution_status",
+          "status_url",
+          "events_url",
+          "cancel_url",
+          "result_refs",
+          "revision",
+          "created_at",
+          "updated_at",
+          "started_at",
+          "finished_at",
+          "stage",
+          "business_state",
+          "waiting_items",
+          "cancel_requested_at",
+          "error",
+          "warnings",
+          "event_cursor",
+          "partial_result_ref",
+          "target_location",
+          "material_use_notices"
+        ],
+        "additionalProperties": false
+      },
+      "ResearchAttemptView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "waiting_user",
+              "succeeded",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "partial_result_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accepted_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResearchEvidenceRef"
+            }
+          },
+          "retrieval_status": {
+            "enum": [
+              "pending",
+              "found",
+              "empty",
+              "failed"
+            ]
+          },
+          "no_evidence": {
+            "type": "boolean"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaskError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "task": {
+            "$ref": "#/components/schemas/ResearchTaskView"
+          },
+          "confirmations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResearchContinuationPreview"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "status",
+          "partial_result_ref",
+          "accepted_text",
+          "evidence",
+          "retrieval_status",
+          "no_evidence",
+          "error",
+          "task",
+          "confirmations"
+        ],
+        "additionalProperties": false
+      },
+      "ResearchTurnView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "session_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "knowledge_version_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "user_message": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/ID"
+              },
+              "text": {
+                "type": "string"
+              },
+              "created_at": {
+                "$ref": "#/components/schemas/Time"
+              }
+            },
+            "required": [
+              "id",
+              "text",
+              "created_at"
+            ],
+            "additionalProperties": false
+          },
+          "attempts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResearchAttemptView"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "session_id",
+          "knowledge_version_id",
+          "user_message",
+          "attempts"
+        ],
+        "additionalProperties": false
+      },
+      "ResearchEvidenceLocator": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "text_range"
+          },
+          "start_offset": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "end_offset": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "kind",
+          "start_offset",
+          "end_offset"
+        ],
+        "additionalProperties": false
+      },
+      "ResearchEvidenceTarget": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "text"
+          },
+          "text_revision_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "fragment_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ID"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "graph_view_id": {
+            "type": "null"
+          },
+          "graph_edge_ids": {
+            "type": "array",
+            "maxItems": 0
+          }
+        },
+        "required": [
+          "kind",
+          "text_revision_id",
+          "fragment_id",
+          "graph_view_id",
+          "graph_edge_ids"
+        ],
+        "additionalProperties": false
+      },
+      "ResearchEvidenceRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "project_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "knowledge_version_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "asset_kind": {
+            "const": "paper"
+          },
+          "asset_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "asset_revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "document_asset_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ID"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "locator": {
+            "$ref": "#/components/schemas/ResearchEvidenceLocator"
+          },
+          "graph_node_ids": {
+            "type": "array",
+            "maxItems": 0
+          },
+          "text_source_kind": {
+            "enum": [
+              "full_text",
+              "abstract_fallback"
+            ]
+          },
+          "target": {
+            "$ref": "#/components/schemas/ResearchEvidenceTarget"
+          },
+          "origin_evidence_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ID"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "project_id",
+          "knowledge_version_id",
+          "asset_kind",
+          "asset_id",
+          "asset_revision",
+          "document_asset_id",
+          "locator",
+          "graph_node_ids",
+          "text_source_kind",
+          "target",
+          "origin_evidence_id"
+        ],
+        "additionalProperties": false
+      },
+      "ResearchContinuationPreview": {
+        "type": "object",
+        "properties": {
+          "confirmation_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "action": {
+            "const": "continue_without_evidence"
+          },
+          "target": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "research_response_attempt"
+              },
+              "id": {
+                "$ref": "#/components/schemas/ID"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          "subject_revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "impact_revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "knowledge_version_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "candidate_revision": {
+            "type": "null"
+          },
+          "risks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "const": "no_project_evidence"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "message"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "expires_at": {
+            "$ref": "#/components/schemas/Time"
+          },
+          "confirmation_token": {
+            "type": "string"
+          },
+          "affected_items": {
+            "type": "array",
+            "maxItems": 0
+          },
+          "retained_items": {
+            "type": "array",
+            "maxItems": 0
+          },
+          "blocked_reasons": {
+            "type": "array",
+            "maxItems": 0
+          }
+        },
+        "required": [
+          "confirmation_id",
+          "action",
+          "target",
+          "subject_revision",
+          "impact_revision",
+          "knowledge_version_id",
+          "candidate_revision",
+          "risks",
+          "expires_at",
+          "confirmation_token",
+          "affected_items",
+          "retained_items",
+          "blocked_reasons"
+        ],
+        "additionalProperties": false
+      },
+      "ResearchWaitingRef": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "research_empty"
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "research_response_attempt"
+              },
+              "id": {
+                "$ref": "#/components/schemas/ID"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          "subject_revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "owner": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "research_session"
+              },
+              "id": {
+                "$ref": "#/components/schemas/ID"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          "read_url": {
+            "type": "string"
+          },
+          "allowed_actions": {
+            "type": "array",
+            "items": {
+              "const": "continue_without_evidence"
+            },
+            "minItems": 1,
+            "maxItems": 1
+          }
+        },
+        "required": [
+          "kind",
+          "subject",
+          "subject_revision",
+          "owner",
+          "read_url",
+          "allowed_actions"
+        ],
+        "additionalProperties": false
+      },
+      "ResearchPartialResultRef": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "task_output"
+          },
+          "id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "ResearchOutputSnapshot": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "attempt_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "output_revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "text": {
+            "type": "string"
+          },
+          "text_length_chars": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "execution_status": {
+            "enum": [
+              "queued",
+              "running",
+              "waiting_user",
+              "succeeded",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "event_cursor": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResearchEvidenceRef"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "result_refs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResultRef"
+            }
+          },
+          "business_state": {
+            "$ref": "#/components/schemas/BusinessState"
+          },
+          "material_use_notices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MaterialUseNotice"
+            }
+          }
+        },
+        "required": [
+          "task_id",
+          "attempt_id",
+          "output_revision",
+          "text",
+          "text_length_chars",
+          "execution_status",
+          "event_cursor",
+          "citations",
+          "warnings",
+          "result_refs",
+          "business_state",
+          "material_use_notices"
+        ],
+        "additionalProperties": false
+      },
+      "ResearchCitationPayload": {
+        "type": "object",
+        "properties": {
+          "citation_ref": {
+            "$ref": "#/components/schemas/ResearchEvidenceRef"
+          }
+        },
+        "required": [
+          "citation_ref"
+        ],
+        "additionalProperties": false
+      },
+      "PublishedGraphView": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "knowledge_version_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/components/schemas/ID"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "paper",
+                    "material",
+                    "chunk",
+                    "author",
+                    "concept",
+                    "method",
+                    "dataset",
+                    "keyword"
+                  ]
+                },
+                "evidence_ids": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ID"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "kind",
+                "evidence_ids"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/components/schemas/ID"
+                },
+                "source": {
+                  "$ref": "#/components/schemas/ID"
+                },
+                "target": {
+                  "$ref": "#/components/schemas/ID"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "evidence_ids": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ID"
+                  }
+                },
+                "direction": {
+                  "enum": [
+                    "directed",
+                    "undirected"
+                  ]
+                },
+                "sealed_edge_ids": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "$ref": "#/components/schemas/ID"
+                  }
+                },
+                "endpoint_mentions": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GraphEndpointMention"
+                  }
+                },
+                "scientific_assertion": {
+                  "$ref": "#/components/schemas/GraphScientificAssertion"
+                }
+              },
+              "required": [
+                "id",
+                "source",
+                "target",
+                "label",
+                "evidence_ids",
+                "direction",
+                "sealed_edge_ids"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "quality": {
+            "type": "object",
+            "properties": {
+              "affected_chunks": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "legacy_chunks": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "accepted_entities": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "accepted_claims": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "rejected_entities": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "rejected_claims": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "status": {
+                "enum": [
+                  "complete",
+                  "partial",
+                  "legacy"
+                ]
+              },
+              "accepted_mentions": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "rejected_mentions": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "affected_chunks",
+              "legacy_chunks",
+              "accepted_entities",
+              "accepted_claims",
+              "rejected_entities",
+              "rejected_claims",
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "project_id",
+          "knowledge_version_id",
+          "nodes",
+          "edges",
+          "quality"
+        ],
+        "additionalProperties": false
+      },
+      "ResolvedPublishedEvidence": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/ID"
+              },
+              "project_id": {
+                "$ref": "#/components/schemas/ID"
+              },
+              "knowledge_version_id": {
+                "$ref": "#/components/schemas/ID"
+              },
+              "asset_kind": {
+                "const": "paper"
+              },
+              "asset_id": {
+                "$ref": "#/components/schemas/ID"
+              },
+              "asset_revision": {
+                "$ref": "#/components/schemas/Revision"
+              },
+              "document_asset_id": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ID"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "locator": {
+                "$ref": "#/components/schemas/ResearchEvidenceLocator"
+              },
+              "graph_node_ids": {
+                "type": "array",
+                "maxItems": 0
+              },
+              "text_source_kind": {
+                "enum": [
+                  "full_text",
+                  "abstract_fallback"
+                ]
+              },
+              "target": {
+                "$ref": "#/components/schemas/ResearchEvidenceTarget"
+              },
+              "origin_evidence_id": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ID"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "resolution": {
+                "type": "object",
+                "properties": {
+                  "checked_at": {
+                    "$ref": "#/components/schemas/Time"
+                  },
+                  "integrity": {
+                    "const": "verified"
+                  },
+                  "risk_notices": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "retraction",
+                            "correction",
+                            "parse_error",
+                            "source_unavailable"
+                          ]
+                        },
+                        "summary": {
+                          "type": "string"
+                        },
+                        "source_url": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "observed_at": {
+                          "$ref": "#/components/schemas/Time"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "summary",
+                        "source_url",
+                        "observed_at"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "checked_at",
+                  "integrity",
+                  "risk_notices"
+                ],
+                "additionalProperties": false
+              },
+              "excerpt": {
+                "type": "string",
+                "description": "Verified original text at the resolved answer citation offsets."
+              },
+              "direction": {
+                "enum": [
+                  "directed",
+                  "undirected"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "project_id",
+              "knowledge_version_id",
+              "asset_kind",
+              "asset_id",
+              "asset_revision",
+              "document_asset_id",
+              "locator",
+              "graph_node_ids",
+              "text_source_kind",
+              "target",
+              "origin_evidence_id",
+              "resolution"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/ID"
+              },
+              "project_id": {
+                "$ref": "#/components/schemas/ID"
+              },
+              "knowledge_version_id": {
+                "$ref": "#/components/schemas/ID"
+              },
+              "asset_kind": {
+                "const": "paper"
+              },
+              "asset_id": {
+                "$ref": "#/components/schemas/ID"
+              },
+              "asset_revision": {
+                "$ref": "#/components/schemas/Revision"
+              },
+              "document_asset_id": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ID"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "locator": {
+                "type": "null"
+              },
+              "graph_node_ids": {
+                "type": "array",
+                "maxItems": 0
+              },
+              "text_source_kind": {
+                "enum": [
+                  "full_text",
+                  "abstract_fallback"
+                ]
+              },
+              "target": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "const": "asset"
+                  },
+                  "text_revision_id": {
+                    "type": "null"
+                  },
+                  "fragment_id": {
+                    "type": "null"
+                  },
+                  "graph_view_id": {
+                    "type": "null"
+                  },
+                  "graph_edge_ids": {
+                    "type": "array",
+                    "maxItems": 0
+                  }
+                },
+                "required": [
+                  "kind",
+                  "text_revision_id",
+                  "fragment_id",
+                  "graph_view_id",
+                  "graph_edge_ids"
+                ],
+                "additionalProperties": false
+              },
+              "origin_evidence_id": {
+                "type": "null"
+              },
+              "resolution": {
+                "type": "object",
+                "properties": {
+                  "checked_at": {
+                    "$ref": "#/components/schemas/Time"
+                  },
+                  "integrity": {
+                    "enum": [
+                      "verified",
+                      "not_checked"
+                    ]
+                  },
+                  "risk_notices": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "retraction",
+                            "correction",
+                            "parse_error",
+                            "source_unavailable"
+                          ]
+                        },
+                        "summary": {
+                          "type": "string"
+                        },
+                        "source_url": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "observed_at": {
+                          "$ref": "#/components/schemas/Time"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "summary",
+                        "source_url",
+                        "observed_at"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "checked_at",
+                  "integrity",
+                  "risk_notices"
+                ],
+                "additionalProperties": false
+              },
+              "direction": {
+                "enum": [
+                  "directed",
+                  "undirected"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "project_id",
+              "knowledge_version_id",
+              "asset_kind",
+              "asset_id",
+              "asset_revision",
+              "document_asset_id",
+              "locator",
+              "graph_node_ids",
+              "text_source_kind",
+              "target",
+              "origin_evidence_id",
+              "resolution"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/ID"
+              },
+              "project_id": {
+                "$ref": "#/components/schemas/ID"
+              },
+              "knowledge_version_id": {
+                "$ref": "#/components/schemas/ID"
+              },
+              "asset_kind": {
+                "const": "paper"
+              },
+              "asset_id": {
+                "$ref": "#/components/schemas/ID"
+              },
+              "asset_revision": {
+                "$ref": "#/components/schemas/Revision"
+              },
+              "document_asset_id": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ID"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "locator": {
+                "$ref": "#/components/schemas/ResearchEvidenceLocator"
+              },
+              "graph_node_ids": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "$ref": "#/components/schemas/ID"
+                }
+              },
+              "text_source_kind": {
+                "enum": [
+                  "full_text",
+                  "abstract_fallback"
+                ]
+              },
+              "target": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "const": "text"
+                  },
+                  "text_revision_id": {
+                    "$ref": "#/components/schemas/ID"
+                  },
+                  "fragment_id": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/ID"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "graph_view_id": {
+                    "$ref": "#/components/schemas/ID"
+                  },
+                  "graph_edge_ids": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 1,
+                    "items": {
+                      "$ref": "#/components/schemas/ID"
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "text_revision_id",
+                  "fragment_id",
+                  "graph_view_id",
+                  "graph_edge_ids"
+                ],
+                "additionalProperties": false
+              },
+              "origin_evidence_id": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ID"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "resolution": {
+                "type": "object",
+                "properties": {
+                  "checked_at": {
+                    "$ref": "#/components/schemas/Time"
+                  },
+                  "integrity": {
+                    "const": "verified"
+                  },
+                  "risk_notices": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "retraction",
+                            "correction",
+                            "parse_error",
+                            "source_unavailable"
+                          ]
+                        },
+                        "summary": {
+                          "type": "string"
+                        },
+                        "source_url": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "observed_at": {
+                          "$ref": "#/components/schemas/Time"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "summary",
+                        "source_url",
+                        "observed_at"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "checked_at",
+                  "integrity",
+                  "risk_notices"
+                ],
+                "additionalProperties": false
+              },
+              "excerpt": {
+                "type": "string",
+                "description": "Verified original text at the resolved answer citation offsets."
+              },
+              "direction": {
+                "enum": [
+                  "directed",
+                  "undirected"
+                ]
+              },
+              "endpoint_mentions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/GraphEndpointMention"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "project_id",
+              "knowledge_version_id",
+              "asset_kind",
+              "asset_id",
+              "asset_revision",
+              "document_asset_id",
+              "locator",
+              "graph_node_ids",
+              "text_source_kind",
+              "target",
+              "origin_evidence_id",
+              "resolution",
+              "endpoint_mentions"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "PublishedFileAccess": {
+        "type": "object",
+        "properties": {
+          "asset_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "knowledge_version_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "media_type": {
+            "const": "application/pdf"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 52428800
+          },
+          "download_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "asset_id",
+          "knowledge_version_id",
+          "filename",
+          "media_type",
+          "size_bytes",
+          "download_url"
+        ],
+        "additionalProperties": false
+      },
+      "GraphEndpointMention": {
+        "type": "object",
+        "properties": {
+          "endpoint": {
+            "enum": [
+              "source",
+              "target"
+            ]
+          },
+          "entity_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "mention_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "text_revision_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "chunk_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "identity_status": {
+            "const": "model_asserted_local"
+          },
+          "start_offset": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "end_offset": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "quote": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "endpoint",
+          "entity_id",
+          "mention_id",
+          "text_revision_id",
+          "chunk_id",
+          "identity_status",
+          "start_offset",
+          "end_offset",
+          "quote"
+        ],
+        "additionalProperties": false
+      },
+      "GraphScientificAssertion": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "const": "direct-clause-v1"
+          },
+          "predicate": {
+            "enum": [
+              "computed_from",
+              "achieves",
+              "estimates"
+            ]
+          },
+          "assertion_mode": {
+            "enum": [
+              "asserted",
+              "necessary_only"
+            ]
+          },
+          "negative": {
+            "type": "boolean"
+          },
+          "attributed_to": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "condition": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "revision",
+          "predicate",
+          "assertion_mode",
+          "negative",
+          "attributed_to",
+          "condition"
+        ],
+        "additionalProperties": false
       }
     },
     "responses": {
@@ -27921,6 +30381,9 @@
     "done": {
       "$ref": "#/components/schemas/DonePayload"
     },
-    "error": "#/components/schemas/ErrorPayload"
+    "error": "#/components/schemas/ErrorPayload",
+    "citation": {
+      "$ref": "#/components/schemas/ResearchCitationPayload"
+    }
   }
 }

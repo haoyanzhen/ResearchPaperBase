@@ -140,6 +140,27 @@ class Transaction:
             ).mappings()
         ]
 
+    def research_impact(self, identity: UUID) -> list[dict[str, Any]]:
+        from rpb.adapters.research_turn_tables import turns
+
+        return [
+            {
+                "id": str(row["attempt_id"]),
+                "session_id": str(row["session_id"]),
+                "revision": row["payload"]["revision"],
+                "status": row["status"],
+                "attempt_id": str(row["attempt_id"]),
+            }
+            for row in self.conn.execute(
+                sa.select(turns)
+                .where(
+                    turns.c.project_id == identity,
+                    turns.c.status.in_(["queued", "running", "waiting_user"]),
+                )
+                .order_by(turns.c.id)
+            ).mappings()
+        ]
+
     def update_metadata(
         self, identity: UUID, data: dict[str, str], now: datetime
     ) -> dict[str, Any]:
@@ -174,6 +195,9 @@ class Transaction:
         from rpb.adapters.runs import cancel_project_runs
 
         cancel_project_runs(self.conn, identity)
+        from rpb.adapters.research_turns import cancel_project_research
+
+        cancel_project_research(self.conn, identity)
         return self.project_view(row)
 
     def find_lifecycle(self, identity: UUID, key: str) -> dict[str, Any] | None:

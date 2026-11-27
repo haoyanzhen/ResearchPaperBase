@@ -138,7 +138,12 @@ def prepare_verified(
             .select_from(table)
             .where(table.c.project_id == project, table.c.view_id == UUID(view["view_id"]))
         )
-    if counts["chunks"] != counts["vectors"] or counts["chunks"] != counts["extractions"]:
+    from rpb.adapters.knowledge_table_links import graph_source_ids
+
+    graph_count = len(graph_source_ids(conn, project, {UUID(value) for value in vector["chunks"]}))
+    if vector["profile"].get("table_verifier_revision"):
+        counts["graph_sources"] = graph_count
+    if counts["chunks"] != counts["vectors"] or graph_count != counts["extractions"]:
         raise AccountError("STORAGE_FILE_UNAVAILABLE", 410)
     at = datetime.now(UTC)
     proof = {

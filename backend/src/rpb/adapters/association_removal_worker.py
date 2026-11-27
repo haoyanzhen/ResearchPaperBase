@@ -167,9 +167,14 @@ def _publish(conn: Any, root: Path, project: Any, run: Any) -> None:
         )
     vector_digest = seal_vector_view(conn, pid, vi, kept)
     conn.execute(graph_views.insert().values(**binding, id=gi, dependency_digest=graph_dep))
-    counts = _copy_graph(conn, pid, kept_inputs.graph, gi, kept, revisions)
-    graph_digest = seal_graph_view(conn, pid, gi, kept, kept_inputs.fragments)
+    graph_kept = set(kept_inputs.fragments)
+    counts = _copy_graph(conn, pid, kept_inputs.graph, gi, graph_kept, revisions)
+    graph_digest = seal_graph_view(
+        conn, pid, gi, graph_kept, kept_inputs.fragments, build_profile=kept_inputs.profile
+    )
     counts.update(papers=len(papers), texts=len(papers), chunks=len(kept), vectors=len(kept))
+    if kept_inputs.profile.get("table_verifier_revision"):
+        counts["graph_sources"] = len(graph_kept)
     manifest = {
         "papers": papers,
         "materials": [],

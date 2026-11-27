@@ -1,0 +1,121 @@
+{
+  "text": "D Example Answer Comparison\nTable 5: Example question, answers, and LLM-generated assessments for the News article dataset.\nQuestion Which public figures are repeatedly mentioned across various entertainment articles?\nGraph\nRAG\nThe entertainment industry is vast and diverse, encompassing film, television, music, sports, and\ndigital media. Certain public figures stand out due to their significant contributions and influence\nacross these sectors. The following summary highlights key individuals who are repeatedly\nmentioned in various entertainment articles, reflecting their impact and presence within the industry.\nActors and Directors [...] Public Figures in Controversy [...] Musicians and Executives [...]\nAthletes and Coaches [...] Influencers and Entrepreneurs [...]\nThe repeated mention of these figures in entertainment articles signifies their ongoing relevance and\nthe public’s interest in their work. Their influence spans across various aspects of entertainment, from\nshaping cultural narratives in film and television to driving trends in music and digital media. These\nindividuals not only contribute to their respective fields but also influence the broader cultural\nlandscape, often becoming central figures in social discussions and public discourse.\nNa¨ıve\nRAG\nPublic figures who are repeatedly mentioned across various entertainment articles include Taylor\nSwift, Travis Kelce, Britney Spears, and Justin Timberlake. These individuals have been highlighted\nfor various reasons, ranging from their professional achievements to their personal lives.\nTaylor Swift [...] Travis Kelce [...] Britney Spears [...] Justin Timberlake [...]\nThese figures are frequently covered due to their high-profile status and the public’s interest in their\ncareers and personal lives. Their activities, whether in music, sports, or personal relationships, have\nsignificant cultural and economic impacts, as evidenced by the media coverage and public reactions.\nLLM\nDecision\nComprehensiveness: Winner=1 (Graph RAG). Answer 1 is better because it provides a more\ncomprehensive and detailed list of public figures from a wider range of entertainment sectors,\nincluding film, television, music, sports, gaming, and digital media. It also includes examples of their\ncontributions and the impact they have on their respective fields, as well as mentions of controversies\nand their implications. Answer 2, while detailed in its coverage of a few individuals, is limited to a\nsmaller number of public figures and focuses primarily on their personal lives and relationships rather\nthan a broad spectrum of their professional influence across the entertainment industry.\nDiversity: Winner=1 (Graph RAG). Answer 1 is better because it provides a more varied and rich\nresponse by covering a wide range of public figures from different sectors of the entertainment\nindustry, including film, television, music, sports, gaming, and digital media. It offers insights into\nthe contributions and influence of these figures, as well as controversies and their impact on public\ndiscourse. The answer also cites specific data sources for each mentioned figure, indicating a diverse\nrange of evidence to support the claims. In contrast, Answer 2 focuses on a smaller group of public\nfigures, primarily from the music industry and sports, and relies heavily on a single source for data,\nwhich makes it less diverse in perspectives and insights.\nEmpowerment: Winner=1 (Graph RAG). Answer 1 is better because it provides a comprehensive\nand structured overview of public figures across various sectors of the entertainment industry,\nincluding film, television, music, sports, and digital media. It lists multiple individuals, providing\nspecific examples of their contributions and the context in which they are mentioned in entertainment\narticles, along with references to data reports for each claim. This approach helps the reader\nunderstand the breadth of the topic and make informed judgments without being misled. In contrast,\nAnswer 2 focuses on a smaller group of public figures and primarily discusses their personal lives and\nrelationships, which may not provide as broad an understanding of the topic. While Answer 2 also\ncites sources, it does not match the depth and variety of Answer 1.\nDirectness: Winner=2 (Na¨ıve RAG). Answer 2 is better because it directly lists specific public\nfigures who are repeatedly mentioned across various entertainment articles, such as Taylor Swift,\nTravis Kelce, Britney Spears, and Justin Timberlake, and provides concise explanations for their\nfrequent mentions. Answer 1, while comprehensive, includes a lot of detailed information about\nvarious figures in different sectors of entertainment, which, while informative, does not directly\nanswer the question with the same level of conciseness and specificity as Answer 2.\n20",
+  "text_revision": "offline-p1-page20-v1",
+  "document_sha256": "f59e474cf3679d005e3287e9f42dac9b04539ee2d46320e2ab7237b88d09b9c5",
+  "document_start": 64460,
+  "verification": "P1 page20 visually checked; fixture only, not automatic layout",
+  "table": {
+    "id": "table5",
+    "start": 28,
+    "end": 4845,
+    "source_digest": "20ba69d3064847334b663bc4349cb8019c2ca325e84ec0b5149118c78ca99427",
+    "text_revision": "offline-p1-page20-v1",
+    "regions": [
+      {
+        "id": "caption",
+        "kind": "caption",
+        "start": 28,
+        "end": 124,
+        "parent_id": "table5"
+      },
+      {
+        "id": "header",
+        "kind": "header",
+        "start": 124,
+        "end": 218,
+        "parent_id": "table5"
+      },
+      {
+        "id": "graph",
+        "kind": "row",
+        "start": 218,
+        "end": 1272,
+        "parent_id": "table5"
+      },
+      {
+        "id": "graph-label",
+        "kind": "cell",
+        "start": 218,
+        "end": 228,
+        "parent_id": "graph"
+      },
+      {
+        "id": "graph-text",
+        "kind": "cell",
+        "start": 228,
+        "end": 1272,
+        "parent_id": "graph"
+      },
+      {
+        "id": "naive",
+        "kind": "row",
+        "start": 1272,
+        "end": 1963,
+        "parent_id": "table5"
+      },
+      {
+        "id": "naive-label",
+        "kind": "cell",
+        "start": 1272,
+        "end": 1283,
+        "parent_id": "naive"
+      },
+      {
+        "id": "naive-text",
+        "kind": "cell",
+        "start": 1283,
+        "end": 1963,
+        "parent_id": "naive"
+      },
+      {
+        "id": "decision",
+        "kind": "row",
+        "start": 1963,
+        "end": 4845,
+        "parent_id": "table5"
+      },
+      {
+        "id": "decision-label",
+        "kind": "cell",
+        "start": 1963,
+        "end": 1976,
+        "parent_id": "decision"
+      },
+      {
+        "id": "decision-text",
+        "kind": "cell",
+        "start": 1976,
+        "end": 4845,
+        "parent_id": "decision"
+      },
+      {
+        "id": "decision-p1",
+        "kind": "paragraph",
+        "start": 1976,
+        "end": 2663,
+        "parent_id": "decision-text"
+      },
+      {
+        "id": "decision-p2",
+        "kind": "paragraph",
+        "start": 2663,
+        "end": 3424,
+        "parent_id": "decision-text"
+      },
+      {
+        "id": "decision-p3",
+        "kind": "paragraph",
+        "start": 3424,
+        "end": 4277,
+        "parent_id": "decision-text"
+      },
+      {
+        "id": "decision-p4",
+        "kind": "paragraph",
+        "start": 4277,
+        "end": 4845,
+        "parent_id": "decision-text"
+      }
+    ]
+  }
+}

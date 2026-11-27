@@ -131,6 +131,7 @@ class AdminAccountStore:
                 "source_tasks",
                 "llm_selections",
                 "construction_runs",
+                "research_turns",
             ):
                 table = metadata.tables[name]
                 columns = [
@@ -157,6 +158,21 @@ class AdminAccountStore:
                     ],
                     key=str,
                 )
+            research_sessions = metadata.tables["research_sessions"]
+            owned_projects = metadata.tables["projects"]
+            facts["research_sessions"] = [
+                dict(row)
+                for row in conn.execute(
+                    sa.select(
+                        research_sessions.c.id,
+                        research_sessions.c.revision,
+                        research_sessions.c.status,
+                    )
+                    .join(owned_projects, owned_projects.c.id == research_sessions.c.project_id)
+                    .where(owned_projects.c.owner_id == target)
+                    .order_by(research_sessions.c.id)
+                ).mappings()
+            ]
             facts["sessions"] = sorted(
                 [
                     dict(row)
@@ -442,6 +458,9 @@ class AdminAccountStore:
                     sa.select(projects.c.id).where(projects.c.owner_id == target_id)
                 ):
                     cancel_project_runs(conn, project_id)
+                    from rpb.adapters.research_turns import cancel_project_research
+
+                    cancel_project_research(conn, project_id)
             if action in {"disable", "delete", "revoke_admin"}:
                 for name in (
                     ("system_llm_tasks", "system_source_tasks", "smtp_tasks")

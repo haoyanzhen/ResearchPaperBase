@@ -94,6 +94,12 @@ def test_cr01_start_freeze_history_cancel_and_no_publish(subject):
         ).status_code
         == 409
     )
+    assert (
+        post(
+            c, h, path, body | {"graph_timeout_seconds": 180}, "construction-start-0001"
+        ).status_code
+        == 409
+    )
     provider = Papers()
     assert RunWorker(app.state.run_store, provider).run_once()
     run_url = path + "/" + accepted["run"]["id"]

@@ -21,6 +21,7 @@ from rpb.adapters.knowledge_build_tables import (
 from rpb.adapters.knowledge_chunk_integrity import verify_chunk_closure
 from rpb.adapters.knowledge_graph_seal import verify_graph_view
 from rpb.adapters.knowledge_paper_tables import objects, paper_revisions
+from rpb.adapters.knowledge_table_links import graph_source_ids, source_context
 from rpb.adapters.knowledge_tables import versions
 from rpb.adapters.knowledge_vector_baseline import read_baseline_vectors
 from rpb.adapters.search_terms import allowed, classification, policy_view
@@ -82,6 +83,7 @@ def read_baseline_graph(
     base = read_baseline_vectors(
         conn, project_id, version, run["ingestion_confirmation"]["retained_papers"]
     )
+    graph_ids = graph_source_ids(conn, project_id, set(base.members))
     row = (
         conn.execute(
             sa.select(versions.c.manifest, versions.c.ready_proof, graph_views)
@@ -136,7 +138,7 @@ def read_baseline_graph(
         # Sealed rows cannot change. Dispatch rechecks authority; commit rereads the artifacts.
         if (
             verified.view != row["id"]
-            or verified.fragments.keys() != base.members.keys()
+            or verified.fragments.keys() != graph_ids
             or verified.text_dependencies != dependencies
             or verified.metadata_dependencies != metadata
         ):
@@ -156,14 +158,14 @@ def read_baseline_graph(
                     chunks.c.text_revision_id,
                     chunks.c.start_offset,
                     chunks.c.end_offset,
-                ).where(chunks.c.project_id == project_id, chunks.c.id.in_(base.members))
+                ).where(chunks.c.project_id == project_id, chunks.c.id.in_(graph_ids))
             )
         }
         if verify_locators:
             grouped: dict[UUID, list[Any]] = {}
             for chunk in conn.execute(
                 sa.select(chunks).where(
-                    chunks.c.project_id == project_id, chunks.c.id.in_(base.members)
+                    chunks.c.project_id == project_id, chunks.c.id.in_(graph_ids)
                 )
             ).mappings():
                 grouped.setdefault(chunk["text_revision_id"], []).append(chunk)
@@ -184,14 +186,32 @@ def read_baseline_graph(
                 .where(objects.c.project_id == project_id, objects.c.id.in_(texts))
             ).mappings():
                 rows = grouped[obj["id"]]
-                verify_chunk_closure(texts[obj["id"]], obj, obj["source_kind"], rows)
+                manifests = set()
+                for chunk in rows:
+                    manifest, _ = source_context(
+                        conn,
+                        project_id,
+                        chunk,
+                        texts[obj["id"]],
+                        base.profile.get("table_verifier_revision", ""),
+                    )
+                    if manifest is not None:
+                        manifests.add(chunk["table_structure"]["manifest_digest"])
+                verify_chunk_closure(
+                    texts[obj["id"]],
+                    obj,
+                    obj["source_kind"],
+                    rows,
+                    table_manifest_digests=manifests or None,
+                )
         digest = verify_graph_view(
             conn,
             project_id,
             row["id"],
-            set(base.members),
+            graph_ids,
             fragments,
             expected_counts=row["ready_proof"]["counts"],
+            build_profile=base.profile,
         )
     except OSError, ValueError, KeyError:
         raise AccountError("STORAGE_FILE_UNAVAILABLE", 410) from None

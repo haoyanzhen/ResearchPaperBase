@@ -14,3 +14,8 @@
 .term-workspace h4 { white-space: pre-wrap; }
 
 .term-summary { border-left: 3px solid var(--accent, #547269); padding: .6rem 1rem; background: #f4f7f5; overflow-wrap: anywhere; }
+
+.research-workbench { display: grid; gap: 1.25rem; min-width: 0; }
+.research-workbench > * { min-width: 0; overflow-wrap: anywhere; }
+.research-workbench > aside { align-self: start; border: 1px solid #d3ded8; border-radius: 12px; padding: 1rem; background: #f7faf7; }
+@media (min-width: 1100px) { .research-workbench.has-evidence { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } .research-workbench > aside { position: sticky; top: 1rem; } }

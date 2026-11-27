@@ -247,6 +247,14 @@ class RunWorker:
                         ],
                         "captured_at": stamp,
                     }
+                    if "graph_timeout_seconds" in run["request"]:
+                        run["config_snapshot"]["graph_timeout_seconds"] = run["request"][
+                            "graph_timeout_seconds"
+                        ]
+                    if "graph_extraction_strategy" in run["request"]:
+                        run["config_snapshot"]["graph_extraction_strategy"] = run["request"][
+                            "graph_extraction_strategy"
+                        ]
                     if run.get("cleanup_settings"):
                         run["config_snapshot"]["pdf_cleanup"] = run["cleanup_settings"]
                     run.update(

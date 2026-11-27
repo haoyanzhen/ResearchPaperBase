@@ -132,7 +132,14 @@ def prepare_no_change(
                 )
             ).one()
             if (
-                published.manifest["build_profile"] != vector_build_profile(run, embedding_profile)
+                published.manifest["build_profile"]
+                != vector_build_profile(
+                    run,
+                    embedding_profile,
+                    table_verifier=published.manifest["build_profile"].get(
+                        "table_verifier_revision"
+                    ),
+                )
                 or published.ready_proof["dependency_set_digest"]
                 != run["ingestion_confirmation"]["rebuild_dependency_digest"]
             ):
@@ -141,7 +148,9 @@ def prepare_no_change(
         vector = read_baseline_vectors(
             conn, project, base, run["ingestion_confirmation"]["retained_papers"]
         )
-        if vector.profile != vector_build_profile(run, embedding_profile):
+        if vector.profile != vector_build_profile(
+            run, embedding_profile, table_verifier=vector.profile.get("table_verifier_revision")
+        ):
             raise AccountError("STATE_REVISION_CONFLICT", 409)
         if (
             conn.scalar(

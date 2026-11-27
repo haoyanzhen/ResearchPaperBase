@@ -11,11 +11,16 @@ dependencies = [
     "alembic>=1,<2",
     "cryptography>=46,<47",
     "pypdf>=6,<7",
+    "pyphen==0.17.2",
+    "dehyphen==0.6.0",
+    "pyspellchecker==0.8.3",
     "pgvector>=0.3,<0.5",
+    "pdfplumber==0.11.9",
 ]
 [project.scripts]
 rpb-api = "rpb.bootstrap.api:main"
 rpb-worker = "rpb.bootstrap.worker:main"
+rpb-dehyphen-setup = "rpb.adapters.research_dehyphen_models:main"
 [build-system]
 requires = ["hatchling==1.27.0"]
 build-backend = "hatchling.build"

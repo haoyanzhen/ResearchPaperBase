@@ -2,11 +2,13 @@
 
 import hashlib
 import json
+from dataclasses import asdict
 from typing import Any
 from uuid import UUID
 
 import sqlalchemy as sa
 
+from rpb.adapters.knowledge_baseline_papers import content_digest
 from rpb.adapters.knowledge_build_tables import (
     chunks,
     graph_edges,
@@ -17,6 +19,13 @@ from rpb.adapters.knowledge_build_tables import (
     graph_views,
 )
 from rpb.adapters.knowledge_paper_tables import paper_revisions
+from rpb.adapters.knowledge_table_links import sealed_structure_scopes
+from rpb.modules.knowledge.domain.graph_correction import replay_report
+from rpb.modules.knowledge.domain.graph_partial import (
+    STRUCTURED_BOUNDARY_REVISION,
+    STRUCTURED_REVISION,
+)
+from rpb.modules.knowledge.domain.scientific_assertion import REVISION, project_assertion
 
 
 class GraphViewIncomplete(ValueError):
@@ -29,6 +38,8 @@ def seal_graph_view(
     view_id: UUID,
     expected_chunks: set[UUID],
     chunk_texts: dict[UUID, str] | None = None,
+    *,
+    build_profile: dict | None = None,
 ) -> str:
     view = (
         conn.execute(
@@ -41,7 +52,9 @@ def seal_graph_view(
     )
     if view is None or view["sealed"]:
         raise GraphViewIncomplete("view unavailable")
-    digest = _digest(conn, project_id, view_id, expected_chunks, view, chunk_texts)
+    digest = _digest(
+        conn, project_id, view_id, expected_chunks, view, chunk_texts, build_profile=build_profile
+    )
     conn.execute(
         graph_views.update().where(graph_views.c.id == view_id).values(sealed=True, digest=digest)
     )
@@ -55,6 +68,7 @@ def verify_graph_view(
     expected_chunks: set[UUID],
     chunk_texts: dict[UUID, str] | None = None,
     *,
+    build_profile: dict | None = None,
     expected_counts: dict[str, int] | None = None,
 ) -> str:
     view = (
@@ -68,7 +82,16 @@ def verify_graph_view(
     )
     if view is None or not view["sealed"]:
         raise GraphViewIncomplete("sealed view unavailable")
-    digest = _digest(conn, project_id, view_id, expected_chunks, view, chunk_texts, expected_counts)
+    digest = _digest(
+        conn,
+        project_id,
+        view_id,
+        expected_chunks,
+        view,
+        chunk_texts,
+        expected_counts,
+        build_profile=build_profile,
+    )
     if digest != view["digest"]:
         raise GraphViewIncomplete("sealed view digest mismatch")
     return digest
@@ -82,6 +105,8 @@ def _digest(
     view: Any,
     chunk_texts: dict[UUID, str] | None,
     expected_counts: dict[str, int] | None = None,
+    *,
+    build_profile: dict | None = None,
 ) -> str:
     tables = (graph_extractions, graph_nodes, graph_labels, graph_edges, graph_supports)
     records = {}
@@ -124,6 +149,60 @@ def _digest(
             for cid, chunk in chunk_rows.items()
         ):
             raise GraphViewIncomplete("readback text differs from frozen chunks")
+    if build_profile is not None and content_digest(build_profile) != view["build_profile_id"]:
+        raise GraphViewIncomplete("build profile differs from frozen graph view")
+    mention_replays = []
+    for row in extraction_rows:
+        report = row.get("validation_report")
+        binding = chunk_rows[row["chunk_id"]]["table_structure"]
+        # Prose can carry a verified table manifest without having any structural scopes.
+        # Only a logical table/note graph_source uses the structured extraction protocol.
+        needs_row_audit = (build_profile or {}).get(
+            "graph_extraction_strategy"
+        ) == "evidence-first-v2" and (not binding or binding["role"] == "prose")
+        if needs_row_audit != (isinstance(report, dict) and "evidence_row_normalization" in report):
+            raise GraphViewIncomplete("evidence row audit differs from frozen source profile")
+        if report is not None:
+            if chunk_texts is None:
+                raise GraphViewIncomplete("partial report requires source readback")
+            try:
+                checked = replay_report(
+                    chunk_texts[row["chunk_id"]],
+                    report,
+                    **(
+                        {
+                            "scopes": sealed_structure_scopes(
+                                conn, project_id, chunk_rows[row["chunk_id"]]
+                            )
+                        }
+                        if report.get("validation_revision", report["revision"])
+                        in {
+                            STRUCTURED_REVISION,
+                            STRUCTURED_BOUNDARY_REVISION,
+                            "entity-mentions-structures-v1",
+                            "entity-mentions-structures-v2",
+                        }
+                        else {}
+                    ),
+                )
+                if json.dumps(checked.report, sort_keys=True, allow_nan=False) != json.dumps(
+                    report, sort_keys=True, allow_nan=False
+                ):
+                    raise ValueError("report differs")
+                fragment = chunk_texts[row["chunk_id"]]
+                accepted = {
+                    "entities": [asdict(e) for e in checked.entities],
+                    "claims": [
+                        {**asdict(c), "quote": fragment[c.start : c.end]} for c in checked.claims
+                    ],
+                }
+                if hasattr(checked, "mentions"):
+                    accepted["mentions"] = [asdict(m) for m in checked.mentions]
+                    mention_replays.append((row, checked))
+                if content_digest(accepted) != row["result_digest"]:
+                    raise ValueError("accepted result differs from report")
+            except ValueError, KeyError, TypeError, StopIteration:
+                raise GraphViewIncomplete("invalid extraction report") from None
     nodes = {row["id"] for row in records[graph_nodes.name]}
     edges = records[graph_edges.name]
     edge_ids = {row["id"] for row in edges}
@@ -191,6 +270,60 @@ def _digest(
         check_source(support)
     for row in records[graph_labels.name]:
         check_source(row["source"], row["label"])
+    from rpb.adapters.knowledge_graph_mentions import (
+        check_endpoint_mentions,
+        check_mention_projection,
+    )
+
+    label_map = {r["id"]: r for r in records[graph_labels.name]}
+    node_map = {r["id"]: r for r in records[graph_nodes.name]}
+    scientific_enabled = (build_profile or {}).get("scientific_assertion_revision") == REVISION
+    try:
+        for edge in edges:
+            expected_assertion = None
+            if (
+                scientific_enabled
+                and edge["predicate"] == "related_to"
+                and edge.get("endpoint_mentions")
+            ):
+                (support,) = [s for s in supports if s["edge_id"] == edge["id"]]
+                cid = support["chunk_id"]
+                offset = chunk_rows[cid]["start_offset"]
+
+                def span(side):
+                    record = label_map[UUID(edge["endpoint_mentions"][side])]["source"]
+                    return record["start_offset"] - offset, record["end_offset"] - offset
+
+                expected_assertion = project_assertion(
+                    chunk_texts[cid],
+                    support["start_offset"] - offset,
+                    support["end_offset"] - offset,
+                    span("source"),
+                    span("target"),
+                )
+            if edge.get("scientific_assertion") != expected_assertion:
+                raise ValueError("scientific assertion differs from frozen evidence")
+            check_endpoint_mentions(
+                edge, label_map, [s for s in supports if s["edge_id"] == edge["id"]]
+            )
+        expected_mention_nodes = set()
+        for extraction, checked in mention_replays:
+            expected_mention_nodes.update(
+                check_mention_projection(
+                    chunk_rows[extraction["chunk_id"]],
+                    extraction,
+                    checked,
+                    node_map,
+                    label_map,
+                    edges,
+                    supports,
+                )
+            )
+        from rpb.adapters.knowledge_graph_mentions import check_native_membership
+
+        check_native_membership(build_profile, expected_mention_nodes, node_map.values(), edges)
+    except ValueError, KeyError, TypeError, StopIteration:
+        raise GraphViewIncomplete("invalid stored mention evidence") from None
     binding = {
         key: str(view[key])
         for key in (
@@ -208,7 +341,20 @@ def _digest(
     encoded = json.dumps(
         {
             "view": binding,
-            "records": {key: [dict(row) for row in value] for key, value in records.items()},
+            "records": {
+                key: [
+                    {
+                        k: v
+                        for k, v in dict(row).items()
+                        if not (
+                            k in {"validation_report", "endpoint_mentions", "scientific_assertion"}
+                            and v is None
+                        )
+                    }
+                    for row in value
+                ]
+                for key, value in records.items()
+            },
         },
         sort_keys=True,
         separators=(",", ":"),

@@ -27,6 +27,7 @@ from rpb.adapters.search_terms import TermStore, load, now, save, stable
 from rpb.modules.account_config.application.ports import AccountError
 from rpb.modules.construction.domain.runs import RunInputError, start_input
 from rpb.modules.construction.domain.terms import resolve_terms
+from rpb.modules.knowledge.domain.table_review import review_summary
 
 
 def public_error(code: str) -> dict[str, Any]:
@@ -413,6 +414,15 @@ class RunStore:
                         "screening": screening.summary(run),
                         "processing": processing.summary(run),
                         "analysis": analysis.summary(run),
+                        **(
+                            {
+                                "table_structure_review": review_summary(
+                                    run["table_structure_review"]
+                                )
+                            }
+                            if run.get("table_structure_review")
+                            else {}
+                        ),
                     },
                     "error": public_error(run["error"]) if run.get("error") else None,
                 }

@@ -1,6 +1,6 @@
 {
-  "version": "1.31",
-  "date": "2026-11-05",
+  "version": "1.38",
+  "date": "2026-11-25",
   "source_rows": [
     {
       "signature": "`CW/search-terms/action-preview`",
@@ -622,7 +622,17 @@
     "Construction.CleanTemporaryAssets",
     "Research.List",
     "Research.Create",
-    "Research.Read"
+    "Research.Read",
+    "Research.SendMessage",
+    "Research.ReadTurns",
+    "Research.ReadAttempt",
+    "Research.CancelResponse",
+    "Research.ContinueWithoutEvidence",
+    "Task.ReadOutput",
+    "Knowledge.ReadAsset",
+    "Knowledge.ReadGraph",
+    "Knowledge.ResolveEvidence",
+    "Knowledge.AccessFile"
   ],
   "request_only_operations": [
     "Admin.TestSystemSource",
@@ -631,9 +641,6 @@
     "Construction.ConfirmSupplement",
     "Construction.AppendSearchTerms",
     "Construction.ReplaceCandidateSource",
-    "Research.SendMessage",
-    "Research.CancelResponse",
-    "Research.ContinueWithoutEvidence",
     "Review.Create",
     "Review.ReviewOutline",
     "Review.GenerateOutline",
@@ -656,7 +663,8 @@
     "delta",
     "warning",
     "done",
-    "error"
+    "error",
+    "citation"
   ],
   "coverage_level": "partial request/success plus shared public errors; not full HTTP or business acceptance",
   "gaps": [
@@ -699,7 +707,7 @@
   ],
   "normative_fingerprints": {
     "04_api_contracts.md": "b89bb1c68f89a2191b643091ed0d1d8b7564892da530f3c447a3200ca1f98824",
-    "04-01_p0_operation_contracts.md": "2918283bca5787572dfebddd21bbe66d89e30d8a28d95c462f4cc2fb0dc3ce04",
+    "04-01_p0_operation_contracts.md": "e0bbfa6e9a5f2d6c28838d7efc87209907e80b32a3814b200b403bc5aea76a9c",
     "04-02_transport_task_file_contracts.md": "de38085ad1fdc48e4b8064dfcc31768e21401e476dc12e78b5478bde0e50a9be"
   },
   "operation_coverage": {
@@ -1130,23 +1138,19 @@
       ]
     },
     "Research.SendMessage": {
-      "status": "request-only",
+      "status": "request-success-partial",
       "gaps": [
-        "GAP-ERROR",
-        "GAP-RUNTIME",
-        "GAP-TASK"
+        "GAP-RUNTIME"
       ]
     },
     "Research.CancelResponse": {
-      "status": "request-only",
+      "status": "request-success-partial",
       "gaps": [
-        "GAP-ERROR",
-        "GAP-RUNTIME",
-        "GAP-REMAINING"
+        "GAP-RUNTIME"
       ]
     },
     "Research.ContinueWithoutEvidence": {
-      "status": "request-only",
+      "status": "request-success-partial",
       "gaps": [
         "GAP-ERROR",
         "GAP-RUNTIME",
@@ -1528,6 +1532,53 @@
     "Research.Read": {
       "status": "request-success-partial",
       "gaps": [
+        "GAP-RUNTIME"
+      ]
+    },
+    "Research.ReadTurns": {
+      "status": "request-success-partial",
+      "gaps": [
+        "GAP-RUNTIME"
+      ]
+    },
+    "Research.ReadAttempt": {
+      "status": "request-success-partial",
+      "gaps": [
+        "GAP-RUNTIME"
+      ]
+    },
+    "Task.ReadOutput": {
+      "status": "request-success-partial",
+      "gaps": [
+        "GAP-ERROR",
+        "GAP-RUNTIME"
+      ]
+    },
+    "Knowledge.ReadAsset": {
+      "status": "request-success-partial",
+      "gaps": [
+        "GAP-ERROR",
+        "GAP-RUNTIME"
+      ]
+    },
+    "Knowledge.ReadGraph": {
+      "status": "request-success-partial",
+      "gaps": [
+        "GAP-ERROR",
+        "GAP-RUNTIME"
+      ]
+    },
+    "Knowledge.ResolveEvidence": {
+      "status": "request-success-partial",
+      "gaps": [
+        "GAP-ERROR",
+        "GAP-RUNTIME"
+      ]
+    },
+    "Knowledge.AccessFile": {
+      "status": "request-success-partial",
+      "gaps": [
+        "GAP-ERROR",
         "GAP-RUNTIME"
       ]
     }
@@ -2437,44 +2488,47 @@
     },
     {
       "source_row_index": 79,
-      "status": "not-typed",
-      "typed_operations": {},
+      "status": "partial",
+      "typed_operations": {
+        "Knowledge.ReadAsset": "request-success-partial"
+      },
       "remaining": [
         {
-          "use_case_or_route": "Knowledge.ReadAsset",
+          "use_case_or_route": "Knowledge.ReadAsset materials",
           "gap": "GAP-REMAINING"
         }
       ]
     },
     {
       "source_row_index": 80,
-      "status": "not-typed",
-      "typed_operations": {},
-      "remaining": [
-        {
-          "use_case_or_route": "Knowledge.ReadGraph",
-          "gap": "GAP-REMAINING"
-        }
-      ]
+      "status": "partial",
+      "typed_operations": {
+        "Knowledge.ReadGraph": "request-success-partial"
+      },
+      "remaining": []
     },
     {
       "source_row_index": 81,
-      "status": "not-typed",
-      "typed_operations": {},
+      "status": "partial",
+      "typed_operations": {
+        "Knowledge.ResolveEvidence": "request-success-partial"
+      },
       "remaining": [
         {
-          "use_case_or_route": "Knowledge.ResolveEvidence",
+          "use_case_or_route": "Non-paper and graph-target EvidenceRef variants",
           "gap": "GAP-REMAINING"
         }
       ]
     },
     {
       "source_row_index": 82,
-      "status": "not-typed",
-      "typed_operations": {},
+      "status": "partial",
+      "typed_operations": {
+        "Knowledge.AccessFile": "request-success-partial"
+      },
       "remaining": [
         {
-          "use_case_or_route": "Knowledge.AccessFile",
+          "use_case_or_route": "Knowledge.AccessFile materials",
           "gap": "GAP-REMAINING"
         }
       ]
@@ -2498,39 +2552,33 @@
     },
     {
       "source_row_index": 85,
-      "status": "not-typed",
-      "typed_operations": {},
-      "remaining": [
-        {
-          "use_case_or_route": "Research.ReadTurns",
-          "gap": "GAP-REMAINING"
-        }
-      ]
+      "status": "partial",
+      "typed_operations": {
+        "Research.ReadTurns": "request-success-partial"
+      },
+      "remaining": []
     },
     {
       "source_row_index": 86,
       "status": "partial",
       "typed_operations": {
-        "Research.SendMessage": "request-only"
+        "Research.SendMessage": "request-success-partial"
       },
       "remaining": []
     },
     {
       "source_row_index": 87,
-      "status": "not-typed",
-      "typed_operations": {},
-      "remaining": [
-        {
-          "use_case_or_route": "Research.ReadAttempt",
-          "gap": "GAP-REMAINING"
-        }
-      ]
+      "status": "partial",
+      "typed_operations": {
+        "Research.ReadAttempt": "request-success-partial"
+      },
+      "remaining": []
     },
     {
       "source_row_index": 88,
       "status": "partial",
       "typed_operations": {
-        "Research.CancelResponse": "request-only"
+        "Research.CancelResponse": "request-success-partial"
       },
       "remaining": []
     },
@@ -2538,7 +2586,7 @@
       "source_row_index": 89,
       "status": "partial",
       "typed_operations": {
-        "Research.ContinueWithoutEvidence": "request-only"
+        "Research.ContinueWithoutEvidence": "request-success-partial"
       },
       "remaining": []
     },
@@ -2883,11 +2931,13 @@
     },
     {
       "source_row_index": 126,
-      "status": "not-typed",
-      "typed_operations": {},
+      "status": "partial",
+      "typed_operations": {
+        "Task.ReadOutput": "request-success-partial"
+      },
       "remaining": [
         {
-          "use_case_or_route": "GET /tasks/{task_id}/output",
+          "use_case_or_route": "Non-research output variants",
           "gap": "GAP-REMAINING"
         }
       ]
@@ -3184,5 +3234,9 @@
       "atomic turn admission and version dependencies",
       "Graph-RAG, streaming, failure and citation end-to-end"
     ]
+  },
+  "research_turns": {
+    "scope": "R1 admission and B history; Research continuation, accumulated output and citation payload typed. Production capacity, full browser/race/coverage verification remain open.",
+    "task": "task054"
   }
 }

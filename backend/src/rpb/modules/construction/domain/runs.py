@@ -33,6 +33,8 @@ def start_input(value: Any) -> dict[str, Any]:
         "result_limit_per_source",
         "model_selection",
         "graph_mode",
+        "graph_timeout_seconds",
+        "graph_extraction_strategy",
         "pdf_extraction_engine",
     }:
         raise RunInputError("fields")
@@ -66,6 +68,15 @@ def start_input(value: Any) -> dict[str, Any]:
         "graph_mode", "incremental"
     ) not in {"incremental", "rebuild"}:
         raise RunInputError("graph")
+    if "graph_extraction_strategy" in value and value["graph_extraction_strategy"] not in (
+        "evidence-first-v1",
+        "evidence-first-v2",
+    ):
+        raise RunInputError("graph extraction strategy")
+    if "graph_timeout_seconds" in value:
+        timeout = value["graph_timeout_seconds"]
+        if type(timeout) is not int or not 1 <= timeout <= 180:
+            raise RunInputError("graph timeout")
     if "model_selection" not in value:
         raise RunInputError("model")
     if value.get("pdf_extraction_engine", "pypdf") not in ("pypdf", "llm_text_cleanup"):

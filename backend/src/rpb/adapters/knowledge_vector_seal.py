@@ -69,7 +69,11 @@ def _digest(
     rows = list(
         conn.execute(
             sa.select(
-                embeddings.c.id, embeddings.c.chunk_id, embeddings.c.embedding, chunks.c.text_digest
+                embeddings.c.id,
+                embeddings.c.chunk_id,
+                embeddings.c.embedding,
+                chunks.c.text_digest,
+                chunks.c.table_structure,
             )
             .select_from(
                 vector_members.join(
@@ -118,4 +122,26 @@ def _digest(
         digest.update(row["id"].bytes)
         digest.update(bytes.fromhex(row["text_digest"]))
         digest.update(struct.pack("!768f", *row["embedding"]))
+    if any(row["table_structure"] is not None for row in rows):
+        from rpb.adapters.knowledge_table_links import graph_source_ids
+
+        source_ids = graph_source_ids(conn, project_id, expected_chunks)
+        roots = list(
+            conn.execute(
+                sa.select(chunks)
+                .where(chunks.c.project_id == project_id, chunks.c.id.in_(source_ids))
+                .order_by(chunks.c.id)
+            ).mappings()
+        )
+        if len(roots) != len(source_ids):
+            raise VectorViewIncomplete("logical table source missing")
+        digest.update(b"table-source-associations-v1")
+        for row in rows:
+            digest.update(
+                json.dumps(row["table_structure"], sort_keys=True, separators=(",", ":")).encode()
+            )
+        for root in roots:
+            digest.update(
+                json.dumps(dict(root), sort_keys=True, separators=(",", ":"), default=str).encode()
+            )
     return digest.hexdigest()

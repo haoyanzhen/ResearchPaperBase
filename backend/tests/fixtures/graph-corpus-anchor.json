@@ -1,0 +1,6 @@
+{
+  "arxiv_version": "2404.16130v2",
+  "start": 482,
+  "end": 1482,
+  "text": "Abstract\nThe use of retrieval-augmented generation (RAG) to retrieve relevant informa-\ntion from an external knowledge source enables large language models (LLMs)\nto answer questions over private and/or previously unseen document collections.\nHowever, RAG fails on global questions directed at an entire text corpus, such\nas “What are the main themes in the dataset?”, since this is inherently a query-\nfocused summarization (QFS) task, rather than an explicit retrieval task. Prior\nQFS methods, meanwhile, do not scale to the quantities of text indexed by typ-\nical RAG systems. To combine the strengths of these contrasting methods, we\npropose GraphRAG, a graph-based approach to question answering over private\ntext corpora that scales with both the generality of user questions and the quantity\nof source text. Our approach uses an LLM to build a graph index in two stages:\nfirst, to derive an entity knowledge graph from the source documents, then to pre-\ngenerate community summaries for all gr"
+}

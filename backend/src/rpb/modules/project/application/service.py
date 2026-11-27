@@ -164,6 +164,24 @@ class ProjectService:
                     "reason": "项目归档或删除将取消活动构建。",
                 }
                 for item in payload["construction_impact"]
+            ]
+            + [
+                {
+                    "kind": "execution_revocation",
+                    "object": {
+                        "type": "research_response_attempt",
+                        "id": item["id"],
+                        "revision": item["revision"],
+                        "project_id": payload["project"],
+                        "read_url": (
+                            f"/api/v1/projects/{payload['project']}/research-sessions/"
+                            f"{item['session_id']}/attempts/{item['id']}"
+                        ),
+                    },
+                    "attempt_id": item["attempt_id"],
+                    "reason": "项目归档或删除将取消活动研究回复，保留输入与诊断。",
+                }
+                for item in payload["research_impact"]
             ],
             "retained_items": [
                 {
@@ -198,11 +216,15 @@ class ProjectService:
             self.require_active(current)
             self.require_revision(current, revision)
             impact = tx.construction_impact(identity)
+            research_impact = tx.research_impact(identity)
             payload = {
                 "construction_impact": impact,
+                "research_impact": research_impact,
                 "impact_revision": str(
                     UUID(
-                        hashlib.sha256(json.dumps(impact, sort_keys=True).encode()).hexdigest()[:32]
+                        hashlib.sha256(
+                            json.dumps([impact, research_impact], sort_keys=True).encode()
+                        ).hexdigest()[:32]
                     )
                 ),
                 "scope": "project-lifecycle-v1",
@@ -266,6 +288,8 @@ class ProjectService:
                     raise ValueError("binding")
                 if payload["construction_impact"] != tx.construction_impact(identity):
                     raise ValueError("impact changed")
+                if payload["research_impact"] != tx.research_impact(identity):
+                    raise ValueError("research impact changed")
                 if payload["expires"] <= self.clock().timestamp():
                     raise ValueError("expired")
             except ValueError, TypeError, KeyError, binascii.Error, UnicodeError:

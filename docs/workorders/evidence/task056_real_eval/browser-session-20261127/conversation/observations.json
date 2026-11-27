@@ -1,0 +1,62 @@
+{
+  "version": "60dca950-8224-4096-898e-44453cfc720f",
+  "browser": "156.0.8078.4",
+  "turns": [
+    {
+      "question": "比邻星超级耀发峰值期间，Evryscope 两分钟积分测得的平均通量是宁静时期的多少倍？",
+      "answer": "38倍 [1]",
+      "attempt": "91fcd784-0454-400d-9e4b-ea69613c3d8c",
+      "references": [
+        {
+          "id": "e9b90183-a345-5866-a603-ce581274b6f5",
+          "marker": 1,
+          "page": 2,
+          "start": 10537,
+          "end": 10683,
+          "quote": "Peak brightness\nWithin the Evryscope’s two-minute integration during\nthe ﬂare peak, Proxima reached an average ﬂux of 38 ×\nthe quiescent emission."
+        }
+      ]
+    },
+    {
+      "question": "你刚才说的是两分钟平均值。对同一次耀发，如果改用人眼的时间尺度，论文估计是多少倍，用什么方法得到？",
+      "answer": "论文估计在人眼时间尺度上，超级耀发的亮度达到了比邻星通量的68倍。 [1]\n该估计是通过拟合瞬时通量耀发模板（instantaneous-flux flare template）得到的。 [1]",
+      "attempt": "74acf3db-6998-4dc2-9808-f30875570921",
+      "references": [
+        {
+          "id": "c3fcaa6d-249b-5ed6-83e2-ca3f4194e1c6",
+          "marker": 1,
+          "page": 2,
+          "start": 10684,
+          "end": 10849,
+          "quote": "By ﬁtting a instantaneous-ﬂux\nﬂare template (Davenport et al. 2014) we estimate the\nsuperﬂare’s brightness on human-eye timescales to have\nreached 68× Proxima’s ﬂux."
+        }
+      ]
+    },
+    {
+      "question": "继续刚才那次耀发：HARPS 光谱在峰值后多久取得，单次曝光持续多久？",
+      "answer": "HARPS 光谱在耀发峰值后 27 分钟取得。 [1]\n单次曝光持续 1200 秒。 [2]",
+      "attempt": "bc4d12b6-e376-435a-82b1-4a7709c45d37",
+      "references": [
+        {
+          "id": "68c514ff-a7d7-55e5-ba18-87b9ecf104e1",
+          "marker": 1,
+          "page": 2,
+          "start": 9940,
+          "end": 10037,
+          "quote": "The HARPS spectrum was\ntaken at 2016 March 18 8:59 UT, 27 minutes after the\nﬂare peak at 8:32 UT."
+        },
+        {
+          "id": "1e187505-9e30-56f1-ab3c-63eb7ca9b679",
+          "marker": 2,
+          "page": 2,
+          "start": 10038,
+          "end": 10151,
+          "quote": "This single 1200 second exposure\ncaptured the majority of the ﬂare tail, including 20% of\nthe total radiated ﬂux."
+        }
+      ]
+    }
+  ],
+  "session": "516f1c8a-f58c-4034-893a-d0ea1a4ef461",
+  "reopen_verified": true,
+  "page_errors": []
+}

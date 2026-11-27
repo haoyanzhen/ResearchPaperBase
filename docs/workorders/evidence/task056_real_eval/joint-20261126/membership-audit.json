@@ -1,0 +1,26 @@
+{
+  "project": "06cda321-d2a5-4f8f-9ef2-2a1a79a4cac7",
+  "run": "2236f8c6-4f7f-4ef0-89b4-34ac0498c901",
+  "version": "60dca950-8224-4096-898e-44453cfc720f",
+  "publication_events": 1,
+  "versions": 1,
+  "sealed_graphs": 1,
+  "papers": {
+    "flare": {
+      "doi": "https://doi.org/10.3847/2041-8213/aacaf3",
+      "text_revision": "1132f1d5-4f6c-5e14-b9d8-6ff1d56b898a",
+      "text_sha256": "99154d921c5e75f627628f6c918f12a4fa999559c4f1cb14b8cd459114357e83"
+    },
+    "planet": {
+      "doi": "https://doi.org/10.1086/312457",
+      "text_revision": "b7fe0c93-7e67-5dbb-8d74-7b7f78283fba",
+      "text_sha256": "b05eb6a2ddc713ac5379f9a31c77e4b56ab7c4e728b2d6d257841723a2e530b2"
+    },
+    "burst": {
+      "doi": "https://doi.org/10.1038/18837",
+      "text_revision": "5914a059-3c99-5a3e-9363-f676472efa07",
+      "text_sha256": "efcad494eeb14d30c9239a612bef01d60b73f550f83cb12192a4f8ed034a88d0"
+    }
+  },
+  "vector_members": 73
+}

@@ -140,6 +140,16 @@ def main() -> None:
     )
 
     knowledge_root = args.target.resolve().parent / "knowledge-files"
+    from rpb.adapters.immutable_files import ImmutableFileStore
+    from rpb.adapters.research_provider import ResearchProvider
+    from rpb.adapters.research_worker import ResearchWorker
+
+    app.state.research_store.files = ImmutableFileStore(knowledge_root)
+
+    def unavailable_embedding(permit):
+        raise ValueError("query embedding runtime unavailable")
+
+    research_embedding = unavailable_embedding
     if os.environ.get("RPB_EMBEDDING_PYTHON") and os.environ.get(
         "RPB_EMBEDDING_MODEL_DIR"
     ):
@@ -166,6 +176,7 @@ def main() -> None:
                 permit,
             )
 
+        research_embedding = embedding
         publication_worker = FirstPublicationWorker(
             app.state.run_store,
             knowledge_root,
@@ -176,7 +187,14 @@ def main() -> None:
     else:
         from rpb.adapters.association_removal_worker import AssociationRemovalWorker
 
-        publication_worker = AssociationRemovalWorker(app.state.run_store, knowledge_root)
+        publication_worker = AssociationRemovalWorker(
+            app.state.run_store, knowledge_root
+        )
+
+    # Models without a verified exact tokenizer/capacity resolver fail safely.
+    research_worker = ResearchWorker(
+        app.state.research_store, knowledge_root, research_embedding, ResearchProvider()
+    )
 
     def work() -> None:
         while not stopped.is_set():
@@ -193,6 +211,7 @@ def main() -> None:
                 or cleanup_worker.run_once()
                 or analysis_worker.run_once()
                 or publication_worker.run_once()
+                or research_worker.run_once()
                 or reclaim_temporary_assets(engine, knowledge_root)
             )
             if not (

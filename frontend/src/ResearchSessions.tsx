@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { ResearchConversation } from './ResearchConversation';
 
-type Session = { id: string; title: string; latest_knowledge_version_id: string; no_project_evidence: boolean };
+type Session = { id: string; revision: string; title: string; latest_knowledge_version_id: string; no_project_evidence: boolean };
 type Project = { id: string; status: string; default_knowledge_version_id: string | null };
 type Props = {
   project: Project; actor: string;
@@ -126,7 +127,7 @@ export function ResearchSessions({ project, actor, api, envelope, write, onAuthF
         {notice && <p role="status">检测到知识库版本更新</p>}
         <p>当前知识版本：<span>{current.latest_knowledge_version_id}</span></p>
         {current.no_project_evidence && <p>当前版本没有项目证据。后续问答需要显式选择无证据继续。</p>}
-        <p>此会话尚无研究轮次。问答功能待接入。</p>
+        <ResearchConversation key={current.id} project={project} session={current} actor={actor} api={api} envelope={envelope} write={write} failed={failed} />
       </article>}
     </>}
     {error && <p role="alert">{error}</p>}

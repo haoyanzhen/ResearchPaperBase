@@ -21,7 +21,9 @@ class Claim:
     end: int
 
 
-def validate_extraction(text: str, proposal: Any) -> tuple[list[Entity], list[Claim]]:
+def validate_extraction(
+    text: str, proposal: Any, *, mentions_all_kinds: bool = False
+) -> tuple[list[Entity], list[Claim]]:
     """Accept only closed-schema entities and relations with verifiable source spans."""
     if not isinstance(proposal, dict) or set(proposal) != {"entities", "claims"}:
         raise ValueError("invalid extraction")
@@ -77,7 +79,12 @@ def validate_extraction(text: str, proposal: Any) -> tuple[list[Entity], list[Cl
             valid = (
                 isinstance(source, str)
                 and source in {"asset", "chunk"}
-                and target_entity.kind in {"concept", "keyword"}
+                and target_entity.kind
+                in (
+                    {"concept", "keyword", "method", "dataset"}
+                    if mentions_all_kinds
+                    else {"concept", "keyword"}
+                )
             )
         elif isinstance(predicate, str) and predicate in {"uses_method", "uses_dataset"}:
             valid = source == "asset" and target_entity.kind == predicate.removeprefix("uses_")

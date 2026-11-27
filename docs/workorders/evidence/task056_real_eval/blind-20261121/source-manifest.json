@@ -1,0 +1,70 @@
+{
+  "selection": [
+    {
+      "key": "planet",
+      "openalex_id": "W2151864661",
+      "search": "Detection of planetary transits across a sun-like star",
+      "rank": 1,
+      "match_count_at_query": 6305,
+      "title": "Detection of Planetary Transits Across a Sun-like Star",
+      "doi": "https://doi.org/10.1086/312457",
+      "first_author": "David Charbonneau",
+      "publication_date": "2000-01-20",
+      "arxiv_version": "astro-ph/9911436v1",
+      "download_url": "https://arxiv.org/pdf/astro-ph/9911436v1",
+      "bytes": 148323,
+      "sha256": "51f031311fa386d681923a37ad675b482713deb3db48990e32179e0c2c8e8fe4",
+      "full_text_sha256": "b05eb6a2ddc713ac5379f9a31c77e4b56ab7c4e728b2d6d257841723a2e530b2",
+      "pages": 10,
+      "relative_path": "sources/planet.pdf",
+      "prior_identity_matches": 0
+    },
+    {
+      "key": "flare",
+      "openalex_id": "W2795740739",
+      "search": "The First Naked-eye Superflare Detected from Proxima Centauri",
+      "rank": 1,
+      "match_count_at_query": 31,
+      "title": "The First Naked-eye Superflare Detected from Proxima Centauri",
+      "doi": "https://doi.org/10.3847/2041-8213/aacaf3",
+      "first_author": "Ward S. Howard",
+      "publication_date": "2018-06-20",
+      "arxiv_version": "1804.02001v2",
+      "download_url": "https://arxiv.org/pdf/1804.02001v2",
+      "bytes": 1935435,
+      "sha256": "a85c3a560d423c705df56a6a5d98dcb2d46b540208ac45d1000d362987fce63f",
+      "full_text_sha256": "99154d921c5e75f627628f6c918f12a4fa999559c4f1cb14b8cd459114357e83",
+      "pages": 7,
+      "relative_path": "sources/flare.pdf",
+      "prior_identity_matches": 0
+    },
+    {
+      "key": "burst",
+      "openalex_id": "W1650134695",
+      "search": "Observation of contemporaneous optical radiation from a gamma-ray burst",
+      "rank": 1,
+      "match_count_at_query": 1130,
+      "title": "Observation of contemporaneous optical radiation from a γ-ray burst",
+      "doi": "https://doi.org/10.1038/18837",
+      "first_author": "Carl W. Akerlof",
+      "publication_date": "1999-04-01",
+      "arxiv_version": "astro-ph/9903271v1",
+      "download_url": "https://arxiv.org/pdf/astro-ph/9903271v1",
+      "bytes": 201741,
+      "sha256": "52879b23e26900c7edff71fb4a7a587cb4e960b839fb96508b0afcea0d5e5bdf",
+      "full_text_sha256": "efcad494eeb14d30c9239a612bef01d60b73f550f83cb12192a4f8ed034a88d0",
+      "pages": 12,
+      "relative_path": "sources/burst.pdf",
+      "prior_identity_matches": 0
+    }
+  ],
+  "prior_available_unique_pdf_digests": 4,
+  "excluded_before_freeze": [
+    {
+      "openalex_id": "W2765337227",
+      "pages": 25,
+      "reason": "above preregistered maximum of 16",
+      "edition": "1710.05452v1"
+    }
+  ]
+}

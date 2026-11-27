@@ -56,6 +56,19 @@ def test_cr01_defaults_and_rejections():
             start_input(value | patch)
 
 
+def test_graph_timeout_is_optional_bounded_and_transport_only():
+    args = valid_input()
+    assert "graph_timeout_seconds" not in start_input(args)
+    for seconds in (1, 180):
+        assert (
+            start_input(args | {"graph_timeout_seconds": seconds})["graph_timeout_seconds"]
+            == seconds
+        )
+    for invalid in (None, False, 0, -1, 181, 180.0, "180"):
+        with pytest.raises(RunInputError, match="graph timeout"):
+            start_input(args | {"graph_timeout_seconds": invalid})
+
+
 def test_cursor_expiry_and_revision_binding(monkeypatch):
     from datetime import UTC, datetime, timedelta
 

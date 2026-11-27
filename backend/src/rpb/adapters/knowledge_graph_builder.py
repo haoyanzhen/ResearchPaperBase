@@ -3,10 +3,12 @@
 import copy
 import hashlib
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
+from threading import Event, RLock
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -35,11 +37,13 @@ from rpb.adapters.knowledge_graph_baseline import (
     metadata_dependency,
     read_baseline_graph,
 )
+from rpb.adapters.knowledge_graph_mentions import storage_revision
 from rpb.adapters.knowledge_graph_seal import seal_graph_view, verify_graph_view
 from rpb.adapters.knowledge_object_stage import require_build_protection
 from rpb.adapters.knowledge_paper_stage import locked_build_run, stage_paper
 from rpb.adapters.knowledge_paper_tables import objects as paper_objects
 from rpb.adapters.knowledge_rebuild import rebuild_requested, retained_materials
+from rpb.adapters.knowledge_table_links import graph_source_ids, source_context
 from rpb.adapters.knowledge_vector_builder import build_vector_view
 from rpb.adapters.knowledge_vector_seal import verify_vector_view
 from rpb.adapters.run_tables import runs
@@ -47,6 +51,8 @@ from rpb.adapters.search_term_worker import TermWorker
 from rpb.adapters.search_terms import classification, load, policy_view
 from rpb.modules.account_config.application.ports import AccountError
 from rpb.modules.knowledge.domain.graph_validation import validate_extraction
+from rpb.modules.knowledge.domain.scientific_assertion import REVISION, project_assertion
+from rpb.modules.knowledge.domain.table_build_plan import plan_table_build
 
 
 def build_graph_view(
@@ -78,7 +84,9 @@ def build_graph_view(
         publication_claim_id=publication_claim_id,
     )
     files, guard = ImmutableFileStore(file_root), TermWorker(store.terms, None)
-    chunk_ids = {UUID(x) for x in vector["chunks"]}
+    vector_chunk_ids = {UUID(x) for x in vector["chunks"]}
+    with store.account.engine.connect() as conn:
+        chunk_ids = graph_source_ids(conn, project_id, vector_chunk_ids)
 
     def current(
         conn: Any, verified: BaselineGraph | None = None
@@ -125,8 +133,10 @@ def build_graph_view(
             dependencies.update(baseline.text_dependencies)
             metadata_dependencies.update(baseline.metadata_dependencies)
         if verified is None:
-            verify_vector_view(conn, project_id, UUID(vector["view_id"]), chunk_ids)
+            verify_vector_view(conn, project_id, UUID(vector["view_id"]), vector_chunk_ids)
         closures: dict[UUID, dict[str, Any]] = {}
+        # One protected transaction only; every later permit rereads source records.
+        structure_cache = {}
         rows = list(
             conn.execute(
                 sa.select(chunks)
@@ -184,11 +194,22 @@ def build_graph_view(
                     "object": dict(obj),
                     "source_kind": candidate["processing"]["text_source_kind"],
                     "chunks": [],
+                    "table_manifests": {},
                 },
             )
             if closure["text"] != text or closure["object"] != dict(obj):
                 raise AccountError("STATE_REVISION_CONFLICT", 409)
             closure["chunks"].append(dict(row))
+            manifest, table_context = source_context(
+                conn,
+                project_id,
+                row,
+                text,
+                vector["profile"].get("table_verifier_revision", ""),
+                cache=structure_cache,
+            )
+            if manifest is not None:
+                closure["table_manifests"][row["table_structure"]["manifest_digest"]] = manifest
             fragment = text[row["start_offset"] : row["end_offset"]]
             if (
                 not fragment
@@ -220,11 +241,18 @@ def build_graph_view(
                     "candidate": copy.deepcopy(candidate),
                     "text": fragment,
                     "metadata_dependencies": meta_deps,
+                    "table_context": table_context,
+                    "table_manifest": manifest,
+                    "source_text": text if manifest is not None else None,
                 }
             )
         for closure in closures.values():
             verify_chunk_closure(
-                closure["text"], closure["object"], closure["source_kind"], closure["chunks"]
+                closure["text"],
+                closure["object"],
+                closure["source_kind"],
+                closure["chunks"],
+                table_manifest_digests=set(closure["table_manifests"]) or None,
             )
         dep_digest = content_digest(dependencies)
         if dep_digest != vector["dependency_digest"] or secret is None:
@@ -263,6 +291,48 @@ def build_graph_view(
                 raise AccountError("STATE_REVISION_CONFLICT", 409)
             for items in grouped.values():
                 items.sort(key=lambda item: item["chunk"]["start_offset"])
+                if items[0]["table_manifest"] is not None:
+                    plan = plan_table_build(
+                        items[0]["source_text"], tokenizer, items[0]["table_manifest"]
+                    )
+                    if [(x["chunk"]["start_offset"], x["chunk"]["end_offset"]) for x in items] != [
+                        (x.start, x.end) for x in plan.graph_parts
+                    ]:
+                        raise AccountError("STORAGE_FILE_UNAVAILABLE", 410)
+                    with store.account.engine.connect() as conn:
+                        children = list(
+                            conn.execute(
+                                sa.select(chunks)
+                                .where(
+                                    chunks.c.project_id == project_id,
+                                    chunks.c.id.in_(vector_chunk_ids),
+                                    chunks.c.text_revision_id
+                                    == items[0]["chunk"]["text_revision_id"],
+                                )
+                                .order_by(chunks.c.start_offset, chunks.c.end_offset)
+                            ).mappings()
+                        )
+                        if [(x["start_offset"], x["end_offset"]) for x in children] != [
+                            (x.start, x.end) for x in plan.vector_parts
+                        ]:
+                            raise AccountError("STORAGE_FILE_UNAVAILABLE", 410)
+                        structure_cache = {}
+                        for child, part in zip(children, plan.vector_parts, strict=True):
+                            binding = child["table_structure"]
+                            if hasattr(part, "table_id") and (
+                                binding["table_id"] != part.table_id
+                                or binding["structure_id"] != part.structure_id
+                            ):
+                                raise AccountError("STORAGE_FILE_UNAVAILABLE", 410)
+                            source_context(
+                                conn,
+                                project_id,
+                                child,
+                                items[0]["source_text"],
+                                vector["profile"]["table_verifier_revision"],
+                                cache=structure_cache,
+                            )
+                    continue
                 covered = 0
                 parts = []
                 ranges = []
@@ -312,6 +382,7 @@ def build_graph_view(
                     chunk_ids,
                     (baseline.fragments if baseline else {})
                     | {item["chunk"]["id"]: item["text"] for item in material},
+                    build_profile=vector["profile"],
                 )
                 != previous["digest"]
             ):
@@ -347,30 +418,91 @@ def build_graph_view(
         run["graph_build_claim"] = expected_claim
         persist(conn, run)
 
+    dispatch_lock = RLock()
+    stopped = Event()
+    failures: list[BaseException] = []
+
     @contextmanager
     def permit() -> Any:
-        with store.account.engine.begin() as conn:
-            live, actual, digest, credential, _ = current(conn, baseline)
-            if (
-                actual != material
-                or digest != dependency_digest
-                or credential != secret
-                or live.get("graph_build_claim") != expected_claim
-            ):
+        with dispatch_lock:
+            if stopped.is_set():
                 raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
-            yield
+            with store.account.engine.begin() as conn:
+                live, actual, digest, credential, _ = current(conn, baseline)
+                if (
+                    actual != material
+                    or digest != dependency_digest
+                    or credential != secret
+                    or live.get("graph_build_claim") != expected_claim
+                ):
+                    raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+                yield
 
-    try:
-        proposals = []
-        for item in material:
-            entities, claims = provider.extract(
-                run["model_config"],
+    def record_correction(item: dict, audit: dict) -> None:
+        with dispatch_lock:
+            if stopped.is_set():
+                raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+            # Persist each boundary before dispatch; use the same live execution fence as HTTP.
+            updated = copy.deepcopy(expected_claim)
+            updated.setdefault("correction_audits", {})[str(item["chunk"]["id"])] = {
+                "text_digest": item["chunk"]["text_digest"],
+                "audit": copy.deepcopy(audit),
+            }
+            with store.account.engine.begin() as conn:
+                live, actual, digest, credential, _ = current(conn, baseline)
+                if (
+                    actual != material
+                    or digest != dependency_digest
+                    or credential != secret
+                    or live.get("graph_build_claim") != expected_claim
+                ):
+                    raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+                live["graph_build_claim"] = updated
+                persist(conn, live)
+            expected_claim.clear()
+            expected_claim.update(updated)
+
+    graph_config = run["model_config"]
+    if "graph_timeout_seconds" in run["config_snapshot"]:
+        graph_config = {
+            **graph_config,
+            "timeout_seconds": run["config_snapshot"]["graph_timeout_seconds"],
+        }
+
+    def extract_item(item: dict) -> tuple:
+        try:
+            metadata = {**item["table_context"], "graph_schema_revision": "entity-mentions-v2"}
+            if hasattr(provider, "extract_with_report") and vector["profile"].get(
+                "scientific_assertion_revision"
+            ):
+                metadata["scientific_assertion_revision"] = vector["profile"][
+                    "scientific_assertion_revision"
+                ]
+            strategy = vector["profile"].get("graph_extraction_strategy")
+            if strategy in ("evidence-first-v1", "evidence-first-v2"):
+                metadata["graph_extraction_strategy"] = strategy
+            args = (
+                graph_config,
                 run["config_snapshot"]["model_selection"]["model_id"],
                 secret,
                 item["text"],
-                {},
+                metadata,
                 permit,
             )
+            report = None
+            if hasattr(provider, "extract_with_report"):
+                try:
+                    options = {}
+                    if getattr(provider, "correction_policy", None) is not None:
+                        options["record_attempt"] = lambda audit: record_correction(item, audit)
+                    extraction = provider.extract_with_report(*args, **options)
+                except Exception as failure:
+                    if hasattr(failure, "graph_validation_report"):
+                        failure.graph_validation_chunk_id = str(item["chunk"]["id"])
+                    raise
+                entities, claims, report = extraction.entities, extraction.claims, extraction.report
+            else:
+                entities, claims = provider.extract(*args)
             proposal = {
                 "entities": [asdict(entity) for entity in entities],
                 "claims": [
@@ -378,8 +510,49 @@ def build_graph_view(
                     for claim in claims
                 ],
             }
+            if report and report.get("validation_revision", report.get("revision")) in {
+                "entity-mentions-v1",
+                "entity-mentions-structures-v1",
+                "entity-mentions-v2",
+                "entity-mentions-structures-v2",
+            }:
+                from rpb.modules.knowledge.domain.graph_correction import replay_report
+
+                checked_mentions = replay_report(
+                    item["text"], report, item["table_context"].get("structure_scopes")
+                )
+                proposal["mentions"] = [asdict(m) for m in checked_mentions.mentions]
+                return (
+                    item,
+                    checked_mentions.entities,
+                    checked_mentions.claims,
+                    content_digest(proposal),
+                    report,
+                )
             checked = validate_extraction(item["text"], proposal)
-            proposals.append((item, checked[0], checked[1], content_digest(proposal)))
+            return (item, checked[0], checked[1], content_digest(proposal), report)
+
+        except BaseException as failure:
+            with dispatch_lock:
+                if not failures:
+                    failures.append(failure)
+                stopped.set()
+            raise
+
+    try:
+        proposals = []
+        # Bounded batches avoid queued work after failure; drain in-flight calls before diagnosis.
+        with ThreadPoolExecutor(max_workers=5, thread_name_prefix="graph-extract") as pool:
+            for offset in range(0, len(material), 5):
+                batch = [pool.submit(extract_item, item) for item in material[offset : offset + 5]]
+                try:
+                    proposals.extend(future.result() for future in batch)
+                except BaseException as failure:
+                    with dispatch_lock:
+                        if not failures:
+                            failures.append(failure)
+                        stopped.set()
+                    raise failures[0]
 
         with store.account.engine.begin() as conn:
             live, actual, digest, _, live_base = current(conn)
@@ -423,12 +596,13 @@ def build_graph_view(
                     )
                 return node_ids[key]
 
-            def label(node_id: UUID, value: str, source: dict[str, Any], deps: Any) -> None:
+            def label(node_id: UUID, value: str, source: dict[str, Any], deps: Any) -> UUID:
+                label_id = uuid4()
                 conn.execute(
                     graph_labels.insert().values(
                         project_id=project_id,
                         view_id=view_id,
-                        id=uuid4(),
+                        id=label_id,
                         node_id=node_id,
                         label=value,
                         source=source,
@@ -436,8 +610,16 @@ def build_graph_view(
                     )
                 )
 
+                return label_id
+
             def edge(
-                source: UUID, target: UUID, predicate: str, support: dict[str, Any], deps: Any
+                source: UUID,
+                target: UUID,
+                predicate: str,
+                support: dict[str, Any],
+                deps: Any,
+                endpoint_mentions: dict | None = None,
+                scientific_assertion: dict | None = None,
             ) -> None:
                 identity = uuid4()
                 conn.execute(
@@ -448,7 +630,11 @@ def build_graph_view(
                         source_id=source,
                         target_id=target,
                         predicate=predicate,
-                        extractor_revision="single-slice-v1",
+                        extractor_revision=storage_revision(report)
+                        if endpoint_mentions is not None
+                        else "single-slice-partial-v1",
+                        endpoint_mentions=endpoint_mentions,
+                        scientific_assertion=scientific_assertion,
                         confidence=None,
                         dependencies=deps,
                     )
@@ -464,7 +650,7 @@ def build_graph_view(
                     )
                 )
 
-            for item, entities, claims, proposal_digest in proposals:
+            for item, entities, claims, proposal_digest, report in proposals:
                 chunk, candidate, text = item["chunk"], item["candidate"], item["text"]
                 deps = chunk["dependencies"]
                 aid, arev, tid, cid = (
@@ -521,49 +707,127 @@ def build_graph_view(
                         author_support,
                         item["metadata_dependencies"],
                     )
-                entity_nodes = []
-                for entity in entities:
-                    normalized = " ".join(
-                        unicodedata.normalize("NFKC", entity.label).casefold().split()
-                    )
-                    entity_node = node(entity.kind, normalized)
-                    support = {
-                        "kind": "text",
-                        "chunk_id": cid,
-                        "text_revision_id": tid,
-                        "start_offset": chunk["start_offset"] + entity.start,
-                        "end_offset": chunk["start_offset"] + entity.end,
+                mention_format = report and report.get(
+                    "validation_revision", report.get("revision")
+                ) in {
+                    "entity-mentions-v1",
+                    "entity-mentions-structures-v1",
+                    "entity-mentions-v2",
+                    "entity-mentions-structures-v2",
+                }
+                if mention_format:
+                    entity_nodes = {
+                        e.id: node(
+                            e.kind,
+                            "mention-entity:" + content_digest([str(cid), proposal_digest, e.id]),
+                        )
+                        for e in entities
                     }
-                    label(
-                        entity_node,
-                        entity.label,
-                        {k: str(v) if isinstance(v, UUID) else v for k, v in support.items()},
-                        deps,
-                    )
-                    entity_nodes.append(entity_node)
-                for claim in claims:
-                    source = (
-                        paper
-                        if claim.source == "asset"
-                        else chunk_node
-                        if claim.source == "chunk"
-                        else entity_nodes[int(claim.source)]
-                    )
-                    support = {
-                        "kind": "text",
-                        "chunk_id": cid,
-                        "text_revision_id": tid,
-                        "start_offset": chunk["start_offset"] + claim.start,
-                        "end_offset": chunk["start_offset"] + claim.end,
-                    }
-                    edge(source, entity_nodes[claim.target], claim.predicate, support, deps)
+                    by_entity = {e.id: e for e in entities}
+                    mention_labels = {}
+                    spans = {}
+                    for m in report["resolved_mentions"]:
+                        spans[m["id"]] = m["start"], m["end"]
+                        support = {
+                            "kind": "text",
+                            "chunk_id": str(cid),
+                            "text_revision_id": str(tid),
+                            "start_offset": chunk["start_offset"] + m["start"],
+                            "end_offset": chunk["start_offset"] + m["end"],
+                        }
+                        support["mention_local_id"] = m["id"]
+                        mention_labels[m["id"]] = label(
+                            entity_nodes[m["entity_id"]],
+                            by_entity[m["entity_id"]].label,
+                            support,
+                            deps,
+                        )
+                    for claim in claims:
+                        source = (
+                            paper
+                            if claim.source == "asset"
+                            else chunk_node
+                            if claim.source == "chunk"
+                            else entity_nodes[claim.source]
+                        )
+                        support = {
+                            "kind": "text",
+                            "chunk_id": cid,
+                            "text_revision_id": tid,
+                            "start_offset": chunk["start_offset"] + claim.start,
+                            "end_offset": chunk["start_offset"] + claim.end,
+                        }
+                        binding = {
+                            "source": str(mention_labels[claim.source_mention])
+                            if claim.source_mention
+                            else None,
+                            "target": str(mention_labels[claim.target_mention]),
+                        }
+                        edge(
+                            source,
+                            entity_nodes[claim.target],
+                            claim.predicate,
+                            support,
+                            deps,
+                            binding,
+                            project_assertion(
+                                text,
+                                claim.start,
+                                claim.end,
+                                spans[claim.source_mention],
+                                spans[claim.target_mention],
+                            )
+                            if claim.predicate == "related_to"
+                            and vector["profile"].get("scientific_assertion_revision") == REVISION
+                            else None,
+                        )
+                else:
+                    entity_nodes = []
+                    for entity in entities:
+                        normalized = " ".join(
+                            unicodedata.normalize("NFKC", entity.label).casefold().split()
+                        )
+                        entity_node = node(entity.kind, normalized)
+                        support = {
+                            "kind": "text",
+                            "chunk_id": cid,
+                            "text_revision_id": tid,
+                            "start_offset": chunk["start_offset"] + entity.start,
+                            "end_offset": chunk["start_offset"] + entity.end,
+                        }
+                        label(
+                            entity_node,
+                            entity.label,
+                            {k: str(v) if isinstance(v, UUID) else v for k, v in support.items()},
+                            deps,
+                        )
+                        entity_nodes.append(entity_node)
+                    for claim in claims:
+                        source = (
+                            paper
+                            if claim.source == "asset"
+                            else chunk_node
+                            if claim.source == "chunk"
+                            else entity_nodes[int(claim.source)]
+                        )
+                        support = {
+                            "kind": "text",
+                            "chunk_id": cid,
+                            "text_revision_id": tid,
+                            "start_offset": chunk["start_offset"] + claim.start,
+                            "end_offset": chunk["start_offset"] + claim.end,
+                        }
+                        edge(source, entity_nodes[claim.target], claim.predicate, support, deps)
                 conn.execute(
                     graph_extractions.insert().values(
                         project_id=project_id,
                         view_id=view_id,
                         chunk_id=cid,
-                        extractor_revision="single-slice-v1",
+                        extractor_revision=storage_revision(report)
+                        if mention_format
+                        else "single-slice-partial-v1",
                         result_digest=proposal_digest,
+                        validation_report=report,
                         dependencies=deps,
                     )
                 )
@@ -574,6 +838,7 @@ def build_graph_view(
                 chunk_ids,
                 (live_base.fragments if live_base else {})
                 | {item["chunk"]["id"]: item["text"] for item in actual},
+                build_profile=vector["profile"],
             )
             live["graph_build"] = {
                 "view_id": str(view_id),

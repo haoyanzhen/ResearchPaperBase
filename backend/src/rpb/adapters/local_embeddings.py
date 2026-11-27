@@ -66,6 +66,7 @@ class LocalEmbeddings:
     ) -> None:
         self.timeout, self.permit = timeout, permit
         self.lock = threading.RLock()
+        self._response_buffer = bytearray()
         try:
             self.process = subprocess.Popen(
                 command,
@@ -94,23 +95,32 @@ class LocalEmbeddings:
 
     def _read(self) -> dict[str, Any]:
         deadline = time.monotonic() + self.timeout
-        data = bytearray()
+        data = self._response_buffer
+        scanned = 0
         assert self.process.stdout is not None
         fd = self.process.stdout.fileno()
-        while len(data) <= 1_000_000:
+        while True:
             remaining = deadline - time.monotonic()
-            if remaining <= 0 or not select.select([fd], [], [], remaining)[0]:
+            if remaining <= 0:
                 raise EmbeddingUnavailable("embedding worker timed out")
-            byte = os.read(fd, 1)
-            if not byte:
-                raise EmbeddingUnavailable("embedding worker closed")
-            if byte == b"\n":
-                result = json.loads(data)
+            newline = data.find(b"\n", scanned)
+            if newline >= 0:
+                result = json.loads(data[:newline])
+                del data[: newline + 1]
                 if not isinstance(result, dict) or "error" in result:
                     raise EmbeddingUnavailable("embedding worker rejected request")
                 return result
-            data.extend(byte)
-        raise EmbeddingUnavailable("embedding response too large")
+            scanned = len(data)
+            if scanned > 1_000_000:
+                raise EmbeddingUnavailable("embedding response too large")
+            if not select.select([fd], [], [], remaining)[0]:
+                raise EmbeddingUnavailable("embedding worker timed out")
+            # One extra byte distinguishes a legal maximum-length frame followed
+            # by a newline from an oversized payload. Keep any following frame.
+            block = os.read(fd, min(65_536, 1_000_001 - scanned))
+            if not block:
+                raise EmbeddingUnavailable("embedding worker closed")
+            data.extend(block)
 
     def _request(self, kind: str, text: str) -> dict[str, Any]:
         request = json.dumps({"kind": kind, "text": text}, ensure_ascii=False).encode() + b"\n"
@@ -162,7 +172,18 @@ class LocalEmbeddings:
         return length
 
     def embed(self, text: str) -> list[float]:
-        value = self._request("passage", text).get("vector")
+        return self._embed("passage", text)
+
+    def query_length(self, text: str) -> int:
+        # The pinned XLM-R tokenizer adds exactly BOS and EOS. Count the actual
+        # prefixed input, not the unprefixed query or the passage prefix.
+        return len(self.offsets("query: " + text)) + 2
+
+    def embed_query_window(self, text: str) -> list[float]:
+        return self._embed("query", text)
+
+    def _embed(self, kind: str, text: str) -> list[float]:
+        value = self._request(kind, text).get("vector")
         try:
             invalid = (
                 not isinstance(value, list)
@@ -179,6 +200,7 @@ class LocalEmbeddings:
 
     def close(self) -> None:
         with self.lock:
+            self._response_buffer.clear()
             if self.process.poll() is None:
                 self.process.terminate()
                 try:

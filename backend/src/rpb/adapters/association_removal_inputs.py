@@ -22,6 +22,7 @@ from rpb.adapters.knowledge_build_tables import (
 from rpb.adapters.knowledge_chunk_integrity import verify_chunk_closure
 from rpb.adapters.knowledge_graph_baseline import current_text_dependencies, metadata_dependency
 from rpb.adapters.knowledge_paper_tables import objects, paper_revisions, version_object_pins
+from rpb.adapters.knowledge_table_links import graph_source_ids, source_context
 from rpb.adapters.knowledge_tables import versions
 from rpb.modules.account_config.application.ports import AccountError
 
@@ -158,6 +159,12 @@ def read_remaining(
             raise fail
         result.members[chunk["id"]] = chunk["embedding_id"]
         chunk_rows[chunk["text_revision_id"]].append(chunk)
+    graph_ids = graph_source_ids(conn, pid, set(result.members))
+    graph_rows = defaultdict(list)
+    for chunk in conn.execute(
+        sa.select(chunks).where(chunks.c.project_id == pid, chunks.c.id.in_(graph_ids))
+    ).mappings():
+        graph_rows[chunk["text_revision_id"]].append(chunk)
     for rid, member in revisions.items():
         # Determine current permission before reading metadata or protected files.
         candidate_id = conn.scalar(
@@ -246,10 +253,22 @@ def read_remaining(
             if kind == "text":
                 text = data.decode()
                 group = chunk_rows[obj["id"]]
-                verify_chunk_closure(text, obj, source_kind, group)
-                result.fragments.update(
-                    {c["id"]: text[c["start_offset"] : c["end_offset"]] for c in group}
+                manifests = set()
+                for chunk in [*group, *graph_rows[obj["id"]]]:
+                    manifest, _ = source_context(
+                        conn, pid, chunk, text, profile.get("table_verifier_revision", "")
+                    )
+                    if manifest is not None:
+                        manifests.add(chunk["table_structure"]["manifest_digest"])
+                verify_chunk_closure(
+                    text, obj, source_kind, group, table_manifest_digests=manifests or None
                 )
-    if result.members.keys() != result.fragments.keys():
+                result.fragments.update(
+                    {
+                        c["id"]: text[c["start_offset"] : c["end_offset"]]
+                        for c in graph_rows[obj["id"]]
+                    }
+                )
+    if graph_ids != result.fragments.keys():
         raise fail
     return result

@@ -7,7 +7,7 @@ from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
-from uuid import UUID, uuid4
+from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
 import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import insert
@@ -30,6 +30,9 @@ from rpb.adapters.knowledge_object_stage import require_build_protection, stage_
 from rpb.adapters.knowledge_paper_stage import locked_build_run, stage_paper
 from rpb.adapters.knowledge_paper_tables import objects as paper_objects
 from rpb.adapters.knowledge_rebuild import rebuild_requested, retained_materials
+from rpb.adapters.knowledge_table_diagnostics import enrich_pending_review
+from rpb.adapters.knowledge_table_pipeline import resolve_build_tables
+from rpb.adapters.knowledge_table_storage import store_table_manifest
 from rpb.adapters.knowledge_vector_baseline import BaselineVectors, read_baseline_vectors
 from rpb.adapters.knowledge_vector_seal import seal_vector_view, verify_vector_view
 from rpb.adapters.local_embeddings import valid_profile
@@ -37,16 +40,37 @@ from rpb.adapters.run_tables import runs
 from rpb.adapters.search_terms import allowed, classification, load, policy_view
 from rpb.modules.account_config.application.ports import AccountError
 from rpb.modules.knowledge.domain.chunking import split_text
+from rpb.modules.knowledge.domain.mention_correction import ALL_KINDS_POLICY as CORRECTION_POLICY
+from rpb.modules.knowledge.domain.table_build_plan import plan_table_build
+from rpb.modules.knowledge.domain.table_fragments import TableFragment
+from rpb.modules.knowledge.domain.table_manifest import freeze_manifest
+from rpb.modules.knowledge.domain.table_notes import TableEvidenceRange
+from rpb.modules.knowledge.domain.table_review import (
+    TableReviewRequired,
+    require_no_unverified_tables,
+)
 
 
-def vector_build_profile(run: Any, embedding: Any) -> dict[str, Any]:
+def vector_build_profile(
+    run: Any, embedding: Any, *, table_verifier: str | None = None
+) -> dict[str, Any]:
     snapshot = run["config_snapshot"]
-    return {
+    result = {
         "embedding": copy.deepcopy(embedding),
         "embedding_profile_id": embedding["profile_id"],
-        "chunker_revision": "paragraph-token-v1",
-        "extractor_schema_revision": "single-slice-v1",
-        "extractor_prompt_revision": "single-slice-prompt-v1",
+        "chunker_revision": "paragraph-token-table-v3"
+        if table_verifier
+        else "paragraph-token-table-gate-v2",
+        "extractor_schema_revision": "entity-mentions-structures-v2"
+        if table_verifier
+        else "entity-mentions-v2",
+        "extractor_prompt_revision": "single-slice-mentions-prompt-v3",
+        "extractor_name_boundary_revision": "exact-name-boundary-v1",
+        "extractor_entity_mentions_revision": "entity-mentions-v2",
+        "extractor_mention_limits": {"entities": 100, "mentions": 500, "claims": 200},
+        "scientific_assertion_revision": "direct-clause-v1",
+        "entity_identity_revision": "proposal-local-identity-v1",
+        "extractor_correction_policy": copy.deepcopy(CORRECTION_POLICY),
         "extractor_config_digest": content_digest(
             {
                 "model": snapshot["model_selection"],
@@ -54,9 +78,18 @@ def vector_build_profile(run: Any, embedding: Any) -> dict[str, Any]:
                 "config": run["model_config"],
             }
         ),
-        "graph_rules_revision": "paper-chunk-support-v1",
+        "graph_rules_revision": "paper-chunk-mentions-structures-v2"
+        if table_verifier
+        else "paper-chunk-mentions-v2",
         "lexical_revision": "initial-lexical-v1",
     }
+    strategy = snapshot.get("graph_extraction_strategy")
+    if strategy in ("evidence-first-v1", "evidence-first-v2"):
+        result["extractor_prompt_revision"] = "single-slice-" + strategy
+        result["graph_extraction_strategy"] = strategy
+    if table_verifier:
+        result["table_verifier_revision"] = table_verifier
+    return result
 
 
 def build_vector_view(
@@ -69,9 +102,11 @@ def build_vector_view(
     port_factory: Callable[..., Any],
     *,
     publication_claim_id: str | None = None,
+    table_source: Any = None,
 ) -> dict[str, Any]:
     """Construct only isolated artifacts, with rechecks at every dispatch and commit."""
     files = ImmutableFileStore(file_root)
+    source_revision = table_source.revision if table_source is not None else None
     with store.account.engine.connect() as conn:
         initial = conn.scalar(
             sa.select(runs.c.payload).where(
@@ -234,7 +269,13 @@ def build_vector_view(
         previous = frozen_run.get("vector_build")
         if previous:
             saved_profile = previous["profile"]
-            expected_build_profile = vector_build_profile(frozen_run, saved_profile["embedding"])
+            expected_build_profile = vector_build_profile(
+                frozen_run,
+                saved_profile["embedding"],
+                table_verifier=table_source.revision
+                if table_source is not None
+                else saved_profile.get("table_verifier_revision"),
+            )
             view_id = UUID(previous["view_id"])
             view = (
                 conn.execute(
@@ -292,6 +333,8 @@ def build_vector_view(
 
     @contextmanager
     def permit() -> Any:
+        if table_source is not None and table_source.revision != source_revision:
+            raise AccountError("STATE_REVISION_CONFLICT", 409)
         with store.account.engine.begin() as conn:
             live_run, live_materials, live_digest = current(conn)
             if (
@@ -304,11 +347,36 @@ def build_vector_view(
             yield
 
     try:
+        manifests = {}
+        try:
+            if table_source is None:
+                require_no_unverified_tables(materials)
+            else:
+                manifests = resolve_build_tables(
+                    store,
+                    files,
+                    project_id,
+                    run_id,
+                    attempt_id,
+                    frozen_run,
+                    materials,
+                    permit,
+                    table_source,
+                )
+        except TableReviewRequired as review:
+            enrich_pending_review(
+                store, files, project_id, run_id, attempt_id, frozen_run, materials, review, permit
+            )
+            raise
         with port_factory(permit) as port:
             profile = copy.deepcopy(port.profile)
             if not valid_profile(profile):
                 raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
-            build_profile = vector_build_profile(frozen_run, profile)
+            build_profile = vector_build_profile(
+                frozen_run,
+                profile,
+                table_verifier=table_source.revision if table_source is not None else None,
+            )
             if baseline is not None and build_profile != baseline.profile:
                 raise AccountError("STATE_REVISION_CONFLICT", 409)
             profile_id = content_digest(build_profile)
@@ -321,14 +389,55 @@ def build_vector_view(
                 ):
                     raise AccountError("STATE_REVISION_CONFLICT", 409)
                 frozen_claim = dict(
-                    expected_claim, build_profile_id=profile_id, build_profile=build_profile
+                    expected_claim,
+                    build_profile_id=profile_id,
+                    build_profile=build_profile,
+                    table_manifests={
+                        key: freeze_manifest(
+                            next(m["text"] for m in materials if str(m["object"]["id"]) == key),
+                            value,
+                        )[1]
+                        for key, value in manifests.items()
+                    },
                 )
                 live["vector_build_claim"] = frozen_claim
                 persist(conn, live)
             expected_claim = frozen_claim
             prepared = []
+            prepared_roots = []
             for material in materials:
-                for piece in split_text(material["text"], port):
+                manifest = manifests.get(str(material["object"]["id"]))
+                roots = {}
+                if manifest is not None:
+                    plan = plan_table_build(material["text"], port, manifest)
+                    pieces = plan.vector_parts
+                    for part in plan.graph_parts:
+                        if isinstance(part, TableEvidenceRange):
+                            roots[part.structure_id] = str(
+                                uuid5(
+                                    NAMESPACE_URL,
+                                    f"rpb/table-source/{project_id}/{plan.manifest_digest}/{part.table_id}/{part.structure_id}",
+                                )
+                            )
+                    for part in plan.graph_parts:
+                        if isinstance(part, TableEvidenceRange):
+                            table = next(t for t in manifest.tables if t.id == part.table_id)
+                            binding = dict(
+                                role="graph_source",
+                                manifest_digest=plan.manifest_digest,
+                                table_id=part.table_id,
+                                structure_id=part.structure_id,
+                                graph_source_ids=[
+                                    roots[table.id],
+                                    *[roots[n.id] for n in table.notes],
+                                ],
+                            )
+                            prepared_roots.append(
+                                (material, part, binding, UUID(roots[part.structure_id]))
+                            )
+                else:
+                    pieces = split_text(material["text"], port)
+                for piece in pieces:
                     text = material["text"][piece.start : piece.end]
                     vector = port.embed(text)
                     locators = [
@@ -340,10 +449,29 @@ def build_vector_view(
                         for part in material["object"]["locators"]
                         if part["start_offset"] < piece.end and part["end_offset"] > piece.start
                     ]
-                    prepared.append((material, piece, text, vector, locators))
+                    binding = (
+                        dict(role="prose", manifest_digest=plan.manifest_digest)
+                        if manifest is not None
+                        else None
+                    )
+                    if isinstance(piece, TableFragment):
+                        table = next(t for t in manifest.tables if t.id == piece.table_id)
+                        binding = dict(
+                            role="vector_child",
+                            manifest_digest=plan.manifest_digest,
+                            table_id=piece.table_id,
+                            structure_id=piece.structure_id,
+                            header_ids=list(piece.header_ids),
+                            shared_cell_ids=list(piece.shared_cell_ids),
+                            note_ids=list(piece.note_ids),
+                            graph_source_ids=[roots[table.id], *[roots[n.id] for n in table.notes]],
+                        )
+                    prepared.append((material, piece, text, vector, locators, binding))
             if not prepared:
                 raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
         with store.account.engine.begin() as conn:
+            if table_source is not None and table_source.revision != source_revision:
+                raise AccountError("STATE_REVISION_CONFLICT", 409)
             run, live_materials, live_digest = current(conn, verify_baseline=True)
             if live_materials != materials or live_digest != dependency_digest:
                 raise AccountError("STATE_REVISION_CONFLICT", 409)
@@ -390,7 +518,51 @@ def build_vector_view(
                         for embedding in baseline.members.values()
                     ],
                 )
-            for material, piece, text, vector, locators in prepared:
+            for material in materials:
+                manifest = manifests.get(str(material["object"]["id"]))
+                if manifest is not None:
+                    store_table_manifest(
+                        conn,
+                        project_id,
+                        run_id,
+                        material["object"]["id"],
+                        material["text"],
+                        manifest,
+                    )
+            for material, piece, binding, root_id in prepared_roots:
+                root_data = dict(
+                    project_id=project_id,
+                    asset_id=UUID(material["identity"]["project_paper_id"]),
+                    asset_revision=UUID(material["identity"]["paper_revision_id"]),
+                    text_revision_id=material["object"]["id"],
+                    start_offset=piece.start,
+                    end_offset=piece.end,
+                    text_digest=hashlib.sha256(piece.text.encode()).hexdigest(),
+                    source_kind=material["candidate"]["processing"]["text_source_kind"],
+                    chunker_revision="logical-table-source-v1:" + binding["manifest_digest"],
+                    table_structure=binding,
+                    locators=[
+                        dict(
+                            start_offset=max(piece.start, p["start_offset"]),
+                            end_offset=min(piece.end, p["end_offset"]),
+                            page=p["page"],
+                        )
+                        for p in material["object"]["locators"]
+                        if p["start_offset"] < piece.end and p["end_offset"] > piece.start
+                    ],
+                    dependencies=material["object"]["dependencies"],
+                )
+                conn.execute(
+                    insert(chunks)
+                    .values(id=root_id, run_id=run_id, **root_data)
+                    .on_conflict_do_nothing()
+                )
+                if (
+                    conn.scalar(sa.select(chunks.c.id).filter_by(id=root_id, **root_data))
+                    != root_id
+                ):
+                    raise AccountError("STATE_REVISION_CONFLICT", 409)
+            for material, piece, text, vector, locators, binding in prepared:
                 chunk_data = dict(
                     project_id=project_id,
                     asset_id=UUID(material["identity"]["project_paper_id"]),
@@ -400,9 +572,11 @@ def build_vector_view(
                     end_offset=piece.end,
                     text_digest=hashlib.sha256(text.encode()).hexdigest(),
                     source_kind=material["candidate"]["processing"]["text_source_kind"],
-                    chunker_revision="paragraph-token-v1",
+                    chunker_revision=build_profile["chunker_revision"]
+                    + (":" + binding["manifest_digest"] if binding else ""),
                     locators=locators,
                     dependencies=material["object"]["dependencies"],
+                    table_structure=binding,
                 )
                 # Recomputed output may have the exact same immutable semantic key.
                 # Share its physical row only after equality of every content field.
@@ -452,6 +626,7 @@ def build_vector_view(
                 "dependency_digest": dependency_digest,
                 "material_digest": material_digest,
                 "chunks": [str(x) for x in sorted(expected_chunks)],
+                "table_manifests": expected_claim.get("table_manifests", {}),
             }
             if datetime.fromisoformat(run["lease_until"]) <= datetime.now(UTC):
                 raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)

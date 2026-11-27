@@ -218,16 +218,15 @@ def test_research_migration_preserves_populated_data(subject, db):
     _, cfg = db
     seed_version(engine, root.split("/")[-1])
     row = post(c, h, root + "/research-sessions", {}).json()["data"]
+    with engine.connect() as conn:
+        original_migration = conn.scalar(sa.text("SELECT version_num FROM alembic_version"))
     with pytest.raises(RuntimeError, match="contains data"):
         with engine.begin() as conn:
             cfg.attributes["connection"] = conn
             command.downgrade(cfg, "0019_run_temporary_cleanup")
     assert c.get(root + "/research-sessions/" + row["id"]).status_code == 200
     with engine.connect() as conn:
-        assert (
-            conn.scalar(sa.text("SELECT version_num FROM alembic_version"))
-            == "0020_research_sessions"
-        )
+        assert conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == original_migration
 
 
 def test_research_empty_downgrade_and_failed_upgrade_atomic(db):
