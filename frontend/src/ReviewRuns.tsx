@@ -1,0 +1,390 @@
+import { useEffect, useRef, useState } from 'react';
+import { ResearchInputClassification } from './ResearchInputClassification';
+import { ReviewReferences } from './ReviewReferences';
+import { DraftEditor, chapterDrafts, tabChapterDraft, forgetChapterDraft, persistChapterDraft, purgeChapterDrafts, type LocalChapterDraft } from './reviewDrafts';
+import type { Evidence } from './researchStream';
+
+type Model = { source: string; config_id: string; model_id: string; available?: boolean; label?: string };
+type Trace = { actor_id: string | null; at: string; source_action: string; content_revision: string };
+type Task = { task_id: string; target: { type: string; id: string }; execution_status: string; error?: { code: string } | null };
+type Outline = {
+  revision: string; knowledge_version_id: string; confirmed_revision: string | null; title: string; abstract_prompt: string;
+  chapters: { id: string; title: string; support_summary: string; key_points: string[]; risk_codes: string[] }[];
+  review_issues: { id: string; description: string; suggestion: string | null }[];
+};
+type Run = { id: string; topic: string; latest_knowledge_version_id: string; last_execution_knowledge_version_id: string | null;
+  lifecycle_status: string; brief_source_id?: string; outline: Outline | null; tasks: Task[] };
+type Issue = { id: string; description: string; suggestion: string | null; source_revision: string };
+type Chapter = { citation_issues?: Issue[]; review_history?: {id:string; content_revision:string; issues:Issue[]}[];
+  id: string; revision: string; knowledge_version_id: string | null; evidence: Evidence[];
+  content: { content: string; content_state: string } | null; trace: Trace | null };
+type Preview = { confirmation_token: string; risks: { id: string; message: string }[];
+  affected_items: { reason: string }[]; blocked_reasons: string[] };
+type Project = { id: string; status: string; default_knowledge_version_id: string | null };
+type Props = { project: Project; actor: string; api: <T>(url: string, init?: RequestInit) => Promise<T>;
+  write: <T>(url: string, body: unknown, key?: string, actor?: string, method?: string) => Promise<T>;
+  failed: (error: unknown) => void };
+const running = (task: Task) => ['queued', 'running', 'waiting_user'].includes(task.execution_status);
+const modelValue = (model: Model) => JSON.stringify({ source: model.source, config_id: model.config_id, model_id: model.model_id });
+
+export function ReviewRuns({ project, actor, api, write, failed }: Props) {
+  const root = '/api/v1/projects/' + project.id + '/review-runs';
+  const storage = `rpb-review:${actor}:${project.id}`;
+  const [runs, setRuns] = useState<Run[]>([]);
+  const [run, setRun] = useState<Run | null>(null);
+  const [chapter, setChapter] = useState<Chapter | null>(null);
+  const [draft, setDraft] = useState('');
+  const [conflict, setConflict] = useState<'reload'|'compare'|null>(null);
+  const [alternatives, setAlternatives] = useState<LocalChapterDraft[]>([]);
+  const localDraft = useRef<LocalChapterDraft | null>(null);
+  const editorId = useRef('');
+  const copiedFromOtherWindow = useRef(false);
+  const lease = useRef(new DraftEditor());
+  function resetLease() { lease.current.close(); lease.current = new DraftEditor(); }
+  const [models, setModels] = useState<Model[]>([]);
+  const [model, setModel] = useState('');
+  const [topic, setTopic] = useState('');
+  const [scope, setScope] = useState('');
+  const [requirements, setRequirements] = useState('');
+  const [preview, setPreview] = useState<{ kind: 'outline'|'chapter'; data: Preview; revision: string; model: string } | null>(null);
+  const [acknowledged, setAcknowledged] = useState<string[]>([]);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
+  const pending = useRef<{ signature: string; key: string } | null>(null);
+  const mounted = useRef(false);
+  const generation = useRef(0);
+  const header = { headers: { 'X-Expected-Actor': actor } };
+  const dirty = !!chapter?.content && draft !== chapter.content.content;
+  const active = project.status === 'active';
+  const hasVersion = !!project.default_knowledge_version_id;
+  const outline = run?.outline;
+  const selected = outline?.chapters.find(item => item.id === chapter?.id);
+  const chapterBusy = !!run?.tasks.some(task => running(task) && task.target.id === chapter?.id);
+  const canWrite = active && run?.lifecycle_status !== 'succeeded';
+  const runPath = run ? root + '/' + run.id : '';
+  const chapterPath = chapter ? runPath + '/chapters/' + chapter.id : '';
+  const draftPrefix = storage + ':draft:';
+  const draftKey = draftPrefix + run?.id + ':' + chapter?.id;
+
+  function updateDraft(markdown: string, base = localDraft.current?.base ?? chapter?.revision) {
+    if (!chapter || !base) return;
+    setDraft(markdown);
+    if (!conflict && markdown === chapter.content?.content) {
+      forgetChapterDraft(draftKey, copiedFromOtherWindow.current ? null : localDraft.current); localDraft.current = null; return;
+    }
+    if (!editorId.current) {
+      editorId.current = crypto.randomUUID();
+      resetLease(); void lease.current.claim(editorId.current);
+    }
+    const value = {id: editorId.current, base, markdown, at: Date.now()};
+    try {
+      persistChapterDraft(draftKey, value);
+    } catch { setError('浏览器未能保存本地草稿，本窗口仍保留当前输入。'); }
+    localDraft.current = value; copiedFromOtherWindow.current = false;
+  }
+
+  function problem(reason: unknown) {
+    if (!mounted.current) return;
+    const item = reason as { status?: number; code?: string };
+    if (item.status === 401 || item.code === 'PERMISSION_CSRF_REJECTED') failed(reason);
+    if ([401,403,404].includes(item.status ?? 0)) {
+      if (item.status === 404) {
+        const tabRun = sessionStorage.getItem(storage);
+        const id = tabRun ?? localStorage.getItem(storage);
+        const part = (tabRun ? sessionStorage : localStorage).getItem(storage + ':chapter');
+        if (id) purgeChapterDrafts(draftPrefix + id + ':' + (part ? part + ':' : ''));
+      } else purgeChapterDrafts(draftPrefix);
+      sessionStorage.removeItem(storage); sessionStorage.removeItem(storage + ':chapter');
+      resetLease(); localDraft.current = null; setConflict(null); setAlternatives([]);
+      generation.current++;
+      setRun(null); setChapter(null); setDraft(''); setRuns([]); setPreview(null);
+      localStorage.removeItem(storage); localStorage.removeItem(storage + ':chapter');
+    }
+    setError(item.status === 412 ? '修订已变化。已保留当前输入，请核对最新内容再保存。' :
+      item.code?.startsWith('STATE_CONFIRMATION_') ? '确认依据已变化，请重新预览。' :
+      '综述操作未完成。' + (item.code ? ' ' + item.code : '请重试。'));
+  }
+
+  async function perform(action: () => Promise<void>) {
+    if (inFlight.current) return;
+    inFlight.current = true; setBusy(true); setError(''); generation.current++;
+    try { await action(); }
+    catch (reason) { if (mounted.current) problem(reason); }
+    finally { inFlight.current = false; if (mounted.current) setBusy(false); }
+  }
+  async function command<T>(path: string, body: unknown) {
+    const signature = JSON.stringify([path, body]);
+    if (pending.current?.signature !== signature) pending.current = { signature, key: crypto.randomUUID() };
+    try {
+      const response = await write<T>(path, body, pending.current.key, actor);
+      pending.current = null;
+      return response;
+    } catch (reason) {
+      const status = (reason as {status?: number}).status;
+      if (status && status < 500) pending.current = null;
+      throw reason;
+    }
+  }
+  function displayChapter(value: Chapter | null, owner = run) {
+    resetLease(); setChapter(value); setPreview(null); setConflict(null); setAlternatives([]);
+    localDraft.current = null; editorId.current = ''; copiedFromOtherWindow.current = false;
+    setDraft(value?.content?.content ?? '');
+    for (const cache of [sessionStorage,localStorage]) {
+      if (value) cache.setItem(storage + ':chapter', value.id);
+      else cache.removeItem(storage + ':chapter');
+    }
+    if (!value || !owner || !active || owner.lifecycle_status === 'succeeded' || !value.content) return;
+    const key = draftPrefix + owner.id + ':' + value.id;
+    const entries = chapterDrafts(key);
+    const cached = tabChapterDraft(key);
+    const selectedDraft = cached ?? (sessionStorage.getItem(key) !== 'saved' && entries.length === 1 ? entries[0] : null);
+    setAlternatives(entries.filter(item => item.id !== selectedDraft?.id));
+    if (selectedDraft) {
+      localDraft.current = selectedDraft; copiedFromOtherWindow.current = true; setDraft(selectedDraft.markdown);
+      if (cached) {
+        const custodian = lease.current;
+        void custodian.claim(cached.id).then(owned => {
+          if (lease.current !== custodian) { custodian.close(); return; }
+          if (owned && localDraft.current === selectedDraft) {
+            editorId.current = cached.id; copiedFromOtherWindow.current = false;
+          }
+        });
+      }
+      if (selectedDraft.base !== value.revision) setConflict('compare');
+    }
+  }
+  function displayRun(value: Run) {
+    setRun(value); setRuns(list => [value, ...list.filter(item => item.id !== value.id)]);
+    sessionStorage.setItem(storage, value.id); localStorage.setItem(storage, value.id);
+  }
+  useEffect(() => {
+    mounted.current = true;
+    let live = true;
+    async function load() {
+      const epoch = generation.current;
+      const [options, saved] = await Promise.all([
+        api<{items: Model[]}>('/api/v1/me/model-options', header),
+        api<{selection: Model | null; valid: boolean}>('/api/v1/me/model-selection', header),
+      ]);
+      if (!live) return;
+      setModels(options.items.filter(item => item.available));
+      if (saved.valid && saved.selection) setModel(modelValue(saved.selection));
+      if (!hasVersion) return;
+      const list = await api<{items: Run[]}>(root, header);
+      if (!live || generation.current !== epoch) return;
+      setRuns(list.items);
+      const tabRun = sessionStorage.getItem(storage);
+      const id = tabRun ?? localStorage.getItem(storage);
+      if (!id) return;
+      const current = await api<Run>(root + '/' + id, header);
+      const chapterId = (tabRun ? sessionStorage : localStorage).getItem(storage + ':chapter');
+      const restored = chapterId && current.outline?.chapters.some(item => item.id === chapterId)
+        ? await api<Chapter>(root + '/' + id + '/chapters/' + chapterId, header) : null;
+      if (!live || generation.current !== epoch) return;
+      displayRun(current); displayChapter(restored, current);
+      if (chapterId && !restored) setError('上次打开的章节已不可用，已返回大纲。');
+    }
+    void load().catch(reason => { if (live) problem(reason); });
+    return () => { live = false; mounted.current = false; generation.current++; resetLease(); };
+  }, [root, actor, hasVersion]);
+
+  const waiting = !!run?.tasks.some(running);
+  useEffect(() => {
+    if (!run || !waiting) return;
+    let live = true, reading = false;
+    const timer = window.setInterval(async () => {
+      if (inFlight.current || reading) return;
+      reading = true;
+      const epoch = generation.current;
+      try {
+        const updated = await api<Run>(runPath, header);
+        const current = chapterBusy && chapter ? await api<Chapter>(chapterPath, header) : null;
+        if (!live || epoch !== generation.current) return;
+        setRun(updated);
+        if (current && current.revision !== chapter?.revision && !dirty) displayChapter(current);
+      } catch (reason) { if (live && epoch === generation.current) problem(reason); }
+      finally { reading = false; }
+    }, 900);
+    return () => { live = false; window.clearInterval(timer); };
+  }, [runPath, waiting, chapterPath, chapterBusy, chapter?.revision, dirty]);
+
+  function leave() {
+    if (!dirty) return true;
+    return window.confirm('本窗口的输入已保留为本地草稿。切换到其他对象？');
+  }
+  function create() {
+    if (!leave()) return;
+    void perform(async () => {
+      const data = await command<{run: Run}>(root, {topic, scope, requirements, model_selection: JSON.parse(model)});
+      if (!mounted.current) return;
+      displayRun(data.run); displayChapter(null); setTopic(''); setScope(''); setRequirements('');
+    });
+  }
+  function openPreview(kind: 'outline'|'chapter') {
+    const revision = kind === 'outline' ? outline?.revision : chapter?.revision;
+    if (!revision) return;
+    void perform(async () => {
+      const path = kind === 'outline' ? runPath + '/outline' : chapterPath;
+      const body = kind === 'outline' ? {action: 'confirm', expected_revision: revision} :
+        {action: 'generate', expected_revision: revision, proposed_changes: {model_selection: JSON.parse(model)}};
+      const data = await write<Preview>(path + '/action-preview', body, undefined, actor);
+      if (mounted.current) { setPreview({kind, revision, data, model}); setAcknowledged([]); }
+    });
+  }
+  async function refreshRun() {
+    const updated = await api<Run>(runPath, header);
+    if (mounted.current) displayRun(updated);
+  }
+  async function sourceFailure(reason: unknown) {
+    if (!run) return;
+    const epoch = generation.current;
+    setError('此引用的原版来源暂时不可读。');
+    try { await api<Run>(runPath, header); }
+    catch (parentReason) { if (mounted.current && epoch === generation.current) problem(parentReason); return; }
+    if ((reason as {status?:number}).status === 401 && mounted.current && epoch === generation.current) problem(reason);
+  }
+  function generate() {
+    if (!chapter || !model || dirty) return;
+    if (chapter.content && chapter.content.content_state !== 'agent_draft') { openPreview('chapter'); return; }
+    void perform(async () => {
+      await command(chapterPath + '/generate', {expected_revision: chapter.revision, model_selection: JSON.parse(model), acknowledged_risk_ids: []});
+      await reloadChapterAndRun();
+    });
+  }
+  async function reloadChapterAndRun() {
+    const updated = await api<Run>(runPath, header);
+    // Terminal status and the published text share a commit. Read the text after the status.
+    const detail = await api<Chapter>(chapterPath, header);
+    if (mounted.current) { displayRun(updated); displayChapter(detail); }
+  }
+  function confirm() {
+    if (!preview) return;
+    void perform(async () => {
+      const body = {expected_revision: preview.revision, confirmation_token: preview.data.confirmation_token, acknowledged_risk_ids: acknowledged};
+      if (preview.kind === 'outline') { await command(runPath + '/outline/confirm', body); await refreshRun(); }
+      else { await command(chapterPath + '/generate', {...body, model_selection: JSON.parse(preview.model)}); await reloadChapterAndRun(); }
+      if (mounted.current) setPreview(null);
+    });
+  }
+  function save() {
+    if (!chapter || !dirty || conflict) return;
+    void perform(async () => {
+      try {
+        const updated = await write<Chapter>(chapterPath, {expected_revision: localDraft.current?.base ?? chapter.revision, markdown: draft}, undefined, actor, 'PATCH');
+        if (mounted.current) { forgetChapterDraft(draftKey, copiedFromOtherWindow.current ? null : localDraft.current); displayChapter(updated, run); }
+      } catch (reason) {
+        if (mounted.current && (reason as {status?:number}).status === 412) setConflict('reload');
+        throw reason;
+      }
+    });
+  }
+  function readConflict() {
+    void perform(async () => {
+      const latest = await api<Chapter>(chapterPath, header);
+      if (mounted.current) { setChapter(latest); setConflict('compare'); }
+    });
+  }
+  function adoptServer() {
+    forgetChapterDraft(draftKey, copiedFromOtherWindow.current ? null : localDraft.current);
+    displayChapter(chapter, run); setError('');
+  }
+  function keepDraft() {
+    if (!chapter) return;
+    if (draft === chapter.content?.content) { adoptServer(); return; }
+    updateDraft(draft, chapter.revision); setConflict(null); setError('');
+  }
+  const locked = busy || !!preview;
+  return <section aria-label="主题综述" className="panel">
+    <h2>主题综述</h2>
+    {error && <p role="alert">{error}</p>}
+    <form onSubmit={event => { event.preventDefault(); create(); }}>
+      <fieldset disabled={locked || !active || !hasVersion}>
+        <label>综述模型<select aria-label="综述模型" value={model} onChange={event => setModel(event.target.value)}>
+          <option value="">选择已测试模型</option>{models.map(item => <option key={modelValue(item)} value={modelValue(item)}>{item.label ?? item.model_id}</option>)}
+        </select></label>
+        <label>综述主题<input required maxLength={200000} value={topic} onChange={event => setTopic(event.target.value)}/></label>
+        <label>综述范围<input maxLength={10000} value={scope} onChange={event => setScope(event.target.value)}/></label>
+        <label>写作要求<input maxLength={10000} value={requirements} onChange={event => setRequirements(event.target.value)}/></label>
+        <button disabled={!topic.trim() || !model}>生成大纲</button>
+      </fieldset>
+    </form>
+    {!hasVersion && <p>发布项目知识版本后即可创建综述。</p>}
+    {runs.length > 0 && <nav aria-label="已有综述">{runs.map(item => <button key={item.id} disabled={locked || item.id === run?.id} onClick={() => {
+      if (leave()) void perform(async () => {
+        const value = await api<Run>(root + '/' + item.id, header);
+        if (mounted.current) { displayRun(value); displayChapter(null); }
+      });
+    }}>{item.topic}</button>)}</nav>}
+    {run && <article aria-label="当前综述">
+      <h3>{run.topic}</h3>
+      <p>本次操作知识版本 {run.last_execution_knowledge_version_id}</p>
+      {run.last_execution_knowledge_version_id !== run.latest_knowledge_version_id && <p role="status">检测到知识库版本更新</p>}
+      {run.brief_source_id && <ResearchInputClassification key={run.brief_source_id} subject="brief" source={run.brief_source_id} project={project.id} actor={actor} disabled={busy || !canWrite} api={api} write={write} failed={problem}/>}
+      {run.tasks.filter(running).map(task => <p role="status" key={task.task_id}>{task.target.type === 'review_chapter' ? '正在生成章节草稿…' : '正在生成大纲…'}</p>)}
+      {run.tasks.filter(task => task.execution_status === 'failed').map(task => <p role="alert" key={task.task_id}>生成任务失败 {task.error?.code}</p>)}
+      {!outline && !waiting && canWrite && <button disabled={locked || !model} onClick={() => void perform(async () => {
+        const resource = await api<Run & {revision:string}>(runPath, header);
+        await command(runPath + '/outline/generate', {expected_revision: resource.revision, model_selection: JSON.parse(model), acknowledged_risk_ids: []});
+        await refreshRun();
+      })}>重新生成大纲</button>}
+      {outline && <section aria-label="综述大纲"><h4>{outline.title}</h4><p>{outline.abstract_prompt}</p>
+        <ol>{outline.chapters.map(item => <li key={item.id}>
+          <button disabled={locked || !outline.confirmed_revision} aria-label={'打开章节 ' + item.title} onClick={() => {
+            if (leave()) void perform(async () => {
+              const next = await api<Chapter>(runPath + '/chapters/' + item.id, header);
+              if (mounted.current) displayChapter(next);
+            });
+          }}>{item.title}</button>
+          <p>{item.key_points.join(' · ')}</p><p>{item.support_summary}</p>
+          {!!item.risk_codes.length && <p>证据支撑提示 {item.risk_codes.join('、')}</p>}
+        </li>)}</ol>
+        {outline.review_issues.map(issue => <p key={issue.id}>{issue.description} {issue.suggestion}</p>)}
+        {outline.confirmed_revision ? <p>大纲已确认</p> : <button disabled={locked || !canWrite} onClick={() => openPreview('outline')}>确认大纲</button>}
+      </section>}
+      {chapter && selected && <section aria-label="当前章节"><h4>{selected.title}</h4>
+        <p>章节修订 {chapter.revision}</p>
+        {chapter.content ? <>
+          {chapter.trace && <section aria-label="当前修改记录">
+            <h5>当前修改记录</h5>
+            <dl>
+              <dt>内容状态</dt><dd>{chapter.content.content_state === 'manual_edit' ? '人工修改' : chapter.content.content_state === 'manual_confirm' ? '人工确认' : '生成草稿'}</dd>
+              <dt>最后修改者</dt><dd>{chapter.trace.actor_id ?? 'Agent'}</dd>
+              <dt>修改时间</dt><dd><time dateTime={chapter.trace.at}>{chapter.trace.at}</time></dd>
+              <dt>来源动作</dt><dd>{chapter.trace.source_action}</dd>
+            </dl>
+          </section>}
+          <label>章节正文<textarea rows={12} value={canWrite ? draft : chapter.content.content} disabled={locked || chapterBusy || !canWrite} onChange={event => updateDraft(event.target.value)}/></label>
+          <button disabled={locked || chapterBusy || !canWrite || !!conflict || !dirty || !draft.trim()} onClick={save}>保存人工修改</button>
+          {canWrite && conflict === 'reload' && <button disabled={locked} onClick={readConflict}>读取最新保存稿</button>}
+          {canWrite && conflict === 'compare' && <section aria-label="核对章节修订">
+            <h5>服务端已保存稿</h5><p>修订 {chapter.revision}</p><pre style={{whiteSpace:'pre-wrap'}}>{chapter.content.content}</pre>
+            <button disabled={locked} onClick={keepDraft}>保留本窗口草稿并继续编辑</button>
+            <button disabled={locked} onClick={adoptServer}>采用服务端稿并放弃本窗口草稿</button>
+          </section>}
+          {canWrite && dirty && !conflict && <button disabled={locked} onClick={adoptServer}>放弃未提交草稿</button>}
+          {canWrite && !dirty && alternatives.map(item => <button key={item.id} disabled={locked} onClick={() => {
+            localDraft.current = item; editorId.current = ''; copiedFromOtherWindow.current = true; sessionStorage.setItem(draftKey, JSON.stringify(item));
+            setDraft(item.markdown); setConflict(item.base === chapter.revision ? null : 'compare');
+            setAlternatives(remaining => remaining.filter(other => other.id !== item.id));
+          }}>恢复草稿（{new Date(item.at).toLocaleString()}）</button>)}
+          {!!chapter.citation_issues?.length && <section aria-label="已保存正文的引用问题"><h5>引用问题</h5>{chapter.citation_issues.map(issue => <p key={issue.id}>{issue.description} {issue.suggestion}</p>)}</section>}
+          {!!chapter.review_history?.length && <section aria-label="章节审查记录"><h5>章节审查记录</h5>{chapter.review_history.map(entry => <section key={entry.id}>
+            <h6>{entry.content_revision === chapter.revision ? '当前修订审查' : '对应旧稿'} · {entry.content_revision}</h6>
+            {entry.issues.length ? entry.issues.map(issue => <p key={issue.id}>{issue.description} {issue.suggestion}</p>) : <p>该次审查未提出修改建议。</p>}
+          </section>)}</section>}
+          <ReviewReferences key={chapter.id + chapter.revision} project={project.id} actor={actor} api={api} failed={sourceFailure} markdown={draft} references={chapter.evidence}/>
+        </> : <p>待写章节</p>}
+        <button disabled={locked || chapterBusy || !model || !canWrite || dirty} onClick={generate}>{chapter.content ? '重新生成章节' : '生成章节草稿'}</button>
+      </section>}
+      {preview && <section role="dialog" aria-label={preview.kind === 'outline' ? '大纲确认' : '覆盖人工修改'}>
+        <h4>{preview.kind === 'outline' ? '确认当前大纲' : '替换当前章节的人工修改？'}</h4>
+        {preview.data.affected_items.map((item, i) => <p key={i}>{item.reason}</p>)}
+        {preview.data.blocked_reasons.map(reason => <p key={reason}>{reason}</p>)}
+        {preview.data.risks.map(risk => <label key={risk.id}><input type="checkbox" checked={acknowledged.includes(risk.id)} disabled={busy} onChange={event => setAcknowledged(ids => event.target.checked ? [...ids, risk.id] : ids.filter(id => id !== risk.id))}/>{risk.message}</label>)}
+        <button disabled={busy} onClick={() => setPreview(null)}>{preview.kind === 'outline' ? '返回大纲' : '保留人工修改'}</button>
+        <button disabled={busy || !!preview.data.blocked_reasons.length || preview.data.risks.some(risk => !acknowledged.includes(risk.id))} onClick={confirm}>{preview.kind === 'outline' ? '确认并开始写作' : '确认替换人工修改'}</button>
+      </section>}
+    </article>}
+  </section>;
+}

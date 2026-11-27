@@ -39,6 +39,7 @@ from rpb.adapters.research_scientific_review import (
     supported_quotes,
     verdict_conflict,
 )
+from rpb.adapters.review_generation import JSON_PROMPTS
 from rpb.modules.account_config.domain.llm_profiles import compile_for_model
 from rpb.modules.knowledge.domain.evidence_budget import GenerationCapacity
 
@@ -259,7 +260,7 @@ def request(
 ) -> tuple[str, dict[str, Any]]:
     protocol = config["protocol"]
     params = compile_for_model(protocol, model, config["parameters"], config["api_version"])
-    if system in (REVIEW, CITATION_REVIEW, FALLBACK_SELECT, FALLBACK_REVIEW):
+    if system in (REVIEW, CITATION_REVIEW, FALLBACK_SELECT, FALLBACK_REVIEW, *JSON_PROMPTS):
         if protocol == "openai_chat":
             params["response_format"] = {"type": "json_object"}
         elif protocol == "openai_responses":
@@ -537,6 +538,17 @@ class ResearchProvider:
         publish(draft)
         return draft
 
+    def review_proposal(self, config, model, secret, query, sources, authorize, system):
+        """Execute one typed Review proposal with the same verified request accounting."""
+        if system not in JSON_PROMPTS:
+            raise ValueError("Unknown Review operation")
+        raw = self._complete(config, model, secret, (), query, sources, authorize, None,
+                             system, "review_generation")
+        parsed = parse_review_json(raw)
+        if not isinstance(parsed, dict):
+            raise ProviderFailure("PROVIDER_RESPONSE_INVALID")
+        return parsed
+
     def _complete(
         self,
         config,
@@ -573,7 +585,7 @@ class ResearchProvider:
             total = capacity.count_request(evidence)
             if type(total) is not int or total < 0:
                 raise ProviderFailure("PROVIDER_RESPONSE_INVALID")
-            if stage == "citation_correction":
+            if stage in {"citation_correction", "review_generation"}:
                 base, budget = capacity.remaining(8192)
                 audit["evidence_tokens"] = total - base
                 if total - base > budget:

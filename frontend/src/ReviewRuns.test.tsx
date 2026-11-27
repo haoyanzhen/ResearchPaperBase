@@ -1,0 +1,213 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { beforeEach, expect, test, vi } from 'vitest';
+import { ReviewRuns } from './ReviewRuns';
+
+const root = '/api/v1/projects/p/review-runs';
+const model = {source:'user', config_id:'config', model_id:'27B'};
+const reference = {id:'ref', project_id:'p', asset_id:'paper', knowledge_version_id:'old'};
+const generated = {content:'已生成 [1]', content_state:'agent_draft'};
+const manual = {content:'我的人工修改 [1]', content_state:'manual_edit'};
+const preview = {confirmation_token:'proof', affected_items:[], blocked_reasons:[], risks:[]};
+const agentTrace = {actor_id:null, at:'2026-11-27T10:00:00Z', source_action:'Review.GenerateChapter', content_revision:'c2'};
+const humanTrace = {actor_id:'author', at:'2026-11-27T09:00:00Z', source_action:'Review.EditChapter', content_revision:'c1'};
+
+function setup({confirmed=true, content=manual as typeof manual|null, missingSource=false, conflict=false, unavailable=false, status='active', actor='a'} = {}) {
+  const outline = {id:'outline', revision:'o', title:'大纲', abstract_prompt:'摘要', confirmed_revision:confirmed?'o':null,
+    chapters:[{id:'c', title:'第一章', key_points:['原文核验'], support_summary:'本章证据有限', risk_codes:['limited']}],
+    review_issues:[{id:'i', description:'支撑不足', suggestion:'加入更多独立观测'}]};
+  const run = {id:'r', topic:'天文综述', latest_knowledge_version_id:'new', last_execution_knowledge_version_id:'old', lifecycle_status:'waiting_user', tasks:[], outline};
+  let chapter = {id:'c',revision:'c1',knowledge_version_id:content?'old':null, content, trace:content?{...(content.content_state==='agent_draft'?agentTrace:humanTrace),content_revision:'c1'}:null, evidence:content?[reference]:[],
+    review_history:content?[{id:'assess',content_revision:'c1',issues:[{id:'i',description:'曝光时间需核对',suggestion:'参见第二页',source_revision:'c1'}]}]:[],
+    citation_issues:[] as {id:string;description:string;suggestion:string;source_revision:string}[]};
+  const api = vi.fn(async (url:string) => {
+    if (url.endsWith('model-options')) return {items:[{...model, available:true}]};
+    if (url.endsWith('model-selection')) return {valid:true,selection:model};
+    if (url === root) return {items:[run]};
+    if (url === root+'/r') return run;
+    if (url === root+'/r/chapters/c') { if (unavailable) throw Object.assign(new Error(), {status:404}); return chapter; }
+    if (url.includes('/evidence/ref?knowledge_version_id=old')) {
+      if (missingSource) throw Object.assign(new Error(), {status:404});
+      return {...reference,asset_kind:'paper',text_source_kind:'full_text',excerpt:'This is the source.',resolution:{integrity:'verified'},locator:{start_offset:10,end_offset:29}};
+    }
+    if (url.includes('/papers/paper?knowledge_version_id=old')) return {id:'paper',project_id:'p',title:'Original paper',knowledge_version_id:'old',document_refs:['doc']};
+    if (url.includes('/papers/paper/file-access?knowledge_version_id=old&document_asset_id=doc')) return {filename:'original.pdf',download_url:'/download/pdf'};
+    throw Error(url);
+  });
+  const write = vi.fn(async (url:string, body:Record<string,unknown>, _key?:string, _actor?:string, method?:string) => {
+    if (url.endsWith('/outline/action-preview')) return {...preview,risks:[{id:'low',message:'确认本章低支撑风险'}]};
+    if (url.endsWith('/outline/confirm')) { outline.confirmed_revision='o'; return outline; }
+    if (url.endsWith('/chapters/c/action-preview')) return {...preview,affected_items:[{reason:'生成结果会替换人工正文'}]};
+    if (url.endsWith('/chapters/c/generate')) { chapter={...chapter,revision:'c2',content:generated,knowledge_version_id:'old',trace:agentTrace,evidence:[reference]}; return {}; }
+    if (url.endsWith('/chapters/c') && method === 'PATCH') {
+      if (conflict) { conflict=false; chapter={...chapter,revision:'remote',content:{content:'另一个窗口保存的稿件',content_state:'manual_edit'}}; throw Object.assign(new Error(),{status:412}); }
+      chapter={...chapter,revision:'c3',trace:{...humanTrace,content_revision:'c3'},content:{content:String(body.markdown),content_state:'manual_edit'},citation_issues:String(body.markdown).includes('[999]')?
+        [{id:'broken',description:'引用标记 [999] 缺少已登记的证据。',suggestion:'核对该标记与原文。',source_revision:'c3'}]:[]}; return chapter;
+    }
+    throw Error(url);
+  });
+  const props = {project:{id:'p',status,default_knowledge_version_id:'new'},actor,api:api as never,write:write as never,failed:vi.fn()};
+  const mount = () => render(<ReviewRuns {...props}/>);
+  const view=mount();
+  return {api,write,mount,view,open:async()=>{
+    fireEvent.click(await screen.findByRole('button',{name:'天文综述'}));
+    await screen.findByRole('region',{name:'综述大纲'});
+  }};
+}
+beforeEach(()=>{
+  localStorage.clear(); sessionStorage.clear();
+  const held = new Set<string>();
+  Object.defineProperty(navigator,'locks',{configurable:true,value:{
+    async request(id:string,_options:unknown,callback:(lock:object|null)=>Promise<void>) {
+      if(held.has(id)) return callback(null);
+      held.add(id); try { return await callback({}); } finally { held.delete(id); }
+    }
+  }});
+});
+
+test('low-support confirmation precedes pending chapter and first generation uses the chapter revision',async()=>{
+  const s=setup({confirmed:false,content:null}); await s.open();
+  expect(screen.getByRole('button',{name:'打开章节 第一章'})).toBeDisabled();
+  fireEvent.click(screen.getByRole('button',{name:'确认大纲'}));
+  const dialog=await screen.findByRole('dialog',{name:'大纲确认'});
+  expect(within(dialog).getByText('确认并开始写作')).toBeDisabled();
+  fireEvent.click(within(dialog).getByRole('checkbox'));fireEvent.click(within(dialog).getByText('确认并开始写作'));
+  await screen.findByText('大纲已确认');
+  expect(s.write).toHaveBeenCalledWith(root+'/r/outline/confirm',{expected_revision:'o',acknowledged_risk_ids:['low'],confirmation_token:'proof'},expect.any(String),'a');
+  fireEvent.click(screen.getByRole('button',{name:'打开章节 第一章'}));await screen.findByText('待写章节');
+  expect(screen.queryByLabelText('章节正文')).toBeNull();
+  fireEvent.click(screen.getByRole('button',{name:'生成章节草稿'}));
+  expect(await screen.findByLabelText('章节正文')).toHaveValue(generated.content);
+  expect(s.write).toHaveBeenCalledWith(root+'/r/chapters/c/generate',{expected_revision:'c1',acknowledged_risk_ids:[],model_selection:model},expect.any(String),'a');
+});
+
+test('saved edits reopen and cancelling regeneration only previews the reviewed revision',async()=>{
+  const s=setup({content:generated});await s.open();
+  fireEvent.click(screen.getByRole('button',{name:'打开章节 第一章'}));
+  expect(await screen.findByText('当前修订审查 · c1')).toBeVisible();
+  expect(screen.getByText(/曝光时间需核对/)).toHaveTextContent('参见第二页');
+  fireEvent.change(await screen.findByLabelText('章节正文'),{target:{value:manual.content}});
+  expect(screen.getByRole('button',{name:'重新生成章节'})).toBeDisabled();
+  fireEvent.click(screen.getByRole('button',{name:'保存人工修改'}));
+  await screen.findByText('章节修订 c3');expect(screen.getByText('对应旧稿 · c1')).toBeVisible();
+  fireEvent.click(screen.getByRole('button',{name:'重新生成章节'}));
+  fireEvent.click(await screen.findByRole('button',{name:'保留人工修改'}));
+  expect(s.write.mock.calls.map(call=>call[0])).toEqual([root+'/r/chapters/c',root+'/r/chapters/c/action-preview']);
+  s.view.unmount();s.mount();
+  expect(await screen.findByLabelText('章节正文')).toHaveValue(manual.content);
+});
+
+test('explicit replacement shows the new draft and its latest modification record', async () => {
+  const s = setup();
+  await s.open();
+  fireEvent.click(screen.getByRole('button', {name:'打开章节 第一章'}));
+  const record = within(await screen.findByRole('region', {name:'当前修改记录'}));
+  for (const field of ['人工修改', 'author', humanTrace.at, humanTrace.source_action]) {
+    expect(record.getByText(field)).toBeVisible();
+  }
+  fireEvent.click(screen.getByRole('button', {name:'重新生成章节'}));
+  const dialog = await screen.findByRole('dialog', {name:'覆盖人工修改'});
+  expect(s.write.mock.calls.map(call => call[0])).toEqual([root+'/r/chapters/c/action-preview']);
+  fireEvent.click(within(dialog).getByRole('button', {name:'确认替换人工修改'}));
+  await screen.findByText('章节修订 c2');
+  expect(s.write).toHaveBeenCalledWith(root+'/r/chapters/c/generate', {
+    expected_revision:'c1', model_selection:model, acknowledged_risk_ids:[], confirmation_token:'proof',
+  }, expect.any(String), 'a');
+  expect(screen.getByLabelText('章节正文')).toHaveValue(generated.content);
+  for (const field of ['生成草稿', 'Agent', agentTrace.at, agentTrace.source_action]) {
+    expect(record.getByText(field)).toBeVisible();
+  }
+  expect(record.queryByText(humanTrace.source_action)).toBeNull();
+});
+
+test('citation reads the original asset version and opens its authorized PDF',async()=>{
+  const s=setup();await s.open();fireEvent.click(screen.getByRole('button',{name:'打开章节 第一章'}));
+  fireEvent.click(await screen.findByLabelText('查看章节引用 [1]'));
+  const source=await screen.findByRole('complementary',{name:'章节引用原文'});
+  expect(within(source).getByText('This is the source.')).toBeVisible();
+  expect(within(source).getByText('Original paper')).toBeVisible();
+  fireEvent.click(within(source).getByRole('button',{name:'读取章节引用原版文件'}));
+  expect(await within(source).findByRole('link',{name:'下载章节引用原版文件'})).toHaveAttribute('href','/download/pdf');
+  expect(s.write).not.toHaveBeenCalled();
+});
+
+test('an unavailable citation preserves accessible chapter and 412 preserves the unsaved edit',async()=>{
+  const s=setup({missingSource:true,conflict:true});await s.open();fireEvent.click(screen.getByRole('button',{name:'打开章节 第一章'}));
+  fireEvent.click(await screen.findByLabelText('查看章节引用 [1]'));
+  await screen.findByText('此引用的原版来源暂时不可读。');
+  fireEvent.change(screen.getByLabelText('章节正文'),{target:{value:'保留下我的输入 [999]'}});
+  expect(screen.getByText(/没有对应的已登记证据/)).toHaveTextContent('[999]');
+  fireEvent.click(screen.getByRole('button',{name:'保存人工修改'}));
+  await waitFor(()=>expect(screen.getByRole('alert')).toHaveTextContent('修订已变化'));
+  expect(screen.getByLabelText('章节正文')).toHaveValue('保留下我的输入 [999]');
+  expect(screen.getByRole('button',{name:'保存人工修改'})).toBeDisabled();
+  fireEvent.click(screen.getByRole('button',{name:'读取最新保存稿'}));
+  const comparison=await screen.findByRole('region',{name:'核对章节修订'});
+  expect(within(comparison).getByText('另一个窗口保存的稿件')).toBeVisible();
+  expect(s.write).toHaveBeenCalledTimes(1);
+  fireEvent.click(within(comparison).getByRole('button',{name:'保留本窗口草稿并继续编辑'}));
+  expect(s.write).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByRole('button',{name:'保存人工修改'}));
+  await screen.findByText('章节修订 c3');
+  expect(within(screen.getByRole('region',{name:'已保存正文的引用问题'})).getByText(/引用标记/)).toBeVisible();
+  expect(s.write).toHaveBeenLastCalledWith(root+'/r/chapters/c',{expected_revision:'remote',markdown:'保留下我的输入 [999]'},undefined,'a','PATCH');
+  expect(Object.keys(localStorage).filter(key=>key.includes(':draft:'))).toEqual([]);
+});
+
+test('unsaved text restores only after the original chapter is authorized and can be discarded',async()=>{
+  const s=setup();await s.open();fireEvent.click(screen.getByRole('button',{name:'打开章节 第一章'}));
+  fireEvent.change(await screen.findByLabelText('章节正文'),{target:{value:'尚未提交的本地修改'}});
+  s.view.unmount();
+  s.mount();expect(screen.queryByDisplayValue('尚未提交的本地修改')).toBeNull();
+  expect(await screen.findByLabelText('章节正文')).toHaveValue('尚未提交的本地修改');
+  expect(s.write).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button',{name:'放弃未提交草稿'}));
+  expect(screen.getByLabelText('章节正文')).toHaveValue(manual.content);
+  expect(Object.keys(localStorage).filter(key=>key.includes(':draft:'))).toEqual([]);
+});
+
+test.each(['archived','unavailable','other-actor'])('draft remains hidden on %s recovery',async(kind)=>{
+  const s=setup();await s.open();fireEvent.click(screen.getByRole('button',{name:'打开章节 第一章'}));
+  fireEvent.change(await screen.findByLabelText('章节正文'),{target:{value:'仅此账号的私有草稿'}});
+  s.view.unmount();
+  const other=setup({status:kind==='archived'?'archived':'active',unavailable:kind==='unavailable',actor:kind==='other-actor'?'b':'a'});
+  if (kind==='archived') expect(await screen.findByLabelText('章节正文')).toBeDisabled();
+  if (kind==='unavailable') await screen.findByRole('alert');
+  if (kind==='other-actor') { await other.open(); fireEvent.click(screen.getByRole('button',{name:'打开章节 第一章'})); await screen.findByLabelText('章节正文'); }
+  expect(screen.queryByDisplayValue('仅此账号的私有草稿')).toBeNull();
+  expect(other.write).not.toHaveBeenCalled();
+  if(kind==='unavailable') expect([...Object.keys(sessionStorage), ...Object.keys(localStorage)].filter(key=>key.includes(':draft:'))).toEqual([]);
+});
+
+test('a second window edits its own branch and cannot erase the first window draft',async()=>{
+  const s=setup();await s.open();fireEvent.click(screen.getByRole('button',{name:'打开章节 第一章'}));
+  fireEvent.change(await screen.findByLabelText('章节正文'),{target:{value:'窗口甲'}});
+  const first=Object.fromEntries(Object.entries(sessionStorage));
+  s.view.unmount();sessionStorage.clear();const second=s.mount();
+  expect(await screen.findByLabelText('章节正文')).toHaveValue('窗口甲');
+  fireEvent.change(screen.getByLabelText('章节正文'),{target:{value:'窗口乙'}});
+  fireEvent.click(screen.getByRole('button',{name:'保存人工修改'}));await screen.findByText('章节修订 c3');
+  second.unmount();sessionStorage.clear();Object.entries(first).forEach(([k,v])=>sessionStorage.setItem(k,v));
+  s.mount();expect(await screen.findByLabelText('章节正文')).toHaveValue('窗口甲');
+  expect(within(screen.getByRole('region',{name:'核对章节修订'})).getByText('窗口乙')).toBeVisible();
+  expect(s.write).toHaveBeenCalledTimes(1);
+});
+
+test('a duplicated tab with a cloned session pointer forks its text and leaves the original recoverable', async()=>{
+  const s=setup(); await s.open();fireEvent.click(screen.getByRole('button',{name:'打开章节 第一章'}));
+  fireEvent.change(await screen.findByLabelText('章节正文'),{target:{value:'被复制之前的甲窗口草稿'}});
+  const copiedSession = Object.fromEntries(Object.entries(sessionStorage));
+  const originalDiskKey = Object.keys(localStorage).find(key=>key.includes(':draft:'))!;
+  const second = s.mount(); // jsdom shares storage; its contents here equal a complete opener clone.
+  const b = within(second.container);
+  expect(await b.findByLabelText('章节正文')).toHaveValue('被复制之前的甲窗口草稿');
+  fireEvent.change(b.getByLabelText('章节正文'),{target:{value:'复制出来的乙窗口草稿'}});
+  fireEvent.click(b.getByRole('button',{name:'保存人工修改'}));
+  await b.findByText('章节修订 c3');
+  expect(JSON.parse(localStorage.getItem(originalDiskKey)!)).toMatchObject({markdown:'被复制之前的甲窗口草稿'});
+  second.unmount(); s.view.unmount();sessionStorage.clear();
+  Object.entries(copiedSession).forEach(([k,v])=>sessionStorage.setItem(k,v));
+  s.mount();
+  expect(await screen.findByLabelText('章节正文')).toHaveValue('被复制之前的甲窗口草稿');
+  expect(within(screen.getByRole('region',{name:'核对章节修订'})).getByText('复制出来的乙窗口草稿')).toBeVisible();
+  expect(s.write).toHaveBeenCalledTimes(1);
+});

@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task057_review/confirmed/final-readback.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 1426,
+  "read_start_byte": 0,
+  "text": "/Users/qingyue/projects/ResearchPaperBase_codex/backend/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n  from starlette.testclient import TestClient as TestClient  # noqa\nINFO:     Started server process [59005]\nINFO:     Uvicorn running on http://127.0.0.1:8765 (Press CTRL+C to quit)\nExceeded 5000 form XObject invocations while extracting text; further form content is skipped.\nfontTools is required to fully parse the encoding of a CFF Type1 font in font dictionary {'/Type': '/Font', '/Subtype': '/Type1', '/BaseFont': '/CBVRWK+Times', '/Encoding': '/WinAnsiEncoding', '/FirstChar': 32, '/FontDescriptor': IndirectObject(562, 0, 4539112752), '/LastChar': 121, '/Widths': [250, 0, 0, 0, 0, 0, 0, 0, 333, 333, 0, 0, 250, 333, 250, 0, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 0, 0, 0, 564, 0, 0, 0, 0, 0, 667, 0, 0, 556, 0, 0, 0, 0, 0, 0, 0, 0, 722, 556, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 444, 500, 444, 500, 444, 333, 500, 500, 278, 0, 0, 278, 778, 500, 500, 500, 0, 333, 389, 278, 500, 0, 0, 500, 500]}, but is not installed. Consider installing fontTools if you encounter encoding problems.\nINFO:     Shutting down\nINFO:     Finished server process [59005]\nVerified chapter 0a79b826-c8c1-4311-890a-7e03313f14e5, revision 627e50b0-1210-41a5-93e5-a62fdeace71b, 17 citations.\n",
+  "truncated": false
+}

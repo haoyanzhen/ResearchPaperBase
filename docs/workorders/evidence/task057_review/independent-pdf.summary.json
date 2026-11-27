@@ -1,0 +1,11 @@
+{
+  "report": "/private/tmp/rpb57-s3-final-audit/pdf-2.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 137,
+  "read_start_byte": 0,
+  "text": "{'calls': 4, 'citations': 17, 'files': 1, 'pages': [1, 2], 'denied': {'status': 409, 'code': 'STATE_CONFIRMATION_REQUIRED'}, 'tasks': 2}\n",
+  "truncated": false
+}

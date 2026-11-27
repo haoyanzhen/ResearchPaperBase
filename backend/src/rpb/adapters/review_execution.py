@@ -1,0 +1,289 @@
+"""Fenced execution and atomic Review proposal commits."""
+
+import copy
+from contextlib import contextmanager
+from datetime import UTC, datetime
+from uuid import UUID, uuid4
+
+import sqlalchemy as sa
+from cryptography.fernet import InvalidToken
+
+from rpb.adapters.knowledge_evidence_tables import evidence
+from rpb.adapters.knowledge_query_scope import dependency_allowed
+from rpb.adapters.llm_provider import ProviderFailure
+from rpb.adapters.project import projects
+from rpb.adapters.research_turns import stamp
+from rpb.adapters.review_protection import pending_chapter, protected, review_issues, write_content
+from rpb.adapters.review_tables import runs, tasks
+from rpb.adapters.search_terms import load
+from rpb.modules.account_config.application.ports import AccountError
+
+
+class ReviewExecution:
+    def claim(self):
+        from rpb.adapters.review import persist, row_for, update_task
+
+        now = datetime.now(UTC)
+        with self.account.engine.begin() as conn:
+            expired = sa.and_(
+                tasks.c.status == "running", tasks.c.data["lease_until"].astext < stamp(now)
+            )
+            candidate = conn.execute(
+                sa.select(tasks.c.id, tasks.c.project_id)
+                .where(sa.or_(tasks.c.status == "queued", expired))
+                .order_by(tasks.c.created_at, tasks.c.id)
+                .limit(1)
+            ).first()
+            if candidate is None:
+                return None
+            project = (
+                conn.execute(
+                    sa.select(projects)
+                    .where(projects.c.id == candidate.project_id)
+                    .with_for_update()
+                )
+                .mappings()
+                .one()
+            )
+            row = row_for(conn, tasks, tasks.c.id == candidate.id)
+            if row["status"] not in ("queued", "running"):
+                return None
+            run = row_for(conn, runs, runs.c.id == row["run_id"])
+            if row["status"] == "running":
+                if datetime.fromisoformat(row["data"]["lease_until"]) <= now:
+                    update_task(conn, row, "failed", now, "PROVIDER_UNAVAILABLE")
+                    persist(conn, run, now)
+                return None
+            row = update_task(conn, row, "running", now)
+            try:
+                self._check(conn, project, run, row)
+            except (AccountError, ProviderFailure) as error:
+                update_task(conn, row, "failed", now, error.code)
+                persist(conn, run, now)
+                return None
+            data = run["data"]
+            chapter = None
+            if row["chapter_id"]:
+                # Only admitted outline metadata and evidence are model inputs.
+                # The existing chapter body is a protected write target.
+                chapter = next(
+                    c for c in data["outline"]["chapters"] if c["id"] == str(row["chapter_id"])
+                )
+            return {
+                **{
+                    k: str(row[k])
+                    for k in (
+                        "id",
+                        "attempt_id",
+                        "project_id",
+                        "owner_id",
+                        "run_id",
+                        "knowledge_version_id",
+                    )
+                },
+                "chapter_id": str(row["chapter_id"]) if row["chapter_id"] else None,
+                "operation": row["operation"],
+                **{
+                    k: row["data"][k]
+                    for k in (
+                        "model_selection",
+                        "config",
+                        "input_dependencies",
+                        "submission_source_ids",
+                    )
+                },
+                **{k: data[k] for k in ("topic", "scope", "requirements", "outline")},
+                "chapter": chapter,
+            }
+
+    def _check(self, conn, project, run, row, include_submission=False):
+        data = row["data"]
+        if (
+            row["status"] != "running"
+            or datetime.fromisoformat(data["lease_until"]) <= datetime.now(UTC)
+            or project["owner_id"] != row["owner_id"]
+            or project["status"] != "active"
+            or project["authority_epoch"] != data["authority_epoch"]
+            or not self.terms.llm.permitted_actor(conn, row["owner_id"])
+        ):
+            raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+        state = run["data"]
+        outline = state["outline"]
+        if (outline and outline["revision"]) != data["outline_revision"]:
+            raise AccountError("STATE_REVISION_CONFLICT", 412)
+        if row["chapter_id"]:
+            chapter = state["chapters"].get(str(row["chapter_id"]))
+            if (
+                not chapter
+                or not outline["confirmed_revision"]
+                or chapter["revision"] != data["chapter_revision"]
+                or (
+                    protected(chapter)
+                    and (
+                        data["overwrite_revision"] != chapter["revision"]
+                        or data["approved_by"] != str(row["owner_id"])
+                    )
+                )
+            ):
+                raise AccountError("STATE_REVISION_CONFLICT", 412)
+        deps = data["input_dependencies"]["source_revisions"]
+        refs = {
+            k: v
+            for k, v in deps.items()
+            if include_submission or k not in data["submission_source_ids"]
+        }
+        if refs and not dependency_allowed(
+            {"source_ids": list(refs), "source_revisions": refs},
+            load(conn, project),
+            row["owner_id"],
+            project,
+        ):
+            raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+        store, config = self.terms.model(conn, row["owner_id"], data["model_selection"])
+        if any(
+            config["data"][k] != data["config"][k]
+            for k in ("base_url", "provider", "protocol", "api_version")
+        ):
+            raise ProviderFailure("CONFIG_CONNECTION_FAILED")
+        try:
+            return store.cipher.decrypt(config["secret_ciphertext"]).decode()
+        except InvalidToken, UnicodeError, AttributeError:
+            raise ProviderFailure("CONFIG_SECRET_UNAVAILABLE") from None
+
+    def _locked(self, conn, job):
+        from rpb.adapters.review import row_for
+
+        project = (
+            conn.execute(
+                sa.select(projects)
+                .where(projects.c.id == UUID(job["project_id"]))
+                .with_for_update()
+            )
+            .mappings()
+            .one()
+        )
+        row = row_for(
+            conn,
+            tasks,
+            sa.and_(
+                tasks.c.id == UUID(job["id"]),
+                tasks.c.project_id == project["id"],
+                tasks.c.attempt_id == UUID(job["attempt_id"]),
+            ),
+        )
+        run = row_for(conn, runs, runs.c.id == row["run_id"])
+        return project, run, row
+
+    @contextmanager
+    def permit(self, job, *, include_submission=False):
+        with self.account.engine.begin() as conn:
+            project, run, row = self._locked(conn, job)
+            secret = self._check(conn, project, run, row, include_submission)
+            yield conn, project, secret
+
+    def finish(self, job, proposal, *, validate=None):
+        from rpb.adapters.review import persist, update_task
+
+        with self.account.engine.begin() as conn:
+            project, run, row = self._locked(conn, job)
+            self._check(conn, project, run, row)
+            if validate:
+                validate(conn, project)
+            now = datetime.now(UTC)
+            state = run["data"]
+            deps = proposal["input_dependencies"]
+            if set(deps["source_revisions"]) != set(deps["source_ids"]) or not all(
+                deps["source_revisions"].get(k) == v
+                for k, v in row["data"]["input_dependencies"]["source_revisions"].items()
+            ):
+                raise ValueError("Incomplete review dependencies")
+            refmap = {
+                k: v
+                for k, v in deps["source_revisions"].items()
+                if k not in row["data"]["submission_source_ids"]
+            }
+            if refmap and not dependency_allowed(
+                {"source_ids": list(refmap), "source_revisions": refmap},
+                load(conn, project),
+                row["owner_id"],
+                project,
+            ):
+                raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+            version = str(row["knowledge_version_id"])
+            if row["operation"] == "outline":
+                revision = str(uuid4())
+                entries = [
+                    {**c, "id": str(uuid4()), "order": i}
+                    for i, c in enumerate(proposal["chapters"])
+                ]
+                if not entries:
+                    raise ValueError("Empty proposed outline")
+                state["outline"] = {
+                    "revision": revision,
+                    "knowledge_version_id": version,
+                    "content_state": "agent_draft",
+                    "title": proposal["title"],
+                    "abstract_prompt": proposal["abstract_prompt"],
+                    "chapters": entries,
+                    "review_issues": review_issues(
+                        proposal.get("review_issues", []), version, revision, "outline_assessment"
+                    ),
+                    "confirmed_revision": None,
+                    "trace": {
+                        "actor_id": None,
+                        "at": stamp(now),
+                        "source_action": "Review.GenerateOutline",
+                        "content_revision": revision,
+                    },
+                }
+                state["outline_dependencies"] = deps
+                state["chapters"] = {c["id"]: pending_chapter(c) for c in entries}
+            else:
+                chapter = state["chapters"][str(row["chapter_id"])]
+                if chapter["content"]:
+                    state["archive"].append(copy.deepcopy(chapter))
+                for ref in proposal["evidence"]:
+                    registered = conn.scalar(
+                        sa.select(evidence.c.body).where(
+                            evidence.c.id == UUID(ref["id"]),
+                            evidence.c.project_id == project["id"],
+                            evidence.c.knowledge_version_id == row["knowledge_version_id"],
+                        )
+                    )
+                    if registered != ref:
+                        raise ValueError("Unregistered chapter evidence")
+                write_content(
+                    chapter, proposal["markdown"], None, "Review.GenerateChapter", stamp(now)
+                )
+                chapter.update(
+                    knowledge_version_id=version, evidence=proposal["evidence"], citation_issues=[]
+                )
+                chapter["review_history"].append(
+                    {
+                        "id": str(uuid4()),
+                        "knowledge_version_id": version,
+                        "content_revision": chapter["revision"],
+                        "created_at": stamp(now),
+                        "issues": review_issues(
+                            proposal.get("review_issues", []),
+                            version,
+                            chapter["revision"],
+                            "chapter_assessment",
+                        ),
+                    }
+                )
+                state.setdefault("chapter_dependencies", {})[chapter["id"]] = deps
+            if "evidence_context" in proposal:
+                row["data"]["evidence_context"] = proposal["evidence_context"]
+            update_task(conn, row, "succeeded", now)
+            persist(conn, run, now)
+
+    def fail(self, job, code):
+        from rpb.adapters.review import persist, update_task
+
+        with self.account.engine.begin() as conn:
+            _, run, row = self._locked(conn, job)
+            if row["status"] == "running":
+                now = datetime.now(UTC)
+                update_task(conn, row, "failed", now, code)
+                persist(conn, run, now)

@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task057_review/arch-before.log",
+  "exit_code": 1,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 625,
+  "read_start_byte": 0,
+  "text": "rpb/api/published_papers.py:12: forbidden import rpb.adapters.knowledge_baseline_papers.baseline_papers\nrpb/api/published_papers.py:13: forbidden import rpb.adapters.knowledge_paper_tables.paper_revisions\nrpb/api/published_papers.py:14: forbidden import rpb.adapters.knowledge_tables.heads\nrpb/api/published_papers.py:15: forbidden import rpb.adapters.runs.page\nrpb/api/published_papers.py:53: forbidden import rpb.adapters.knowledge_tables.versions\nrpb/api/published_papers.py:54: forbidden import rpb.adapters.run_tables.runs\nrpb/api/published_papers.py:78: forbidden import rpb.adapters.knowledge_build_tables.graph_nodes\n",
+  "truncated": false
+}

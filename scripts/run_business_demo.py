@@ -143,6 +143,7 @@ def main() -> None:
     from rpb.adapters.immutable_files import ImmutableFileStore
     from rpb.adapters.research_provider import ResearchProvider
     from rpb.adapters.research_worker import ResearchWorker
+    from rpb.adapters.review_worker import ReviewWorker
 
     app.state.research_store.files = ImmutableFileStore(knowledge_root)
 
@@ -196,6 +197,10 @@ def main() -> None:
         app.state.research_store, knowledge_root, research_embedding, ResearchProvider()
     )
 
+    review_worker = ReviewWorker(
+        app.state.review_store, knowledge_root, research_embedding, ResearchProvider()
+    )
+
     def work() -> None:
         while not stopped.is_set():
             llm_work = worker.run_once()
@@ -212,6 +217,7 @@ def main() -> None:
                 or analysis_worker.run_once()
                 or publication_worker.run_once()
                 or research_worker.run_once()
+                or review_worker.run_once()
                 or reclaim_temporary_assets(engine, knowledge_root)
             )
             if not (

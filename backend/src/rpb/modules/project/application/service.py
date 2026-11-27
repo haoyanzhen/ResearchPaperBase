@@ -182,6 +182,21 @@ class ProjectService:
                     "reason": "项目归档或删除将取消活动研究回复，保留输入与诊断。",
                 }
                 for item in payload["research_impact"]
+            ]
+            + [
+                {
+                    "kind": "execution_revocation",
+                    "object": {
+                        "type": "task",
+                        "id": item["id"],
+                        "revision": item["revision"],
+                        "project_id": payload["project"],
+                        "read_url": f"/api/v1/tasks/{item['id']}",
+                    },
+                    "attempt_id": item["attempt_id"],
+                    "reason": "项目归档或删除将取消此综述生成任务，保留已保存的稿件。",
+                }
+                for item in payload.get("review_impact", [])
             ],
             "retained_items": [
                 {
@@ -217,13 +232,17 @@ class ProjectService:
             self.require_revision(current, revision)
             impact = tx.construction_impact(identity)
             research_impact = tx.research_impact(identity)
+            review_impact = tx.review_impact(identity)
             payload = {
                 "construction_impact": impact,
                 "research_impact": research_impact,
+                "review_impact": review_impact,
                 "impact_revision": str(
                     UUID(
                         hashlib.sha256(
-                            json.dumps([impact, research_impact], sort_keys=True).encode()
+                            json.dumps(
+                                [impact, research_impact, review_impact], sort_keys=True
+                            ).encode()
                         ).hexdigest()[:32]
                     )
                 ),
@@ -290,6 +309,8 @@ class ProjectService:
                     raise ValueError("impact changed")
                 if payload["research_impact"] != tx.research_impact(identity):
                     raise ValueError("research impact changed")
+                if payload.get("review_impact", []) != tx.review_impact(identity):
+                    raise ValueError("review impact changed")
                 if payload["expires"] <= self.clock().timestamp():
                     raise ValueError("expired")
             except ValueError, TypeError, KeyError, binascii.Error, UnicodeError:

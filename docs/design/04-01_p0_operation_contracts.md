@@ -1,7 +1,7 @@
 # API 附录：P0 操作与数据契约
 
-文档版本：v1.39
-更新日期：2026-11-05
+文档版本：v1.45
+更新日期：2026-11-27
 依据：[需求基线](01_functional_requirements.md)、[领域核心](02_domain_core.md)、[API 主文](04_api_contracts.md)
 适用范围：P0 设计契约；不是实现或验收通过声明。
 
@@ -336,7 +336,8 @@ SupplementView 与 CandidateView 另返回只读 `document_refs:ID[]`，列出�
 - `ReviewRunView=Resource+{topic,scope,requirements,latest_knowledge_version_id:ID,last_execution_knowledge_version_id:ID|null,lifecycle_status:string,phase:string,outline:OutlineView|null,chapter_summaries:object[],current_final_id:ID|null,tasks:TaskRef[],available_actions:ActionAvailability[]}`；最近执行按受理顺序确定。每项大纲、章节、正文及审查的生成记录返回其实际 knowledge_version_id；汇总稿保留来源内容修订及各自证据，不使用 Run 当前默认值回写历史。子任务完成不能擅自决定 Run succeeded。
 - `OutlineView={revision,knowledge_version_id:ID|null,content_state,title:string,abstract_prompt:string,chapters:{id:ID,title:string,type:string,order:integer,required:boolean,key_points:string[],support_summary:string,risk_codes:string[]}[],review_issues:ReviewIssue[],confirmed_revision:Revision|null,trace:Trace}`。章节 type 是用户描述标签，1–64；order 从0起唯一；required 必须显式提供，不能根据类型猜测。
 - `OutlinePatch={expected_revision!,confirmation_token?:string,acknowledged_risk_ids:string[]!,title?:string,abstract_prompt?:string,chapters?:{id?:ID,title:string,type:string,order:integer,required:boolean,key_points:string[]}[]}`；整组章节替换中已有条目必须包含本Run的已存在ID，保留其身份；新条目省略id，由服务端分配；禁止客户端伪造/借用其他Run章节ID。移除/改变既有章节时预览下游失效范围，不删除已接受成果。
-- `ChapterView={id,revision,knowledge_version_id:ID|null,content:Content,required:boolean,confirmed_revision:Revision|null,evidence:EvidenceRef[],review_history:{id:ID,knowledge_version_id:ID|null,content_revision:Revision,created_at:Time,issues:ReviewIssue[]}[],trace:Trace}`。引用链接问题和学术审查建议复用 ReviewIssue，绑定内容修订；不提供覆盖率、严格模式、阈值或豁免。
+- `ChapterView={id,revision,knowledge_version_id:ID|null,content:Content|null,required:boolean,confirmed_revision:Revision|null,evidence:EvidenceRef[],review_history:{id:ID,knowledge_version_id:ID|null,content_revision:Revision,created_at:Time,issues:ReviewIssue[]}[],trace:Trace|null}`。引用链接问题和学术审查建议复用 ReviewIssue，绑定内容修订；不提供覆盖率、严格模式、阈值或豁免。
+- 待写章节可从大纲按章节 ID 打开。详情返回真实的章节 ID 和章节修订号，首次生成使用该修订号校验并发。首次生成成功前，正文和内容修改记录均为 null；任务受理、运行、取消或失败均保留这一状态。首次生成成功时原子保存正文、对应内容修改记录及新修订，沿用原章节 ID。后续重新生成遵守人工内容覆盖规则。
 - `ReviewIssue={id:ID,revision:Revision,knowledge_version_id:ID|null,source_revision:Revision,kind:string,description:string,suggestion:string|null,resolution:open|applied|handled|ignored,actor_id:ID|null,resolved_at:Time|null}`。
 - `GenerateRequest`（字段见机器schema）；重新生成受到已确认/人工修改内容保护，确认令牌范围必须包括具体章节/大纲/终稿片段。
 - `FinalView={id,revision,content:Content,abstract:string,keywords:string[],references:EvidenceRef[],source_outline_revision:Revision,source_chapter_revisions:{chapter_id,revision}[],knowledge_version_id:ID,acceptance:accepted|rejected,acceptance_source:default|explicit_rejection,issues:ReviewIssue[],trace:Trace}`。content 是唯一可写的完整 Markdown 文章，摘要/关键词/参考文献为同修订只读投影，不独立保存冲突正文。

@@ -1,0 +1,171 @@
+"""HTTP contracts for Review admission, outline confirmation and chapter editing."""
+
+from typing import Annotated, Literal
+from uuid import UUID
+
+from fastapi import APIRouter, Query, Request, Response
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+
+from rpb.api.research import ModelSelection
+from rpb.modules.account_config.application.ports import AccountError
+
+
+def database_text(value: str) -> str:
+    if "\x00" in value:
+        raise ValueError("Unsupported text character")
+    return value
+
+
+Text = Annotated[
+    str, Field(min_length=1, max_length=200000, pattern=r"\S"), AfterValidator(database_text)
+]
+Description = Annotated[str, Field(max_length=10000), AfterValidator(database_text)]
+
+
+class Command(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class Create(Command):
+    topic: Text
+    scope: Description = ""
+    requirements: Description = ""
+    model_selection: ModelSelection
+
+
+class Revision(Command):
+    expected_revision: Annotated[str, Field(min_length=1, max_length=128)] | None = None
+
+
+class Confirm(Revision):
+    confirmation_token: Annotated[str, Field(min_length=1, max_length=512)]
+    acknowledged_risk_ids: list[str]
+
+
+class Generate(Revision):
+    model_selection: ModelSelection
+    acknowledged_risk_ids: list[str]
+    confirmation_token: Annotated[str, Field(min_length=1, max_length=512)] | None = None
+
+
+class Edit(Revision):
+    markdown: Text
+
+
+class OutlinePreview(Revision):
+    action: Literal["confirm"]
+
+
+class GenerateParameters(Command):
+    model_selection: ModelSelection
+
+
+class ChapterPreview(Revision):
+    action: Literal["generate"]
+    proposed_changes: GenerateParameters
+
+
+class Cancel(Revision):
+    attempt_id: UUID
+
+
+def router_for(store, origin):
+    router = APIRouter(prefix="/api/v1/projects/{project_id}/review-runs")
+
+    def call(request, pid, operation, *, rid=None, cid=None, tid=None, body=None, query=None):
+        cookie = request.cookies.get("rpb_session", "")
+        if not cookie:
+            raise AccountError("AUTH_REQUIRED", 401)
+        csrf = None
+        if request.method != "GET":
+            csrf = request.headers.get("x-csrf-token")
+            if not csrf or request.headers.get("origin") != origin:
+                raise AccountError("PERMISSION_CSRF_REJECTED", 403)
+        if set(request.query_params) - set(query or {}):
+            raise AccountError("VALIDATION_BAD_REQUEST", 400)
+        data = dict(query or {}, request_id=request.state.request_id)
+        for k, v in (("run_id", rid), ("chapter_id", cid), ("task_id", tid)):
+            if v is not None:
+                data[k] = str(v)
+        if body is not None:
+            data["body"] = body.model_dump(mode="json")
+        result = store.invoke(
+            operation,
+            cookie,
+            csrf,
+            str(pid),
+            data,
+            request.headers.get("idempotency-key"),
+            request.headers.get("x-expected-actor"),
+        )
+        meta = {"request_id": request.state.request_id}
+        if operation in {"create", "generate", "generate_outline", "confirm", "cancel"}:
+            meta["idempotency_expires_at"] = result["expires_at"]
+            if result["original_request_id"] != request.state.request_id:
+                meta["original_request_id"] = result["original_request_id"]
+            result = result["value"]
+        if operation == "list":
+            cursor = result.pop("next_cursor")
+            meta.update(next_cursor=cursor, has_more=cursor is not None)
+        return {"data": result, "meta": meta}
+
+    @router.get("")
+    def listing(
+        request: Request,
+        project_id: UUID,
+        page_size: Annotated[int, Query(ge=1, le=100)] = 20,
+        cursor: Annotated[str | None, Query(max_length=4096)] = None,
+    ):
+        return call(request, project_id, "list", query={"page_size": page_size, "cursor": cursor})
+
+    @router.post("", status_code=202)
+    def create(request: Request, response: Response, project_id: UUID, body: Create):
+        result = call(request, project_id, "create", body=body)
+        response.headers["Location"] = result["data"]["task"]["status_url"]
+        return result
+
+    @router.get("/{run_id}")
+    def read(request: Request, project_id: UUID, run_id: UUID):
+        return call(request, project_id, "read", rid=run_id)
+
+    @router.get("/{run_id}/outline")
+    def outline(request: Request, project_id: UUID, run_id: UUID):
+        return call(request, project_id, "outline", rid=run_id)
+
+    @router.post("/{run_id}/outline/action-preview")
+    def outline_preview(request: Request, project_id: UUID, run_id: UUID, body: OutlinePreview):
+        return call(request, project_id, "preview_outline", rid=run_id, body=body)
+
+    @router.post("/{run_id}/outline/confirm")
+    def confirm(request: Request, project_id: UUID, run_id: UUID, body: Confirm):
+        return call(request, project_id, "confirm", rid=run_id, body=body)
+
+    @router.post("/{run_id}/outline/generate", status_code=202)
+    def generate_outline(request: Request, project_id: UUID, run_id: UUID, body: Generate):
+        return call(request, project_id, "generate_outline", rid=run_id, body=body)
+
+    @router.get("/{run_id}/chapters/{chapter_id}")
+    def chapter(request: Request, project_id: UUID, run_id: UUID, chapter_id: UUID):
+        return call(request, project_id, "chapter", rid=run_id, cid=chapter_id)
+
+    @router.patch("/{run_id}/chapters/{chapter_id}")
+    def edit(request: Request, project_id: UUID, run_id: UUID, chapter_id: UUID, body: Edit):
+        return call(request, project_id, "edit", rid=run_id, cid=chapter_id, body=body)
+
+    @router.post("/{run_id}/chapters/{chapter_id}/action-preview")
+    def chapter_preview(
+        request: Request, project_id: UUID, run_id: UUID, chapter_id: UUID, body: ChapterPreview
+    ):
+        return call(request, project_id, "preview_chapter", rid=run_id, cid=chapter_id, body=body)
+
+    @router.post("/{run_id}/chapters/{chapter_id}/generate", status_code=202)
+    def generate(
+        request: Request, project_id: UUID, run_id: UUID, chapter_id: UUID, body: Generate
+    ):
+        return call(request, project_id, "generate", rid=run_id, cid=chapter_id, body=body)
+
+    @router.post("/{run_id}/tasks/{task_id}/cancel")
+    def cancel(request: Request, project_id: UUID, run_id: UUID, task_id: UUID, body: Cancel):
+        return call(request, project_id, "cancel", rid=run_id, tid=task_id, body=body)
+
+    return router

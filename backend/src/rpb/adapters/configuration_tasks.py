@@ -19,11 +19,13 @@ class ConfigurationTasks(LLMStore):
         terms: TermStore | None = None,
         runs: RunStore | None = None,
         research: Any = None,
+        review: Any = None,
     ) -> None:
         self.account, self.cipher = llm.account, llm.cipher
         self.llm, self.sources = llm, sources
         self.terms = terms
         self.runs = runs
+        self.review = review
         self.research = research
         self.smtp = smtp or SMTPStore(llm.account)
         self.system_sources = SourceStore(llm.account, system=True)
@@ -78,4 +80,9 @@ class ConfigurationTasks(LLMStore):
         except AccountError as exc:
             if exc.status != 404 or self.research is None:
                 raise
-        return self.research.invoke(operation, token, csrf, target, data, key, expected_actor)
+        try:
+            return self.research.invoke(operation, token, csrf, target, data, key, expected_actor)
+        except AccountError as exc:
+            if exc.status != 404 or self.review is None or operation not in {"task", "events"}:
+                raise
+        return self.review.invoke(operation, token, csrf, target, data, key, expected_actor)

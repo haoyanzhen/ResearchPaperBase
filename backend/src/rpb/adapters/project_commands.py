@@ -161,6 +161,22 @@ class Transaction:
             ).mappings()
         ]
 
+    def review_impact(self, identity: UUID) -> list[dict[str, Any]]:
+        from rpb.adapters.review_tables import tasks
+
+        return [
+            {"id": str(row.id), "revision": row.revision, "attempt_id": str(row.attempt_id)}
+            for row in self.conn.execute(
+                sa.select(
+                    tasks.c.id,
+                    tasks.c.attempt_id,
+                    tasks.c.data["revision"].astext.label("revision"),
+                )
+                .where(tasks.c.project_id == identity, tasks.c.status.in_(("queued", "running")))
+                .order_by(tasks.c.id)
+            )
+        ]
+
     def update_metadata(
         self, identity: UUID, data: dict[str, str], now: datetime
     ) -> dict[str, Any]:
@@ -198,6 +214,9 @@ class Transaction:
         from rpb.adapters.research_turns import cancel_project_research
 
         cancel_project_research(self.conn, identity)
+        from rpb.adapters.review import cancel_project_reviews
+
+        cancel_project_reviews(self.conn, identity)
         return self.project_view(row)
 
     def find_lifecycle(self, identity: UUID, key: str) -> dict[str, Any] | None:

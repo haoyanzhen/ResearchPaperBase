@@ -77,9 +77,14 @@ def create_business_app(
 
     app.include_router(published_router(run_store))
     from rpb.adapters.research import ResearchStore
+    from rpb.adapters.review import ReviewStore
     from rpb.api.research import router_for as research_router
+    from rpb.api.review import router_for as review_router
     from rpb.modules.research.application.sessions import ResearchService
 
+    review_store = ReviewStore(terms)
+    app.state.review_store = review_store
+    app.include_router(review_router(review_store, origin))
     research_store = ResearchStore(terms)
     app.state.research_store = research_store
     app.include_router(research_router(ResearchService(research_store, origin)))
@@ -101,6 +106,7 @@ def create_business_app(
                     terms,
                     run_store,
                     research_store,
+                    review_store,
                 ),
                 origin,
             )
@@ -166,6 +172,8 @@ def create_business_app(
                 r"/api/v1/projects/[^/]+/construction-runs/[^/]+/candidates/[^/]+", request.url.path
             )
             limit = 4 * 1024 * 1024 if analysis_patch else 65536
+            if re.match(r"^/api/v1/projects/[^/]+/review-runs(?:/|$)", request.url.path):
+                limit = 1024 * 1024
             chunks, length = [], 0
             async for chunk in request.stream():
                 length += len(chunk)
