@@ -1,0 +1,11 @@
+{
+  "report": "/private/tmp/rpb-review-confirm-five.1w3Rwttl/output.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 481,
+  "read_start_byte": 0,
+  "text": "Confirmed exact Chapter 2 revision 8d3dd83b with 11 unchanged references\nConfirmed exact Chapter 3 revision e434a628 with 26 unchanged references\nConfirmed exact Chapter 4 revision 67d87d62 with 22 unchanged references\nConfirmed exact Chapter 5 revision 131609c4 with 17 unchanged references\nConfirmed exact Chapter 6 revision b9f1fe7d with 91 unchanged references\nSix ordered required chapter IDs verified on original outline; 12 existing tasks; no provider logs; no page errors.\n",
+  "truncated": false
+}

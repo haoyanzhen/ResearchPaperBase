@@ -1,0 +1,11 @@
+{
+  "report": "/private/tmp/rpb-review-five-final.QFgiu1R9/output.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 680,
+  "read_start_byte": 0,
+  "text": "Chapter 2: revision 3483e790 → 8d3dd83b, 2 exact source-linked edits, 11 preserved citations\nChapter 3: revision bf55c1e2 → e434a628, 3 exact source-linked edits, 26 preserved citations\nChapter 4: revision 84915f70 → 67d87d62, 4 exact source-linked edits, 22 preserved citations\nChapter 5: revision 17e43513 → 131609c4, 6 exact source-linked edits, 17 preserved citations\nChapter 6: revision 8ea2da82 → b9f1fe7d, 6 exact source-linked edits, 91 preserved citations\nOriginal introduction and Run IDs match; no new Review task or provider log and all five drafts remain unconfirmed.\nOnly Chapter 5 got a second manual revision; the other four exact revisions were reused.\n",
+  "truncated": false
+}

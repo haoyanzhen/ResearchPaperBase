@@ -1,8 +1,12 @@
 # 联合知识版本综述工作流
 
-版本 v1.15　2026-11-28
+版本 v1.17　2026-11-28
 
 ## 8. 顺序交付检查点
+
+2026-11-28，用户确认「五章修订稿验收通过，记录到项目状态并确认这五章」。浏览器确认第 2–6 章已验收的各个修订。新窗口回读六章均已确认，各章节正文、证据、原审查及大纲保持一致。[章节确认记录](#五章修订稿验收与逐章确认)
+
+2026-11-28，五章草稿和引文回查的验收已本地提交为 `a2d6675a`。同一 Run 的第 2–6 章已逐条核对自审并保存修订，复查全部 167 处原版引用，现停在修订稿待确认的里程碑。[按原文修订五章](#按原文修订五章) · [提交范围核验](../docs/workorders/evidence/task057_review/d3-a-20261128/five-drafts-accepted.summary.json)
 
 2026-11-28 原 Run 其余五章草稿与自审已完成，新增 167 处引用均可回到原文。引言仍为已确认修订 `84cd244f`。用户确认「五章草稿生成与引文回查验收通过，记录到项目状态。接着按原文核对并修正自审指出的问题，继续推进综述，直到遇到未设计、冲突或下一个里程碑」。该接受覆盖五章草稿与引文回查。[五章草稿与验证](#其余五章草稿与引文回查)
 
@@ -106,7 +110,7 @@ D1 选 A 已写入 04-01 §7.1 与 P27。新增 Review Run 持久化、受理/�
 
 ### 后续工作
 
-六章均为必需章节。引言已确认；测光、光谱与能量、耀发频率、观测局限、宜居性与结论这五章已生成并完成引用回查，当前待审阅和确认。应用或忽略建议以及过期建议拒绝已有 D2 A 限定验证。原联合版已保存人工稿的独立重审已获限定验收。人工编辑大纲后的下游失效和同 Run 实际跨版仍需分别补证。落点、范围与验收场景见[综述任务卡](../docs/workorders/remaining_work_hierarchy_2026-11-05.md#42-综述任务卡)。
+六章均为必需章节。引言已确认；测光、光谱与能量、耀发频率、观测局限、宜居性与结论这五章已按原文保存修订、完成引用回查并获用户验收，平台已逐章确认。应用或忽略建议以及过期建议拒绝已有 D2 A 限定验证。原联合版已保存人工稿的独立重审已获限定验收。人工编辑大纲后的下游失效和同 Run 实际跨版仍需分别补证。落点、范围与验收场景见[综述任务卡](../docs/workorders/remaining_work_hierarchy_2026-11-05.md#42-综述任务卡)。
 
 随后按已确认的来源修订汇总并终审。终稿流程还需支持保存当前 accepted 稿、拒绝稿件、下载 Markdown 及显式完成后只读。其他项目范围沿用已有任务地图。本节记录剩余工作，具体执行依用户后续授权。
 
@@ -176,3 +180,24 @@ D1 选 A 已写入 04-01 §7.1 与 P27。新增 Review Run 持久化、受理/�
 独立核验通过，逐条核对 167 处新增引用与模型实际保存稿。原三篇论文联合版可用，五章的已登记引用全部指向同一篇 2018 年超级耀发论文。本轮核验聚焦草稿生成、审查归属及引文定位。内容审阅仍有实质事项，例如测光章的 1344 小时应表述为累计观测时长，光谱章对 9000 K 能量估算的偏差方向需按原文澄清。
 
 [完整正文和意见](../docs/workorders/evidence/task057_review/chapters-20261128/format/observations.json) [初次运行](../docs/workorders/evidence/task057_review/d3-a-20261128/remaining-five.summary.json) [重试](../docs/workorders/evidence/task057_review/d3-a-20261128/remaining-five-retry.summary.json) [修复后浏览器实测](../docs/workorders/evidence/task057_review/d3-a-20261128/remaining-five-format.summary.json) [回归单测](../docs/workorders/evidence/task057_review/d3-a-20261128/chapter-assessment-junit.summary.json) [引文与任务核对](../docs/workorders/evidence/task057_review/d3-a-20261128/five-chapter-audit.summary.json) [定向读取](../docs/workorders/evidence/task057_review/chapters-20261128/reader-ledger.json) [独立核验](../docs/workorders/evidence/task057_review/chapters-20261128/independent/format-final.summary.json)
+
+
+### 按原文修订五章
+
+使用同一知识版本下的原版 PDF 及已登记原文逐条核对 12 条自审意见。已有原文支持的项目记录为保留，重复意见合并。采用既有章节编辑入口保存每章的完整编辑稿。原自审条目留在原正文修订，各意见的核对结论单列在回读记录。未发起模型任务。
+
+- 第 2 章将 1344 小时改为累计观测时长。
+- 第 3、5 章澄清 9000 K 的估算限制，将 (10^{32.5}) erg 的远紫外能量归于基准耀发方案，并区分独立估计。
+- 第 4 章区分 MOST 波段与总辐射能量口径，去除直接比较两个不同能量口径所得的数量级差异。
+- 第 6 章区分质子注量和辐照量，补齐早期地球对比，将臭氧长期损失的模型时标改为数十万年。
+
+浏览器分别保存并在新上下文读回五章的最终修订。第 5 章按独立复核补充限定 MOST 子样本后单章重存，其余章节保持首轮编辑修订。167 处引用仍能逐一打开原文，已确认的引言和大纲、历史自审及模型任务数保持一致。当前修订稿待人工确认。
+
+[五章最终修订及自审逐条核对](../docs/workorders/evidence/task057_review/chapter-corrections-20261128/final/observations.json) · [浏览器复核](../docs/workorders/evidence/task057_review/d3-a-20261128/corrections-final.summary.json) · [修订核对](../docs/workorders/evidence/task057_review/d3-a-20261128/corrections-audit.summary.json) · [第 2–4 章独立复核](../docs/workorders/evidence/task057_review/chapter-corrections-20261128/independent-2-4/summary.json) · [第 5–6 章原文核对](../docs/workorders/evidence/task057_review/chapter-corrections-20261128/independent-source-5-6/summary.json) · [最终独立复核](../docs/workorders/evidence/task057_review/chapter-corrections-20261128/independent-final/summary.json)
+
+
+### 五章修订稿验收与逐章确认
+
+2026-11-28 用户验收五章原文修订并明确授权平台确认。本次通过原 Review Run 的正常浏览器入口逐章请求预览，匹配原修订、知识版本和章节后确认。新会话复读第 2–6 章，确认用的修订分别是 `8d3dd83b`、`e434a628`、`67d87d62`、`131609c4`、`b9f1fe7d`。引言 `84cd244f` 与此前确认一致。六个必需章节均已确认，文字、自审、知识版本和 184 条引用保持一致。原 12 项模型任务保持一致，未派发模型。
+
+[逐章确认和浏览器回读](../docs/workorders/evidence/task057_review/chapter-confirmation-20261128/live/observations.json) · [确认运行](../docs/workorders/evidence/task057_review/d3-a-20261128/confirm-five.summary.json) · [确切修订核对](../docs/workorders/evidence/task057_review/d3-a-20261128/confirm-five-audit.summary.json) · [独立复核](../docs/workorders/evidence/task057_review/chapter-confirmation-20261128/independent/summary.json)

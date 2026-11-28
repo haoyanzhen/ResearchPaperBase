@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task057_review/d3-a-20261128/confirm-five.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 861,
+  "read_start_byte": 0,
+  "text": "g on http://127.0.0.1:8765 (Press CTRL+C to quit)\nConfirmed chapter 2 8d3dd83b-c8a4-43c3-864e-d7fc9e5b843f\nConfirmed chapter 3 e434a628-5dc0-4454-ad3a-94e026fd8ce6\nConfirmed chapter 4 67d87d62-9c64-440c-9d65-123ad6006a20\nConfirmed chapter 5 131609c4-7bfb-4ac2-950a-bbe2b3614748\nConfirmed chapter 6 b9f1fe7d-f2c9-46a8-bb5e-88f4f05743d8\nAll six required source revisions confirmed; task history and authorized chapter bodies unchanged.\nINFO:     Shutting down\nINFO:     Finished server process [27474]\n",
+  "truncated": true
+}

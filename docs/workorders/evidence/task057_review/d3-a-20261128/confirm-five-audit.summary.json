@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task057_review/d3-a-20261128/confirm-five-audit.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 2034,
+  "read_start_byte": 34,
+  "text": "b3614748\",\n      \"version\": \"60dca950-8224-4096-898e-44453cfc720f\",\n      \"citation_count\": 17,\n      \"markdown_sha256\": \"e2bc9ca75002136cb17db131b230341fa3af623851d9b9d4c32df48df8412cbe\"\n    },\n    {\n      \"id\": \"96b99465-8f62-4973-ba7c-4bc9c1c516f2\",\n      \"revision\": \"b9f1fe7d-f2c9-46a8-bb5e-88f4f05743d8\",\n      \"version\": \"60dca950-8224-4096-898e-44453cfc720f\",\n      \"citation_count\": 91,\n      \"markdown_sha256\": \"60fe7a2defd5527394bb93e257fade3eb69d936e318d7f79aa1ae3a5476243b7\"\n    }\n  ]\n}\n",
+  "truncated": true
+}

@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task057_review/d3-a-20261128/five-drafts-accepted.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 2002,
+  "read_start_byte": 2,
+  "text": "e mode 100644 docs/workorders/evidence/task057_review/d3-a-20261128/five-chapter-audit.summary.json\n create mode 100644 docs/workorders/evidence/task057_review/d3-a-20261128/remaining-five-format.summary.json\n create mode 100644 docs/workorders/evidence/task057_review/d3-a-20261128/remaining-five-retry.summary.json\n create mode 100644 docs/workorders/evidence/task057_review/d3-a-20261128/remaining-five.summary.json\nAccepted draft commit a2d6675aa4a7106fec9f3f90e963ea828144a66d 21 verified paths\n",
+  "truncated": true
+}

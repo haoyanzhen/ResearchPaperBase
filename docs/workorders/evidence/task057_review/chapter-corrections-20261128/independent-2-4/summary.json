@@ -1,0 +1,11 @@
+{
+  "report": "/private/tmp/rpb-editorial-2-4-final.qaJSp7cv/output.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 399,
+  "read_start_byte": 0,
+  "text": "Chapter 2: 2 source-supported changes, 11 unchanged original citation references, new revision 8d3dd83b-c8a4-43c3-864e-d7fc9e5b843f.\nChapter 3: 3 source-supported changes, 26 unchanged original citation references, new revision e434a628-5dc0-4454-ad3a-94e026fd8ce6.\nChapter 4: 4 source-supported changes, 22 unchanged original citation references, new revision 67d87d62-9c64-440c-9d65-123ad6006a20.\n",
+  "truncated": false
+}

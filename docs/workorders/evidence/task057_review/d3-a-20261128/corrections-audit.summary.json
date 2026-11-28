@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task057_review/d3-a-20261128/corrections-audit.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 893,
+  "read_start_byte": 0,
+  "text": "r\": 4,\n      \"revision\": \"67d87d62-9c64-440c-9d65-123ad6006a20\",\n      \"edits\": 4,\n      \"self_review_entries\": 2,\n      \"citations\": 22\n    },\n    {\n      \"chapter\": 5,\n      \"revision\": \"131609c4-7bfb-4ac2-950a-bbe2b3614748\",\n      \"edits\": 6,\n      \"self_review_entries\": 1,\n      \"citations\": 17\n    },\n    {\n      \"chapter\": 6,\n      \"revision\": \"b9f1fe7d-f2c9-46a8-bb5e-88f4f05743d8\",\n      \"edits\": 6,\n      \"self_review_entries\": 3,\n      \"citations\": 91\n    }\n  ],\n  \"model_dispatches\": 0\n}\n",
+  "truncated": true
+}
