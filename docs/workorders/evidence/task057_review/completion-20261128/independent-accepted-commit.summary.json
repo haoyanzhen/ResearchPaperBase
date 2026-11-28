@@ -1,0 +1,11 @@
+{
+  "report": "/private/tmp/rpb-d5-acceptance-independent.q3EuN57V/commit.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 418,
+  "read_start_byte": 0,
+  "text": "All 61 accepted package objects match manifest exactly; only Task057 source and evidence paths selected.\nTwo mixed document candidates differ from baseline only in version metadata and the authorized finalization/status clauses.\nVerified immutable local Git head 1fe03fd8a13edfd66d397aeba3cb30ccb7e36723 exactly contains frozen accepted scope.\nPrior independent correction audit's intermediate snapshots are included.\n",
+  "truncated": false
+}

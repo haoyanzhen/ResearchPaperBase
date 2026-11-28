@@ -1,0 +1,11 @@
+{
+  "report": "/private/tmp/rpb-complete-independent.oUPe76oz/final-browser.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 406,
+  "read_start_byte": 0,
+  "text": "Same accepted manuscript bytes before and after completion, exact MIME/security headers, and original locator still valid.\nOnly run revision/state/timestamp changed and 13 prior tasks and six source revisions preserved; after-save 409 and no model logs.\nAccepted manuscript hash aab87f362c922c1fb5c8ac72cba2dee94e8d744bb443d53ee2d19c26b7bad729; completed Run revision 678da0cf-574c-4148-a9e6-5482f747d222.\n",
+  "truncated": false
+}

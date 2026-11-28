@@ -62,6 +62,11 @@ class Finalize(Generate):
     source_revisions: FinalSources
 
 
+class Complete(Revision):
+    final_id: UUID
+    final_revision: Annotated[str, Field(min_length=1, max_length=128)]
+
+
 class Edit(Revision):
     markdown: Text
 
@@ -161,6 +166,7 @@ def router_for(store, origin):
             "finalize",
             "review_final",
             "resolve_final_issue",
+            "complete",
             "cancel",
         }:
             meta["idempotency_expires_at"] = result["expires_at"]
@@ -281,6 +287,36 @@ def router_for(store, origin):
     @router.post("/{run_id}/finalize", status_code=202)
     def finalize(request: Request, project_id: UUID, run_id: UUID, body: Finalize):
         return call(request, project_id, "finalize", rid=run_id, body=body)
+
+    @router.post("/{run_id}/complete")
+    def complete(request: Request, project_id: UUID, run_id: UUID, body: Complete):
+        return call(request, project_id, "complete", rid=run_id, body=body)
+
+    @router.get("/{run_id}/finals/{final_id}/download", response_class=Response)
+    def download(
+        request: Request,
+        project_id: UUID,
+        run_id: UUID,
+        final_id: UUID,
+        expected_revision: Annotated[str | None, Query(max_length=128)] = None,
+    ):
+        markdown = call(
+            request,
+            project_id,
+            "download_final",
+            rid=run_id,
+            fid=final_id,
+            query={"expected_revision": expected_revision},
+        )["data"]
+        return Response(
+            markdown.encode("utf-8"),
+            media_type="text/markdown",
+            headers={
+                "Content-Disposition": f'attachment; filename="review-{final_id}.md"',
+                "Cache-Control": "no-store",
+                "X-Content-Type-Options": "nosniff",
+            },
+        )
 
     @router.get("/{run_id}/finals/{final_id}")
     def read_final(request: Request, project_id: UUID, run_id: UUID, final_id: UUID):

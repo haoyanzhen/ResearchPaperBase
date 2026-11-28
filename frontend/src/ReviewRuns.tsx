@@ -37,6 +37,7 @@ const finalBlockers: Record<string,string> = {
   CHAPTER_SOURCE_RESTRICTED:'请核对来源章节的资料分类、引用和项目 Agent 读取设置。',
   REVIEW_TASK_ACTIVE:'请等待当前综述任务完成。',
   PROJECT_READ_ONLY:'当前项目为只读。',
+  REVIEW_RUN_COMPLETED:'综述已完成，仅供阅读和下载。',
   FINAL_CONTENT_PROTECTED:'当前终稿含受保护内容。',
 };
 const previewLabels = {
@@ -426,6 +427,46 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
       await refreshRun();
     });
   }
+  function downloadFinal() {
+    if (!final) return;
+    void perform(async () => {
+      const path = runPath + '/finals/' + final.id + '/download';
+      const query = new URLSearchParams({expected_revision:final.revision});
+      const response = await fetch(path + '?' + query, {...header, credentials:'same-origin'});
+      if (!response.ok) {
+        const value = await response.json();
+        if (response.status === 404 || response.status === 412) {
+          await refreshRun();
+          if (mounted.current) setError('当前终稿已变化，请核对最新修订后下载。');
+          return;
+        }
+        throw Object.assign(new Error('暂时无法下载终稿。'), {status:response.status, code:value.error?.code});
+      }
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'review-' + final.id + '.md';
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 0);
+    });
+  }
+  function completeRun() {
+    if (!run?.revision || !final) return;
+    void perform(async () => {
+      try {
+        const completed = await command<Run>(runPath + '/complete', {
+          expected_revision:run.revision, final_id:final.id, final_revision:final.revision,
+        });
+        if (mounted.current) {
+          setFinalPreview(null);
+          displayRun(completed);
+        }
+      } catch (reason) {
+        if ([409, 412].includes((reason as {status?:number}).status ?? 0)) await refreshRun();
+        throw reason;
+      }
+    });
+  }
   return <section aria-label="主题综述" className="panel">
     <h2>主题综述</h2>
     {error && <p role="alert">{error}</p>}
@@ -490,7 +531,10 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
           <button disabled={finalBusy || !model || !!finalPreview.blocked_reasons.length} onClick={finalize}>汇总终稿并终审</button>
         </section>}
         {final && <section aria-label="已保存终稿">
-          <p>当前稿默认接受 · 修订 {final.revision} · 知识版本 {final.knowledge_version_id}</p>
+          <p>当前稿已保存 · 修订 {final.revision} · 知识版本 {final.knowledge_version_id}</p>
+          {run?.lifecycle_status === 'succeeded' && <p role="status">综述已完成，仅供阅读和下载。</p>}
+          <button disabled={busy} onClick={downloadFinal}>下载终稿 Markdown</button>
+          {canWrite && <button disabled={finalBusy || !run?.revision} onClick={completeRun}>完成综述</button>}
           <pre style={{whiteSpace:'pre-wrap'}}>{final.content.content}</pre>
           <ReviewReferences key={final.revision} project={project.id} actor={actor}
             references={final.references} markdown='' api={api} failed={sourceFailure}/>

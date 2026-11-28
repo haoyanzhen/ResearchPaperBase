@@ -45,6 +45,11 @@ function setup({confirmed=true, content=manual as typeof manual|null, missingSou
     throw Error(url);
   });
   const write = vi.fn(async (url:string, body:Record<string,unknown>, _key?:string, _actor?:string, method?:string) => {
+    if (url.endsWith('/complete')) {
+      run.lifecycle_status='succeeded';
+      run.revision='run-done';
+      return run;
+    }
     if (url.endsWith('/finalize')) { run.current_final_id='f'; run.revision='run-2'; return {}; }
     if (url.endsWith('/finals/f/review')) {
       final.review_history=[...final.review_history,{id:'second-review',content_revision:'f1',knowledge_version_id:'new',
@@ -383,4 +388,46 @@ test('finalization preview prevents dispatch of restricted chapters', async () =
   expect(await screen.findByText(/请核对来源章节的资料分类/)).toBeVisible();
   expect(screen.getByRole('button',{name:'汇总终稿并终审'})).toBeDisabled();
   expect(s.write).not.toHaveBeenCalled();
+});
+
+
+test('completion sends the current run and final revisions and preserves download in read-only mode', async () => {
+  const s=setup(); await s.open();
+  const region=screen.getByRole('region',{name:'综述终稿'});
+  fireEvent.click(within(region).getByRole('button',{name:'查看汇总来源'}));
+  fireEvent.click(await within(region).findByRole('button',{name:'汇总终稿并终审'}));
+  expect(await within(region).findByText('确切终稿 [1]')).toBeVisible();
+  fireEvent.click(within(region).getByRole('button',{name:'完成综述'}));
+  expect(await within(region).findByText('综述已完成，仅供阅读和下载。')).toBeVisible();
+  expect(s.write).toHaveBeenCalledWith(root+'/r/complete',{
+    expected_revision:'run-2',final_id:'f',final_revision:'f1',
+  },expect.any(String),'a');
+  expect(within(region).queryByRole('button',{name:'完成综述'})).toBeNull();
+  expect(within(region).queryByRole('button',{name:'重新终审'})).toBeNull();
+  expect(within(region).getByRole('button',{name:'下载终稿 Markdown'})).toBeEnabled();
+});
+
+
+test('a stale nested download keeps the active chapter draft while refreshing the run', async () => {
+  const request = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(
+    JSON.stringify({error:{code:'PERMISSION_RESOURCE_UNAVAILABLE'}}), {status:404},
+  ));
+  try {
+    const s=setup(); await s.open();
+    const region=screen.getByRole('region',{name:'综述终稿'});
+    fireEvent.click(screen.getByRole('button',{name:'打开章节 第一章'}));
+    const editor=await screen.findByLabelText('章节正文');
+    await waitFor(() => expect(within(region).getByRole('button',{name:'查看汇总来源'})).toBeEnabled());
+    fireEvent.click(within(region).getByRole('button',{name:'查看汇总来源'}));
+    fireEvent.click(await within(region).findByRole('button',{name:'汇总终稿并终审'}));
+    await waitFor(() => expect(within(region).getByRole('button',{name:'下载终稿 Markdown'})).toBeEnabled());
+    fireEvent.change(editor,{target:{value:'本地未保存的章节草稿'}});
+    fireEvent.click(within(region).getByRole('button',{name:'下载终稿 Markdown'}));
+    expect(await screen.findByText('当前终稿已变化，请核对最新修订后下载。')).toBeVisible();
+    expect(editor).toHaveValue('本地未保存的章节草稿');
+    expect(request).toHaveBeenCalledWith(root+'/r/finals/f/download?expected_revision=f1',
+      expect.objectContaining({headers:{'X-Expected-Actor':'a'}}));
+  } finally {
+    request.mockRestore();
+  }
 });

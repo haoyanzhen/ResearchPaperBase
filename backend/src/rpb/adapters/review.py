@@ -38,6 +38,23 @@ from rpb.modules.account_config.application.ports import AccountError
 
 ACTIVE = ("queued", "running")
 
+RUN_WRITES = {
+    "cancel",
+    "complete",
+    "confirm",
+    "confirm_chapter",
+    "edit",
+    "edit_final",
+    "finalize",
+    "generate",
+    "generate_outline",
+    "register_chapter_source",
+    "resolve_final_issue",
+    "resolve_issue",
+    "review_chapter",
+    "review_final",
+}
+
 
 def source(conn, project, identity, now):
     state = load(conn, project)
@@ -261,7 +278,9 @@ def run_view(conn, run, latest):
         "last_execution_knowledge_version_id": str(jobs[-1]["knowledge_version_id"])
         if jobs
         else None,
-        "lifecycle_status": "running"
+        "lifecycle_status": "succeeded"
+        if data.get("completion")
+        else "running"
         if any(j["status"] in ACTIVE for j in jobs)
         else "waiting_user",
         "phase": "final"
@@ -321,22 +340,7 @@ class ReviewStore(ReviewExecution):
         self.terms, self.account = terms, terms.account
 
     def invoke(self, operation, token, csrf, target, data, key, expected_actor=None):
-        writable = operation in {
-            "create",
-            "confirm",
-            "confirm_chapter",
-            "resolve_issue",
-            "register_chapter_source",
-            "review_chapter",
-            "finalize",
-            "review_final",
-            "edit_final",
-            "resolve_final_issue",
-            "generate",
-            "generate_outline",
-            "edit",
-            "cancel",
-        }
+        writable = operation == "create" or operation in RUN_WRITES
         with self.account.authorized_connection(token, csrf) as (conn, actor):
             if expected_actor and str(actor) != expected_actor:
                 raise AccountError("AUTH_SESSION_INVALID", 401)
@@ -446,6 +450,17 @@ class ReviewStore(ReviewExecution):
         outline = state["outline"]
         if op == "read":
             return run_view(conn, run, version)
+        if state.get("completion") and op in RUN_WRITES | {"preview_outline", "preview_chapter"}:
+            raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+        if op == "complete":
+            return self.complete_run(conn, actor, project, version, run, body, now)
+        if op == "download_final":
+            final = current_final(state)
+            if not final or final["id"] != data["final_id"] or final["acceptance"] != "accepted":
+                raise AccountError("PERMISSION_RESOURCE_UNAVAILABLE", 404)
+            require_revision(final["revision"], data.get("expected_revision"))
+            verify_final_references(conn, project["id"], final)
+            return final["content"]["content"]
         if op in {
             "finalization_preview",
             "finalize",
@@ -520,6 +535,7 @@ class ReviewStore(ReviewExecution):
             and not chapter["confirmed_revision"]
             and outline["confirmed_revision"]
             and project["status"] == "active"
+            and not state.get("completion")
             and not busy
         )
         # Only return a chapter or a token when its evidence belongs to this scope.
@@ -680,6 +696,36 @@ class ReviewStore(ReviewExecution):
             return task
         raise AccountError("VALIDATION_BAD_REQUEST", 400)
 
+    def complete_run(self, conn, actor, project, version, run, body, now):
+        require_revision(run["revision"], body.get("expected_revision"))
+        state = run["data"]
+        final = current_final(state)
+        if not final or final["id"] != body["final_id"] or final["acceptance"] != "accepted":
+            raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+        require_revision(final["revision"], body["final_revision"])
+        required, _, _, blockers = confirmed_sources(state)
+        sources = {
+            item["chapter_id"]: item["revision"] for item in final["source_chapter_revisions"]
+        }
+        if (
+            blockers
+            or final["source_outline_revision"] != state["outline"]["confirmed_revision"]
+            or any(
+                sources.get(item["chapter_id"]) != item["confirmed_revision"] for item in required
+            )
+            or any(job["status"] in ACTIVE for job in run_jobs(conn, run))
+        ):
+            raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+        verify_final_references(conn, project["id"], final)
+        state["completion"] = {
+            "final_id": final["id"],
+            "final_revision": final["revision"],
+            "actor_id": str(actor),
+            "at": stamp(now),
+        }
+        persist(conn, run, now)
+        return run_view(conn, run, version)
+
     def final_operation(self, conn, actor, project, version, run, op, data, now):
         state = run["data"]
         body = data.get("body", {})
@@ -811,6 +857,8 @@ class ReviewStore(ReviewExecution):
             blockers.append("REVIEW_TASK_ACTIVE")
         if project["status"] != "active":
             blockers.append("PROJECT_READ_ONLY")
+        if state.get("completion"):
+            blockers.append("REVIEW_RUN_COMPLETED")
         existing = current_final(state)
         if existing and protected(existing):
             blockers.append("FINAL_CONTENT_PROTECTED")

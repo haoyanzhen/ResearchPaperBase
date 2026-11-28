@@ -3,8 +3,14 @@
 # ruff: noqa: F811
 
 import json
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
 from uuid import UUID, uuid4
 
+import pytest
+from test_account_auth import csrf, login, register
+from test_project_maintenance import archive, confirmed
+from test_project_maintenance import preview as lifecycle_preview
 from test_research_sessions import seed_version
 from test_review_commands import classify
 from test_search_terms import post, ready, subject  # noqa: F401
@@ -16,7 +22,8 @@ from rpb.adapters.knowledge_evidence_tables import evidence
 from rpb.adapters.review_final import assemble_body, components
 
 
-def test_finalize_and_review_mixed_versions(subject, monkeypatch, tmp_path):
+@pytest.mark.parametrize("stale_source", [False, True])
+def test_finalize_and_review_mixed_versions(subject, monkeypatch, tmp_path, stale_source):
     c, headers, root, app, engine, _ = subject
     pid = UUID(root.split("/")[-1])
     v1 = seed_version(engine, pid)
@@ -271,6 +278,14 @@ def test_finalize_and_review_mixed_versions(subject, monkeypatch, tmp_path):
         "data"
     ]
     active = c.get(retry["status_url"]).json()["data"]
+    complete_path = url + "/complete"
+    completion = dict(
+        expected_revision=get("")["revision"],
+        final_id=final_id,
+        final_revision=reviewed["revision"],
+    )
+    assert post(c, headers, complete_path, completion).status_code == 409
+    assert c.get(retry["status_url"]).json()["data"] == active
     cancelled = post(
         c,
         headers,
@@ -283,19 +298,22 @@ def test_finalize_and_review_mixed_versions(subject, monkeypatch, tmp_path):
     assert cancelled.status_code == 200
     assert get(final_path) == reviewed and get("")["current_final_id"] == final_id
 
-    rerun = post(c, headers, url + "/finalize", rerun_args, "finalize-stale-sources").json()["data"]
-    edited = c.patch(
-        url + second,
-        headers=headers,
-        json={
-            "expected_revision": second_confirmed["revision"],
-            "markdown": "Changed tracked source [1].",
-        },
-    )
-    assert edited.status_code == 200
-    assert store.claim() is None
-    assert c.get(rerun["status_url"]).json()["data"]["execution_status"] == "failed"
-    assert get(final_path) == reviewed and get("")["current_final_id"] == final_id
+    if stale_source:
+        rerun = post(c, headers, url + "/finalize", rerun_args, "finalize-stale-sources").json()[
+            "data"
+        ]
+        edited = c.patch(
+            url + second,
+            headers=headers,
+            json={
+                "expected_revision": second_confirmed["revision"],
+                "markdown": "Changed tracked source [1].",
+            },
+        )
+        assert edited.status_code == 200
+        assert store.claim() is None
+        assert c.get(rerun["status_url"]).json()["data"]["execution_status"] == "failed"
+        assert get(final_path) == reviewed and get("")["current_final_id"] == final_id
     assert c.get(url + "/finals/" + str(uuid4())).status_code == 404
 
     finding = reviewed["review_history"][0]["issues"][0]
@@ -320,6 +338,18 @@ def test_finalize_and_review_mixed_versions(subject, monkeypatch, tmp_path):
     assert marked["review_history"][0]["issues"][0]["note"] == disposition["note"]
     markdown = marked["content"]["content"].replace("A concise summary.", "中文摘要。")
     markdown = markdown.replace("## 关键词\n\nobservations", "## 关键词\n\n观测、原始证据")
+    download = url + final_path + "/download"
+    old_attachment = c.get(download, params={"expected_revision": marked["revision"]})
+    assert old_attachment.status_code == 200
+    assert old_attachment.headers["content-type"] == "text/markdown; charset=utf-8"
+    assert (
+        old_attachment.headers["content-disposition"]
+        == f'attachment; filename="review-{final_id}.md"'
+    )
+    assert old_attachment.headers["cache-control"] == "no-store"
+    assert old_attachment.headers["x-content-type-options"] == "nosniff"
+    assert old_attachment.content == marked["content"]["content"].encode()
+    assert c.get(download).status_code == 428
     patch = dict(expected_revision=str(uuid4()), markdown=markdown)
     assert c.patch(url + final_path, headers=headers, json=patch).status_code == 412
     patch["expected_revision"] = marked["revision"]
@@ -349,6 +379,143 @@ def test_finalize_and_review_mixed_versions(subject, monkeypatch, tmp_path):
     )
     assert restricted.status_code == 409
     assert get(final_path) == new
+
+    before_completion = get("")
+    assert c.get(download, params={"expected_revision": marked["revision"]}).status_code == 412
+    exact = {"expected_revision": new["revision"]}
+    assert c.get(download, params=exact).content == markdown.encode()
+    assert (
+        c.get(download, params=exact, headers={"X-Expected-Actor": str(uuid4())}).status_code == 401
+    )
+    assert old_attachment.content == marked["content"]["content"].encode()
+    completion = dict(
+        expected_revision=before_completion["revision"],
+        final_id=final_id,
+        final_revision=new["revision"],
+    )
+    assert (
+        post(
+            c, headers, complete_path, dict(completion, final_revision=marked["revision"])
+        ).status_code
+        == 412
+    )
+    assert (
+        post(
+            c, headers, complete_path, dict(completion, expected_revision=str(uuid4()))
+        ).status_code
+        == 412
+    )
+    assert (
+        post(c, headers, complete_path, dict(completion, final_id=str(uuid4()))).status_code == 409
+    )
+    assert get("") == before_completion
+    if stale_source:
+        failure = post(c, headers, complete_path, completion, "complete-reviewed-run")
+        assert failure.status_code == 409 and get("") == before_completion
+        return
+
+    # Pause completion under the Project lock while a concurrent edit reaches admission.
+    entered, release, edit_attempted = Event(), Event(), Event()
+    complete = store.complete_run
+    invoke = store.invoke
+
+    def hold_completion(*args):
+        entered.set()
+        assert release.wait(5)
+        return complete(*args)
+
+    def observe_edit(operation, *args):
+        if operation == "edit_final":
+            edit_attempted.set()
+        return invoke(operation, *args)
+
+    with monkeypatch.context() as hooks, ThreadPoolExecutor(max_workers=2) as executor:
+        hooks.setattr(store, "complete_run", hold_completion)
+        hooks.setattr(store, "invoke", observe_edit)
+        completed_request = executor.submit(
+            post, c, headers, complete_path, completion, "complete-reviewed-run"
+        )
+        try:
+            assert entered.wait(5)
+            competing = executor.submit(
+                c.patch,
+                url + final_path,
+                headers=headers,
+                json={"expected_revision": new["revision"], "markdown": "Concurrent edit"},
+            )
+            assert edit_attempted.wait(5)
+        finally:
+            release.set()
+        finished = completed_request.result(timeout=5)
+        assert competing.result(timeout=5).status_code == 409
+    assert finished.status_code == 200, finished.json()
+    done = finished.json()["data"]
+    assert (
+        done["lifecycle_status"] == "succeeded"
+        and done["revision"] != before_completion["revision"]
+    )
+    assert done["current_final_id"] == final_id and done["tasks"] == before_completion["tasks"]
+    assert get("") == done and get(final_path) == new
+    replay = post(c, headers, complete_path, completion, "complete-reviewed-run")
+    assert replay.status_code == 200 and replay.json()["data"] == done
+    assert (
+        post(
+            c,
+            headers,
+            complete_path,
+            dict(completion, final_revision=marked["revision"]),
+            "complete-reviewed-run",
+        ).status_code
+        == 409
+    )
+    assert (
+        c.patch(
+            url + final_path,
+            headers=headers,
+            json={
+                "expected_revision": new["revision"],
+                "markdown": "Would rewrite",
+            },
+        ).status_code
+        == 409
+    )
+    assert (
+        c.patch(
+            url + first,
+            headers=headers,
+            json={
+                "expected_revision": first_confirmed["revision"],
+                "markdown": "Would rewrite source",
+            },
+        ).status_code
+        == 409
+    )
+    assert (
+        post(
+            c,
+            headers,
+            url + final_path + "/review",
+            dict(
+                model_body,
+                expected_revision=new["revision"],
+            ),
+            "post-completion-review",
+        ).status_code
+        == 409
+    )
+    assert c.get(download, params=exact).content == markdown.encode()
+    assert get(final_path) == new and get("") == done
+
+    outsider = type(c)(app, base_url=str(c.base_url))
+    outside_headers = csrf(outsider)
+    assert outsider.get(download, params=exact).status_code == 401
+    assert register(outsider, outside_headers, "Bob", "bob@example.invalid").status_code == 201
+    login(outsider, outside_headers, "Bob")
+    assert outsider.get(download, params=exact).status_code == 404
+    project = c.get(root).json()["data"]
+    archive_token = lifecycle_preview(c, headers, root, project).json()["data"]
+    assert archive(c, headers, root, confirmed(archive_token)).status_code == 200
+    assert c.get(download, params=exact).content == markdown.encode()
 
 
 def test_final_assembly_preserves_literal_markers():

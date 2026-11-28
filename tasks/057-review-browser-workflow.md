@@ -1,10 +1,14 @@
 # 联合知识版本综述工作流
 
-版本 v1.23　2026-11-28
+版本 v1.25　2026-11-28
 
 ## 8. 顺序交付检查点
 
-2026-11-28 用户明确验收：「修订终稿 daec91f0 验收通过，记录到项目状态。」接受范围为同一稿件的中文摘要与关键词、原终审记录的误报状态、六章及 183 处原文定位的保留。接受基线见[修订稿](../docs/workorders/evidence/task057_review/finalization-d5-20261128/corrected-verified/manuscript.md)及[独立核验](../docs/workorders/evidence/task057_review/finalization-d5-20261128/corrected-verified/independent.summary.json)。另授权进入终稿下载和综述显式完成。
+2026-11-28 用户明确验收：「终稿下载和综述显式完成验收通过，记录到项目状态并做本地提交。」接受范围为原隔离 Run 中 daec91f0 的固定修订下载、显式完成和完成后只读及下载。用户另授权盘点并继续已设计的综述缺项。
+
+送验检查点（2026-11-28）。原隔离 Run 已显式完成并重新打开为只读，完成前后均下载到与 `daec91f0` 逐字节一致的 Markdown。下载与显式完成提交人工验收。[验收记录](#终稿下载与显式完成验收)。
+
+2026-11-28 用户明确验收：「修订终稿 daec91f0 验收通过，记录到项目状态。」接受范围为同一稿件的中文摘要与关键词、原终审记录的误报状态、六章及 183 处原文定位的保留。接受基线见[修订稿](../docs/workorders/evidence/task057_review/finalization-d5-20261128/corrected-verified/manuscript.md)及[独立核验](../docs/workorders/evidence/task057_review/finalization-d5-20261128/corrected-verified/independent.summary.json)。另授权进入终稿下载和综述显式完成。 已接受范围以本地提交 `1fe03fd8` 收口。机械核验对照 61 个精确 blob，隔离了项目状态和操作契约的混合改动，复用上轮专项及独立证据。[提交核验](../docs/workorders/evidence/task057_review/d3-a-20261128/d5-accepted-commit.summary.json)。
 
 送验检查点（2026-11-28）。按用户要求在原 Run 原稿件保存中文摘要及关键词，并在旧稿终审记录中把片段编号误判标记为误报。已逐字复核六章正文及参考文献，重新回查 183 处原文定位。修订 `daec91f0` 提交人工验收。[修正核验](#d5-终稿修正及复核)。
 
@@ -283,3 +287,20 @@ D1 选 A 已写入 04-01 §7.1 与 P27。新增 Review Run 持久化、受理/�
 隔离数据库回归 9 项通过，涵盖过期稿件和意见修订拒绝、意见忽略幂等、历史意见与来源保留、摘要投影和人工稿保护。前端 46 项测试及生产构建通过。首轮浏览器已保存两项修改，显示定位的精确匹配漏计分隔符，修正定位后仅重新读取并核对，运行退出 0。定向读取、实际退出回执和独立核验均已记录。
 
 [修订稿](../docs/workorders/evidence/task057_review/finalization-d5-20261128/corrected-verified/manuscript.md) · [浏览器回读与引文](../docs/workorders/evidence/task057_review/finalization-d5-20261128/corrected-verified/observations.json) · [误报状态](../docs/workorders/evidence/task057_review/finalization-d5-20261128/corrected-verified/false-positive.png) · [数据库回归](../docs/workorders/evidence/task057_review/d3-a-20261128/d5-fix-storage-verified.summary.json) · [前端测试](../docs/workorders/evidence/task057_review/d3-a-20261128/d5-fix-front-test.summary.json) · [浏览器运行摘要](../docs/workorders/evidence/task057_review/d3-a-20261128/d5-fix-browser-verified.summary.json) · [独立核验](../docs/workorders/evidence/task057_review/finalization-d5-20261128/corrected-verified/independent.summary.json)。
+
+
+#### 终稿下载与显式完成验收
+
+用户验收终稿 `daec91f0` 并授权进入下载和显式完成。已接受稿件的 SHA-256 为 `aab87f362c922c1fb5c8ac72cba2dee94e8d744bb443d53ee2d19c26b7bad729`。验收范围为当前已保存稿的 Markdown 附件、显式完成后的只读和再次下载。实现沿用 04-01 的修订绑定与幂等规则、04-02 的私有 Markdown 文件响应，以及现有的 Project 锁。
+
+| 验收场景 | 结果 |
+|---|---|
+| 已保存终稿在完成前下载，缺少或过期修订 | 浏览器实际下载 17,868 字节，逐字节等于验收稿；返回 UTF-8 Markdown、附件文件名、no-store 与 nosniff。缺少修订返回 428，旧修订返回 412。 |
+| 拒绝不安全完成尝试 | 隔离回归覆盖过期 Run 或终稿、错误最终稿件、无效必需章节、活动任务。原隔离 Run 的过期最终稿件请求被拒绝且状态相同。 |
+| 显式完成、重放和并发写入 | 浏览器按两份当前修订完成，原 Run 进入 succeeded。隔离回归验证完成回执重放；并发编辑到达且完成先提交时，编辑返回 409。 |
+| 完成后浏览器重新打开和再次下载 | 显示只读，完成与重新终审入口消失，原终稿写入被拒绝。再次下载与完成前字节一致；重新读取首处精确原文。13 项历史任务、六章确认及最终稿保持一致。 |
+| 下载授权与本地编辑安全 | 隔离回归确认无会话及其他用户拒绝、归档可读时仍可下载。前端回归确认旧终稿下载失败时保留活跃窗口的未保存章节输入。 |
+
+最终隔离数据库综述回归通过 10 项，前端通过 48 项，生产构建通过。浏览器网络检查对附件暴露了空的检查缓冲区；实际下载文件和独立的已鉴权 GET 响应均逐字节核对，并由独立审查复算。原隔离 Run 的完成执行期间没有模型调用，保留原任务记录。采用包含稿件 UUID 的 ASCII Markdown 文件名。完成状态及已验收稿的修订和核验哈希均已记录，提交下载与完成里程碑验收。
+
+[原 Run 的完成回读](../docs/workorders/evidence/task057_review/completion-20261128/verified/observations.json) · [完成后实际下载的 Markdown](../docs/workorders/evidence/task057_review/completion-20261128/verified/after.md) · [独立核验](../docs/workorders/evidence/task057_review/completion-20261128/independent-final-browser.summary.json) · [浏览器运行](../docs/workorders/evidence/task057_review/d3-a-20261128/review-completion-browser-verified.summary.json) · [数据库回归](../docs/workorders/evidence/task057_review/d3-a-20261128/review-completion-storage-final.summary.json) · [前端回归](../docs/workorders/evidence/task057_review/d3-a-20261128/review-completion-ui-final.summary.json) · [前端构建](../docs/workorders/evidence/task057_review/d3-a-20261128/review-completion-build-final.summary.json) · [定向读取](../docs/workorders/evidence/task057_review/completion-20261128/reader-ledger.json)。
