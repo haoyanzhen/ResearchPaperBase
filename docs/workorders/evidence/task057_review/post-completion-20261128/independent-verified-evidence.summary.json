@@ -1,0 +1,11 @@
+{
+  "report": "/private/tmp/rpb-final-editor-review.81jALn4U/verified-evidence.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 534,
+  "read_start_byte": 0,
+  "text": "browser-verified actual exit 0\nui-final actual exit 0\nbuild-final actual exit 0\nfrontend/src/ReviewRuns.tsx 7cb1c6f662298eade0d13fb4a2a855334c4706a581e2bfcecbc46a098a768996\nfrontend/src/ReviewRuns.test.tsx 6b51b10c3b81254c7b1c50de34a7fe9a924aacb87178d28c18d16e5b1d7f09a3\nbackend/tests/integration/test_review_final_editor_browser.py 9d80272e3c974df2ce9d6719837ee18201b0354f6347469237ff9a0cf3f98a01\nIsolated PostgreSQL storage/browser JUnit: 11/11 passed; the run reports local socket, non-superuser, teardown. git diff --check clean.\n",
+  "truncated": false
+}

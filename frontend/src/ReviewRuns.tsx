@@ -27,10 +27,11 @@ type FinalizationPreview = {
 };
 type Final = {
   id:string; revision:string; knowledge_version_id:string; acceptance:string;
-  content:{content:string}; abstract:string; keywords:string[]; references:Evidence[];
+  content:{content:string;content_state?:string}; trace?:Trace; abstract:string; keywords:string[]; references:Evidence[];
   citation_issues:Issue[];
   review_history:{id:string; content_revision:string; knowledge_version_id:string; issues:Issue[]}[];
 };
+type FinalDraft = {finalId:string; base:string; initial:string; markdown:string};
 const finalBlockers: Record<string,string> = {
   OUTLINE_NOT_CONFIRMED:'请先确认大纲。',
   REQUIRED_CHAPTER_NOT_CONFIRMED:'请先确认全部必需章节。',
@@ -53,6 +54,7 @@ type Props = { project: Project; actor: string; api: <T>(url: string, init?: Req
   write: <T>(url: string, body: unknown, key?: string, actor?: string, method?: string) => Promise<T>;
   failed: (error: unknown) => void };
 const running = (task: Task) => ['queued', 'running', 'waiting_user'].includes(task.execution_status);
+const unavailableFinal = (reason: unknown) => [403,404].includes((reason as {status?:number}).status ?? 0);
 const modelValue = (model: Model) => JSON.stringify({ source: model.source, config_id: model.config_id, model_id: model.model_id });
 
 export function ReviewRuns({ project, actor, api, write, failed }: Props) {
@@ -62,6 +64,8 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
   const [run, setRun] = useState<Run | null>(null);
   const [chapter, setChapter] = useState<Chapter | null>(null);
   const [final, setFinal] = useState<Final|null>(null);
+  const [finalDraft, setFinalDraft] = useState<FinalDraft|null>(null);
+  const [issueForm, setIssueForm] = useState<{id:string;note:string}|null>(null);
   const [finalPreview, setFinalPreview] = useState<FinalizationPreview|null>(null);
   const [draft, setDraft] = useState('');
   const [conflict, setConflict] = useState<'reload'|'compare'|null>(null);
@@ -86,6 +90,8 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
   const generation = useRef(0);
   const header = { headers: { 'X-Expected-Actor': actor } };
   const dirty = !!chapter?.content && draft !== chapter.content.content;
+  const finalDirty = !!finalDraft && (finalDraft.markdown !== finalDraft.initial ||
+    (finalDraft.finalId === final?.id && finalDraft.base !== final.revision && finalDraft.markdown !== final.content.content));
   const active = project.status === 'active';
   const hasVersion = !!project.default_knowledge_version_id;
   const outline = run?.outline;
@@ -98,15 +104,33 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
   const draftKey = draftPrefix + run?.id + ':' + chapter?.id;
 
   useEffect(() => {
+    if (!finalDirty) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [finalDirty]);
+  useEffect(() => {
     setFinalPreview(null);
     setFinal(null);
+    setFinalDraft(null);
+    setIssueForm(null);
   }, [runPath]);
   useEffect(() => {
-    if (!run?.current_final_id) return;
+    if (!run?.current_final_id) {
+      setFinal(null);
+      return;
+    }
     let live = true;
     void api<Final>(runPath + '/finals/' + run.current_final_id, header)
       .then(value => { if (live) setFinal(value); })
-      .catch(reason => { if (live) problem(reason); });
+      .catch(async reason => {
+        if (!live) return;
+        if (!unavailableFinal(reason)) { problem(reason); return; }
+        try {
+          await api<Run>(runPath, header);
+          if (live) { setFinal(null); setError('当前终稿暂不可读。'); }
+        } catch (parentReason) { if (live) problem(parentReason); }
+      });
     return () => { live = false; };
   }, [runPath, run?.current_final_id, run?.revision]);
 
@@ -253,12 +277,13 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
     return () => { live = false; window.clearInterval(timer); };
   }, [runPath, waiting, chapterPath, chapterBusy, chapter?.revision, chapter?.review_history?.length, dirty]);
 
-  function leave() {
+  function leave(leavingRun = false) {
+    if (leavingRun && finalDirty) return window.confirm('终稿仍有未保存的修改。放弃终稿修改并切换综述？');
     if (!dirty) return true;
     return window.confirm('本窗口的输入已保留为本地草稿。切换到其他对象？');
   }
   function create() {
-    if (!leave()) return;
+    if (!leave(true)) return;
     void perform(async () => {
       const data = await command<{run: Run}>(root, {topic, scope, requirements, model_selection: JSON.parse(model)});
       if (!mounted.current) return;
@@ -280,6 +305,7 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
   async function refreshRun() {
     const updated = await api<Run>(runPath, header);
     if (mounted.current) displayRun(updated);
+    return updated;
   }
   async function sourceFailure(reason: unknown) {
     if (!run) return;
@@ -396,6 +422,8 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
   }
   const locked = busy || !!preview;
   const finalBusy = waiting || locked || dirty;
+  const finalWritable = canWrite && final?.acceptance === 'accepted';
+  const finalConflict = !!finalDraft && (finalDraft.finalId !== final?.id || finalDraft.base !== final.revision);
   function previewFinalization() {
     void perform(async () => {
       const value = await api<FinalizationPreview>(runPath + '/finalization-preview', header);
@@ -425,6 +453,51 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
         expected_revision:final.revision, model_selection:JSON.parse(model), acknowledged_risk_ids:[],
       });
       await refreshRun();
+    });
+  }
+  async function reloadFinal() {
+    const latest = await refreshRun();
+    let updated = null;
+    if (latest.current_final_id) {
+      try { updated = await api<Final>(runPath + '/finals/' + latest.current_final_id, header); }
+      catch (reason) { if (!unavailableFinal(reason)) throw reason; }
+    }
+    if (mounted.current) setFinal(updated);
+    return updated;
+  }
+  function saveFinal() {
+    if (!final || !finalDraft || !finalWritable || finalConflict) return;
+    const {base, markdown} = finalDraft;
+    void perform(async () => {
+      const path = runPath + '/finals/' + final.id;
+      try {
+        const saved = await write<Final>(path, {expected_revision:base, markdown}, undefined, actor, 'PATCH');
+        if (mounted.current) { setFinal(saved); setFinalDraft(null); }
+        await refreshRun();
+      } catch (reason) {
+        if (![404,409,412].includes((reason as {status?:number}).status ?? 0)) throw reason;
+        const latest = await reloadFinal();
+        if (!mounted.current) return;
+        if (latest?.id === final.id && latest.content.content === markdown) setFinalDraft(null);
+        else setError('终稿已变化或暂不可编辑。已保留本窗口的输入。');
+      }
+    });
+  }
+  function resolveFinalIssue(issue: Issue, action: 'handled'|'ignore') {
+    if (!final || !finalWritable || issue.resolution !== 'open' || issueForm?.id !== issue.id) return;
+    void perform(async () => {
+      try {
+        const saved = await command<Final>(runPath + '/finals/' + final.id + '/issues/' + issue.id + '/resolve', {
+          expected_revision:final.revision, issue_revision:issue.revision, action,
+          note:issueForm.note.trim() || null,
+        });
+        if (mounted.current) { setFinal(saved); setIssueForm(null); }
+        await refreshRun();
+      } catch (reason) {
+        if (![404,409,412].includes((reason as {status?:number}).status ?? 0)) throw reason;
+        await reloadFinal();
+        if (mounted.current) setError('终审意见已变化，请核对最新记录。');
+      }
     });
   }
   function downloadFinal() {
@@ -483,7 +556,7 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
     </form>
     {!hasVersion && <p>发布项目知识版本后即可创建综述。</p>}
     {runs.length > 0 && <nav aria-label="已有综述">{runs.map(item => <button key={item.id} disabled={locked || item.id === run?.id} onClick={() => {
-      if (leave()) void perform(async () => {
+      if (leave(true)) void perform(async () => {
         const value = await api<Run>(root + '/' + item.id, header);
         if (mounted.current) { displayRun(value); displayChapter(null); }
       });
@@ -521,35 +594,58 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
       </section>}
       {outline?.confirmed_revision && <section aria-label="综述终稿">
         <h4>综述终稿</h4>
-        {canWrite && <button disabled={finalBusy} onClick={previewFinalization}>查看汇总来源</button>}
+        {canWrite && <button disabled={finalBusy || !!finalDraft} onClick={previewFinalization}>查看汇总来源</button>}
         {finalPreview && <section aria-label="终稿汇总来源">
           <p>已确认必需章节 {finalPreview.required_chapters.filter(item => item.confirmed_revision).length} / {finalPreview.required_chapters.length}</p>
           <ul>{finalPreview.source_revisions.chapters.map(item => <li key={item.chapter_id}>
             {outline.chapters.find(ch => ch.id === item.chapter_id)?.title} · {item.revision}
           </li>)}</ul>
           {finalPreview.blocked_reasons.map(reason => <p key={reason}>{finalBlockers[reason] ?? reason}</p>)}
-          <button disabled={finalBusy || !model || !!finalPreview.blocked_reasons.length} onClick={finalize}>汇总终稿并终审</button>
+          <button disabled={finalBusy || !!finalDraft || !model || !!finalPreview.blocked_reasons.length} onClick={finalize}>汇总终稿并终审</button>
         </section>}
         {final && <section aria-label="已保存终稿">
           <p>当前稿已保存 · 修订 {final.revision} · 知识版本 {final.knowledge_version_id}</p>
           {run?.lifecycle_status === 'succeeded' && <p role="status">综述已完成，仅供阅读和下载。</p>}
           <button disabled={busy} onClick={downloadFinal}>下载终稿 Markdown</button>
-          {canWrite && <button disabled={finalBusy || !run?.revision} onClick={completeRun}>完成综述</button>}
-          <pre style={{whiteSpace:'pre-wrap'}}>{final.content.content}</pre>
+          {finalWritable && <button disabled={finalBusy || !!finalDraft || !run?.revision} onClick={completeRun}>完成综述</button>}
+          {finalWritable && !finalDraft && <button disabled={finalBusy} onClick={() => {
+            setIssueForm(null);
+            setFinalDraft({finalId:final.id, base:final.revision, initial:final.content.content, markdown:final.content.content});
+          }}>编辑终稿</button>}
+          {final.trace && <p>{final.content.content_state === 'manual_edit' ? '人工修改' : '生成草稿'} · {final.trace.actor_id ?? 'Agent'} · <time dateTime={final.trace.at}>{final.trace.at}</time> · {final.trace.source_action}</p>}
+          {(!finalDraft || finalConflict) && <pre style={{whiteSpace:'pre-wrap'}} aria-label="已保存的终稿正文">{final.content.content}</pre>}
           <ReviewReferences key={final.revision} project={project.id} actor={actor}
             references={final.references} markdown='' api={api} failed={sourceFailure}/>
           {final.citation_issues.map(issue => <p key={issue.id}>{issue.description} {issue.suggestion}</p>)}
           <section aria-label="终审记录">
             {final.review_history.map(entry => <div key={entry.id}>
               <h5>{entry.content_revision === final.revision ? '当前修订终审' : '对应旧稿'} · {entry.knowledge_version_id}</h5>
-              {entry.issues.map(issue => <p key={issue.id}>{issue.description} {issue.suggestion}
-                {issue.resolution === 'ignored' && <span> · 已忽略{issue.note ? '：' + issue.note : ''}</span>}
-                {issue.resolution === 'handled' && <span> · 已处理{issue.note ? '：' + issue.note : ''}</span>}
-              </p>)}
+              {entry.issues.map(issue => <div key={issue.id}>
+                <p>{issue.description} {issue.suggestion}
+                  {issue.resolution === 'ignored' && <span> · 已忽略{issue.note ? '：' + issue.note : ''}</span>}
+                  {issue.resolution === 'handled' && <span> · 已处理{issue.note ? '：' + issue.note : ''}</span>}
+                </p>
+                {finalWritable && !finalDraft && issue.resolution === 'open' && (issueForm?.id === issue.id
+                  ? <div role="group" aria-label="处理终审意见">
+                    <label>处理说明（可选）<input value={issueForm.note} maxLength={10000} disabled={finalBusy} onChange={event => setIssueForm({id:issue.id,note:event.target.value})}/></label>
+                    <button disabled={finalBusy} onClick={() => resolveFinalIssue(issue,'handled')}>标记已处理</button>
+                    <button disabled={finalBusy} onClick={() => resolveFinalIssue(issue,'ignore')}>忽略意见</button>
+                    <button disabled={locked} onClick={() => setIssueForm(null)}>取消处理</button>
+                  </div>
+                  : <button disabled={finalBusy} onClick={() => setIssueForm({id:issue.id,note:''})}>处理意见</button>)}
+              </div>)}
               {!entry.issues.length && <p>本次终审无修改建议。</p>}
             </div>)}
           </section>
-          {canWrite && <button disabled={finalBusy || !model} onClick={reviewFinal}>重新终审</button>}
+          {finalWritable && <button disabled={finalBusy || !!finalDraft || !model} onClick={reviewFinal}>重新终审</button>}
+        </section>}
+        {finalDraft && <section aria-label="编辑终稿">
+          <label>终稿 Markdown<textarea rows={14} maxLength={200000} value={finalDraft.markdown} readOnly={!finalWritable} disabled={busy} onChange={event => setFinalDraft({...finalDraft,markdown:event.target.value})}/></label>
+          {finalConflict && <p>本窗口的编辑基于修订 {finalDraft.base}。请先核对最新保存稿。</p>}
+          {finalConflict && finalWritable && final?.id === finalDraft.finalId &&
+            <button disabled={finalBusy} onClick={() => setFinalDraft({...finalDraft,base:final.revision,initial:final.content.content})}>保留本窗口编辑并采用最新修订号</button>}
+          <button disabled={finalBusy || !finalWritable || finalConflict || !finalDraft.markdown.trim() || finalDraft.markdown === final?.content.content} onClick={saveFinal}>保存终稿</button>
+          <button disabled={busy} onClick={() => setFinalDraft(null)}>{finalConflict ? '放弃本窗口编辑' : '取消编辑'}</button>
         </section>}
       </section>}
       {chapter && selected && <section aria-label="当前章节"><h4>{selected.title}</h4>

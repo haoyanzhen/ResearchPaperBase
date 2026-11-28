@@ -11,13 +11,14 @@ const preview = {confirmation_token:'proof', affected_items:[], blocked_reasons:
 const agentTrace = {actor_id:null, at:'2026-11-27T10:00:00Z', source_action:'Review.GenerateChapter', content_revision:'c2'};
 const humanTrace = {actor_id:'author', at:'2026-11-27T09:00:00Z', source_action:'Review.EditChapter', content_revision:'c1'};
 
-function setup({confirmed=true, content=manual as typeof manual|null, missingSource=false, conflict=false, confirmConflict=false, applyConflict=false, unavailable=false, finalBlocked=false, status='active', actor='a'} = {}) {
+function setup({confirmed=true, content=manual as typeof manual|null, missingSource=false, conflict=false, confirmConflict=false, applyConflict=false, unavailable=false, finalBlocked=false, finalSaveUnavailable=false, status='active', actor='a'} = {}) {
   const outline = {id:'outline', revision:'o', title:'大纲', abstract_prompt:'摘要', confirmed_revision:confirmed?'o':null,
     chapters:[{id:'c', title:'第一章', key_points:['原文核验'], support_summary:'本章证据有限', risk_codes:['limited']}],
     review_issues:[{id:'i', description:'支撑不足', suggestion:'加入更多独立观测'}]};
   const run = {id:'r', topic:'天文综述', latest_knowledge_version_id:'new', last_execution_knowledge_version_id:'old', lifecycle_status:'waiting_user', tasks:[], outline, revision:'run-1', current_final_id:null as string|null};
+  let finalUnavailable = false;
   const finalSources = {outline_revision:'o',chapters:[{chapter_id:'c',revision:'c1'}]};
-  const final = {id:'f',revision:'f1',knowledge_version_id:'new',content:{content:'确切终稿 [1]'},
+  const final = {id:'f',revision:'f1',knowledge_version_id:'new',acceptance:'accepted',content:{content:'确切终稿 [1]'},
     references:[reference],citation_issues:[],review_history:[{id:'first-review',content_revision:'f1',knowledge_version_id:'new',
       issues:[{id:'final-issue',description:'请核对段落用词',suggestion:'统一术语'}]}]};
   let chapter = {id:'c',revision:'c1',review_source_id:undefined as string|undefined,confirmed_revision:null as string|null,knowledge_version_id:content?'old':null, content, trace:content?{...(content.content_state==='agent_draft'?agentTrace:humanTrace),content_revision:'c1'}:null, evidence:content?[reference]:[],
@@ -33,7 +34,10 @@ function setup({confirmed=true, content=manual as typeof manual|null, missingSou
       required_chapters:[{chapter_id:'c',confirmed_revision:'c1'}],
       blocked_reasons:finalBlocked?['CHAPTER_SOURCE_RESTRICTED']:[],
     };
-    if (url === root+'/r/finals/f') return final;
+    if (url === root+'/r/finals/f') {
+      if (finalUnavailable) throw Object.assign(new Error(),{status:404});
+      return final;
+    }
     if (url === root+'/r/chapters/c') { if (unavailable) throw Object.assign(new Error(), {status:404}); return chapter; }
     if (url.endsWith('/material-sources/c1/classification')) return {revision:'class-1',source:{content_revision:'c1'},classification:'private',confirmation_status:'unconfirmed'};
     if (url.includes('/evidence/ref?knowledge_version_id=old')) {
@@ -45,6 +49,11 @@ function setup({confirmed=true, content=manual as typeof manual|null, missingSou
     throw Error(url);
   });
   const write = vi.fn(async (url:string, body:Record<string,unknown>, _key?:string, _actor?:string, method?:string) => {
+    if (url.endsWith('/finals/f') && method === 'PATCH' && finalSaveUnavailable) {
+      finalUnavailable = true;
+      run.revision = 'remote';
+      throw Object.assign(new Error(), {status:412});
+    }
     if (url.endsWith('/complete')) {
       run.lifecycle_status='succeeded';
       run.revision='run-done';
@@ -430,4 +439,45 @@ test('a stale nested download keeps the active chapter draft while refreshing th
   } finally {
     request.mockRestore();
   }
+});
+
+
+test('a cancelled switch keeps unsaved final edits in the current review', async () => {
+  const s=setup(); await s.open();
+  const region=screen.getByRole('region',{name:'综述终稿'});
+  fireEvent.click(within(region).getByRole('button',{name:'查看汇总来源'}));
+  fireEvent.click(await within(region).findByRole('button',{name:'汇总终稿并终审'}));
+  const start=await within(region).findByRole('button',{name:'编辑终稿'});
+  await waitFor(() => expect(start).toBeEnabled());
+  fireEvent.click(start);
+  const editor=within(region).getByRole('textbox',{name:'终稿 Markdown'});
+  fireEvent.change(editor,{target:{value:'未保存的终稿'}});
+  fireEvent.change(screen.getByLabelText('综述主题'),{target:{value:'另一篇综述'}});
+  const confirm=vi.spyOn(window,'confirm').mockReturnValue(false);
+  try {
+    fireEvent.click(screen.getByRole('button',{name:/^生成大纲$/}));
+    expect(confirm).toHaveBeenCalledWith('终稿仍有未保存的修改。放弃终稿修改并切换综述？');
+    expect(editor).toHaveValue('未保存的终稿');
+    expect(s.write.mock.calls.map(call=>call[0])).toEqual([root+'/r/finalize']);
+  } finally {
+    confirm.mockRestore();
+  }
+});
+
+
+test('a stale save with an unreadable nested final keeps the current run and final input', async () => {
+  const s=setup({finalSaveUnavailable:true}); await s.open();
+  const region=screen.getByRole('region',{name:'综述终稿'});
+  fireEvent.click(within(region).getByRole('button',{name:'查看汇总来源'}));
+  fireEvent.click(await within(region).findByRole('button',{name:'汇总终稿并终审'}));
+  const start=await within(region).findByRole('button',{name:'编辑终稿'});
+  await waitFor(() => expect(start).toBeEnabled());
+  fireEvent.click(start);
+  const editor=within(region).getByRole('textbox',{name:'终稿 Markdown'});
+  fireEvent.change(editor,{target:{value:'保留终稿输入'}});
+  fireEvent.click(within(region).getByRole('button',{name:'保存终稿'}));
+  await waitFor(() => expect(editor).toHaveAttribute('readonly'));
+  expect(editor).toHaveValue('保留终稿输入');
+  expect(screen.getByRole('article',{name:'当前综述'})).toBeVisible();
+  expect(within(region).getByRole('button',{name:'保存终稿'})).toBeDisabled();
 });

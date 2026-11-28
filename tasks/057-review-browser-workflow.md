@@ -1,10 +1,12 @@
 # 联合知识版本综述工作流
 
-版本 v1.25　2026-11-28
+版本 v1.27　2026-11-28
 
 ## 8. 顺序交付检查点
 
-2026-11-28 用户明确验收：「终稿下载和综述显式完成验收通过，记录到项目状态并做本地提交。」接受范围为原隔离 Run 中 daec91f0 的固定修订下载、显式完成和完成后只读及下载。用户另授权盘点并继续已设计的综述缺项。
+当前验收检查点（2026-11-28）。从既有终稿保存及意见处理接口补齐工作台。两独立窗口复核冲突、显式重新采用新修订、持久化及完成后只读。用户已验收工作台终稿编辑和终审意见处理。[验收证据](#工作台终稿编辑与意见处理验收)。
+
+2026-11-28 用户明确验收：「终稿下载和综述显式完成验收通过，记录到项目状态并做本地提交。」接受范围为原隔离 Run 中 daec91f0 的固定修订下载、显式完成和完成后只读及下载。用户另授权盘点并继续已设计的综述缺项。 已为接受范围创建本地提交 `ee390e23`，冻结清单和提交树 40 个文件一致，仅隔离合入综述状态段落。[提交独立核验](../docs/workorders/evidence/task057_review/post-completion-20261128/accepted-independent-verify.summary.json)。
 
 送验检查点（2026-11-28）。原隔离 Run 已显式完成并重新打开为只读，完成前后均下载到与 `daec91f0` 逐字节一致的 Markdown。下载与显式完成提交人工验收。[验收记录](#终稿下载与显式完成验收)。
 
@@ -304,3 +306,32 @@ D1 选 A 已写入 04-01 §7.1 与 P27。新增 Review Run 持久化、受理/�
 最终隔离数据库综述回归通过 10 项，前端通过 48 项，生产构建通过。浏览器网络检查对附件暴露了空的检查缓冲区；实际下载文件和独立的已鉴权 GET 响应均逐字节核对，并由独立审查复算。原隔离 Run 的完成执行期间没有模型调用，保留原任务记录。采用包含稿件 UUID 的 ASCII Markdown 文件名。完成状态及已验收稿的修订和核验哈希均已记录，提交下载与完成里程碑验收。
 
 [原 Run 的完成回读](../docs/workorders/evidence/task057_review/completion-20261128/verified/observations.json) · [完成后实际下载的 Markdown](../docs/workorders/evidence/task057_review/completion-20261128/verified/after.md) · [独立核验](../docs/workorders/evidence/task057_review/completion-20261128/independent-final-browser.summary.json) · [浏览器运行](../docs/workorders/evidence/task057_review/d3-a-20261128/review-completion-browser-verified.summary.json) · [数据库回归](../docs/workorders/evidence/task057_review/d3-a-20261128/review-completion-storage-final.summary.json) · [前端回归](../docs/workorders/evidence/task057_review/d3-a-20261128/review-completion-ui-final.summary.json) · [前端构建](../docs/workorders/evidence/task057_review/d3-a-20261128/review-completion-build-final.summary.json) · [定向读取](../docs/workorders/evidence/task057_review/completion-20261128/reader-ledger.json)。
+
+
+### 综述剩余事项核对
+
+按 FR-032–035、P26–P28、04-01 §7 的业务要求和现有代码、可执行验证逐项核对。已验收的主链覆盖首次大纲、章节生成及编辑、同版终审、修订终稿、固定修订下载及显式完成。
+
+| 范围 | 剩余事项 |
+|---|---|
+| FR-032 简报、大纲及证据支撑 | 独立简报读取、编辑及影响预览，大纲局部编辑、已有大纲再生成及独立审查。大纲界面已有逐章支撑提示，完整的论文、资料及图谱支撑导航仍缺。 |
+| FR-033 章节 | 章节正文编辑、独立审查及人工保护已有验收。审查历史分页、章节的材料及图谱导航、未引用重要资产侧栏尚待接通。 |
+| FR-034/035 终稿 | 终稿 Markdown 编辑及意见处理的接口已有实际保存验证，本轮推进对应界面。还缺按范围再生成摘要或参考文献、受保护终稿的重汇总确认、显式拒绝与清理、终稿人工修订的资料分类入口，以及来源一致性和大纲追溯的完整显示。当前机械校验提示越界数字标记，文内编号仍合法但其书目条目缺失或失配的场景还需配对检查。 |
+| FR-018 与 FR-032–035 跨版 | 已有隔离数据库的同 Run 跨知识版本与在途任务不换版覆盖。仍需在真实跨版本发布中验证后续任务使用新版、保留早前定位，及完成稿在新版后继续回读。 |
+
+P1 通用导出及 P2 全版本对比、回退依各自分期。当前工作沿已有验收的 EditFinal 与 ResolveFinalIssue 接入按钮，在新的隔离场景验证，无需改动原已完成 Run。
+
+
+#### 工作台终稿编辑与意见处理验收
+
+按 FR-034/035、P28 和既有 EditFinal、ResolveFinalIssue 接口，给可继续 Run 的 accepted 稿增加一处全文 Markdown 编辑及显式保存。下载仍读取已保存修订。展示人工来源、最后修改者和时间；打开旧稿意见时可保留原修订并仅记录已处理或忽略及可选说明。保存和意见处理均沿用既有预期修订与权限检查。停在此工作台里程碑验收。
+
+| 场景 | 执行证据 |
+|---|---|
+| 保存和回读 | 隔离 Chromium 从两个独立会话修改同一终稿。保存含未知编号的正文后回读原输入并显示提示；资料和来源章节修订保留。 |
+| 并发与输入保留 | 第二窗口收到真实 HTTP 412 后保留查阅中的 Markdown，显示已保存稿并禁止直接覆盖。用户明确采用最新修订号后才能保存。前端回归核对终稿暂不可读时仍保留原 Run 及输入，取消切换综述仍保留草稿。 |
+| 意见归属和终结状态 | 通过两个界面操作分别标记已处理和忽略，并回读说明，稿件正文不变，意见仍绑定旧稿。保留一条仍开的意见进行显式完成，完成后编辑及处理入口消失，下载仍可用。 |
+
+最终存储回归和实际浏览器共 11 项通过，前端 50 项通过，生产构建通过。首次浏览器夹具缺简报来源，补齐隔离资料后先定位两窗口冲突；将断言限定为实际综述提示并核对响应状态后，最终整轮通过。隔离浏览器使用合成稿件和已发布空测试版本，原已完成 Run 保持只读。新界面只接已设计接口，本轮产品后端未变。
+
+[浏览器及存储回归](../docs/workorders/evidence/task057_review/d3-a-20261128/review-final-editor-browser-verified.summary.json) · [前端回归](../docs/workorders/evidence/task057_review/d3-a-20261128/review-final-editor-ui-final.summary.json) · [生产构建](../docs/workorders/evidence/task057_review/d3-a-20261128/review-final-editor-build-final.summary.json) · [定向读取](../docs/workorders/evidence/task057_review/post-completion-20261128/reader-ledger.json) · [独立复核](../docs/workorders/evidence/task057_review/post-completion-20261128/independent-verified-evidence.summary.json)。
