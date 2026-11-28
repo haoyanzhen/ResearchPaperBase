@@ -1,8 +1,12 @@
 # 联合知识版本综述工作流
 
-版本 v1.13　2026-11-28
+版本 v1.15　2026-11-28
 
 ## 8. 顺序交付检查点
+
+2026-11-28 原 Run 其余五章草稿与自审已完成，新增 167 处引用均可回到原文。引言仍为已确认修订 `84cd244f`。用户确认「五章草稿生成与引文回查验收通过，记录到项目状态。接着按原文核对并修正自审指出的问题，继续推进综述，直到遇到未设计、冲突或下一个里程碑」。该接受覆盖五章草稿与引文回查。[五章草稿与验证](#其余五章草稿与引文回查)
+
+2026-11-28，引言重审已获人工验收并以 `a05ff127` 本地提交。比对 15 个源码与测试文件、复用有效独立复核与运行证据，隔离三个混合文档的相关改动，复核暂存及提交的 54 个文件。在临时目录仅用提交包的单次推理回执重跑验收核验。下一阶段另行使用同一公开联合版和 27B 生成其余五章供审阅。[提交核验](../docs/workorders/evidence/task057_review/d3-a-20261128/accepted-commit.summary.json)
 
 2026-11-28 用户确认测试论文均为公开资料，并授权继续实验。原 Run 的已确认引言修订 `84cd244f` 已在浏览器登记公开来源，完成 27B 独立重审；新窗口回读 6 条审查意见、原有 2 次审查记录及全部 17 处原版引用。用户已验收同版引言独立重审。[真实运行与回读](#d3-原联合版真实重审)
 
@@ -102,7 +106,7 @@ D1 选 A 已写入 04-01 §7.1 与 P27。新增 Review Run 持久化、受理/�
 
 ### 后续工作
 
-六章均为必需章节。引言已确认；测光、光谱与能量、耀发频率、观测局限、宜居性与结论这五章仍需撰写和确认。应用或忽略建议以及过期建议拒绝已有 D2 A 限定验证。原联合版已保存人工稿的独立重审已获限定验收。人工编辑大纲后的下游失效和同 Run 实际跨版仍需分别补证。落点、范围与验收场景见[综述阶段安排](../docs/workorders/next_stage_2026-11-04.md)。
+六章均为必需章节。引言已确认；测光、光谱与能量、耀发频率、观测局限、宜居性与结论这五章已生成并完成引用回查，当前待审阅和确认。应用或忽略建议以及过期建议拒绝已有 D2 A 限定验证。原联合版已保存人工稿的独立重审已获限定验收。人工编辑大纲后的下游失效和同 Run 实际跨版仍需分别补证。落点、范围与验收场景见[综述任务卡](../docs/workorders/remaining_work_hierarchy_2026-11-05.md#42-综述任务卡)。
 
 随后按已确认的来源修订汇总并终审。终稿流程还需支持保存当前 accepted 稿、拒绝稿件、下载 Markdown 及显式完成后只读。其他项目范围沿用已有任务地图。本节记录剩余工作，具体执行依用户后续授权。
 
@@ -153,3 +157,22 @@ D1 选 A 已写入 04-01 §7.1 与 P27。新增 Review Run 持久化、受理/�
 新浏览器上下文回读当前正文、修订、确认记录、最后修改记录和两个历史审查，均与基线一致。新增审查归属于 `84cd244f`。17 处引用逐条核实原片段，对所涉原版 PDF 下载校验摘要，浏览器无页面错误。首次失败任务保留终态，数据库进程及本轮专用 SSH 转发已关闭。独立复核通过，覆盖实际推理原文、引用归属与模型结果回读。2026-11-28，用户确认「这轮引言重审验收通过，记录到项目状态，然后继续推进综述，直到遇到未设计、冲突或下一个里程碑」。本次人工验收范围为同一知识版本上的引言独立重审。
 
 [分类确认](../docs/workorders/evidence/task057_review/d3-live-20261128/reconnected/classification.json) [回读记录](../docs/workorders/evidence/task057_review/d3-live-20261128/reconnected/observations.json) [运行摘要](../docs/workorders/evidence/task057_review/d3-a-20261128/live2.summary.json) [模型与正文核验](../docs/workorders/evidence/task057_review/d3-a-20261128/live-audit.summary.json) [定向读取](../docs/workorders/evidence/task057_review/d3-live-20261128/reader-ledger.json) [独立核验](../docs/workorders/evidence/task057_review/d3-live-20261128/independent/summary.json)
+
+
+### 其余五章草稿与引文回查
+
+沿用同一 Review Run、已确认六章大纲与原三篇公开论文联合知识版本。浏览器逐章受理并保存 27B 的正文和自审结果；保留引言及其确认、修改记录、审查历史和原有引用。五个新稿件保持未确认。
+
+| 章节 | 回查引用 | 自审意见 | 浏览器 |
+| --- | ---: | ---: | --- |
+| Evryscope测光观测：峰值亮度与光变曲线特征 | 11 | 4 | [第 2 章](../docs/workorders/evidence/task057_review/chapters-20261128/format/chapter-2.png) |
+| 光谱观测与能量释放估算 | 26 | 2 | [第 3 章](../docs/workorders/evidence/task057_review/chapters-20261128/format/chapter-3.png) |
+| 耀发频率分布与统计特性 | 22 | 2 | [第 4 章](../docs/workorders/evidence/task057_review/chapters-20261128/format/chapter-4.png) |
+| 观测局限性与系统误差分析 | 17 | 1 | [第 5 章](../docs/workorders/evidence/task057_review/chapters-20261128/format/chapter-5.png) |
+| 对行星宜居性的影响与结论 | 91 | 3 | [第 6 章](../docs/workorders/evidence/task057_review/chapters-20261128/format/chapter-6.png) |
+
+最后一章的前两次自审把必填的 description 和 suggestion 拆成各自独立的对象，两次均在校验阶段原子拒绝，待写状态不变。只收紧自审提示的输出说明，保留严格校验。补测拆字段的回归后，仅重试最后一章，完整稿与自审成功保存。前四章按原修订回读，比对正文、证据和自审无差异。
+
+独立核验通过，逐条核对 167 处新增引用与模型实际保存稿。原三篇论文联合版可用，五章的已登记引用全部指向同一篇 2018 年超级耀发论文。本轮核验聚焦草稿生成、审查归属及引文定位。内容审阅仍有实质事项，例如测光章的 1344 小时应表述为累计观测时长，光谱章对 9000 K 能量估算的偏差方向需按原文澄清。
+
+[完整正文和意见](../docs/workorders/evidence/task057_review/chapters-20261128/format/observations.json) [初次运行](../docs/workorders/evidence/task057_review/d3-a-20261128/remaining-five.summary.json) [重试](../docs/workorders/evidence/task057_review/d3-a-20261128/remaining-five-retry.summary.json) [修复后浏览器实测](../docs/workorders/evidence/task057_review/d3-a-20261128/remaining-five-format.summary.json) [回归单测](../docs/workorders/evidence/task057_review/d3-a-20261128/chapter-assessment-junit.summary.json) [引文与任务核对](../docs/workorders/evidence/task057_review/d3-a-20261128/five-chapter-audit.summary.json) [定向读取](../docs/workorders/evidence/task057_review/chapters-20261128/reader-ledger.json) [独立核验](../docs/workorders/evidence/task057_review/chapters-20261128/independent/format-final.summary.json)

@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task057_review/d3-a-20261128/remaining-five-retry.log",
+  "exit_code": 1,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 12301,
+  "read_start_byte": 10301,
+  "text": ", 'details': None, 'message': '综述生成未完成。', 'category': 'provider', 'recovery': None, 'retryable': False}, 'warnings': [], 'event_cursor': '642ce109-d21f-409a-b19b-50748acf8498', 'partial_result_ref': None, 'target_location': {'parent_type': 'review_run', 'parent_id': 'c9ff141f-fc5d-4015-bad1-912b0950770a', 'read_url': '/api/v1/projects/06cda321-d2a5-4f8f-9ef2-2a1a79a4cac7/review-runs/c9ff141f-fc5d-4015-bad1-912b0950770a/chapters/96b99465-8f62-4973-ba7c-4bc9c1c516f2'}, 'material_use_notices': []}\n",
+  "truncated": true
+}

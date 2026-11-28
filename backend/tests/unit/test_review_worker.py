@@ -184,6 +184,30 @@ def test_fenced_result_is_rejected_after_provider_completed(monkeypatch, tmp_pat
     assert store.result is None
 
 
+def test_chapter_assessment_with_separated_fields_never_saves_a_draft(monkeypatch, tmp_path):
+    store = Store("chapter")
+    execution, provider = empty(monkeypatch, tmp_path, store)
+    original = provider.review_proposal
+
+    def split_issue(config, model, secret, query, evidence, authorize, system):
+        if system == g.CHAPTER_ASSESS:
+            with authorize():
+                provider.calls.append(system)
+                return {
+                    "issues": [
+                        {"description": "The wording overstates the result"},
+                        {"suggestion": "Qualify the estimate"},
+                    ]
+                }
+        return original(config, model, secret, query, evidence, authorize, system)
+
+    monkeypatch.setattr(provider, "review_proposal", split_issue)
+    assert execution.run_once()
+    assert provider.calls == [g.CHAPTER, g.CHAPTER_ASSESS]
+    assert store.failure == "PROVIDER_RESPONSE_INVALID"
+    assert store.result is None
+
+
 def test_invalid_pinned_version_never_dispatches_model(monkeypatch, tmp_path):
     store = Store()
     execution, provider = empty(monkeypatch, tmp_path, store)

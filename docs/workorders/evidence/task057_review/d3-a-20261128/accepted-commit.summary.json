@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task057_review/d3-a-20261128/accepted-commit.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 3831,
+  "read_start_byte": 1831,
+  "text": " create mode 100644 docs/workorders/evidence/task057_review/d3-live-20261128/reconnected/reviewed.png\n create mode 100644 docs/workorders/evidence/task057_review/d3-live-20261128/reconnected/source.png\n create mode 100644 docs/workorders/evidence/task057_review/d3-live-20261128/reconnected/terminal.json\n create mode 100644 docs/workorders/evidence/task057_review/manual/accepted/verified-remote.json\nVerified 54 committed paths at a05ff1275af267ae5ca509c29486cfc18a8d8ed1; working files preserved.\n",
+  "truncated": true
+}

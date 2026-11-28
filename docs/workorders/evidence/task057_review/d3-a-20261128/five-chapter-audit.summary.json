@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task057_review/d3-a-20261128/five-chapter-audit.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 2683,
+  "read_start_byte": 683,
+  "text": "5e768348bcc485635decd5ce386d481839d6cb9983\"\n    },\n    {\n      \"title\": \"对行星宜居性的影响与结论\",\n      \"chapter_revision\": \"8ea2da82-35b2-4cab-a92f-a3c428000d07\",\n      \"inline_citations\": 91,\n      \"self_review_issues\": 3,\n      \"verified_original_pdfs\": {\n        \"flare\": \"a85c3a560d423c705df56a6a5d98dcb2d46b540208ac45d1000d362987fce63f\"\n      },\n      \"task\": \"fb7f0701-25b1-4b48-8585-da4d066ea9e5\",\n      \"markdown_sha256\": \"e8e318862418b37043c9cf9c311dc798d9c2b5621911867b6b746d2f9f65989e\"\n    }\n  ]\n}\n",
+  "truncated": true
+}

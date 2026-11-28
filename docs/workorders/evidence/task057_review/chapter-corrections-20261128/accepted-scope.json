@@ -1,0 +1,30 @@
+{
+  "head": "a05ff1275af267ae5ca509c29486cfc18a8d8ed1",
+  "milestone": "M-Review-Five-Drafts",
+  "drafts": 5,
+  "verified_references": 167,
+  "user_acceptance": "五章草稿生成与引文回查验收通过，记录到项目状态。",
+  "git_index_before": "empty",
+  "candidate_sha256": {
+    "backend/src/rpb/adapters/review_generation.py": "74b8a4e4b1ec1398e45ae6fdcfe6e293114cff8254032d8e48fb0f8b2d308e00",
+    "backend/tests/unit/test_review_worker.py": "62e6c15d415e0b7ca04f1e48da9dcc7a8f3366f72fda8968452e9ee3f955d0fa",
+    "tasks/057-review-browser-workflow.md": "2d31dae95d4b8f4657753b4dca593efe320a27a0f22ac8f95ce7c846b480db2d",
+    "docs/workorders/evidence/task057_review/chapter-corrections-20261128/acceptance-reader.json": "ac3826cbd0377be848c34eaabccc062f1f02b041bc2c98cc5dd0e42bc48d8a7c",
+    "docs/workorders/evidence/task057_review/chapters-20261128/reader-ledger.json": "4198b25035c19483b32ed7ebcc9328039b335f528afcc4450aa53f4e10a154f7",
+    "docs/workorders/evidence/task057_review/chapters-20261128/browser_chapters.py": "0c40ce3cf7d1d908dfc855418c4db4c8f94f967e72925c2ba24d855a7639fe5f",
+    "docs/workorders/evidence/task057_review/chapters-20261128/format/observations.json": "6a215198861573f57ce2ffae8ff5bc03f066c00792891f00491d067c76db2742",
+    "docs/workorders/evidence/task057_review/chapters-20261128/independent/format-final.summary.json": "df1b0a3c2090bb26f35b39f5136d9f56a7cf31fc0f6e7706acbf525fa8fb6b6e",
+    "docs/workorders/evidence/task057_review/chapters-20261128/format/chapter-2.png": "ba448e09e9d22f5c049b8015777716949aca739f7cd359a84efdd3b2c31b6f5b",
+    "docs/workorders/evidence/task057_review/chapters-20261128/format/chapter-3.png": "1414f420dd0a913b52df1eb8c1bbd2ac54b51f62417c9f02a7d021bf2832a0d5",
+    "docs/workorders/evidence/task057_review/chapters-20261128/format/chapter-4.png": "42d4b2a707019b452c85b429e3dd795ea0acb2abf637b9f27ee44cc0b5301c12",
+    "docs/workorders/evidence/task057_review/chapters-20261128/format/chapter-5.png": "62ec56b05be25a2f049e9f92b76ed86702984ea7d26703a1113158eeacde0101",
+    "docs/workorders/evidence/task057_review/chapters-20261128/format/chapter-6.png": "f0770c2fda5430fe7c5d385b1a9ab6670c1a39fa118095eebef5ed3b8ec78103",
+    "docs/workorders/evidence/task057_review/d3-a-20261128/accepted-commit.summary.json": "84e9828d2a2dc70071a73df74357018fb8de6e81e0c4e0b772e97884b33e3ef3",
+    "docs/workorders/evidence/task057_review/d3-a-20261128/remaining-five.summary.json": "7b9e7e4367f6b1eb6c0016710b92a6cecfcccde3dda881b71a6ef2f2f4f421e0",
+    "docs/workorders/evidence/task057_review/d3-a-20261128/remaining-five-retry.summary.json": "a51c99fbd69221296d5f3804c640e4c7e3d738e7ce684d8058bc72824091067c",
+    "docs/workorders/evidence/task057_review/d3-a-20261128/remaining-five-format.summary.json": "af1955afcab83cb42507ca1fcde913d75e237705da0bdebbdd8663453663871f",
+    "docs/workorders/evidence/task057_review/d3-a-20261128/chapter-assessment-junit.summary.json": "c136df11482fbe10214a8a4cb14bf3afbf02002dac83f9bb2b1c050d4406e69f",
+    "docs/workorders/evidence/task057_review/d3-a-20261128/five-chapter-audit.summary.json": "3ada2f32c4a58904c0143e0c7a9104a940b96b2706c3d575b54851bc08bd485e",
+    "docs/PROJECT_STATUS.md": "0e472e54ba1029eb36cbfa64f291853fe732d09b32d0d96e103db81c19836825"
+  }
+}
