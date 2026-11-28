@@ -1,0 +1,11 @@
+{
+  "report": "/private/tmp/rpb-d3-independent-live.HojCbFZK/output.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 316,
+  "read_start_byte": 0,
+  "text": "Read-only evidence review: 6 exact provider issues, 17 unchanged verified citations, 1 matching source PDF.\nVerified identical saved body digest 23b645a6875d59dfd1fbc994abebc52e4576db73ead8c29fcd0d9f2b55f6dd9a\nFirst attempt stopped at model listing; one successful completion on reconnect, within authorized window.\n",
+  "truncated": false
+}

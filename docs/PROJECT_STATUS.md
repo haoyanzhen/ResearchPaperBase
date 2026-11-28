@@ -1,7 +1,7 @@
 # 项目进度与待完成项
 
-文档版本：v1.243
-更新日期：2026-11-27
+文档版本：v1.248
+更新日期：2026-11-28
 适用项目大版本：v1
 
 ## 1. 用途与维护规则
@@ -12,7 +12,9 @@
 
 ## 2. 当前进度概览
 
-[task057 综述浏览器工作流](../tasks/057-review-browser-workflow.md)已按用户选定的 A 实现待写章节。原三篇论文联合版与 27B 的浏览器实测完成六章大纲确认、首章生成和人工编辑；该章 17 处引用逐条回到原版 PDF。取消覆盖、直接无令牌请求及刷新均保留人工稿。2026-11-27 用户已验收本轮里程碑。[实测记录](workorders/evidence/task057_review/milestone/observations.json)。 同一 Run 的引言已在明确确认后由同一 27B 重新生成。新正文、修订、修改记录和全部 17 处引用经新浏览器会话回读，用户于 2026-11-27 已验收此次明确确认替换里程碑。[重新生成实测](workorders/evidence/task057_review/confirmed/live/observations.json)。 已按快照在本地提交 `32dd12fc`。同一引言的“白光耀发”人工修订已保存并确认，原审查归属与 17 条引用经新浏览器会话核实，用户于 2026-11-27 已验收本次章节确认里程碑。[确认后回读](workorders/evidence/task057_review/manual/readback-final/observations.json)。
+2026-11-27 用户验收 [task057](../tasks/057-review-browser-workflow.md) 的三个限定切片：六章大纲确认和引言初稿、人工编辑及无令牌保护；同一引言经明确确认重新生成；人工修订并确认引言，保留历史审查和 17 条原版 PDF 引用。前两个切片随 `32dd12fc` 提交，第三个随 `c8afb0f1` 提交。彼时远端读回与 `c8afb0f1` 一致。[浏览器证据与验收记录](../tasks/057-review-browser-workflow.md#首轮人工接受与-git-核验) · [远端回执](workorders/evidence/task057_review/manual/accepted/verified-remote.json)。
+
+另按 D2 A 实现应用和忽略章节建议，已有隔离数据库、前端构建与独立复审。D3 已在原联合版对公开分类的引言修订 `84cd244f` 完成 27B 独立重审。新浏览器回读确认 6 条新增意见、原两次审查、原正文及其确认，并核实 17 处原版引用。2026-11-28 用户已验收同一知识版本下的引言独立重审。其余五章、终稿汇总及终审、下载与显式完成仍开放。[D2 验证](../tasks/057-review-browser-workflow.md#d2-a-实现与验证) · [D3](../tasks/057-review-browser-workflow.md#d3-原联合版真实重审)。
 
 2026-11-27 用户阶段性通过已发布的三篇论文联合版本上的 27B 多轮研究会话。真实 Chromium 完成三轮问答、关页恢复和再次追问，四处引用逐字匹配源文。[阶段范围与独立核验](workorders/evidence/task056_real_eval/browser-session-20261127/report.md)。
 

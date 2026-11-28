@@ -7,11 +7,12 @@ from uuid import UUID
 
 from rpb.adapters import review_generation as g
 from rpb.adapters.immutable_files import ImmutableFileStore
-from rpb.adapters.knowledge_evidence import register
+from rpb.adapters.knowledge_evidence import register, resolve
 from rpb.adapters.knowledge_query_evidence import pack_ranked_evidence
 from rpb.adapters.knowledge_query_reader import read_published_query
 from rpb.adapters.knowledge_query_scope import dependency_allowed, read_scope, vector_candidates
 from rpb.adapters.llm_provider import ProviderFailure
+from rpb.adapters.review_protection import review_access_continued, review_access_snapshot
 from rpb.adapters.search_terms import load
 from rpb.modules.knowledge.domain.query_embedding import embed_query
 from rpb.modules.knowledge.domain.retrieval import retrieve_graph
@@ -42,7 +43,8 @@ class ReviewWorker:
         actor, version = UUID(job["owner_id"]), UUID(job["knowledge_version_id"])
         model, config = job["model_selection"]["model_id"], job["config"]
         brief = {k: job[k] for k in ("topic", "scope", "requirements")}
-        chapter = job["operation"] == "chapter"
+        review = job["operation"] == "chapter_review"
+        chapter = job["operation"] == "chapter" or review
         if not chapter and job["operation"] != "outline":
             raise ValueError("Unsupported Review task")
         query = "\n".join(x for x in brief.values() if x)
@@ -61,12 +63,43 @@ class ReviewWorker:
             query = "\n".join([query, plan["title"], *plan["key_points"]])
         with self.store.permit(job) as (conn, project, secret):
             pid = project["id"]
-            data = read_published_query(
-                conn, self.files, project, actor, load(conn, project), version
+            if review:
+                subject = job["review_subject"]
+                brief["saved_markdown"] = subject["content"]["content"]
+                brief["original_citations"] = []
+                for index, ref in enumerate(subject["evidence"], start=1):
+                    original = resolve(
+                        conn, self.files, pid, UUID(ref["knowledge_version_id"]), UUID(ref["id"])
+                    )
+                    brief["original_citations"].append(
+                        {
+                            "marker": f"[{index}]",
+                            "knowledge_version_id": ref["knowledge_version_id"],
+                            "text_source_kind": original["text_source_kind"],
+                            "excerpt": original["excerpt"],
+                        }
+                    )
+            read_materials = load(conn, project)
+            data = read_published_query(conn, self.files, project, actor, read_materials, version)
+            scope_ids = (
+                {
+                    identity
+                    for row in data.chunk_rows.values()
+                    for identity in row["dependencies"]["source_revisions"]
+                }
+                if review
+                else set()
+            )
+            scope_access = (
+                review_access_snapshot(read_materials, actor, project, scope_ids)
+                if review and scope_ids
+                else None
             )
 
         def scope(conn, project):
             state = load(conn, project)
+            if scope_access and not review_access_continued(scope_access, state, actor, project):
+                raise ProviderFailure("STATE_OPERATION_NOT_ALLOWED")
             current = read_scope(conn, project, actor, state, data.vector_view, data.graph_view)
             # Count calls may send any ranking candidate, before the final package exists.
             if not (
@@ -105,7 +138,7 @@ class ReviewWorker:
                     vector,
                 )
             ranking, trace = retrieve_graph(query, data.chunks, candidates, data.nodes, data.edges)
-        system = g.CHAPTER if chapter else g.OUTLINE
+        system = g.CHAPTER_REVIEW if review else g.CHAPTER if chapter else g.OUTLINE
         capacity = self.provider.capacity(
             config,
             model,
@@ -137,6 +170,12 @@ class ReviewWorker:
             if str(row["text_revision_id"]) in text_ids:
                 dependencies.update(row["dependencies"]["source_revisions"])
         lineage = {"source_ids": sorted(dependencies), "source_revisions": dependencies}
+        packed_ids = scope_ids.intersection(dependencies)
+        packed_access = (
+            review_access_snapshot(read_materials, actor, project, packed_ids)
+            if packed_ids
+            else None
+        )
 
         # After packing, only the actual registered input closure needs to remain usable.
         # Unrelated sources becoming restricted cannot invalidate these chapter excerpts.
@@ -147,9 +186,14 @@ class ReviewWorker:
                     raise ProviderFailure("CONFIG_SECRET_UNAVAILABLE")
                 exempt = () if derived else job["submission_source_ids"]
                 needed = {k: v for k, v in dependencies.items() if k not in exempt}
+                materials = load(conn, project)
+                if packed_access and not review_access_continued(
+                    packed_access, materials, actor, project
+                ):
+                    raise ProviderFailure("STATE_OPERATION_NOT_ALLOWED")
                 if needed and not dependency_allowed(
                     {"source_ids": list(needed), "source_revisions": needed},
-                    load(conn, project),
+                    materials,
                     actor,
                     project,
                 ):
@@ -168,7 +212,10 @@ class ReviewWorker:
             )
 
         citations = []
-        if chapter:
+        if review:
+            assessment = g.Assessment.model_validate(ask(system, brief))
+            proposal = {"review_issues": [i.model_dump() for i in assessment.issues]}
+        elif chapter:
             draft = g.ChapterDraft.model_validate(ask(g.CHAPTER, brief))
             markdown, citations = g.render_chapter(draft, passages)
             assessment = g.Assessment.model_validate(
@@ -187,7 +234,11 @@ class ReviewWorker:
             proposal = g.finish_outline(outline, assessment, bool(sources))
 
         def validate(conn, project):
-            if not dependency_allowed(lineage, load(conn, project), actor, project):
+            materials = load(conn, project)
+            if (
+                packed_access
+                and not review_access_continued(packed_access, materials, actor, project)
+            ) or not dependency_allowed(lineage, materials, actor, project):
                 raise ProviderFailure("STATE_OPERATION_NOT_ALLOWED")
             register(conn, pid, version, packed.items)
             register(conn, pid, version, citations)
@@ -206,4 +257,6 @@ class ReviewWorker:
             "evidence_tokens": packed.used_tokens,
         }
         proposal["input_dependencies"] = lineage
+        if review:
+            proposal["evidence_context"]["retrieved_access"] = packed_access
         self.store.finish(job, proposal, validate=validate)

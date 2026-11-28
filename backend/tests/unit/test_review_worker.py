@@ -1,3 +1,4 @@
+import json
 from contextlib import contextmanager
 from types import SimpleNamespace
 from uuid import UUID
@@ -194,3 +195,113 @@ def test_invalid_pinned_version_never_dispatches_model(monkeypatch, tmp_path):
     assert execution.run_once()
     assert store.failure == "STORAGE_FILE_UNAVAILABLE" and store.result is None
     assert provider.calls == []
+
+
+def test_independent_review_sends_saved_body_and_original_citations_separately(
+    monkeypatch, tmp_path
+):
+    store = Store("chapter_review")
+    old_version, ref_id = UUID(int=11), UUID(int=12)
+    store.job["review_subject"] = {
+        "content": {"content": "Saved human Markdown [1]"},
+        "evidence": [{"knowledge_version_id": str(old_version), "id": str(ref_id)}],
+    }
+    execution, provider = empty(monkeypatch, tmp_path, store)
+
+    def resolve(conn, files, project, version, identity):
+        assert (project, version, identity) == (PROJECT, old_version, ref_id)
+        return {"text_source_kind": "abstract_fallback", "excerpt": "Original excerpt"}
+
+    def assess(config, model, secret, query, evidence, authorize, system):
+        with authorize():
+            provider.calls.append(system)
+            value = json.loads(query)
+            assert value["saved_markdown"] == "Saved human Markdown [1]"
+            assert evidence == []  # The admitted new version is empty.
+            assert value["original_citations"] == [
+                {
+                    "marker": "[1]",
+                    "knowledge_version_id": str(old_version),
+                    "text_source_kind": "abstract_fallback",
+                    "excerpt": "Original excerpt",
+                }
+            ]
+        return {
+            "issues": [{"description": "Check attribution", "suggestion": "Label the abstract"}]
+        }
+
+    monkeypatch.setattr(worker, "resolve", resolve)
+    monkeypatch.setattr(provider, "review_proposal", assess)
+    assert execution.run_once() and store.failure is None
+    assert provider.calls == [g.CHAPTER_REVIEW]
+    assert store.result["review_issues"][0]["description"] == "Check attribution"
+    assert not ({"markdown", "evidence"} & store.result.keys())
+    assert store.result["evidence_context"]["knowledge_version_id"] == str(VERSION)
+
+
+def test_packed_evidence_restriction_then_restore_blocks_real_dispatch(monkeypatch, tmp_path):
+    store = Store("chapter_review")
+    store.job["review_subject"] = {"content": {"content": "Saved body"}, "evidence": []}
+    execution, provider = empty(monkeypatch, tmp_path, store)
+
+    def classification(revision, kind):
+        return {
+            "source": {"source_id": "paper", "content_revision": "text-r1"},
+            "revision": revision,
+            "classification": kind,
+            "confirmation_status": "confirmed",
+        }
+
+    original = {
+        "policies": {},
+        "sources": {"paper": {"classification": classification("r1", "public")}},
+    }
+    corrected = classification("r3", "public")
+    restricted_then_restored = {
+        "policies": {},
+        "sources": {"paper": {"classification": corrected}},
+        "classification_audit": [
+            dict(classification("r2", "private"), access_sequence=0),
+            dict(corrected, access_sequence=1),
+        ],
+    }
+    state = original
+    monkeypatch.setattr(worker, "load", lambda *args: state)
+    read = worker.read_published_query
+
+    def with_evidence(*args):
+        data = read(*args)
+        data.chunk_rows["chunk"] = {
+            "text_revision_id": "text-r1",
+            "dependencies": {"source_revisions": {"paper": "text-r1"}},
+        }
+        return data
+
+    monkeypatch.setattr(worker, "read_published_query", with_evidence)
+    monkeypatch.setattr(
+        worker,
+        "pack_ranked_evidence",
+        lambda *args: SimpleNamespace(
+            items=[{"evidence": {"id": "packed"}}],
+            used_tokens=20,
+            budget_limited=False,
+        ),
+    )
+    monkeypatch.setattr(
+        g,
+        "label_passages",
+        lambda *args: {
+            "P1": SimpleNamespace(reference={"target": {"text_revision_id": "text-r1"}}),
+        },
+    )
+    monkeypatch.setattr(g, "model_sources", lambda items, passages: items)
+
+    def dispatch(config, model, secret, query, evidence, authorize, system):
+        nonlocal state
+        state = restricted_then_restored
+        with authorize():
+            pytest.fail("The formerly restricted excerpt reached the provider")
+
+    monkeypatch.setattr(provider, "review_proposal", dispatch)
+    assert execution.run_once()
+    assert store.failure == "STATE_OPERATION_NOT_ALLOWED" and store.result is None

@@ -7,7 +7,65 @@ import re
 from datetime import UTC, datetime, timedelta
 from uuid import NAMESPACE_URL, uuid4, uuid5
 
+from rpb.adapters.search_terms import classification, policy_view
 from rpb.modules.account_config.application.ports import AccountError
+
+
+def review_access_snapshot(state, actor, project, identities):
+    policy = policy_view(state, actor, project)
+    sources = {identity: classification(state, project, identity) for identity in identities}
+    return {
+        "policy_revision": policy["revision"],
+        "mode": policy["mode"],
+        "sources": {
+            identity: {"revision": record["revision"], "classification": record["classification"]}
+            for identity, record in sources.items()
+        },
+        "policy_offset": len(state.get("policy_audit", ())),
+        "classification_offset": len(state.get("classification_audit", ())),
+    }
+
+
+def review_access_continued(snapshot, state, actor, project):
+    """Replay relevant policy changes since a trusted read/admission, detecting ABA."""
+    current = review_access_snapshot(state, actor, project, snapshot["sources"])
+    if (
+        current["policy_offset"] < snapshot["policy_offset"]
+        or current["classification_offset"] < snapshot["classification_offset"]
+    ):
+        return False
+    events = [
+        (None, entry)
+        for entry in state.get("policy_audit", ())[snapshot["policy_offset"] :]
+        if entry["user_id"] == str(actor)
+    ]
+    events.extend(
+        (identity, entry)
+        for entry in state.get("classification_audit", ())[snapshot["classification_offset"] :]
+        if (identity := entry["source"]["source_id"]) in snapshot["sources"]
+    )
+    sources = dict(snapshot["sources"])
+    mode, revision = snapshot["mode"], snapshot["policy_revision"]
+    sequences = [entry.get("access_sequence") for _, entry in events]
+    if any(type(sequence) is not int for sequence in sequences) or len(sequences) != len(
+        set(sequences)
+    ):
+        return False
+    for identity, entry in sorted(events, key=lambda event: event[1]["access_sequence"]):
+        if identity is None:
+            mode, revision = entry["mode"], entry["revision"]
+        else:
+            sources[identity] = {
+                "classification": entry["classification"],
+                "revision": entry["revision"],
+            }
+        if mode == "public_only" and any(s["classification"] != "public" for s in sources.values()):
+            return False
+    return (mode, revision, sources) == (
+        current["mode"],
+        current["policy_revision"],
+        current["sources"],
+    )
 
 
 def pending_chapter(entry):

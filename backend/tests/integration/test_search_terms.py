@@ -640,13 +640,13 @@ def test_st08_nonempty_migration_downgrade_refused_and_project_cleanup_cascades(
 
     c, h, root, app, engine, key = subject
     add(c, h, root)
+    with engine.connect() as conn:
+        starting_revision = conn.scalar(sa.text("SELECT version_num FROM alembic_version"))
+    assert starting_revision
     with pytest.raises(RuntimeError, match="Refusing"):
         migrate(engine, db[1], "downgrade", "0012_platform_mail")
     with engine.begin() as conn:
-        assert (
-            conn.scalar(sa.text("SELECT version_num FROM alembic_version"))
-            == "0019_run_temporary_cleanup"
-        )
+        assert conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == starting_revision
         conn.execute(
             sa.text("DELETE FROM project_create_commands WHERE project_id=:id"),
             {"id": UUID(root.split("/")[-1])},

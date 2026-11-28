@@ -6,7 +6,7 @@ import type { Evidence } from './researchStream';
 
 type Model = { source: string; config_id: string; model_id: string; available?: boolean; label?: string };
 type Trace = { actor_id: string | null; at: string; source_action: string; content_revision: string };
-type Task = { task_id: string; target: { type: string; id: string }; execution_status: string; error?: { code: string } | null };
+type Task = { task_id: string; target: { type: string; id: string }; operation_id?:string; execution_status: string; error?: { code: string } | null };
 type Outline = {
   revision: string; knowledge_version_id: string; confirmed_revision: string | null; title: string; abstract_prompt: string;
   chapters: { id: string; title: string; support_summary: string; key_points: string[]; risk_codes: string[] }[];
@@ -14,8 +14,9 @@ type Outline = {
 };
 type Run = { id: string; topic: string; latest_knowledge_version_id: string; last_execution_knowledge_version_id: string | null;
   lifecycle_status: string; brief_source_id?: string; outline: Outline | null; tasks: Task[] };
-type Issue = { id: string; description: string; suggestion: string | null; source_revision: string };
-type Chapter = { citation_issues?: Issue[]; review_history?: {id:string; content_revision:string; issues:Issue[]}[];
+type Issue = { id: string; revision: string; description: string; suggestion: string | null;
+  source_revision: string; resolution: 'open' | 'applied' | 'handled' | 'ignored' };
+type Chapter = { citation_issues?: Issue[]; review_source_id?:string; review_history?: {id:string; content_revision:string; knowledge_version_id?:string; issues:Issue[]}[];
   id: string; revision: string; confirmed_revision: string | null; knowledge_version_id: string | null; evidence: Evidence[];
   content: { content: string; content_state: string } | null; trace: Trace | null };
 const previewLabels = {
@@ -208,12 +209,13 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
         const current = chapterBusy && chapter ? await api<Chapter>(chapterPath, header) : null;
         if (!live || epoch !== generation.current) return;
         setRun(updated);
-        if (current && current.revision !== chapter?.revision && !dirty) displayChapter(current);
+        if (current && !dirty && (current.revision !== chapter?.revision ||
+          current.review_history?.length !== chapter?.review_history?.length)) displayChapter(current);
       } catch (reason) { if (live && epoch === generation.current) problem(reason); }
       finally { reading = false; }
     }, 900);
     return () => { live = false; window.clearInterval(timer); };
-  }, [runPath, waiting, chapterPath, chapterBusy, chapter?.revision, dirty]);
+  }, [runPath, waiting, chapterPath, chapterBusy, chapter?.revision, chapter?.review_history?.length, dirty]);
 
   function leave() {
     if (!dirty) return true;
@@ -259,6 +261,29 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
       await reloadChapterAndRun();
     });
   }
+  function registerChapterSource() {
+    if (!chapter || dirty) return;
+    void perform(async () => {
+      const updated = await command<Chapter>(chapterPath + '/source', {expected_revision:chapter.revision});
+      if (mounted.current) displayChapter(updated);
+    });
+  }
+  function reviewChapter() {
+    if (!chapter || !model || dirty) return;
+    void perform(async () => {
+      try {
+        await command(chapterPath + '/review', {expected_revision:chapter.revision,
+          model_selection:JSON.parse(model), acknowledged_risk_ids:[]});
+        await reloadChapterAndRun();
+      } catch (reason) {
+        if (mounted.current && (reason as {code?:string}).code === 'STATE_OPERATION_NOT_ALLOWED') {
+          setError('无法重审。请核对当前修订的资料分类和项目的 Agent 读取设置。');
+          return;
+        }
+        throw reason;
+      }
+    });
+  }
   async function reloadChapterAndRun() {
     const updated = await api<Run>(runPath, header);
     // Terminal status and the published text share a commit. Read the text after the status.
@@ -287,14 +312,33 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
       if (mounted.current) setPreview(null);
     });
   }
-  function save() {
+  function save(issue?: Issue) {
     if (!chapter || !dirty || conflict) return;
     void perform(async () => {
       try {
-        const updated = await write<Chapter>(chapterPath, {expected_revision: localDraft.current?.base ?? chapter.revision, markdown: draft}, undefined, actor, 'PATCH');
+        const expected_revision = localDraft.current?.base ?? chapter.revision;
+        const updated = issue
+          ? await command<Chapter>(chapterPath + '/issues/' + issue.id + '/resolve', {
+            expected_revision, issue_revision: issue.revision, action: 'apply', replacement_markdown: draft,
+          })
+          : await write<Chapter>(chapterPath, {expected_revision, markdown: draft}, undefined, actor, 'PATCH');
         if (mounted.current) { forgetChapterDraft(draftKey, copiedFromOtherWindow.current ? null : localDraft.current); displayChapter(updated, run); }
       } catch (reason) {
         if (mounted.current && (reason as {status?:number}).status === 412) setConflict('reload');
+        throw reason;
+      }
+    });
+  }
+  function ignore(issue: Issue) {
+    if (!chapter || dirty || conflict) return;
+    void perform(async () => {
+      try {
+        const updated = await command<Chapter>(chapterPath + '/issues/' + issue.id + '/resolve', {
+          expected_revision: chapter.revision, issue_revision: issue.revision, action: 'ignore',
+        });
+        if (mounted.current) displayChapter(updated);
+      } catch (reason) {
+        if ((reason as {status?:number}).status === 412) await reloadChapterAndRun();
         throw reason;
       }
     });
@@ -341,7 +385,7 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
       <p>本次操作知识版本 {run.last_execution_knowledge_version_id}</p>
       {run.last_execution_knowledge_version_id !== run.latest_knowledge_version_id && <p role="status">检测到知识库版本更新</p>}
       {run.brief_source_id && <ResearchInputClassification key={run.brief_source_id} subject="brief" source={run.brief_source_id} project={project.id} actor={actor} disabled={busy || !canWrite} api={api} write={write} failed={problem}/>}
-      {run.tasks.filter(running).map(task => <p role="status" key={task.task_id}>{task.target.type === 'review_chapter' ? '正在生成章节草稿…' : '正在生成大纲…'}</p>)}
+      {run.tasks.filter(running).map(task => <p role="status" key={task.task_id}>{task.operation_id === 'Review.ReviewChapter' ? '正在重审章节…' : task.target.type === 'review_chapter' ? '正在生成章节草稿…' : '正在生成大纲…'}</p>)}
       {run.tasks.filter(task => task.execution_status === 'failed').map(task => <p role="alert" key={task.task_id}>生成任务失败 {task.error?.code}</p>)}
       {!outline && !waiting && canWrite && <button disabled={locked || !model} onClick={() => void perform(async () => {
         const resource = await api<Run & {revision:string}>(runPath, header);
@@ -378,7 +422,14 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
             ? <p>已确认修订 {chapter.confirmed_revision}</p>
             : <button disabled={locked || chapterBusy || !canWrite || dirty || !!conflict} onClick={() => openPreview('confirmChapter')}>确认章节</button>}
           <label>章节正文<textarea rows={12} value={canWrite ? draft : chapter.content.content} disabled={locked || chapterBusy || !canWrite} onChange={event => updateDraft(event.target.value)}/></label>
-          <button disabled={locked || chapterBusy || !canWrite || !!conflict || !dirty || !draft.trim()} onClick={save}>保存人工修改</button>
+          <button disabled={locked || chapterBusy || !canWrite || !!conflict || !dirty || !draft.trim()} onClick={() => save()}>保存人工修改</button>
+          {chapter.review_source_id && <ResearchInputClassification key={chapter.review_source_id}
+            subject="chapter" source={chapter.review_source_id} project={project.id} actor={actor}
+            disabled={locked || chapterBusy || !canWrite || dirty || !!conflict} api={api} write={write} failed={sourceFailure}/>}
+          {canWrite && chapter.content.content_state === 'manual_edit' && !chapter.review_source_id &&
+            <button disabled={locked || chapterBusy || dirty || !!conflict} onClick={registerChapterSource}>为当前章节稿登记资料来源</button>}
+          {canWrite && <button disabled={locked || chapterBusy || !model || dirty || !!conflict ||
+            (chapter.content.content_state === 'manual_edit' && !chapter.review_source_id)} onClick={reviewChapter}>重审当前章节</button>}
           {canWrite && conflict === 'reload' && <button disabled={locked} onClick={readConflict}>读取最新保存稿</button>}
           {canWrite && conflict === 'compare' && <section aria-label="核对章节修订">
             <h5>服务端已保存稿</h5><p>修订 {chapter.revision}</p><pre style={{whiteSpace:'pre-wrap'}}>{chapter.content.content}</pre>
@@ -394,7 +445,16 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
           {!!chapter.citation_issues?.length && <section aria-label="已保存正文的引用问题"><h5>引用问题</h5>{chapter.citation_issues.map(issue => <p key={issue.id}>{issue.description} {issue.suggestion}</p>)}</section>}
           {!!chapter.review_history?.length && <section aria-label="章节审查记录"><h5>章节审查记录</h5>{chapter.review_history.map(entry => <section key={entry.id}>
             <h6>{entry.content_revision === chapter.revision ? '当前修订审查' : '对应旧稿'} · {entry.content_revision}</h6>
-            {entry.issues.length ? entry.issues.map(issue => <p key={issue.id}>{issue.description} {issue.suggestion}</p>) : <p>该次审查未提出修改建议。</p>}
+            {entry.knowledge_version_id && <p>审查使用知识版本 {entry.knowledge_version_id}</p>}
+            {entry.issues.length ? entry.issues.map(issue => <div key={issue.id}>
+              <p>{issue.description} {issue.suggestion}</p>
+              {issue.resolution === 'applied' && <p>已应用</p>}
+              {issue.resolution === 'ignored' && <p>已忽略</p>}
+              {canWrite && issue.resolution === 'open' && issue.source_revision === chapter.revision && <>
+                <button disabled={locked || chapterBusy || !!conflict || !dirty || !draft.trim()} onClick={() => save(issue)}>应用建议并保存编辑框正文</button>
+                <button disabled={locked || chapterBusy || !!conflict || dirty} onClick={() => ignore(issue)}>忽略建议</button>
+              </>}
+            </div>) : <p>该次审查未提出修改建议。</p>}
           </section>)}</section>}
           <ReviewReferences key={chapter.id + chapter.revision} project={project.id} actor={actor} api={api} failed={sourceFailure} markdown={draft} references={chapter.evidence}/>
         </> : <p>待写章节</p>}

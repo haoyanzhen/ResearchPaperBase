@@ -1,0 +1,20 @@
+{
+  "source": {
+    "source_id": "84cd244f-a5b9-4d7b-9cde-2eab4a6aeb91",
+    "project_id": "06cda321-d2a5-4f8f-9ef2-2a1a79a4cac7",
+    "content_revision": "84cd244f-a5b9-4d7b-9cde-2eab4a6aeb91"
+  },
+  "revision": "4c6005ae-0d77-472d-816d-c2a4cf16d693",
+  "provenance": {
+    "kind": "historical_input",
+    "dependency_status": "complete",
+    "submission_scope_id": null
+  },
+  "confirmation": {
+    "basis": "用户确认本次测试用论文均已公开，并授权按公开资料继续重审；核验对象为当前引言修订。",
+    "confirmed_at": "2026-11-28T02:10:47.622407Z",
+    "confirmed_by": "e9ec310a-b9b2-4f1c-ad35-e6f6d671cae1"
+  },
+  "classification": "public",
+  "confirmation_status": "confirmed"
+}

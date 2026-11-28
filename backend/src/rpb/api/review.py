@@ -52,6 +52,19 @@ class Edit(Revision):
     markdown: Text
 
 
+class IssueResolution(Revision):
+    issue_revision: Annotated[str, Field(min_length=1, max_length=128)]
+
+
+class ApplyIssue(IssueResolution):
+    action: Literal["apply"]
+    replacement_markdown: Text
+
+
+class IgnoreIssue(IssueResolution):
+    action: Literal["ignore"]
+
+
 class ConfirmPreview(Revision):
     action: Literal["confirm"]
 
@@ -72,7 +85,9 @@ class Cancel(Revision):
 def router_for(store, origin):
     router = APIRouter(prefix="/api/v1/projects/{project_id}/review-runs")
 
-    def call(request, pid, operation, *, rid=None, cid=None, tid=None, body=None, query=None):
+    def call(
+        request, pid, operation, *, rid=None, cid=None, tid=None, iid=None, body=None, query=None
+    ):
         cookie = request.cookies.get("rpb_session", "")
         if not cookie:
             raise AccountError("AUTH_REQUIRED", 401)
@@ -84,7 +99,7 @@ def router_for(store, origin):
         if set(request.query_params) - set(query or {}):
             raise AccountError("VALIDATION_BAD_REQUEST", 400)
         data = dict(query or {}, request_id=request.state.request_id)
-        for k, v in (("run_id", rid), ("chapter_id", cid), ("task_id", tid)):
+        for k, v in (("run_id", rid), ("chapter_id", cid), ("task_id", tid), ("issue_id", iid)):
             if v is not None:
                 data[k] = str(v)
         if body is not None:
@@ -105,6 +120,9 @@ def router_for(store, origin):
             "generate_outline",
             "confirm",
             "confirm_chapter",
+            "resolve_issue",
+            "register_chapter_source",
+            "review_chapter",
             "cancel",
         }:
             meta["idempotency_expires_at"] = result["expires_at"]
@@ -159,6 +177,25 @@ def router_for(store, origin):
     def edit(request: Request, project_id: UUID, run_id: UUID, chapter_id: UUID, body: Edit):
         return call(request, project_id, "edit", rid=run_id, cid=chapter_id, body=body)
 
+    @router.post("/{run_id}/chapters/{chapter_id}/issues/{issue_id}/resolve")
+    def resolve_issue(
+        request: Request,
+        project_id: UUID,
+        run_id: UUID,
+        chapter_id: UUID,
+        issue_id: UUID,
+        body: ApplyIssue | IgnoreIssue,
+    ):
+        return call(
+            request,
+            project_id,
+            "resolve_issue",
+            rid=run_id,
+            cid=chapter_id,
+            iid=issue_id,
+            body=body,
+        )
+
     @router.post("/{run_id}/chapters/{chapter_id}/action-preview")
     def chapter_preview(
         request: Request,
@@ -180,6 +217,20 @@ def router_for(store, origin):
         request: Request, project_id: UUID, run_id: UUID, chapter_id: UUID, body: Generate
     ):
         return call(request, project_id, "generate", rid=run_id, cid=chapter_id, body=body)
+
+    @router.post("/{run_id}/chapters/{chapter_id}/source")
+    def register_chapter_source(
+        request: Request, project_id: UUID, run_id: UUID, chapter_id: UUID, body: Revision
+    ):
+        return call(
+            request, project_id, "register_chapter_source", rid=run_id, cid=chapter_id, body=body
+        )
+
+    @router.post("/{run_id}/chapters/{chapter_id}/review", status_code=202)
+    def review_chapter(
+        request: Request, project_id: UUID, run_id: UUID, chapter_id: UUID, body: Generate
+    ):
+        return call(request, project_id, "review_chapter", rid=run_id, cid=chapter_id, body=body)
 
     @router.post("/{run_id}/tasks/{task_id}/cancel")
     def cancel(request: Request, project_id: UUID, run_id: UUID, task_id: UUID, body: Cancel):

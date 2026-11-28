@@ -154,6 +154,13 @@ def allowed(state: Any, actor: Any, project: Any, source_id: str) -> bool:
     )
 
 
+def record_material_audit(state: Any, kind: str, entry: dict[str, Any]) -> None:
+    # Both histories are written under the same Project lock. A shared order avoids
+    # depending on wall clock ordering between classification and policy changes.
+    sequence = len(state.get("policy_audit", ())) + len(state.get("classification_audit", ()))
+    state.setdefault(kind, []).append({**entry, "access_sequence": sequence})
+
+
 def material_basis(
     state: Any, actor: Any, project: Any, source_id: str, boundary: str
 ) -> dict[str, Any]:
@@ -590,7 +597,7 @@ class TermStore:
                     else previous["risk_acknowledged_at"],
                 }
                 state["policies"][str(actor)] = result
-                state.setdefault("policy_audit", []).append({**result, "at": timestamp})
+                record_material_audit(state, "policy_audit", {**result, "at": timestamp})
             elif operation in {"classify", "correct_classification"}:
                 source_id = data["source_id"]
                 current = classification(state, project, source_id)
@@ -638,7 +645,7 @@ class TermStore:
                         {k: project[k] for k in ("name", "description", "research_scope")},
                     )
                 )
-                state.setdefault("classification_audit", []).append(result)
+                record_material_audit(state, "classification_audit", result)
                 state["sources"][source_id] = {"classification": result, "content": content}
             elif operation == "generate":
                 require_revision(state["revision"], data.get("expected_revision"))

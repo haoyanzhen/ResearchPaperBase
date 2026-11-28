@@ -1,0 +1,78 @@
+{"id": "d1d97086beb4495bb7cca8e27620bd5c", "time": 1795831914.987136, "status": "started", "path": "/v1/models", "request_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"}
+{"id": "d1d97086beb4495bb7cca8e27620bd5c", "time": 1795831915.113048, "status": "completed", "path": "/v1/models"}
+{"id": "6c4a79f3b27d4792bf518212f5f63efc", "time": 1795831915.113191, "status": "started", "path": "/version", "request_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"}
+{"id": "6c4a79f3b27d4792bf518212f5f63efc", "time": 1795831915.210127, "status": "completed", "path": "/version"}
+{"id": "640d57de60c946aabb534e2bb95b523b", "time": 1795831915.2109911, "status": "started", "path": "/tokenize", "request_sha256": "74e4db62f25dbffeca0e25968c5f154c8c3348ea87456d39ada4f87250f32106"}
+{"id": "640d57de60c946aabb534e2bb95b523b", "time": 1795831915.3885708, "status": "completed", "path": "/tokenize"}
+{"id": "dc08a6f566ba417295e866d6243a7859", "time": 1795831915.388993, "status": "started", "path": "/tokenize", "request_sha256": "74e4db62f25dbffeca0e25968c5f154c8c3348ea87456d39ada4f87250f32106"}
+{"id": "dc08a6f566ba417295e866d6243a7859", "time": 1795831915.519045, "status": "completed", "path": "/tokenize"}
+{"id": "ccd9f278b65248589a2d88875ea610b0", "time": 1795831915.521787, "status": "started", "path": "/tokenize", "request_sha256": "105e0cd39ee34895f6f4cefd1a0d91b59b91a43fc47cbe2ed506fc0f6e39b3b5"}
+{"id": "ccd9f278b65248589a2d88875ea610b0", "time": 1795831915.804478, "status": "completed", "path": "/tokenize"}
+{"id": "32dae3b482834ed59226e71dadc31b24", "time": 1795831915.805213, "status": "started", "path": "/tokenize", "request_sha256": "a90a45153fba77ab7482a3c21aac965871c4d351e0cfdc248b167684ac0ee7d4"}
+{"id": "32dae3b482834ed59226e71dadc31b24", "time": 1795831915.958049, "status": "completed", "path": "/tokenize"}
+{"id": "6879a2d2228b4f94aca5c9d5a431abb3", "time": 1795831915.958687, "status": "started", "path": "/tokenize", "request_sha256": "8f984a9ec1b75694c2c9f3cef008ac701b0f6114a03f50f292762db45ec0b2ba"}
+{"id": "6879a2d2228b4f94aca5c9d5a431abb3", "time": 1795831916.151238, "status": "completed", "path": "/tokenize"}
+{"id": "f19f0f22ffb94da2a78372b8e556933e", "time": 1795831916.151775, "status": "started", "path": "/tokenize", "request_sha256": "e317c2b0dfcb697b351e107e25f6c3fe349a557bade49c331326727c2a0af4c7"}
+{"id": "f19f0f22ffb94da2a78372b8e556933e", "time": 1795831916.294297, "status": "completed", "path": "/tokenize"}
+{"id": "729eeadedbe24105bedbbb14dff11cb1", "time": 1795831916.29485, "status": "started", "path": "/tokenize", "request_sha256": "1b5c5472a5e8933f2df9eee7de3a34335478445f6b53be5bde1dc8b820462471"}
+{"id": "729eeadedbe24105bedbbb14dff11cb1", "time": 1795831916.4393039, "status": "completed", "path": "/tokenize"}
+{"id": "f1624bd7ec514b0d944053afd81bd62d", "time": 1795831916.4399428, "status": "started", "path": "/tokenize", "request_sha256": "a609ae7e5e71ce9f7073305e50bdeced0a956e353741dbd39105644ebf9a7f92"}
+{"id": "f1624bd7ec514b0d944053afd81bd62d", "time": 1795831916.676097, "status": "completed", "path": "/tokenize"}
+{"id": "4c479f11fb2f43c2a292d8b716b46d64", "time": 1795831916.676539, "status": "started", "path": "/tokenize", "request_sha256": "885c242e8abd2dc4ae14158d4829b32214002a61fc2f10725936cdb80466970e"}
+{"id": "4c479f11fb2f43c2a292d8b716b46d64", "time": 1795831916.811023, "status": "completed", "path": "/tokenize"}
+{"id": "8b35325f31ae4477aa35848d16b14e0f", "time": 1795831916.811502, "status": "started", "path": "/tokenize", "request_sha256": "a235f24ffd94a6166c46216cfb1ebc30354027a2e84f2dbfe6804b5ca665ad2c"}
+{"id": "8b35325f31ae4477aa35848d16b14e0f", "time": 1795831916.9466581, "status": "completed", "path": "/tokenize"}
+{"id": "d0de6eaeab324044a93fce480454cdda", "time": 1795831916.947173, "status": "started", "path": "/tokenize", "request_sha256": "96c29a75fc52f88c6367ec05b2fb5fe5d74e0ff2ba777fdbbb26a26a0c808c0a"}
+{"id": "d0de6eaeab324044a93fce480454cdda", "time": 1795831917.089356, "status": "completed", "path": "/tokenize"}
+{"id": "3cea57cabdfa480188225799c949d4fc", "time": 1795831917.09083, "status": "started", "path": "/tokenize", "request_sha256": "fb66d84818c093bf7321aba70df25c5afbea84a8bae04c3bc88addc18e9c10e0"}
+{"id": "3cea57cabdfa480188225799c949d4fc", "time": 1795831917.283465, "status": "completed", "path": "/tokenize"}
+{"id": "a6f74dc437f34bbc84675662215dd97a", "time": 1795831917.283987, "status": "started", "path": "/tokenize", "request_sha256": "620bb154155b821d767fd06520a4ee06c123888e4ab96eba0f9c54f7e6dee558"}
+{"id": "a6f74dc437f34bbc84675662215dd97a", "time": 1795831917.450399, "status": "completed", "path": "/tokenize"}
+{"id": "882c7158618e422a84cf86cf4a709184", "time": 1795831917.450923, "status": "started", "path": "/tokenize", "request_sha256": "e52d4a5cc63aba9132456ee06cec506d4dd3a1a7b006668e5b55120e1f90bb51"}
+{"id": "882c7158618e422a84cf86cf4a709184", "time": 1795831917.594975, "status": "completed", "path": "/tokenize"}
+{"id": "7b5cbbd0fe6b4c34910a6037951721b9", "time": 1795831917.595391, "status": "started", "path": "/tokenize", "request_sha256": "06d24082191ea4bc169f353a6c7296c403462b79908a135a255961095fe9999c"}
+{"id": "7b5cbbd0fe6b4c34910a6037951721b9", "time": 1795831917.7780921, "status": "completed", "path": "/tokenize"}
+{"id": "3e16c167ecd34a5aa03327eb8bae8923", "time": 1795831917.778409, "status": "started", "path": "/tokenize", "request_sha256": "74e4db62f25dbffeca0e25968c5f154c8c3348ea87456d39ada4f87250f32106"}
+{"id": "3e16c167ecd34a5aa03327eb8bae8923", "time": 1795831917.916658, "status": "completed", "path": "/tokenize"}
+{"id": "68b6d261c5224b36aaa4cdbc61ba9f0c", "time": 1795831917.917421, "status": "started", "path": "/tokenize", "request_sha256": "fb66d84818c093bf7321aba70df25c5afbea84a8bae04c3bc88addc18e9c10e0"}
+{"id": "68b6d261c5224b36aaa4cdbc61ba9f0c", "time": 1795831918.082319, "status": "completed", "path": "/tokenize"}
+{"id": "e57f9dec3087432292c510d1f29b4d2b", "time": 1795831918.08319, "status": "started", "path": "/tokenize", "request_sha256": "5b24fd18579b7feab4f8d2259510455a47cbbed0324144bb41f4d3b64bde201f"}
+{"id": "e57f9dec3087432292c510d1f29b4d2b", "time": 1795831918.3454201, "status": "completed", "path": "/tokenize"}
+{"id": "f3dca3a2d2e44ca1a993191c63cb0bc7", "time": 1795831918.34641, "status": "started", "path": "/tokenize", "request_sha256": "25f11b9ff6b80e7b88a7ff144894234978dbd107e21ef2e9a117b1edad2b9669"}
+{"id": "f3dca3a2d2e44ca1a993191c63cb0bc7", "time": 1795831918.531401, "status": "completed", "path": "/tokenize"}
+{"id": "b8e72aa10461455b81db520e4a1fbd3e", "time": 1795831918.5324512, "status": "started", "path": "/tokenize", "request_sha256": "bded4a51a3b407951411d87add70bd315c05fa293906462151e4197976cbec2a"}
+{"id": "b8e72aa10461455b81db520e4a1fbd3e", "time": 1795831918.7828639, "status": "completed", "path": "/tokenize"}
+{"id": "00b6a79fa6b3494884ccaa9a0ca46306", "time": 1795831918.784052, "status": "started", "path": "/tokenize", "request_sha256": "e6100a51cc523a1791cbd641ce8972c4ff44f7af392fd2a962da04eeb85a1482"}
+{"id": "00b6a79fa6b3494884ccaa9a0ca46306", "time": 1795831918.977602, "status": "completed", "path": "/tokenize"}
+{"id": "1da8f544cd104c9885bf5fc58e8d76fd", "time": 1795831918.978996, "status": "started", "path": "/tokenize", "request_sha256": "6b2365dd38bdbc9b20b3d50da6b36f8e98ea9d120b30a2febf993ddde5850a34"}
+{"id": "1da8f544cd104c9885bf5fc58e8d76fd", "time": 1795831919.202129, "status": "completed", "path": "/tokenize"}
+{"id": "5821af1c4f044f06bf85152785251229", "time": 1795831919.203524, "status": "started", "path": "/tokenize", "request_sha256": "edbc00ea8ec5414a183bd9ba246ecc56818dd75998b8b2e4a35d612abfd2ac51"}
+{"id": "5821af1c4f044f06bf85152785251229", "time": 1795831919.4184582, "status": "completed", "path": "/tokenize"}
+{"id": "1eb7e0ad24aa4059825062cda85bab6e", "time": 1795831919.419899, "status": "started", "path": "/tokenize", "request_sha256": "b8115aae0c5f37eb3d6d7133a58a2691e120c0bc1e048a2d3c86b220543046f7"}
+{"id": "1eb7e0ad24aa4059825062cda85bab6e", "time": 1795831919.6044319, "status": "completed", "path": "/tokenize"}
+{"id": "cee2f97c13584facb277868de346c991", "time": 1795831919.605978, "status": "started", "path": "/tokenize", "request_sha256": "8ec651b0a4958fc81bf652b442ce8b6276e4b5e503fdc1c31351c0add6ec571c"}
+{"id": "cee2f97c13584facb277868de346c991", "time": 1795831919.8349671, "status": "completed", "path": "/tokenize"}
+{"id": "f95b476cc3004b30be09db7976c9b46a", "time": 1795831919.836343, "status": "started", "path": "/tokenize", "request_sha256": "062ef77f3a5409e5c1683c01e98e340a5664cae4fa134e54609e6cb435830ca6"}
+{"id": "f95b476cc3004b30be09db7976c9b46a", "time": 1795831920.034173, "status": "completed", "path": "/tokenize"}
+{"id": "47ad78de87c349e7a6d25fda453677a7", "time": 1795831920.0360682, "status": "started", "path": "/tokenize", "request_sha256": "b8a38ef5f1bdb56401d3fcb1e2353f03ba019ad6d651e29e1974b28c9e8cc803"}
+{"id": "47ad78de87c349e7a6d25fda453677a7", "time": 1795831920.225899, "status": "completed", "path": "/tokenize"}
+{"id": "02f555a884d84c26a237e32f107d5dc1", "time": 1795831920.22768, "status": "started", "path": "/tokenize", "request_sha256": "9241651ba0e0ffd71e1bf85b849e57b4277a03d0e4cb887ebdaf070d4c4827b1"}
+{"id": "02f555a884d84c26a237e32f107d5dc1", "time": 1795831920.431723, "status": "completed", "path": "/tokenize"}
+{"id": "e44b5cb2c957455eafc2f0118f103f6d", "time": 1795831920.433137, "status": "started", "path": "/tokenize", "request_sha256": "8f309d154e524285ed92224091f4edfc1eeabf0e8c078dd4a8b7e5299cfbfbb9"}
+{"id": "e44b5cb2c957455eafc2f0118f103f6d", "time": 1795831920.62169, "status": "completed", "path": "/tokenize"}
+{"id": "456f207986c34bc09e5aebc308aa36b5", "time": 1795831920.6229272, "status": "started", "path": "/tokenize", "request_sha256": "61cca99870176ef7ea8be29f75e25243cdd452029d991aa9d93a4a9caf3f1d2f"}
+{"id": "456f207986c34bc09e5aebc308aa36b5", "time": 1795831920.8708968, "status": "completed", "path": "/tokenize"}
+{"id": "928e645e88eb4ef6ad76d2cf7d33d886", "time": 1795831920.872263, "status": "started", "path": "/tokenize", "request_sha256": "e6100a51cc523a1791cbd641ce8972c4ff44f7af392fd2a962da04eeb85a1482"}
+{"id": "928e645e88eb4ef6ad76d2cf7d33d886", "time": 1795831921.0724008, "status": "completed", "path": "/tokenize"}
+{"id": "c3c89f7273af40b58e7e101f4c4326e4", "time": 1795831921.0736551, "status": "started", "path": "/v1/models", "request_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"}
+{"id": "c3c89f7273af40b58e7e101f4c4326e4", "time": 1795831921.0968919, "status": "completed", "path": "/v1/models"}
+{"id": "a41c4db9506b4c43b77d02e6555cba3c", "time": 1795831921.09702, "status": "started", "path": "/version", "request_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"}
+{"id": "a41c4db9506b4c43b77d02e6555cba3c", "time": 1795831921.119745, "status": "completed", "path": "/version"}
+{"id": "06ce3df6053b4febbe09ecb90cd3eebb", "time": 1795831921.120163, "status": "started", "path": "/tokenize", "request_sha256": "74e4db62f25dbffeca0e25968c5f154c8c3348ea87456d39ada4f87250f32106"}
+{"id": "06ce3df6053b4febbe09ecb90cd3eebb", "time": 1795831921.172008, "status": "completed", "path": "/tokenize"}
+{"id": "ebd9315e1fa14224ba512f6327ce4a23", "time": 1795831921.1725209, "status": "started", "path": "/tokenize", "request_sha256": "e6100a51cc523a1791cbd641ce8972c4ff44f7af392fd2a962da04eeb85a1482"}
+{"id": "ebd9315e1fa14224ba512f6327ce4a23", "time": 1795831921.277795, "status": "completed", "path": "/tokenize"}
+{"id": "23879f02316f481b8ce34b1ef4880df4", "time": 1795831921.2781582, "status": "started", "path": "/tokenize", "request_sha256": "74e4db62f25dbffeca0e25968c5f154c8c3348ea87456d39ada4f87250f32106"}
+{"id": "23879f02316f481b8ce34b1ef4880df4", "time": 1795831921.394449, "status": "completed", "path": "/tokenize"}
+{"id": "b7cdcc6c61dd4c6985efcb5f21da72a5", "time": 1795831921.394979, "status": "started", "path": "/chat/completions", "request_sha256": "3469dd5a1601cd7e2b001b4faf165e3c55dd90613d69155d621e8405b325faa8"}
+{"id": "b7cdcc6c61dd4c6985efcb5f21da72a5", "time": 1795831948.35478, "status": "completed", "path": "/chat/completions"}

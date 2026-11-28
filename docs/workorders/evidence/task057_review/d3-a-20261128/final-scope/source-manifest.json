@@ -1,0 +1,21 @@
+{
+  "backend/migrations/versions/0029_review_chapter_assessment.py": "b1e691a65207d4679b2183439afc1d116327c89a4059ca0cabd06364108f7ebf",
+  "backend/src/rpb/adapters/review.py": "89e8b029414b976d612dcc54f955a7a7020efd74c46b9c8253f53764a514943f",
+  "backend/src/rpb/adapters/review_execution.py": "521c5cdeacd4afa2c05263a3c2bbacde6352ce4ec1fbecab929db9fe1e1b1375",
+  "backend/src/rpb/adapters/review_generation.py": "9d912f71df0675b2e80889d998cbba6dca682f0b25c19690f07b1e70c900a0cf",
+  "backend/src/rpb/adapters/review_protection.py": "289c8f48de14a0bae658522f796430bf0d95fc144c5af0c23b08d00bd9288d47",
+  "backend/src/rpb/adapters/review_tables.py": "aba11ff8940eb2799d9ab33d82d1833c8a74f8849b7ec604430d4f320bac14de",
+  "backend/src/rpb/adapters/review_worker.py": "211ca9b1358d9fefa5b06747ca994e9589d42fd220c0f3ce7dae29160c4230da",
+  "backend/src/rpb/adapters/search_terms.py": "1430b981a6764e025e41bd0730f8332f022613d3e8fe498e75d14f2111c0b8d2",
+  "backend/src/rpb/api/review.py": "cb10dc6829926abf5f3c2f3850f365dcb1180059e602802c09c5e2920879fa67",
+  "backend/tests/integration/test_review_commands.py": "29149e42f894fdbb9132064d36be6b88971bb295d51d8b261e28a15271c55ffc",
+  "backend/tests/integration/test_search_terms.py": "8a0293f39eeb1f65c83992e28a81c220b62732b1a69c465ff94abd589320e05d",
+  "backend/tests/unit/test_review_worker.py": "c7542c4412e74b3c6276b4dfea252fa39e824627bcedb94d180a42c9485a7f8b",
+  "docs/PROJECT_STATUS.md": "9f0d4358d5d17d0e4cd76eabaaed43e6e119c7dc2bf92afacf1b9517ef1894c1",
+  "docs/design/03-03_ui_research_review_appendix.md": "b02071835292e0fdf28010eb38377b9ecc8f3eb2e31ce8de29aa4f51eb78d250",
+  "docs/design/04-01_p0_operation_contracts.md": "4adee563df11cccdab3f88209e4463bf688835971d296d0d56839cde38a903a2",
+  "frontend/src/ResearchInputClassification.tsx": "9bc26adeb46cf9deb7befe3fcf94d5285860130d6e6936ce4feec02b440c9824",
+  "frontend/src/ReviewRuns.test.tsx": "2db09dc65854f9aef1af9950b1f19cd27eece7f37fca752263e73900594c2ded",
+  "frontend/src/ReviewRuns.tsx": "49e7e2171c8ee68d812c19352da8ab43a58d267fd45d8ab00070e1258039e723",
+  "tasks/057-review-browser-workflow.md": "2aec9a0799f8a88ff68f3451053d2dee41ef51caa54a8d106612db91dfff49c1"
+}

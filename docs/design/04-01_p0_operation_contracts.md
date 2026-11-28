@@ -1,7 +1,7 @@
 # API 附录：P0 操作与数据契约
 
-文档版本：v1.45
-更新日期：2026-11-27
+文档版本：v1.47
+更新日期：2026-11-28
 依据：[需求基线](01_functional_requirements.md)、[领域核心](02_domain_core.md)、[API 主文](04_api_contracts.md)
 适用范围：P0 设计契约；不是实现或验收通过声明。
 
@@ -37,7 +37,7 @@
 | `CR/screening/action-preview` | `Construction.PreviewScoring` / 017,022 | score |
 | `CR/candidates/{candidate_id}/analysis/action-preview` | `Construction.PreviewAnalysisGeneration` / 017,025 | generate |
 | `RV/outline/action-preview` | `Review.PreviewOutlineAction` / 017,032 | generate、edit、confirm |
-| `RV/chapters/{chapter_id}/action-preview` | `Review.PreviewChapterAction` / 017,033 | generate、edit、confirm、apply_suggestion |
+| `RV/chapters/{chapter_id}/action-preview` | `Review.PreviewChapterAction` / 017,033 | generate、edit、confirm |
 | `RV/finals/{final_id}/action-preview` | `Review.PreviewFinalAction` / 017,034 | edit、generate_components、reject |
 
 proposed_changes 仅允许该 action 对应操作表已有可写字段，不是任意命令分发入口。DELETE 确认同时传 confirmation_token、expected_revision，风险 ID 以重复 query 参数 `acknowledged_risk_ids=x&acknowledged_risk_ids=y` 编码；仅 DELETE 可省略风险参数代表空数组，存在风险必须逐项提交。
@@ -337,6 +337,7 @@ SupplementView 与 CandidateView 另返回只读 `document_refs:ID[]`，列出�
 - `OutlineView={revision,knowledge_version_id:ID|null,content_state,title:string,abstract_prompt:string,chapters:{id:ID,title:string,type:string,order:integer,required:boolean,key_points:string[],support_summary:string,risk_codes:string[]}[],review_issues:ReviewIssue[],confirmed_revision:Revision|null,trace:Trace}`。章节 type 是用户描述标签，1–64；order 从0起唯一；required 必须显式提供，不能根据类型猜测。
 - `OutlinePatch={expected_revision!,confirmation_token?:string,acknowledged_risk_ids:string[]!,title?:string,abstract_prompt?:string,chapters?:{id?:ID,title:string,type:string,order:integer,required:boolean,key_points:string[]}[]}`；整组章节替换中已有条目必须包含本Run的已存在ID，保留其身份；新条目省略id，由服务端分配；禁止客户端伪造/借用其他Run章节ID。移除/改变既有章节时预览下游失效范围，不删除已接受成果。
 - `ChapterView={id,revision,knowledge_version_id:ID|null,content:Content|null,required:boolean,confirmed_revision:Revision|null,evidence:EvidenceRef[],review_history:{id:ID,knowledge_version_id:ID|null,content_revision:Revision,created_at:Time,issues:ReviewIssue[]}[],trace:Trace|null}`。引用链接问题和学术审查建议复用 ReviewIssue，绑定内容修订；不提供覆盖率、严格模式、阈值或豁免。
+- 人工保存的章节可返回只读 `review_source_id`，与该次正文修订绑定。章节来源复用 Project 素材分类确认，用户仅确认该修订的实际内容；既有生成与已应用独立审查建议的输入依赖仍须核验。旧稿仅可由所属章节入口按当前修订补登记完整可追溯的来源。
 - 待写章节可从大纲按章节 ID 打开。详情返回真实的章节 ID 和章节修订号，首次生成使用该修订号校验并发。首次生成成功前，正文和内容修改记录均为 null；任务受理、运行、取消或失败均保留这一状态。首次生成成功时原子保存正文、对应内容修改记录及新修订，沿用原章节 ID。后续重新生成遵守人工内容覆盖规则。
 - `ReviewIssue={id:ID,revision:Revision,knowledge_version_id:ID|null,source_revision:Revision,kind:string,description:string,suggestion:string|null,resolution:open|applied|handled|ignored,actor_id:ID|null,resolved_at:Time|null}`。
 - `GenerateRequest`（字段见机器schema）；重新生成受到已确认/人工修改内容保护，确认令牌范围必须包括具体章节/大纲/终稿片段。
@@ -362,9 +363,10 @@ ReviewRun 的 accepted 不自动推进 succeeded；无活动任务且可继续�
 | POST `RV/outline/confirm` | `Review.ConfirmOutline` / 032 | `{expected_revision!,confirmation_token!,acknowledged_risk_ids:string[]!}` → OutlineView | 确认绑定大纲及KV；允许确认低支撑风险，不冒充无风险 |
 | GET/PATCH `RV/chapters/{chapter_id}` | `Review.ReadChapter/EditChapter` / 017,033,035 | 无/`{expected_revision!,markdown:string!}` → ChapterView | 同章生成/审查/保存互斥；编辑记录人工来源并使旧确认失效 |
 | POST `RV/chapters/{chapter_id}/generate` | `Review.GenerateChapter` / 033 | GenerateRequest → TaskRef | 当前大纲已确认；同章锁；新取证据来自本任务冻结版本 |
-| POST `RV/chapters/{chapter_id}/review` | `Review.ReviewChapter` / 033,035 | GenerateRequest → TaskRef | 审查结果绑定提交时章节修订；迟到审查不覆盖其他修订 |
+| POST `RV/chapters/{chapter_id}/source` | `Review.RegisterChapterSource` / 033,035 | `{expected_revision!}` → ChapterView | 对有完整可追溯依赖的当前旧人工稿补登记未确认来源，供该修订主动确认分类；登记本身不改正文、确认或审查记录 |
+| POST `RV/chapters/{chapter_id}/review` | `Review.ReviewChapter` / 033,035 | GenerateRequest → TaskRef | 受理绑定当前已保存修订和当时最新发布版，并校验完整输入依赖及资料政策。允许引用原稿原版证据，新检索仅使用本次绑定版本。派发和结果提交重验资格，结果只追加审查记录 |
 | POST `RV/chapters/{chapter_id}/confirm` | `Review.ConfirmChapter` / 033 | `{expected_revision!,confirmation_token!,acknowledged_risk_ids:string[]!}` → ChapterView | 引用问题/学术建议提示，不以覆盖率或未处理建议拒绝确认；证据关联权限仍强制校验 |
-| POST `RV/chapters/{chapter_id}/issues/{issue_id}/resolve` | `Review.ResolveChapterIssue` / 033,035 | `{expected_revision!,issue_revision:Revision!,action:apply\|ignore!,replacement_markdown?:string}` → ChapterView | apply 必填已查看的替换正文，按当前修订保存；ignore 禁止正文；不使用过期建议静默覆盖 |
+| POST `RV/chapters/{chapter_id}/issues/{issue_id}/resolve` | `Review.ResolveChapterIssue` / 033,035 | `{expected_revision!,issue_revision:Revision!,action:apply\|ignore!,replacement_markdown?:string}` → ChapterView | apply 以用户审阅并显式提交的完整替换正文执行人工编辑，无需专用令牌。校验章节当前修订、建议所属正文修订和建议自身修订。应用后旧章节确认失效，建议保留在原审查记录下。ignore 禁止正文，仅更新建议处理状态；两个动作均拒绝过期建议 |
 | GET `RV/finalization-preview` | `Review.PreviewFinalization` / 034 | 无 → `FinalizationPreview` | 必需章节缺失/未确认阻断，可选缺失不阻断 |
 | POST `RV/finalize` | `Review.Finalize` / 034 | GenerateRequest+`{source_revisions:FinalizationSources!}` → TaskRef | 重新校验大纲、必需章节与版本；完成默认接受，无额外接受按钮 |
 | POST `RV/finals/{final_id}/review` | `Review.ReviewFinal` / 034,035 | GenerateRequest → TaskRef | 全文终审绑定该稿件修订并保留历史问题；不把审查当重新接受，不改变原知识版本 |

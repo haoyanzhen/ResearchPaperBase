@@ -4,12 +4,16 @@
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
+import pytest
 import sqlalchemy as sa
 from test_project_commands import create
 from test_research_sessions import seed_version
 from test_search_terms import post, ready, subject  # noqa: F401
 
+from rpb.adapters.project import projects
 from rpb.adapters.review_tables import commands, runs, tasks
+from rpb.adapters.search_terms import load, save
+from rpb.modules.account_config.application.ports import AccountError
 
 
 def expire_receipts(engine):
@@ -75,7 +79,7 @@ def test_create_rejection_rollback_and_cross_project_reads(subject):
     assert c.get(path, headers={"X-Expected-Actor": str(uuid4())}).status_code == 401
 
 
-def test_chapter_pending_generation_edit_and_scoped_regeneration(subject):
+def test_chapter_pending_generation_edit_and_scoped_regeneration(subject, db):
     c, h, root, app, engine, _ = subject
     version = seed_version(engine, root.split("/")[-1])
     model = ready(subject, materials=False)
@@ -156,7 +160,10 @@ def test_chapter_pending_generation_edit_and_scoped_regeneration(subject):
             {
                 "markdown": text,
                 "evidence": [],
-                "review_issues": [{"description": "Missing context", "suggestion": "Clarify"}],
+                "review_issues": [
+                    {"description": "Missing context", "suggestion": "Clarify"},
+                    {"description": "Check terminology", "suggestion": "Use the source term"},
+                ],
                 "input_dependencies": job["input_dependencies"],
             },
         )
@@ -229,6 +236,21 @@ def test_chapter_pending_generation_edit_and_scoped_regeneration(subject):
         == replacement.json()["data"]
     )
     unchanged_content(latest, confirmable=False)
+    for action, extra in (("ignore", {}), ("apply", {"replacement_markdown": "Blocked"})):
+        denied = post(
+            c,
+            h,
+            chapter_url + f"/issues/{old_issue['id']}/resolve",
+            dict(
+                expected_revision=latest["revision"],
+                issue_revision=old_issue["revision"],
+                action=action,
+                **extra,
+            ),
+            f"queued-issue-{action}",
+        )
+        assert denied.status_code == 409 and denied.json()["error"]["code"] == "LOCK_CONTENT_BUSY"
+    unchanged_content(latest, confirmable=False)
     job = store.claim()
     commit_markdown("Replacement draft")
     new = c.get(chapter_url).json()["data"]
@@ -256,7 +278,85 @@ def test_chapter_pending_generation_edit_and_scoped_regeneration(subject):
     assert (
         confirmed["trace"] == new["trace"] and confirmed["review_history"] == new["review_history"]
     )
-    updated = edit(confirmed, "易混术语改为白光耀发 [999]").json()["data"]
+    current_issue, other_issue = confirmed["review_history"][-1]["issues"]
+    old_issue = confirmed["review_history"][0]["issues"][0]
+
+    def resolve(issue, action, key, *, base=confirmed, **extra):
+        return post(
+            c,
+            h,
+            chapter_url + f"/issues/{issue['id']}/resolve",
+            dict(
+                expected_revision=base["revision"],
+                issue_revision=issue["revision"],
+                action=action,
+                **extra,
+            ),
+            key,
+        )
+
+    assert resolve(old_issue, "ignore", "stale-body-ignore").status_code == 412
+    assert (
+        resolve(old_issue, "apply", "stale-body-apply", replacement_markdown="Old").status_code
+        == 412
+    )
+    assert resolve(current_issue, "apply", "missing-replacement").status_code == 422
+    assert (
+        resolve(
+            current_issue, "ignore", "unexpected-replacement", replacement_markdown="Text"
+        ).status_code
+        == 422
+    )
+    assert resolve(current_issue, "ignore", "stale-chapter-revision", base=draft).status_code == 412
+    assert (
+        resolve(dict(current_issue, id=str(uuid4())), "ignore", "unknown-issue-id").status_code
+        == 404
+    )
+    assert c.get(chapter_url).json()["data"] == confirmed
+
+    ignored_response = resolve(other_issue, "ignore", "ignore-current-issue")
+    assert ignored_response.status_code == 200, ignored_response.text
+    ignored_chapter = ignored_response.json()["data"]
+    ignored = ignored_chapter["review_history"][-1]["issues"][1]
+    assert ignored["resolution"] == "ignored" and ignored["actor_id"] and ignored["resolved_at"]
+    assert ignored["revision"] != other_issue["revision"]
+    assert {k: v for k, v in ignored_chapter.items() if k != "review_history"} == {
+        k: v for k, v in confirmed.items() if k != "review_history"
+    }
+    assert resolve(other_issue, "ignore", "stale-ignored-issue").status_code == 412
+    assert resolve(ignored, "ignore", "already-ignored-issue").status_code == 409
+    assert resolve(other_issue, "ignore", "ignore-current-issue").json()["data"] == ignored_chapter
+
+    replacement_text = "已核对的替换正文 [999]"
+    applied_response = resolve(
+        current_issue, "apply", "apply-current-issue", replacement_markdown=replacement_text
+    )
+    assert applied_response.status_code == 200, applied_response.text
+    applied_chapter = applied_response.json()["data"]
+    assert applied_chapter["revision"] != confirmed["revision"]
+    assert applied_chapter["confirmed_revision"] is None
+    assert applied_chapter["content"]["content"] == replacement_text
+    assert applied_chapter["content"]["content_state"] == "manual_edit"
+    assert applied_chapter["trace"]["source_action"] == "Review.ResolveChapterIssue"
+    assert (
+        applied_chapter["evidence"] == confirmed["evidence"] and applied_chapter["citation_issues"]
+    )
+    applied = applied_chapter["review_history"][-1]["issues"][0]
+    assert (
+        applied["resolution"] == "applied" and applied["source_revision"] == confirmed["revision"]
+    )
+    assert applied["revision"] != current_issue["revision"] and applied["resolved_at"]
+    assert applied["actor_id"] == applied_chapter["trace"]["actor_id"]
+    assert applied_chapter["review_history"][-1]["issues"][1] == ignored
+    assert (
+        resolve(
+            current_issue, "apply", "apply-current-issue", replacement_markdown=replacement_text
+        ).json()["data"]
+        == applied_chapter
+    )
+    unchanged_content(applied_chapter)
+
+    updated = edit(applied_chapter, "易混术语改为白光耀发 [999]").json()["data"]
     assert updated["confirmed_revision"] is None and updated["revision"] != new["revision"]
     stale = confirm_chapter(updated, new["confirmations"][0], "stale-chapter-token")
     assert stale.status_code == 409 and stale.json()["error"]["code"] == "STATE_CONFIRMATION_STALE"
@@ -267,7 +367,7 @@ def test_chapter_pending_generation_edit_and_scoped_regeneration(subject):
         c.post(chapter_url + "/action-preview", headers=h, json={"action": "confirm"}).status_code
         == 428
     )
-    seed_version(engine, root.split("/")[-1])
+    newer_version = seed_version(engine, root.split("/")[-1])
     regenerate_proof = preview(updated)
     proof = c.post(
         chapter_url + "/action-preview",
@@ -306,6 +406,149 @@ def test_chapter_pending_generation_edit_and_scoped_regeneration(subject):
         assert decisions[-1]["actor_id"] == accepted["trace"]["actor_id"]
         assert decisions[-1]["at"] >= accepted["trace"]["at"]
         assert len(c.get(url).json()["data"]["tasks"]) == 3
+
+    # Simulate a human revision saved before chapter sources existed.
+    with engine.begin() as conn:
+        state = conn.scalar(sa.select(runs.c.data))
+        state["chapters"][accepted["id"]].pop("review_source_id")
+        lineage = state["chapter_dependencies"][accepted["id"]]
+        missing = str(uuid4())
+        state["chapter_dependencies"][accepted["id"]] = {
+            "source_ids": [missing],
+            "source_revisions": {missing: missing},
+        }
+        conn.execute(runs.update().values(data=state))
+        project = conn.execute(sa.select(projects)).mappings().one()
+        materials = load(conn, project)
+        materials["sources"].pop(accepted["revision"])
+        save(conn, project, materials)
+    request = dict(
+        expected_revision=accepted["revision"], model_selection=model, acknowledged_risk_ids=[]
+    )
+    registration = {"expected_revision": accepted["revision"]}
+    assert (
+        post(c, h, chapter_url + "/source", registration, "missing-lineage-source").status_code
+        == 409
+    )
+    with engine.begin() as conn:
+        state = conn.scalar(sa.select(runs.c.data))
+        state["chapter_dependencies"][accepted["id"]] = lineage
+        conn.execute(runs.update().values(data=state))
+    assert post(c, h, chapter_url + "/review", request, "legacy-review-refused").status_code == 409
+    assert (
+        post(
+            c,
+            h,
+            chapter_url + "/source",
+            {"expected_revision": new["revision"]},
+            "old-source-registration",
+        ).status_code
+        == 412
+    )
+    registered = post(c, h, chapter_url + "/source", registration, "register-chapter-source")
+    assert registered.status_code == 200, registered.text
+    assert registered.json()["data"] == accepted
+    source_url = root + "/material-sources/" + accepted["revision"] + "/classification"
+    source = c.get(source_url).json()["data"]
+    assert source["source"]["content_revision"] == accepted["revision"]
+    assert source["confirmation_status"] == "unconfirmed"
+    assert (
+        post(c, h, chapter_url + "/review", request, "unclassified-chapter-review").status_code
+        == 409
+    )
+    classify(c, h, source_url)
+
+    def correct(kind):
+        old_classification = c.get(source_url).json()["data"]
+        corrected = post(
+            c,
+            h,
+            source_url + "/correct",
+            {
+                "expected_revision": old_classification["revision"],
+                "content_revision": accepted["revision"],
+                "classification": kind,
+                "basis": "Reclassified from review of the source",
+                "explicit_confirmation": True,
+            },
+            str(uuid4()),
+        )
+        assert corrected.status_code == 200, corrected.text
+
+    task = post(c, h, chapter_url + "/review", request, "first-independent-review")
+    assert task.status_code == 202, task.text
+    handle = task.json()["data"]
+    assert handle["operation_id"] == "Review.ReviewChapter"
+    assert handle["target"] == {"type": "review_chapter", "id": accepted["id"]}
+    assert handle["knowledge_version_id"] == newer_version != version
+    assert (
+        post(c, h, chapter_url + "/review", request, "first-independent-review").json()["data"]
+        == handle
+    )
+    assert edit(accepted, "Locked").json()["error"]["code"] == "LOCK_CONTENT_BUSY"
+    job = store.claim()
+    assert job["review_subject"] == {k: v for k, v in accepted.items() if k != "confirmations"}
+    assert job["input_dependencies"]["source_ids"] == sorted(
+        [run["brief_source_id"], accepted["revision"]]
+    )
+    correct("public")  # A new classification revision with no restriction does not break the task.
+    store.finish(
+        job,
+        {
+            "review_issues": [
+                {"description": "Check a qualifier", "suggestion": "Qualify the result"}
+            ],
+            "input_dependencies": job["input_dependencies"],
+        },
+    )
+    reviewed = c.get(chapter_url).json()["data"]
+    assert reviewed["review_history"][:-1] == accepted["review_history"]
+    assessment = reviewed["review_history"][-1]
+    assert assessment["knowledge_version_id"] == newer_version
+    assert assessment["content_revision"] == accepted["revision"]
+    assert assessment["issues"][0]["description"] == "Check a qualifier"
+    assert {k: v for k, v in reviewed.items() if k != "review_history"} == {
+        k: v for k, v in accepted.items() if k != "review_history"
+    }
+
+    task = post(c, h, chapter_url + "/review", request, "reclassify-after-admission")
+    assert task.status_code == 202, task.text
+    job = store.claim()
+    assert job["id"] == task.json()["data"]["task_id"]
+    correct("private")
+    with pytest.raises(AccountError, match="STATE_OPERATION_NOT_ALLOWED"):
+        with store.permit(job):
+            pytest.fail("Restricted chapter reached the model dispatch boundary")
+    correct("public")
+    proposal = {"review_issues": [], "input_dependencies": job["input_dependencies"]}
+    with pytest.raises(AccountError, match="STATE_OPERATION_NOT_ALLOWED"):
+        store.finish(job, proposal)
+    store.fail(job, "STATE_OPERATION_NOT_ALLOWED")
+    assert c.get(task.json()["data"]["status_url"]).json()["data"]["execution_status"] == "failed"
+    assert c.get(chapter_url).json()["data"] == reviewed
+
+    task = post(c, h, chapter_url + "/review", request, "cancel-independent-review").json()["data"]
+    job = store.claim()
+    active = c.get(task["status_url"]).json()["data"]
+    cancelled = post(
+        c,
+        h,
+        active["cancel_url"],
+        {
+            "expected_revision": active["revision"],
+            "attempt_id": active["attempt_id"],
+        },
+    )
+    assert cancelled.status_code == 200
+    with pytest.raises(AccountError, match="STATE_OPERATION_NOT_ALLOWED"):
+        store.finish(job, {"review_issues": [], "input_dependencies": job["input_dependencies"]})
+    assert c.get(chapter_url).json()["data"] == reviewed
+
+    from test_account_storage import migrate
+
+    with pytest.raises(RuntimeError, match="chapter assessment records exist"):
+        migrate(engine, db[1], "downgrade", "0028_review_pin_deferral")
+    assert c.get(chapter_url).json()["data"] == reviewed
 
     # Invalid registered association cannot be blessed, including after preview.
     edited = edit(accepted, "another revision").json()["data"]

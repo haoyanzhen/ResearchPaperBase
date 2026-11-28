@@ -9,6 +9,7 @@ import sqlalchemy as sa
 
 from rpb.adapters.knowledge_baseline_papers import content_digest
 from rpb.adapters.knowledge_evidence_tables import evidence
+from rpb.adapters.knowledge_query_scope import dependency_allowed
 from rpb.adapters.knowledge_read import latest_published
 from rpb.adapters.llm import event_record, public_error, require_revision
 from rpb.adapters.research_turns import stamp
@@ -17,12 +18,13 @@ from rpb.adapters.review_protection import (
     check_edited_markers,
     confirmation,
     protected,
+    review_access_snapshot,
     verify,
     write_content,
 )
 from rpb.adapters.review_tables import commands, runs, tasks
 from rpb.adapters.runs import page
-from rpb.adapters.search_terms import load, save
+from rpb.adapters.search_terms import classification, load, save
 from rpb.modules.account_config.application.ports import AccountError
 
 ACTIVE = ("queued", "running")
@@ -30,6 +32,8 @@ ACTIVE = ("queued", "running")
 
 def source(conn, project, identity, now):
     state = load(conn, project)
+    if identity in state["sources"]:
+        raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
     state["sources"][identity] = {
         "content": {},
         "classification": {
@@ -53,14 +57,38 @@ def source(conn, project, identity, now):
     save(conn, project, state)
 
 
+def review_dependencies(state, chapter):
+    """Use the retained generation lineage, never the list of cited evidence."""
+    lineage = state.get("chapter_dependencies", {}).get(chapter["id"])
+    if not isinstance(lineage, dict):
+        raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+    refs = lineage.get("source_revisions")
+    identities = lineage.get("source_ids")
+    if (
+        not isinstance(refs, dict)
+        or not refs
+        or not isinstance(identities, list)
+        or sorted(identities) != sorted(refs)
+    ):
+        raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+    refs = dict(refs)
+    if chapter["content"]["content_state"] == "manual_edit":
+        revision = chapter["revision"]
+        if chapter.get("review_source_id") != revision:
+            raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+        refs[revision] = revision
+    return {"source_ids": sorted(refs), "source_revisions": refs}
+
+
 def task_view(job):
     data = job["data"]
     ids = {
         k: str(job[k]) for k in ("project_id", "run_id", "id", "attempt_id", "knowledge_version_id")
     }
     run_url = f"/api/v1/projects/{ids['project_id']}/review-runs/{ids['run_id']}"
+    target_type = "review_chapter" if job["chapter_id"] else "review_outline"
     target = {
-        "type": "review_run" if data["initial"] else "review_" + job["operation"],
+        "type": "review_run" if data["initial"] else target_type,
         "id": str(job["chapter_id"] or job["run_id"]),
     }
     product = (
@@ -69,7 +97,7 @@ def task_view(job):
         else run_url + "/outline"
     )
     refs = (
-        [{"type": "review_" + job["operation"], "id": target["id"], "url": product}]
+        [{"type": target_type, "id": target["id"], "url": product}]
         if job["status"] == "succeeded"
         else []
     )
@@ -80,6 +108,8 @@ def task_view(job):
         "project_id": ids["project_id"],
         "operation_id": "Review.Create"
         if data["initial"]
+        else "Review.ReviewChapter"
+        if job["operation"] == "chapter_review"
         else "Review.Generate" + job["operation"].title(),
         "target": target,
         "knowledge_version_id": ids["knowledge_version_id"],
@@ -248,6 +278,9 @@ class ReviewStore(ReviewExecution):
             "create",
             "confirm",
             "confirm_chapter",
+            "resolve_issue",
+            "register_chapter_source",
+            "review_chapter",
             "generate",
             "generate_outline",
             "edit",
@@ -295,7 +328,7 @@ class ReviewStore(ReviewExecution):
                         operation,
                         data.get("run_id", ""),
                         data.get("chapter_id", ""),
-                        data.get("task_id", ""),
+                        data.get("task_id", data.get("issue_id", "")),
                     ]
                 )
                 receipt_key = {
@@ -429,9 +462,14 @@ class ReviewStore(ReviewExecution):
             and not busy
         )
         # Only return a chapter or a token when its evidence belongs to this scope.
-        if op in {"chapter", "edit", "confirm_chapter"} or (
-            op == "preview_chapter" and body["action"] == "confirm"
-        ):
+        if op in {
+            "chapter",
+            "edit",
+            "confirm_chapter",
+            "resolve_issue",
+            "register_chapter_source",
+            "review_chapter",
+        } or (op == "preview_chapter" and body["action"] == "confirm"):
             verify_chapter_references(conn, project["id"], chapter)
         if op == "chapter":
             proofs = [confirmation(*confirm_args)] if can_confirm else []
@@ -441,6 +479,41 @@ class ReviewStore(ReviewExecution):
         require_revision(chapter["revision"], body.get("expected_revision"))
         if busy:
             raise AccountError("LOCK_CONTENT_BUSY", 409)
+        if op == "register_chapter_source":
+            if not chapter["content"] or chapter["content"]["content_state"] != "manual_edit":
+                raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+            revision = chapter["revision"]
+            if chapter.get("review_source_id") != revision:
+                inherited = review_dependencies(state, dict(chapter, review_source_id=revision))
+                materials = load(conn, project)
+                for identity, content_revision in inherited["source_revisions"].items():
+                    if identity == revision:
+                        continue
+                    try:
+                        record = classification(materials, project, identity)
+                    except AccountError:
+                        raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409) from None
+                    if record["source"]["content_revision"] != content_revision:
+                        raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+                source(conn, project, revision, now)
+                chapter["review_source_id"] = revision
+                persist(conn, run, now)
+            return dict(chapter, confirmations=[confirmation(*confirm_args)] if can_confirm else [])
+        if op == "review_chapter":
+            if not chapter["content"]:
+                raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+            deps = review_dependencies(state, chapter)
+            try:
+                allowed = dependency_allowed(deps, load(conn, project), actor, project)
+            except ValueError:
+                allowed = False
+            if not allowed:
+                raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+            task = self.enqueue(
+                conn, actor, project, run, version, body, now, chapter=chapter, review_deps=deps
+            )
+            persist(conn, run, now)
+            return task
         if op == "confirm_chapter" or (op == "preview_chapter" and body["action"] == "confirm"):
             if not can_confirm:
                 raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
@@ -461,12 +534,75 @@ class ReviewStore(ReviewExecution):
             )
             persist(conn, run, now)
             return dict(chapter, confirmations=[])
-        if op == "edit":
+        issue = None
+        if op == "resolve_issue":
+            match = next(
+                (
+                    (review, item)
+                    for review in chapter["review_history"]
+                    for item in review["issues"]
+                    if item["id"] == data["issue_id"]
+                ),
+                None,
+            )
+            if match is None:
+                raise AccountError("PERMISSION_RESOURCE_UNAVAILABLE", 404)
+            assessment, issue = match
+            require_revision(issue["revision"], body["issue_revision"])
+            require_revision(chapter["revision"], issue["source_revision"])
+            if issue["resolution"] != "open":
+                raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+            if body["action"] == "ignore":
+                issue.update(
+                    revision=str(uuid4()),
+                    resolution="ignored",
+                    actor_id=str(actor),
+                    resolved_at=stamp(now),
+                )
+                persist(conn, run, now)
+                return dict(
+                    chapter, confirmations=[confirmation(*confirm_args)] if can_confirm else []
+                )
+
+        if op in {"edit", "resolve_issue"}:
             if chapter["content"] is None:
                 raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
             state["archive"].append(copy.deepcopy(chapter))
-            write_content(chapter, body["markdown"], actor, "Review.EditChapter", stamp(now))
+            if issue is None:
+                write_content(chapter, body["markdown"], actor, "Review.EditChapter", stamp(now))
+            else:
+                issue.update(
+                    revision=str(uuid4()),
+                    resolution="applied",
+                    actor_id=str(actor),
+                    resolved_at=stamp(now),
+                )
+                write_content(
+                    chapter,
+                    body["replacement_markdown"],
+                    actor,
+                    "Review.ResolveChapterIssue",
+                    stamp(now),
+                )
+                # A saved application may incorporate language produced by a separate
+                # assessment, so retain its actual inputs alongside the chapter's lineage.
+                assessed = state.get("chapter_review_dependencies", {}).get(assessment["id"])
+                if assessed:
+                    existing = state.get("chapter_dependencies", {}).get(chapter["id"])
+                    if existing:
+                        old = existing["source_revisions"]
+                        new = assessed["source_revisions"]
+                        if any(old[k] != new[k] for k in old.keys() & new.keys()):
+                            state["chapter_dependencies"].pop(chapter["id"])
+                        else:
+                            refs = old | new
+                            state["chapter_dependencies"][chapter["id"]] = {
+                                "source_ids": sorted(refs),
+                                "source_revisions": refs,
+                            }
             check_edited_markers(chapter)
+            source(conn, project, chapter["revision"], now)
+            chapter["review_source_id"] = chapter["revision"]
             persist(conn, run, now)
             return dict(chapter, confirmations=[confirmation(*confirm_args)])
         model = (body.get("proposed_changes", {}) if op == "preview_chapter" else body)[
@@ -484,7 +620,18 @@ class ReviewStore(ReviewExecution):
         raise AccountError("VALIDATION_BAD_REQUEST", 400)
 
     def enqueue(
-        self, conn, actor, project, run, version, body, now, *, chapter=None, initial=False
+        self,
+        conn,
+        actor,
+        project,
+        run,
+        version,
+        body,
+        now,
+        *,
+        chapter=None,
+        initial=False,
+        review_deps=None,
     ):
         cid = UUID(chapter["id"]) if chapter else None
         if conn.scalar(
@@ -498,9 +645,13 @@ class ReviewStore(ReviewExecution):
         state = run["data"]
         sid = state["brief_source_id"]
         deps = (
-            state["outline_dependencies"]
-            if chapter
-            else {"source_ids": [sid], "source_revisions": {sid: sid}}
+            review_deps
+            if review_deps is not None
+            else (
+                state["outline_dependencies"]
+                if chapter
+                else {"source_ids": [sid], "source_revisions": {sid: sid}}
+            )
         )
         row = dict(
             id=uuid4(),
@@ -510,7 +661,11 @@ class ReviewStore(ReviewExecution):
             run_id=run["id"],
             chapter_id=cid,
             knowledge_version_id=version,
-            operation="chapter" if chapter else "outline",
+            operation="chapter_review"
+            if review_deps is not None
+            else "chapter"
+            if chapter
+            else "outline",
             status="queued",
             created_at=now,
             data={
@@ -525,10 +680,21 @@ class ReviewStore(ReviewExecution):
                 "outline_revision": state["outline"]["revision"] if state["outline"] else None,
                 "chapter_revision": chapter["revision"] if chapter else None,
                 "overwrite_revision": chapter["revision"]
-                if chapter and protected(chapter)
+                if review_deps is None and chapter and protected(chapter)
                 else None,
-                "approved_by": str(actor) if chapter and protected(chapter) else None,
+                "approved_by": str(actor)
+                if review_deps is None and chapter and protected(chapter)
+                else None,
                 "events": [event_record("queued", revision, now)],
+                **(
+                    {
+                        "review_access": review_access_snapshot(
+                            load(conn, project), actor, project, deps["source_ids"]
+                        )
+                    }
+                    if review_deps is not None
+                    else {}
+                ),
             },
         )
         conn.execute(tasks.insert().values(**row))

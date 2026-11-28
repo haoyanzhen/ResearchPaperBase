@@ -1,0 +1,2 @@
+{"id": "34765b8e193e4d43bd3af6d03ab5069f", "time": 1795831856.316742, "status": "started", "path": "/v1/models", "request_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"}
+{"id": "34765b8e193e4d43bd3af6d03ab5069f", "time": 1795831856.318227, "status": "failed", "path": "/v1/models", "error_type": "ProviderFailure", "code": "CONFIG_CONNECTION_FAILED"}

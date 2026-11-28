@@ -11,13 +11,13 @@ const preview = {confirmation_token:'proof', affected_items:[], blocked_reasons:
 const agentTrace = {actor_id:null, at:'2026-11-27T10:00:00Z', source_action:'Review.GenerateChapter', content_revision:'c2'};
 const humanTrace = {actor_id:'author', at:'2026-11-27T09:00:00Z', source_action:'Review.EditChapter', content_revision:'c1'};
 
-function setup({confirmed=true, content=manual as typeof manual|null, missingSource=false, conflict=false, confirmConflict=false, unavailable=false, status='active', actor='a'} = {}) {
+function setup({confirmed=true, content=manual as typeof manual|null, missingSource=false, conflict=false, confirmConflict=false, applyConflict=false, unavailable=false, status='active', actor='a'} = {}) {
   const outline = {id:'outline', revision:'o', title:'大纲', abstract_prompt:'摘要', confirmed_revision:confirmed?'o':null,
     chapters:[{id:'c', title:'第一章', key_points:['原文核验'], support_summary:'本章证据有限', risk_codes:['limited']}],
     review_issues:[{id:'i', description:'支撑不足', suggestion:'加入更多独立观测'}]};
   const run = {id:'r', topic:'天文综述', latest_knowledge_version_id:'new', last_execution_knowledge_version_id:'old', lifecycle_status:'waiting_user', tasks:[], outline};
-  let chapter = {id:'c',revision:'c1',confirmed_revision:null as string|null,knowledge_version_id:content?'old':null, content, trace:content?{...(content.content_state==='agent_draft'?agentTrace:humanTrace),content_revision:'c1'}:null, evidence:content?[reference]:[],
-    review_history:content?[{id:'assess',content_revision:'c1',issues:[{id:'i',description:'曝光时间需核对',suggestion:'参见第二页',source_revision:'c1'}]}]:[],
+  let chapter = {id:'c',revision:'c1',review_source_id:undefined as string|undefined,confirmed_revision:null as string|null,knowledge_version_id:content?'old':null, content, trace:content?{...(content.content_state==='agent_draft'?agentTrace:humanTrace),content_revision:'c1'}:null, evidence:content?[reference]:[],
+    review_history:content?[{id:'assess',content_revision:'c1',issues:[{id:'i',revision:'i1',resolution:'open',description:'曝光时间需核对',suggestion:'参见第二页',source_revision:'c1'}]}]:[],
     citation_issues:[] as {id:string;description:string;suggestion:string;source_revision:string}[]};
   const api = vi.fn(async (url:string) => {
     if (url.endsWith('model-options')) return {items:[{...model, available:true}]};
@@ -25,6 +25,7 @@ function setup({confirmed=true, content=manual as typeof manual|null, missingSou
     if (url === root) return {items:[run]};
     if (url === root+'/r') return run;
     if (url === root+'/r/chapters/c') { if (unavailable) throw Object.assign(new Error(), {status:404}); return chapter; }
+    if (url.endsWith('/material-sources/c1/classification')) return {revision:'class-1',source:{content_revision:'c1'},classification:'private',confirmation_status:'unconfirmed'};
     if (url.includes('/evidence/ref?knowledge_version_id=old')) {
       if (missingSource) throw Object.assign(new Error(), {status:404});
       return {...reference,asset_kind:'paper',text_source_kind:'full_text',excerpt:'This is the source.',resolution:{integrity:'verified'},locator:{start_offset:10,end_offset:29}};
@@ -34,6 +35,14 @@ function setup({confirmed=true, content=manual as typeof manual|null, missingSou
     throw Error(url);
   });
   const write = vi.fn(async (url:string, body:Record<string,unknown>, _key?:string, _actor?:string, method?:string) => {
+    if (url.endsWith('/chapters/c/source')) { chapter={...chapter,review_source_id:'c1'}; return chapter; }
+    if (url.endsWith('/material-sources/c1/classification/confirm')) return {revision:'class-2',source:{content_revision:'c1'},classification:body.classification,confirmation_status:'confirmed'};
+    if (url.endsWith('/chapters/c/review')) {
+      chapter={...chapter,review_history:[...chapter.review_history,{id:'independent',content_revision:'c1',issues:[
+        {id:'new-issue',revision:'i2',resolution:'open',description:'独立重审意见',suggestion:'限定结论',source_revision:'c1'},
+      ]}]};
+      return {};
+    }
     if (url.endsWith('/outline/action-preview')) return {...preview,risks:[{id:'low',message:'确认本章低支撑风险'}]};
     if (url.endsWith('/outline/confirm')) { outline.confirmed_revision='o'; return outline; }
     if (url.endsWith('/chapters/c/action-preview') && body.action === 'confirm') return preview;
@@ -46,6 +55,19 @@ function setup({confirmed=true, content=manual as typeof manual|null, missingSou
     }
     if (url.endsWith('/chapters/c/action-preview')) return {...preview,affected_items:[{reason:'生成结果会替换人工正文'}]};
     if (url.endsWith('/chapters/c/generate')) { chapter={...chapter,revision:'c2',content:generated,knowledge_version_id:'old',trace:agentTrace,evidence:[reference]}; return {}; }
+    if (url.endsWith('/issues/i/resolve')) {
+      const applying = body.action === 'apply';
+      if (applying && applyConflict) {
+        chapter = {...chapter, revision:'remote', content:{content:'另一窗口的正文',content_state:'manual_edit'}};
+        throw Object.assign(new Error(),{status:412});
+      }
+      chapter = {...chapter, review_history: chapter.review_history.map(entry => ({...entry,
+        issues: entry.issues.map(issue => ({...issue, revision:'i2', resolution:applying?'applied':'ignored'})),
+      }))};
+      if (applying) chapter = {...chapter, revision:'c3', confirmed_revision:null,
+        content:{content:String(body.replacement_markdown),content_state:'manual_edit'}};
+      return chapter;
+    }
     if (url.endsWith('/chapters/c') && method === 'PATCH') {
       if (conflict) { conflict=false; chapter={...chapter,revision:'remote',content:{content:'另一个窗口保存的稿件',content_state:'manual_edit'}}; throw Object.assign(new Error(),{status:412}); }
       chapter={...chapter,revision:'c3',confirmed_revision:null,trace:{...humanTrace,content_revision:'c3'},content:{content:String(body.markdown),content_state:'manual_edit'},citation_issues:String(body.markdown).includes('[999]')?
@@ -162,6 +184,70 @@ test('stale confirmation opens the new revision without confirming it', async ()
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(screen.getByRole('button',{name:'确认章节'})).toBeEnabled();
   expect(s.write.mock.calls.filter(([url])=>url.endsWith('/confirm'))).toHaveLength(1);
+});
+
+test('apply submits the full reviewed editor text and preserves the advice under the prior revision', async () => {
+  const s = setup(); await s.open();
+  fireEvent.click(screen.getByRole('button',{name:'打开章节 第一章'}));
+  const apply = await screen.findByRole('button',{name:'应用建议并保存编辑框正文'});
+  expect(apply).toBeDisabled();
+  const editor = screen.getByLabelText('章节正文');
+  fireEvent.change(editor,{target:{value:'核对后的完整正文 [1]'}});
+  expect(screen.getByRole('button',{name:'忽略建议'})).toBeDisabled();
+  fireEvent.click(apply);
+  await screen.findByText('对应旧稿 · c1');
+  expect(screen.getByText('已应用')).toBeVisible();
+  expect(editor).toHaveValue('核对后的完整正文 [1]');
+  expect(s.write).toHaveBeenCalledWith(root+'/r/chapters/c/issues/i/resolve',
+    {expected_revision:'c1', issue_revision:'i1', action:'apply', replacement_markdown:'核对后的完整正文 [1]'},
+    expect.any(String),'a');
+  expect(s.write.mock.calls).toHaveLength(1);
+  expect(screen.queryByRole('button',{name:'应用建议并保存编辑框正文'})).toBeNull();
+});
+
+test('register and classify a saved revision before review without sending editor text', async () => {
+  const s = setup(); await s.open();
+  fireEvent.click(screen.getByRole('button',{name:'打开章节 第一章'}));
+  expect(await screen.findByRole('button',{name:'重审当前章节'})).toBeDisabled();
+  fireEvent.click(screen.getByRole('button',{name:'为当前章节稿登记资料来源'}));
+  fireEvent.click(await screen.findByText('当前章节修订资料分类：尚未确认'));
+  const kind = screen.getByLabelText('章节稿分类');
+  await waitFor(()=>expect(kind).toBeEnabled());
+  fireEvent.change(kind,{target:{value:'public'}});
+  fireEvent.change(screen.getByLabelText('分类依据'),{target:{value:'整理自公开论文'}});
+  fireEvent.click(screen.getByRole('button',{name:'确认章节稿分类'}));
+  await screen.findByText('当前章节修订资料分类：已确认公开');
+  fireEvent.click(screen.getByRole('button',{name:'重审当前章节'}));
+  await screen.findByText('独立重审意见 限定结论');
+  expect(screen.getByLabelText('章节正文')).toHaveValue(manual.content);
+  expect(s.write).toHaveBeenCalledWith(root+'/r/chapters/c/source',{expected_revision:'c1'},expect.any(String),'a');
+  expect(s.write).toHaveBeenCalledWith(root+'/r/chapters/c/review',
+    {expected_revision:'c1',model_selection:model,acknowledged_risk_ids:[]},expect.any(String),'a');
+});
+
+test('ignore sends no replacement and keeps the chapter revision and editor text', async () => {
+  const s = setup(); await s.open();
+  fireEvent.click(screen.getByRole('button',{name:'打开章节 第一章'}));
+  fireEvent.click(await screen.findByRole('button',{name:'忽略建议'}));
+  await screen.findByText('已忽略');
+  expect(screen.getByText('当前修订审查 · c1')).toBeVisible();
+  expect(screen.getByLabelText('章节正文')).toHaveValue(manual.content);
+  expect(s.write).toHaveBeenCalledWith(root+'/r/chapters/c/issues/i/resolve',
+    {expected_revision:'c1',issue_revision:'i1',action:'ignore'},expect.any(String),'a');
+});
+
+test('a stale apply keeps the replacement draft for comparison and disables the historical suggestion', async () => {
+  const s = setup({applyConflict:true}); await s.open();
+  fireEvent.click(screen.getByRole('button',{name:'打开章节 第一章'}));
+  const editor = await screen.findByLabelText('章节正文');
+  fireEvent.change(editor,{target:{value:'保留这份替换稿 [1]'}});
+  fireEvent.click(screen.getByRole('button',{name:'应用建议并保存编辑框正文'}));
+  fireEvent.click(await screen.findByRole('button',{name:'读取最新保存稿'}));
+  const compare = await screen.findByRole('region',{name:'核对章节修订'});
+  expect(compare).toHaveTextContent('另一窗口的正文');
+  expect(editor).toHaveValue('保留这份替换稿 [1]');
+  expect(screen.queryByRole('button',{name:'应用建议并保存编辑框正文'})).toBeNull();
+  expect(s.write.mock.calls.filter(([url])=>url.endsWith('/resolve'))).toHaveLength(1);
 });
 
 test('citation reads the original asset version and opens its authorized PDF',async()=>{

@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task057_review/d3-a-20261128/live1.log",
+  "exit_code": 1,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 5160,
+  "read_start_byte": 3160,
+  "text": ".resume)\n    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task057_review/d3-live-20261128/browser_review.py\", line 99, in verify\n    assert terminal[\"execution_status\"] == \"succeeded\", terminal.get(\"error\")\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'code': 'CONFIG_CONNECTION_FAILED', 'details': None, 'message': '综述生成未完成。', 'category': 'configuration', 'recovery': None, 'retryable': False}\n",
+  "truncated": true
+}

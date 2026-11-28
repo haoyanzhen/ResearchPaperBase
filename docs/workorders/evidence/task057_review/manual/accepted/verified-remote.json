@@ -1,0 +1,8 @@
+{
+  "branch": "refs/heads/codex",
+  "remote_before": "1374611cdd9d5f6fa2754ec7f5644f95e87f1df6",
+  "remote_after_ls_remote": "c8afb0f1c78d955254b883d377d392f8c4c327d9",
+  "local": "c8afb0f1c78d955254b883d377d392f8c4c327d9",
+  "staged_paths": 0,
+  "forced": false
+}

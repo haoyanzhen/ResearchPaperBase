@@ -13,10 +13,35 @@ from rpb.adapters.knowledge_query_scope import dependency_allowed
 from rpb.adapters.llm_provider import ProviderFailure
 from rpb.adapters.project import projects
 from rpb.adapters.research_turns import stamp
-from rpb.adapters.review_protection import pending_chapter, protected, review_issues, write_content
+from rpb.adapters.review_protection import (
+    pending_chapter,
+    protected,
+    review_access_continued,
+    review_issues,
+    write_content,
+)
 from rpb.adapters.review_tables import runs, tasks
 from rpb.adapters.search_terms import load
 from rpb.modules.account_config.application.ports import AccountError
+
+
+def append_chapter_review(chapter, proposal, version, now):
+    identity = str(uuid4())
+    chapter["review_history"].append(
+        {
+            "id": identity,
+            "knowledge_version_id": version,
+            "content_revision": chapter["revision"],
+            "created_at": stamp(now),
+            "issues": review_issues(
+                proposal.get("review_issues", []),
+                version,
+                chapter["revision"],
+                "chapter_assessment",
+            ),
+        }
+    )
+    return identity
 
 
 class ReviewExecution:
@@ -94,6 +119,11 @@ class ReviewExecution:
                 },
                 **{k: data[k] for k in ("topic", "scope", "requirements", "outline")},
                 "chapter": chapter,
+                **(
+                    {"review_subject": copy.deepcopy(data["chapters"][str(row["chapter_id"])])}
+                    if row["operation"] == "chapter_review"
+                    else {}
+                ),
             }
 
     def _check(self, conn, project, run, row, include_submission=False):
@@ -118,7 +148,8 @@ class ReviewExecution:
                 or not outline["confirmed_revision"]
                 or chapter["revision"] != data["chapter_revision"]
                 or (
-                    protected(chapter)
+                    row["operation"] == "chapter"
+                    and protected(chapter)
                     and (
                         data["overwrite_revision"] != chapter["revision"]
                         or data["approved_by"] != str(row["owner_id"])
@@ -132,12 +163,25 @@ class ReviewExecution:
             for k, v in deps.items()
             if include_submission or k not in data["submission_source_ids"]
         }
-        if refs and not dependency_allowed(
-            {"source_ids": list(refs), "source_revisions": refs},
-            load(conn, project),
-            row["owner_id"],
-            project,
-        ):
+        try:
+            materials = load(conn, project)
+            allowed = (
+                not refs
+                or dependency_allowed(
+                    {"source_ids": list(refs), "source_revisions": refs},
+                    materials,
+                    row["owner_id"],
+                    project,
+                )
+            ) and (
+                row["operation"] != "chapter_review"
+                or review_access_continued(
+                    data["review_access"], materials, row["owner_id"], project
+                )
+            )
+        except ValueError:
+            allowed = False
+        if not allowed:
             raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
         store, config = self.terms.model(conn, row["owner_id"], data["model_selection"])
         if any(
@@ -238,6 +282,10 @@ class ReviewExecution:
                 }
                 state["outline_dependencies"] = deps
                 state["chapters"] = {c["id"]: pending_chapter(c) for c in entries}
+            elif row["operation"] == "chapter_review":
+                chapter = state["chapters"][str(row["chapter_id"])]
+                assessment = append_chapter_review(chapter, proposal, version, now)
+                state.setdefault("chapter_review_dependencies", {})[assessment] = deps
             else:
                 chapter = state["chapters"][str(row["chapter_id"])]
                 if chapter["content"]:
@@ -255,23 +303,11 @@ class ReviewExecution:
                 write_content(
                     chapter, proposal["markdown"], None, "Review.GenerateChapter", stamp(now)
                 )
+                chapter.pop("review_source_id", None)
                 chapter.update(
                     knowledge_version_id=version, evidence=proposal["evidence"], citation_issues=[]
                 )
-                chapter["review_history"].append(
-                    {
-                        "id": str(uuid4()),
-                        "knowledge_version_id": version,
-                        "content_revision": chapter["revision"],
-                        "created_at": stamp(now),
-                        "issues": review_issues(
-                            proposal.get("review_issues", []),
-                            version,
-                            chapter["revision"],
-                            "chapter_assessment",
-                        ),
-                    }
-                )
+                append_chapter_review(chapter, proposal, version, now)
                 state.setdefault("chapter_dependencies", {})[chapter["id"]] = deps
             if "evidence_context" in proposal:
                 row["data"]["evidence_context"] = proposal["evidence_context"]
