@@ -48,6 +48,20 @@ class Generate(Revision):
     confirmation_token: Annotated[str, Field(min_length=1, max_length=512)] | None = None
 
 
+class FinalChapterSource(Command):
+    chapter_id: UUID
+    revision: UUID
+
+
+class FinalSources(Command):
+    outline_revision: UUID
+    chapters: list[FinalChapterSource]
+
+
+class Finalize(Generate):
+    source_revisions: FinalSources
+
+
 class Edit(Revision):
     markdown: Text
 
@@ -63,6 +77,11 @@ class ApplyIssue(IssueResolution):
 
 class IgnoreIssue(IssueResolution):
     action: Literal["ignore"]
+
+
+class FinalIssueResolution(IssueResolution):
+    action: Literal["handled", "ignore"]
+    note: Description | None = None
 
 
 class ConfirmPreview(Revision):
@@ -86,7 +105,17 @@ def router_for(store, origin):
     router = APIRouter(prefix="/api/v1/projects/{project_id}/review-runs")
 
     def call(
-        request, pid, operation, *, rid=None, cid=None, tid=None, iid=None, body=None, query=None
+        request,
+        pid,
+        operation,
+        *,
+        rid=None,
+        cid=None,
+        tid=None,
+        iid=None,
+        fid=None,
+        body=None,
+        query=None,
     ):
         cookie = request.cookies.get("rpb_session", "")
         if not cookie:
@@ -99,7 +128,13 @@ def router_for(store, origin):
         if set(request.query_params) - set(query or {}):
             raise AccountError("VALIDATION_BAD_REQUEST", 400)
         data = dict(query or {}, request_id=request.state.request_id)
-        for k, v in (("run_id", rid), ("chapter_id", cid), ("task_id", tid), ("issue_id", iid)):
+        for k, v in (
+            ("run_id", rid),
+            ("chapter_id", cid),
+            ("task_id", tid),
+            ("issue_id", iid),
+            ("final_id", fid),
+        ):
             if v is not None:
                 data[k] = str(v)
         if body is not None:
@@ -123,6 +158,9 @@ def router_for(store, origin):
             "resolve_issue",
             "register_chapter_source",
             "review_chapter",
+            "finalize",
+            "review_final",
+            "resolve_final_issue",
             "cancel",
         }:
             meta["idempotency_expires_at"] = result["expires_at"]
@@ -235,5 +273,46 @@ def router_for(store, origin):
     @router.post("/{run_id}/tasks/{task_id}/cancel")
     def cancel(request: Request, project_id: UUID, run_id: UUID, task_id: UUID, body: Cancel):
         return call(request, project_id, "cancel", rid=run_id, tid=task_id, body=body)
+
+    @router.get("/{run_id}/finalization-preview")
+    def finalization_preview(request: Request, project_id: UUID, run_id: UUID):
+        return call(request, project_id, "finalization_preview", rid=run_id)
+
+    @router.post("/{run_id}/finalize", status_code=202)
+    def finalize(request: Request, project_id: UUID, run_id: UUID, body: Finalize):
+        return call(request, project_id, "finalize", rid=run_id, body=body)
+
+    @router.get("/{run_id}/finals/{final_id}")
+    def read_final(request: Request, project_id: UUID, run_id: UUID, final_id: UUID):
+        return call(request, project_id, "read_final", rid=run_id, fid=final_id)
+
+    @router.patch("/{run_id}/finals/{final_id}")
+    def edit_final(request: Request, project_id: UUID, run_id: UUID, final_id: UUID, body: Edit):
+        return call(request, project_id, "edit_final", rid=run_id, fid=final_id, body=body)
+
+    @router.post("/{run_id}/finals/{final_id}/issues/{issue_id}/resolve")
+    def resolve_final_issue(
+        request: Request,
+        project_id: UUID,
+        run_id: UUID,
+        final_id: UUID,
+        issue_id: UUID,
+        body: FinalIssueResolution,
+    ):
+        return call(
+            request,
+            project_id,
+            "resolve_final_issue",
+            rid=run_id,
+            fid=final_id,
+            iid=issue_id,
+            body=body,
+        )
+
+    @router.post("/{run_id}/finals/{final_id}/review", status_code=202)
+    def review_final(
+        request: Request, project_id: UUID, run_id: UUID, final_id: UUID, body: Generate
+    ):
+        return call(request, project_id, "review_final", rid=run_id, fid=final_id, body=body)
 
     return router

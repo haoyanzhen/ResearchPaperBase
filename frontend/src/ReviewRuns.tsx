@@ -12,13 +12,33 @@ type Outline = {
   chapters: { id: string; title: string; support_summary: string; key_points: string[]; risk_codes: string[] }[];
   review_issues: { id: string; description: string; suggestion: string | null }[];
 };
-type Run = { id: string; topic: string; latest_knowledge_version_id: string; last_execution_knowledge_version_id: string | null;
+type Run = { id: string; topic: string; revision?:string; current_final_id?:string|null;
+  latest_knowledge_version_id: string; last_execution_knowledge_version_id: string | null;
   lifecycle_status: string; brief_source_id?: string; outline: Outline | null; tasks: Task[] };
 type Issue = { id: string; revision: string; description: string; suggestion: string | null;
-  source_revision: string; resolution: 'open' | 'applied' | 'handled' | 'ignored' };
+  source_revision: string; note?:string|null; resolution: 'open' | 'applied' | 'handled' | 'ignored' };
 type Chapter = { citation_issues?: Issue[]; review_source_id?:string; review_history?: {id:string; content_revision:string; knowledge_version_id?:string; issues:Issue[]}[];
   id: string; revision: string; confirmed_revision: string | null; knowledge_version_id: string | null; evidence: Evidence[];
   content: { content: string; content_state: string } | null; trace: Trace | null };
+type FinalizationPreview = {
+  revision:string; blocked_reasons:string[];
+  required_chapters:{chapter_id:string;confirmed_revision:string|null}[];
+  source_revisions:{outline_revision:string;chapters:{chapter_id:string;revision:string}[]};
+};
+type Final = {
+  id:string; revision:string; knowledge_version_id:string; acceptance:string;
+  content:{content:string}; abstract:string; keywords:string[]; references:Evidence[];
+  citation_issues:Issue[];
+  review_history:{id:string; content_revision:string; knowledge_version_id:string; issues:Issue[]}[];
+};
+const finalBlockers: Record<string,string> = {
+  OUTLINE_NOT_CONFIRMED:'请先确认大纲。',
+  REQUIRED_CHAPTER_NOT_CONFIRMED:'请先确认全部必需章节。',
+  CHAPTER_SOURCE_RESTRICTED:'请核对来源章节的资料分类、引用和项目 Agent 读取设置。',
+  REVIEW_TASK_ACTIVE:'请等待当前综述任务完成。',
+  PROJECT_READ_ONLY:'当前项目为只读。',
+  FINAL_CONTENT_PROTECTED:'当前终稿含受保护内容。',
+};
 const previewLabels = {
   outline: {dialog:'大纲确认', title:'确认当前大纲', cancel:'返回大纲', submit:'确认并开始写作'},
   regenerate: {dialog:'覆盖人工修改', title:'替换当前章节的人工修改？', cancel:'保留人工修改', submit:'确认替换人工修改'},
@@ -40,6 +60,8 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
   const [runs, setRuns] = useState<Run[]>([]);
   const [run, setRun] = useState<Run | null>(null);
   const [chapter, setChapter] = useState<Chapter | null>(null);
+  const [final, setFinal] = useState<Final|null>(null);
+  const [finalPreview, setFinalPreview] = useState<FinalizationPreview|null>(null);
   const [draft, setDraft] = useState('');
   const [conflict, setConflict] = useState<'reload'|'compare'|null>(null);
   const [alternatives, setAlternatives] = useState<LocalChapterDraft[]>([]);
@@ -73,6 +95,19 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
   const chapterPath = chapter ? runPath + '/chapters/' + chapter.id : '';
   const draftPrefix = storage + ':draft:';
   const draftKey = draftPrefix + run?.id + ':' + chapter?.id;
+
+  useEffect(() => {
+    setFinalPreview(null);
+    setFinal(null);
+  }, [runPath]);
+  useEffect(() => {
+    if (!run?.current_final_id) return;
+    let live = true;
+    void api<Final>(runPath + '/finals/' + run.current_final_id, header)
+      .then(value => { if (live) setFinal(value); })
+      .catch(reason => { if (live) problem(reason); });
+    return () => { live = false; };
+  }, [runPath, run?.current_final_id, run?.revision]);
 
   function updateDraft(markdown: string, base = localDraft.current?.base ?? chapter?.revision) {
     if (!chapter || !base) return;
@@ -359,6 +394,38 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
     updateDraft(draft, chapter.revision); setConflict(null); setError('');
   }
   const locked = busy || !!preview;
+  const finalBusy = waiting || locked || dirty;
+  function previewFinalization() {
+    void perform(async () => {
+      const value = await api<FinalizationPreview>(runPath + '/finalization-preview', header);
+      if (mounted.current) setFinalPreview(value);
+    });
+  }
+  function finalize() {
+    if (!finalPreview || finalPreview.blocked_reasons.length || !model) return;
+    void perform(async () => {
+      try {
+        await command(runPath + '/finalize', {
+          expected_revision:finalPreview.revision, source_revisions:finalPreview.source_revisions,
+          model_selection:JSON.parse(model), acknowledged_risk_ids:[],
+        });
+        setFinalPreview(null);
+        await refreshRun();
+      } catch (reason) {
+        if (mounted.current) setFinalPreview(null);
+        throw reason;
+      }
+    });
+  }
+  function reviewFinal() {
+    if (!final || !model) return;
+    void perform(async () => {
+      await command(runPath + '/finals/' + final.id + '/review', {
+        expected_revision:final.revision, model_selection:JSON.parse(model), acknowledged_risk_ids:[],
+      });
+      await refreshRun();
+    });
+  }
   return <section aria-label="主题综述" className="panel">
     <h2>主题综述</h2>
     {error && <p role="alert">{error}</p>}
@@ -385,7 +452,12 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
       <p>本次操作知识版本 {run.last_execution_knowledge_version_id}</p>
       {run.last_execution_knowledge_version_id !== run.latest_knowledge_version_id && <p role="status">检测到知识库版本更新</p>}
       {run.brief_source_id && <ResearchInputClassification key={run.brief_source_id} subject="brief" source={run.brief_source_id} project={project.id} actor={actor} disabled={busy || !canWrite} api={api} write={write} failed={problem}/>}
-      {run.tasks.filter(running).map(task => <p role="status" key={task.task_id}>{task.operation_id === 'Review.ReviewChapter' ? '正在重审章节…' : task.target.type === 'review_chapter' ? '正在生成章节草稿…' : '正在生成大纲…'}</p>)}
+      {run.tasks.filter(running).map(task => <p role="status" key={task.task_id}>{
+        task.operation_id === 'Review.Finalize' ? '正在汇总终稿及终审…' :
+        task.operation_id === 'Review.ReviewFinal' ? '正在终审…' :
+        task.operation_id === 'Review.ReviewChapter' ? '正在重审章节…' :
+        task.target.type === 'review_chapter' ? '正在生成章节草稿…' : '正在生成大纲…'
+      }</p>)}
       {run.tasks.filter(task => task.execution_status === 'failed').map(task => <p role="alert" key={task.task_id}>生成任务失败 {task.error?.code}</p>)}
       {!outline && !waiting && canWrite && <button disabled={locked || !model} onClick={() => void perform(async () => {
         const resource = await api<Run & {revision:string}>(runPath, header);
@@ -405,6 +477,36 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
         </li>)}</ol>
         {outline.review_issues.map(issue => <p key={issue.id}>{issue.description} {issue.suggestion}</p>)}
         {outline.confirmed_revision ? <p>大纲已确认</p> : <button disabled={locked || !canWrite} onClick={() => openPreview('outline')}>确认大纲</button>}
+      </section>}
+      {outline?.confirmed_revision && <section aria-label="综述终稿">
+        <h4>综述终稿</h4>
+        {canWrite && <button disabled={finalBusy} onClick={previewFinalization}>查看汇总来源</button>}
+        {finalPreview && <section aria-label="终稿汇总来源">
+          <p>已确认必需章节 {finalPreview.required_chapters.filter(item => item.confirmed_revision).length} / {finalPreview.required_chapters.length}</p>
+          <ul>{finalPreview.source_revisions.chapters.map(item => <li key={item.chapter_id}>
+            {outline.chapters.find(ch => ch.id === item.chapter_id)?.title} · {item.revision}
+          </li>)}</ul>
+          {finalPreview.blocked_reasons.map(reason => <p key={reason}>{finalBlockers[reason] ?? reason}</p>)}
+          <button disabled={finalBusy || !model || !!finalPreview.blocked_reasons.length} onClick={finalize}>汇总终稿并终审</button>
+        </section>}
+        {final && <section aria-label="已保存终稿">
+          <p>当前稿默认接受 · 修订 {final.revision} · 知识版本 {final.knowledge_version_id}</p>
+          <pre style={{whiteSpace:'pre-wrap'}}>{final.content.content}</pre>
+          <ReviewReferences key={final.revision} project={project.id} actor={actor}
+            references={final.references} markdown='' api={api} failed={sourceFailure}/>
+          {final.citation_issues.map(issue => <p key={issue.id}>{issue.description} {issue.suggestion}</p>)}
+          <section aria-label="终审记录">
+            {final.review_history.map(entry => <div key={entry.id}>
+              <h5>{entry.content_revision === final.revision ? '当前修订终审' : '对应旧稿'} · {entry.knowledge_version_id}</h5>
+              {entry.issues.map(issue => <p key={issue.id}>{issue.description} {issue.suggestion}
+                {issue.resolution === 'ignored' && <span> · 已忽略{issue.note ? '：' + issue.note : ''}</span>}
+                {issue.resolution === 'handled' && <span> · 已处理{issue.note ? '：' + issue.note : ''}</span>}
+              </p>)}
+              {!entry.issues.length && <p>本次终审无修改建议。</p>}
+            </div>)}
+          </section>
+          {canWrite && <button disabled={finalBusy || !model} onClick={reviewFinal}>重新终审</button>}
+        </section>}
       </section>}
       {chapter && selected && <section aria-label="当前章节"><h4>{selected.title}</h4>
         <p>章节修订 {chapter.revision}</p>

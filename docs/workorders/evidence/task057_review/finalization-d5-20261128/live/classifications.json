@@ -1,0 +1,102 @@
+[
+  {
+    "source": {
+      "source_id": "8d3dd83b-c8a4-43c3-864e-d7fc9e5b843f",
+      "project_id": "06cda321-d2a5-4f8f-9ef2-2a1a79a4cac7",
+      "content_revision": "8d3dd83b-c8a4-43c3-864e-d7fc9e5b843f"
+    },
+    "revision": "d2f4d3b6-62dc-4a07-aded-33209499ae45",
+    "provenance": {
+      "kind": "historical_input",
+      "dependency_status": "complete",
+      "submission_scope_id": null
+    },
+    "confirmation": {
+      "basis": "2026-11-28 用户确认第 2–6 章这五个已保存修订均可作为公开资料供模型读取，明确授权用 27B 汇总和终审。此前用户已确认本轮测试论文均已公开。",
+      "confirmed_at": "2026-11-28T05:57:49.640064Z",
+      "confirmed_by": "e9ec310a-b9b2-4f1c-ad35-e6f6d671cae1"
+    },
+    "classification": "public",
+    "confirmation_status": "confirmed"
+  },
+  {
+    "source": {
+      "source_id": "e434a628-5dc0-4454-ad3a-94e026fd8ce6",
+      "project_id": "06cda321-d2a5-4f8f-9ef2-2a1a79a4cac7",
+      "content_revision": "e434a628-5dc0-4454-ad3a-94e026fd8ce6"
+    },
+    "revision": "d6bb233d-a61f-47c6-87f2-165f646ac8c8",
+    "provenance": {
+      "kind": "historical_input",
+      "dependency_status": "complete",
+      "submission_scope_id": null
+    },
+    "confirmation": {
+      "basis": "2026-11-28 用户确认第 2–6 章这五个已保存修订均可作为公开资料供模型读取，明确授权用 27B 汇总和终审。此前用户已确认本轮测试论文均已公开。",
+      "confirmed_at": "2026-11-28T05:57:49.806323Z",
+      "confirmed_by": "e9ec310a-b9b2-4f1c-ad35-e6f6d671cae1"
+    },
+    "classification": "public",
+    "confirmation_status": "confirmed"
+  },
+  {
+    "source": {
+      "source_id": "67d87d62-9c64-440c-9d65-123ad6006a20",
+      "project_id": "06cda321-d2a5-4f8f-9ef2-2a1a79a4cac7",
+      "content_revision": "67d87d62-9c64-440c-9d65-123ad6006a20"
+    },
+    "revision": "ba071745-00a7-471c-a08d-a56419d2f957",
+    "provenance": {
+      "kind": "historical_input",
+      "dependency_status": "complete",
+      "submission_scope_id": null
+    },
+    "confirmation": {
+      "basis": "2026-11-28 用户确认第 2–6 章这五个已保存修订均可作为公开资料供模型读取，明确授权用 27B 汇总和终审。此前用户已确认本轮测试论文均已公开。",
+      "confirmed_at": "2026-11-28T05:57:49.956385Z",
+      "confirmed_by": "e9ec310a-b9b2-4f1c-ad35-e6f6d671cae1"
+    },
+    "classification": "public",
+    "confirmation_status": "confirmed"
+  },
+  {
+    "source": {
+      "source_id": "131609c4-7bfb-4ac2-950a-bbe2b3614748",
+      "project_id": "06cda321-d2a5-4f8f-9ef2-2a1a79a4cac7",
+      "content_revision": "131609c4-7bfb-4ac2-950a-bbe2b3614748"
+    },
+    "revision": "afbe591f-b43f-4165-a602-4a70c98b2416",
+    "provenance": {
+      "kind": "historical_input",
+      "dependency_status": "complete",
+      "submission_scope_id": null
+    },
+    "confirmation": {
+      "basis": "2026-11-28 用户确认第 2–6 章这五个已保存修订均可作为公开资料供模型读取，明确授权用 27B 汇总和终审。此前用户已确认本轮测试论文均已公开。",
+      "confirmed_at": "2026-11-28T05:57:50.106272Z",
+      "confirmed_by": "e9ec310a-b9b2-4f1c-ad35-e6f6d671cae1"
+    },
+    "classification": "public",
+    "confirmation_status": "confirmed"
+  },
+  {
+    "source": {
+      "source_id": "b9f1fe7d-f2c9-46a8-bb5e-88f4f05743d8",
+      "project_id": "06cda321-d2a5-4f8f-9ef2-2a1a79a4cac7",
+      "content_revision": "b9f1fe7d-f2c9-46a8-bb5e-88f4f05743d8"
+    },
+    "revision": "dc9bae77-433a-42da-bb3c-98f050dca3e8",
+    "provenance": {
+      "kind": "historical_input",
+      "dependency_status": "complete",
+      "submission_scope_id": null
+    },
+    "confirmation": {
+      "basis": "2026-11-28 用户确认第 2–6 章这五个已保存修订均可作为公开资料供模型读取，明确授权用 27B 汇总和终审。此前用户已确认本轮测试论文均已公开。",
+      "confirmed_at": "2026-11-28T05:57:50.272409Z",
+      "confirmed_by": "e9ec310a-b9b2-4f1c-ad35-e6f6d671cae1"
+    },
+    "classification": "public",
+    "confirmation_status": "confirmed"
+  }
+]

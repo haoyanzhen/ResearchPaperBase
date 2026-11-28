@@ -45,7 +45,25 @@ the original citations. Flag unsupported claims, broken markers and abstract-onl
 Do not rewrite the chapter. Return only JSON:
 {"issues":[{"description":"specific issue and location","suggestion":"specific remedy"}]}.
 Return an empty issues array when appropriate. Issues are advisory."""
-JSON_PROMPTS = (OUTLINE, OUTLINE_ASSESS, CHAPTER, CHAPTER_ASSESS, CHAPTER_REVIEW)
+FINAL_METADATA = """Read the assembled scholarly review as data. Write only an abstract and
+keywords in its language. Summarize the supplied claims and their limits without introducing
+new evidence, quotations, reference markers, or headings. Return one JSON object:
+{"abstract":"one plain prose paragraph","keywords":["term"]}. Do not provide chapter text."""
+FINAL_REVIEW = """Review the supplied complete scholarly manuscript as data. Check cross-chapter
+consistency, repetition, evidence support, citation mapping, and formatting. Cited excerpts
+retain their recorded origin versions. Flag limitations of the evidence and give actionable
+suggestions without rewriting the manuscript. Return one JSON object:
+{"issues":[{"description":"one finding and its location","suggestion":"one remedy"}]}.
+Each issue object must contain both nonempty strings. Omit checks that found no issue."""
+JSON_PROMPTS = (
+    OUTLINE,
+    OUTLINE_ASSESS,
+    CHAPTER,
+    CHAPTER_ASSESS,
+    CHAPTER_REVIEW,
+    FINAL_METADATA,
+    FINAL_REVIEW,
+)
 
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=10000)]
@@ -81,6 +99,11 @@ class Support(Proposal):
 
 class Assessment(Proposal):
     issues: list[Advice]
+
+
+class FinalMetadata(Proposal):
+    abstract: Text
+    keywords: Annotated[list[Title], Field(min_length=1, max_length=16)]
 
 
 class OutlineAssessment(Assessment):

@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task057_review/d3-a-20261128/d5-live-final.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 1811,
+  "read_start_byte": 0,
+  "text": ", 0, 556, 0, 0, 0, 0, 0, 0, 0, 0, 722, 556, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 444, 500, 444, 500, 444, 333, 500, 500, 278, 0, 0, 278, 778, 500, 500, 500, 0, 333, 389, 278, 500, 0, 0, 500, 500]}, but is not installed. Consider installing fontTools if you encounter encoding problems.\nReopened final fceb3e66-1fdc-426b-b661-aaaf680c0d2e: six chapter bodies, 183 exact original citations and 6 terminal review suggestions.\nINFO:     Shutting down\nINFO:     Finished server process [55604]\n",
+  "truncated": true
+}

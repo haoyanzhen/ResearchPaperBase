@@ -13,6 +13,7 @@ from rpb.adapters.knowledge_query_scope import dependency_allowed
 from rpb.adapters.llm_provider import ProviderFailure
 from rpb.adapters.project import projects
 from rpb.adapters.research_turns import stamp
+from rpb.adapters.review_final import assemble_body, final_markdown, preview_revision
 from rpb.adapters.review_protection import (
     pending_chapter,
     protected,
@@ -124,6 +125,18 @@ class ReviewExecution:
                     if row["operation"] == "chapter_review"
                     else {}
                 ),
+                **(
+                    {
+                        "final_chapters": [
+                            copy.deepcopy(data["chapters"][c["chapter_id"]])
+                            for c in row["data"]["source_revisions"]["chapters"]
+                        ]
+                    }
+                    if row["operation"] == "finalize"
+                    else {"review_final": copy.deepcopy(data["finals"][row["data"]["final_id"]])}
+                    if row["operation"] == "final_review"
+                    else {}
+                ),
             }
 
     def _check(self, conn, project, run, row, include_submission=False):
@@ -157,6 +170,36 @@ class ReviewExecution:
                 )
             ):
                 raise AccountError("STATE_REVISION_CONFLICT", 412)
+        if row["operation"] == "finalize":
+            from rpb.adapters.review import verify_chapter_references
+
+            sources = data["source_revisions"]
+            if (
+                not outline
+                or outline["confirmed_revision"] != sources["outline_revision"]
+                or preview_revision(state, sources) != data["previous_final_revision"]
+            ):
+                raise AccountError("STATE_REVISION_CONFLICT", 412)
+            for item in sources["chapters"]:
+                chapter = state["chapters"].get(item["chapter_id"])
+                if (
+                    not chapter
+                    or item["revision"] != chapter["revision"]
+                    or chapter["confirmed_revision"] != chapter["revision"]
+                ):
+                    raise AccountError("STATE_REVISION_CONFLICT", 412)
+                verify_chapter_references(conn, project["id"], chapter)
+        elif row["operation"] == "final_review":
+            from rpb.adapters.review import verify_final_references
+
+            final = state.get("finals", {}).get(data["final_id"])
+            if (
+                not final
+                or final["acceptance"] != "accepted"
+                or final["revision"] != data["final_revision"]
+            ):
+                raise AccountError("STATE_REVISION_CONFLICT", 412)
+            verify_final_references(conn, project["id"], final)
         deps = data["input_dependencies"]["source_revisions"]
         refs = {
             k: v
@@ -174,7 +217,7 @@ class ReviewExecution:
                     project,
                 )
             ) and (
-                row["operation"] != "chapter_review"
+                row["operation"] not in {"chapter_review", "finalize", "final_review"}
                 or review_access_continued(
                     data["review_access"], materials, row["owner_id"], project
                 )
@@ -286,6 +329,8 @@ class ReviewExecution:
                 chapter = state["chapters"][str(row["chapter_id"])]
                 assessment = append_chapter_review(chapter, proposal, version, now)
                 state.setdefault("chapter_review_dependencies", {})[assessment] = deps
+            elif row["operation"] in {"finalize", "final_review"}:
+                self.finish_final(state, row, proposal, version, now, deps)
             else:
                 chapter = state["chapters"][str(row["chapter_id"])]
                 if chapter["content"]:
@@ -313,6 +358,44 @@ class ReviewExecution:
                 row["data"]["evidence_context"] = proposal["evidence_context"]
             update_task(conn, row, "succeeded", now)
             persist(conn, run, now)
+
+    def finish_final(self, state, row, proposal, version, now, deps):
+        task_data = row["data"]
+        identity = task_data["final_id"]
+        if row["operation"] == "finalize":
+            sources = task_data["source_revisions"]
+            chapters = [state["chapters"][c["chapter_id"]] for c in sources["chapters"]]
+            body, refs, citation_issues = assemble_body(chapters)
+            meta = proposal["metadata"]
+            markdown = final_markdown(
+                state["outline"]["title"], body, meta, proposal["bibliography"]
+            )
+            if markdown != proposal["reviewed_markdown"] or len(markdown) > 200000:
+                raise ValueError("Final review must match the assembled manuscript")
+            final = {
+                "id": identity,
+                "source_outline_revision": sources["outline_revision"],
+                "source_chapter_revisions": sources["chapters"],
+                "knowledge_version_id": version,
+                "references": refs,
+                "acceptance": "accepted",
+                "acceptance_source": "default",
+                "review_history": [],
+                "input_dependencies": deps,
+                "abstract": meta["abstract"],
+                "keywords": meta["keywords"],
+            }
+            write_content(final, markdown, None, "Review.Finalize", stamp(now))
+            final.pop("confirmed_revision")
+            final["citation_issues"] = review_issues(
+                citation_issues, version, final["revision"], "citation_link"
+            )
+            state.setdefault("finals", {})[identity] = final
+            state["current_final_id"] = identity
+        else:
+            final = state["finals"][identity]
+        append_chapter_review(final, proposal, version, now)
+        final["issues"] = [*final["citation_issues"], *final["review_history"][-1]["issues"]]
 
     def fail(self, job, code):
         from rpb.adapters.review import persist, update_task

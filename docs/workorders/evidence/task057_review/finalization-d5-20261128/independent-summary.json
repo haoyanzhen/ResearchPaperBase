@@ -1,0 +1,11 @@
+{
+  "report": "/private/tmp/rpb-d5-eof-verified.Ceb5NBgB/output.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 378,
+  "read_start_byte": 0,
+  "text": "Six accepted chapter bodies equal exact replacement of only verified marker positions, with 184 original references represented by 183 unique global references.\nUnterminated chapter fence is closed before the next chapter while literal brackets remain unchanged.\nBrowser preflight pins these six required revisions and prevents posting, retaining 12 tasks and no provider logs.\n",
+  "truncated": false
+}

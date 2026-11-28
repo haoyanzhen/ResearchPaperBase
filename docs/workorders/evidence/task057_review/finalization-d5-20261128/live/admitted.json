@@ -1,0 +1,40 @@
+{
+  "task_id": "170e45c7-7c28-4b64-b3c3-1648b7067d43",
+  "attempt_id": "a5ac380a-0b0b-4fe3-aea1-3d11b71b87b8",
+  "project_id": "06cda321-d2a5-4f8f-9ef2-2a1a79a4cac7",
+  "operation_id": "Review.Finalize",
+  "target": {
+    "type": "review_run",
+    "id": "c9ff141f-fc5d-4015-bad1-912b0950770a"
+  },
+  "knowledge_version_id": "60dca950-8224-4096-898e-44453cfc720f",
+  "execution_status": "queued",
+  "revision": "31f66eac-4852-4c5d-948e-240556ee4620",
+  "status_url": "/api/v1/tasks/170e45c7-7c28-4b64-b3c3-1648b7067d43",
+  "events_url": "/api/v1/tasks/170e45c7-7c28-4b64-b3c3-1648b7067d43/events",
+  "cancel_url": "/api/v1/projects/06cda321-d2a5-4f8f-9ef2-2a1a79a4cac7/review-runs/c9ff141f-fc5d-4015-bad1-912b0950770a/tasks/170e45c7-7c28-4b64-b3c3-1648b7067d43/cancel",
+  "created_at": "2026-11-28T05:58:12.962967Z",
+  "updated_at": "2026-11-28T05:58:12.962967Z",
+  "started_at": null,
+  "finished_at": null,
+  "stage": "finalize",
+  "business_state": {
+    "target_type": "review_run",
+    "target_id": "c9ff141f-fc5d-4015-bad1-912b0950770a",
+    "state": "queued",
+    "revision": "31f66eac-4852-4c5d-948e-240556ee4620"
+  },
+  "waiting_items": [],
+  "result_refs": [],
+  "cancel_requested_at": null,
+  "error": null,
+  "warnings": [],
+  "event_cursor": "530d1453-0e65-4f6c-9109-3b38fd1f8784",
+  "partial_result_ref": null,
+  "target_location": {
+    "parent_type": "review_run",
+    "parent_id": "c9ff141f-fc5d-4015-bad1-912b0950770a",
+    "read_url": "/api/v1/projects/06cda321-d2a5-4f8f-9ef2-2a1a79a4cac7/review-runs/c9ff141f-fc5d-4015-bad1-912b0950770a"
+  },
+  "material_use_notices": []
+}

@@ -1,8 +1,20 @@
 # 联合知识版本综述工作流
 
-版本 v1.17　2026-11-28
+版本 v1.23　2026-11-28
 
 ## 8. 顺序交付检查点
+
+2026-11-28 用户明确验收：「修订终稿 daec91f0 验收通过，记录到项目状态。」接受范围为同一稿件的中文摘要与关键词、原终审记录的误报状态、六章及 183 处原文定位的保留。接受基线见[修订稿](../docs/workorders/evidence/task057_review/finalization-d5-20261128/corrected-verified/manuscript.md)及[独立核验](../docs/workorders/evidence/task057_review/finalization-d5-20261128/corrected-verified/independent.summary.json)。另授权进入终稿下载和综述显式完成。
+
+送验检查点（2026-11-28）。按用户要求在原 Run 原稿件保存中文摘要及关键词，并在旧稿终审记录中把片段编号误判标记为误报。已逐字复核六章正文及参考文献，重新回查 183 处原文定位。修订 `daec91f0` 提交人工验收。[修正核验](#d5-终稿修正及复核)。
+
+2026-11-28 用户确认第 2–6 章的五个已保存修订均可作为公开资料供模型读取，并授权用 27B 完成终稿汇总和终审。确认依据为本轮用户对确切修订的确认及此前关于测试论文公开性的确认。按既有入口记录至原隔离 Run 对应修订。
+
+当前检查点（2026-11-28）。原 Run 已登记五个已保存修订的公开分类和依据。27B 真实汇总与终审成功，新浏览器核回保存修订及 183 处原文定位。发现双语混排和一条需要剔除的终审建议，详见 [D5 A 原 Run 真实汇总与终审](#d5-a-原-run-真实汇总与终审)。里程碑待人工验收。
+
+2026-11-28 用户选择 D4 A。应用流程与 API 已明确跨版本章节可汇总，汇总与终审分别冻结该次任务版本。再次核对原 Run 的六个来源修订和 184 条章节引用后，用户随后选择 [D5 A](#d5-首次汇总的正文编辑范围)，授权按已确认章节原文汇总，并对汇总稿追加终审意见。
+
+2026-11-28，五章修订稿已验收并在同一 Run 完成章节确认，本地提交 `4ad37752`。验收收口独立比对已接受证据、现存工作区和本地提交的 27 个文件；未重跑未变业务代码。终稿汇总推进至 [D4 汇总时的跨版本来源规则](#d4-汇总时的跨版本来源规则)，本轮停在设计冲突。[本地提交核验](../docs/workorders/evidence/task057_review/d3-a-20261128/five-corrections-accepted.summary.json)
 
 2026-11-28，用户确认「五章修订稿验收通过，记录到项目状态并确认这五章」。浏览器确认第 2–6 章已验收的各个修订。新窗口回读六章均已确认，各章节正文、证据、原审查及大纲保持一致。[章节确认记录](#五章修订稿验收与逐章确认)
 
@@ -201,3 +213,73 @@ D1 选 A 已写入 04-01 §7.1 与 P27。新增 Review Run 持久化、受理/�
 2026-11-28 用户验收五章原文修订并明确授权平台确认。本次通过原 Review Run 的正常浏览器入口逐章请求预览，匹配原修订、知识版本和章节后确认。新会话复读第 2–6 章，确认用的修订分别是 `8d3dd83b`、`e434a628`、`67d87d62`、`131609c4`、`b9f1fe7d`。引言 `84cd244f` 与此前确认一致。六个必需章节均已确认，文字、自审、知识版本和 184 条引用保持一致。原 12 项模型任务保持一致，未派发模型。
 
 [逐章确认和浏览器回读](../docs/workorders/evidence/task057_review/chapter-confirmation-20261128/live/observations.json) · [确认运行](../docs/workorders/evidence/task057_review/d3-a-20261128/confirm-five.summary.json) · [确切修订核对](../docs/workorders/evidence/task057_review/d3-a-20261128/confirm-five-audit.summary.json) · [独立复核](../docs/workorders/evidence/task057_review/chapter-confirmation-20261128/independent/summary.json)
+
+
+### D4 汇总时的跨版本来源规则
+
+[应用流程 §9 第 5 步](../docs/design/05_application_use_cases.md#9-review-主流程)要求汇总时检查“单一知识版本”。如果这句话约束输入章节，V1 和 V2 的已确认章节不能一起进入汇总。[FR-018](../docs/design/01_functional_requirements.md#fr-018-知识库并行更新与研究证据范围)明确要求多版本整稿按组成修订保留来源，[知识版本附录 §2.4](../docs/design/02-02_construction_versioning_appendix.md#24-读取与采用接口)也要求汇总保留各条旧引用的实际版本。操作契约只写重新校验版本，尚未解释单一版本约束适用于任务还是全部来源。
+
+- A（建议）。把单一版本限定为本次汇总或终审任务在受理时冻结的知识版本。必需章只要是本 Run 已确认且仍有效、仍有权读取的来源修订，即可来自不同版本。旧引用继续逐条指向原版本，新检索和新增证据使用本次任务绑定版本。
+- B。仅允许来自同一知识版本的必需章进入汇总。跨版时阻断并提示需要统一来源。此选项需修改 FR-018 和版本附录，并会让部分已确认章节需要另行处理。
+
+当前六章都来自原三篇公开论文联合版，确切大纲及章节已确认，可作为同版基线。跨版决定影响汇总准入与终审对原来源的读取。2026-11-28 用户选择 A，已回写 [应用流程 §9](../docs/design/05_application_use_cases.md#9-review-主流程) 和 [API 第 7 节](../docs/design/04-01_p0_operation_contracts.md#7-review)。
+
+[已确认输入清单](../docs/workorders/evidence/task057_review/finalization-d4-20261128/confirmed-inputs.json) · [定向读取](../docs/workorders/evidence/task057_review/finalization-d4-20261128/reader-ledger.json)
+
+
+### D5 首次汇总的正文编辑范围
+
+[FR-034](../docs/design/01_functional_requirements.md#fr-034-综述汇总终审与稿件下载) 要求汇总已确认章节，生成摘要、关键词、参考文献及终审意见。[领域核心第 8 章](../docs/design/02_domain_core.md) 规定保护人工稿、保留来源和提供独立可编辑终稿。现有设计未规定首次生成的独立终稿中，模型能否重写、合并或省略已确认章节的正文。该选择影响默认保存的稿件是否沿用用户刚验收的表述。
+
+- A（建议）。首次汇总沿用已确认大纲顺序与各章正文措辞。系统统一标题与引用编号，按各引用的原定位建立全稿对应。生成摘要、关键词和参考文献；终审针对重复、不一致及引用问题提出建议，编辑正文由用户在终稿中另行保存。
+- B。允许模型在独立终稿中整合或改写章节正文，仍保留来源章节原稿与确认。需明确允许改动的范围及默认保存前如何让用户核对差异。
+
+同一隔离 Run 的 6 个已确认输入修订与正文摘要已复核。184 条章节引用中，同样的局部编号在不同章节指向不同片段，例如测光章和光谱章的 `[1]`，因此汇总必须保持各编号到原位置的对应。该机械校验不依赖 D5 的选择。两种正文策略仍需分别核对内容和来源。本轮没有发起汇总或终审任务。
+
+[输入复核与局部编号例证](../docs/workorders/evidence/task057_review/d3-a-20261128/d4-a-inputs.summary.json) · [定向读取](../docs/workorders/evidence/task057_review/finalization-d4-a-20261128/reader-ledger.json) · [独立复核读取记录](../docs/workorders/evidence/task057_review/finalization-d4-a-20261128/independent-reader-ledger.json)
+
+2026-11-28 用户选择 A，按已确认大纲顺序及章节原文汇总。标题与证据编号由系统统一，参考文献使用原版本书目信息。模型生成摘要和关键词，并在确切汇总稿上追加审查意见。
+
+
+#### D5 A 实现验证与停点
+
+里程碑范围为同一公开联合版原 Run 的六章首次汇总、终审及浏览器回读。触发点为真实任务成功并核对已保存稿及来源，随后提交人工验收。下载与显式完成留在后续范围。
+
+| 场景 | 验证证据 |
+|---|---|
+| 已确认章节按顺序汇总与跨版本原引用 | 隔离数据库让两个来源章绑定不同版本，受理后发布新版，检查既有引用、归一编号、全稿正文和任务版本。独立审查复算原六章，184 条章内证据对应 183 条全稿唯一引用。 |
+| 待确认章节、限制读取、过期来源与取消 | 验证必需章未确认阻断、可选章缺失仍可提交、来源分类后准入、重复提交、已排队任务遇来源变更失败、取消保留当前稿。 |
+| 模型仅供摘要、关键词及建议 | 模拟模型结果检查发送终审的稿件与确切保存稿一致，异常元数据拒绝后旧稿可回读。单独终审保留正文及修订并追加新审查记录。 |
+| 浏览器来源预检与回读流程 | 原联合版核对六个确切修订、读取限制、提交禁用、既有任务及正文未变；前端测试覆盖成功提交精确预览、终稿回读、重新终审和来源受限。 |
+
+执行了 `delivery_context.py` 定向读取状态、设计、任务、实施里程碑规则和交付配方第 5 节，恢复后更换读取上下文。数据库用独立 PostgreSQL 与模拟模型。真实退出码由 `delivery_summary.py` 汇总 JUnit 及普通日志。隔离综述集成 8 项和综述单元回归 22 项通过，前端 46 项通过，生产构建成功。扩大回归 43 项通过、5 项失败；五项摄取测试因图谱提取元数据断言失败，在改动前的 `4ad37752` 独立副本中复现同样失败。该失败与综述汇总执行路径无关。
+
+独立审查复现了数字括号被误改和摘要可注入额外标题的问题。修复后复验普通引用、转义、代码以及章节未闭合代码围栏，复算原六章正文与引用，核对浏览器提交仍受现行权限规则约束。
+
+[读取记录](../docs/workorders/evidence/task057_review/finalization-d5-20261128/reader-ledger.json) · [数据库专项](../docs/workorders/evidence/task057_review/d3-a-20261128/final-d5-storage-focused-final.summary.json) · [单元回归](../docs/workorders/evidence/task057_review/d3-a-20261128/final-d5-unit-review-verified.summary.json) · [前端测试](../docs/workorders/evidence/task057_review/d3-a-20261128/final-d5-ui-verified.summary.json) · [前端构建](../docs/workorders/evidence/task057_review/d3-a-20261128/final-d5-ui-build-verified.summary.json) · [扩大回归](../docs/workorders/evidence/task057_review/d3-a-20261128/final-d5-storage-all-review.summary.json) · [原提交复现](../docs/workorders/evidence/task057_review/d3-a-20261128/final-d5-head-ingestion-verified.summary.json) · [独立复核](../docs/workorders/evidence/task057_review/finalization-d5-20261128/independent-summary.json) · [浏览器预检](../docs/workorders/evidence/task057_review/finalization-d5-20261128/preflight/observations.json)。
+
+原联合版的引言已登记为公开来源。第 2–6 章的人工作品修订 `8d3dd83b`、`e434a628`、`67d87d62`、`131609c4`、`b9f1fe7d` 仍等待用户按 D3 A 确认其资料分类及依据。浏览器返回 `CHAPTER_SOURCE_RESTRICTED`。已向用户说明需判断的是已保存章稿；此前确认论文为公开资料覆盖论文来源和已登记的引言。取得确认后，登记相应修订并在原 Run 受理真实任务，回读正文、全稿引用、历史定位和终审意见，再提交里程碑验收。当前原 Run 尚无新终稿及模型调用。
+
+
+#### D5 A 原 Run 真实汇总与终审
+
+2026-11-28 用户确认第 2–6 章的已保存修订均可作为公开资料供模型读取并授权同一 27B 汇总与终审。浏览器逐条登记和确认 `8d3dd83b`、`e434a628`、`67d87d62`、`131609c4`、`b9f1fe7d`。保存的依据为本轮对这五个确切修订公开可读的明确确认、对 27B 的授权以及此前对测试论文公开性的确认。引言沿用已有公开分类。实际外部请求限于经原 SSH 转发向 `qwen3.8-27b` 发送已授权的稿件与公开引用，分别生成元数据及终审意见。
+
+原 Run `c9ff141f-fc5d-4015-bad1-912b0950770a` 的任务 `170e45c7-7c28-4b64-b3c3-1648b7067d43` 成功。终稿 ID `fceb3e66-1fdc-426b-b661-aaaf680c0d2e`，稿件修订 `ada4d648-35fa-464c-a839-cafe2af1d7f2`，知识版本 `60dca950-8224-4096-898e-44453cfc720f`。首次汇总按大纲顺序保留六章措辞，统一标题和引文编号。184 条章内引用归并为 183 处唯一原文片段，均回到同一篇论文并对照其冻结 PDF 的修订、页和字符区间。已保存章节正文、证据、确认和审查记录均相同。新浏览器会话逐字读回终稿，模型终审输入与保存稿一致，6 条意见均绑定该稿件修订。
+
+27B 返回英文摘要、关键词及终审意见，摘要和关键词与生成提示中的稿件同语种要求不一致。终审还将 183 个片段定位误视为多个论文来源，并据此要求增加条目。实际书目一条，已核验其覆盖 183 个片段。其余意见涉及观测时间及多相机确认的重复、发生率比较的能段差异、90% 臭氧损耗的引文范围、及能量下限与模型假设的表达。所有意见保留原样供人工核对。里程碑停在此稿人工验收。
+
+本次记录实际定向读取、运行命令、进程退出码和 `delivery_summary.py --log`。上轮审查的 11 个产品及测试文件散列一致，复用原专项验证。独立复核比对了五条公开分类、两次真实模型回执、精确输入、183 条引用、浏览器读回和 6 条意见。
+
+[分类回读](../docs/workorders/evidence/task057_review/finalization-d5-20261128/live/classifications.json) · [终稿 Markdown](../docs/workorders/evidence/task057_review/finalization-d5-20261128/live/manuscript.md) · [浏览器与引文](../docs/workorders/evidence/task057_review/finalization-d5-20261128/live/observations.json) · [运行摘要](../docs/workorders/evidence/task057_review/d3-a-20261128/d5-live-final.summary.json) · [基线核验](../docs/workorders/evidence/task057_review/d3-a-20261128/d5-live-baseline.summary.json) · [读取记录](../docs/workorders/evidence/task057_review/finalization-d5-20261128/live/reader-ledger.json) · [独立复核](../docs/workorders/evidence/task057_review/finalization-d5-20261128/live/independent-live.summary.json)。
+
+
+#### D5 终稿修正及复核
+
+2026-11-28 用户授权把摘要和关键词改为中文，将把原文片段编号误作多篇论文的终审意见标记为误报，并要求核回正文和原文定位。运用已设计的 EditFinal 和 ResolveFinalIssue 保存原稿件的两项修改。在原审查修订的对应意见记录 `ignored` 及误报依据，原意见文本保留；其余五条意见未改，均仍对应旧稿修订 `ada4d648`。本次没有模型调用或新增终审任务。
+
+修订 `daec91f0-b3d2-4421-a67f-051d254c370f` 保持原稿件 ID `fceb3e66-1fdc-426b-b661-aaaf680c0d2e`。摘要和 8 个关键词已用中文。正文六章及参考文献逐字一致，来源章节确认、证据顺序及知识版本不变。新浏览器读取同一保存修订并显示误报依据，逐一复查 183 处原版 PDF 位置。当前保存稿提交人工验收。
+
+隔离数据库回归 9 项通过，涵盖过期稿件和意见修订拒绝、意见忽略幂等、历史意见与来源保留、摘要投影和人工稿保护。前端 46 项测试及生产构建通过。首轮浏览器已保存两项修改，显示定位的精确匹配漏计分隔符，修正定位后仅重新读取并核对，运行退出 0。定向读取、实际退出回执和独立核验均已记录。
+
+[修订稿](../docs/workorders/evidence/task057_review/finalization-d5-20261128/corrected-verified/manuscript.md) · [浏览器回读与引文](../docs/workorders/evidence/task057_review/finalization-d5-20261128/corrected-verified/observations.json) · [误报状态](../docs/workorders/evidence/task057_review/finalization-d5-20261128/corrected-verified/false-positive.png) · [数据库回归](../docs/workorders/evidence/task057_review/d3-a-20261128/d5-fix-storage-verified.summary.json) · [前端测试](../docs/workorders/evidence/task057_review/d3-a-20261128/d5-fix-front-test.summary.json) · [浏览器运行摘要](../docs/workorders/evidence/task057_review/d3-a-20261128/d5-fix-browser-verified.summary.json) · [独立核验](../docs/workorders/evidence/task057_review/finalization-d5-20261128/corrected-verified/independent.summary.json)。

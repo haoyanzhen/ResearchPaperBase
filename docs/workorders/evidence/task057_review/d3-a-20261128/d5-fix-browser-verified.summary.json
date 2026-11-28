@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task057_review/d3-a-20261128/d5-fix-browser-verified.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 1446,
+  "read_start_byte": 0,
+  "text": "0, 0, 556, 0, 0, 0, 0, 0, 0, 0, 0, 722, 556, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 444, 500, 444, 500, 444, 333, 500, 500, 278, 0, 0, 278, 778, 500, 500, 500, 0, 333, 389, 278, 500, 0, 0, 500, 500]}, but is not installed. Consider installing fontTools if you encounter encoding problems.\nINFO:     Shutting down\nINFO:     Finished server process [58475]\nSaved daec91f0-b3d2-4421-a67f-051d254c370f; verified identical six chapters, 183 original locators, and one false-positive disposition.\n",
+  "truncated": true
+}

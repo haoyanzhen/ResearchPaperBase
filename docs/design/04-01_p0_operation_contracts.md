@@ -1,6 +1,6 @@
 # API 附录：P0 操作与数据契约
 
-文档版本：v1.47
+文档版本：v1.49
 更新日期：2026-11-28
 依据：[需求基线](01_functional_requirements.md)、[领域核心](02_domain_core.md)、[API 主文](04_api_contracts.md)
 适用范围：P0 设计契约；不是实现或验收通过声明。
@@ -347,7 +347,7 @@ ReviewRun 的 accepted 不自动推进 succeeded；无活动任务且可继续�
 
 引用遵循 FR-033 学术规范：借用内容注明来源、直接引文准确定位、摘要证据明确标示、事实与自己的推论区分。只做标记—参考条目—EvidenceRef 的机械对应检查和已有章节/全文建议式审查，不以数量或 Agent 分数判定学术充分性。人工正文坏标记允许保存并显示问题，不注册伪有效 EvidenceRef；越权/跨 Project/与引用自身记录版本不符的证据读取和关联仍拒绝。旧审查不能冒充当前修订审查。
 
-`FinalizationSources={outline_revision:Revision,chapters:{chapter_id:ID,revision:Revision}[]}`。`FinalizationPreview={revision:Revision,confirmations:ConfirmationPreview[],required_chapters:{chapter_id:ID,confirmed_revision:Revision|null}[],optional_chapters:{chapter_id:ID,confirmed_revision:Revision|null}[],source_revisions:FinalizationSources,blocked_reasons:string[]}`；finalize必须携带该完整来源，校验确认修订仍有效。首次汇总无受保护终稿时 confirmations=[]，不新增确认门槛；重新汇总会覆盖受保护内容时返回绑定完整来源及替换范围的确认对象，提交其 token。输入简报为`ReviewBrief={revision:Revision,topic:string,scope:string,requirements:string,knowledge_version_id:ID,trace:Trace}`，知识版本只读。
+`FinalizationSources={outline_revision:Revision,chapters:{chapter_id:ID,revision:Revision}[]}`。`FinalizationPreview={revision:Revision,confirmations:ConfirmationPreview[],required_chapters:{chapter_id:ID,confirmed_revision:Revision|null}[],optional_chapters:{chapter_id:ID,confirmed_revision:Revision|null}[],source_revisions:FinalizationSources,blocked_reasons:string[]}`；finalize必须携带该完整来源，逐项校验确认修订仍有效且可读取；允许来源章节使用不同知识版本。每条旧引用保留其原版本与定位。汇总及终审分别在受理时冻结最新发布版，新增证据在该次任务冻结版本中校验。首次汇总无受保护终稿时 confirmations=[]，不新增确认门槛；重新汇总会覆盖受保护内容时返回绑定完整来源及替换范围的确认对象，提交其 token。输入简报为`ReviewBrief={revision:Revision,topic:string,scope:string,requirements:string,knowledge_version_id:ID,trace:Trace}`，知识版本只读。
 
 ### 7.2 操作
 
@@ -368,7 +368,7 @@ ReviewRun 的 accepted 不自动推进 succeeded；无活动任务且可继续�
 | POST `RV/chapters/{chapter_id}/confirm` | `Review.ConfirmChapter` / 033 | `{expected_revision!,confirmation_token!,acknowledged_risk_ids:string[]!}` → ChapterView | 引用问题/学术建议提示，不以覆盖率或未处理建议拒绝确认；证据关联权限仍强制校验 |
 | POST `RV/chapters/{chapter_id}/issues/{issue_id}/resolve` | `Review.ResolveChapterIssue` / 033,035 | `{expected_revision!,issue_revision:Revision!,action:apply\|ignore!,replacement_markdown?:string}` → ChapterView | apply 以用户审阅并显式提交的完整替换正文执行人工编辑，无需专用令牌。校验章节当前修订、建议所属正文修订和建议自身修订。应用后旧章节确认失效，建议保留在原审查记录下。ignore 禁止正文，仅更新建议处理状态；两个动作均拒绝过期建议 |
 | GET `RV/finalization-preview` | `Review.PreviewFinalization` / 034 | 无 → `FinalizationPreview` | 必需章节缺失/未确认阻断，可选缺失不阻断 |
-| POST `RV/finalize` | `Review.Finalize` / 034 | GenerateRequest+`{source_revisions:FinalizationSources!}` → TaskRef | 重新校验大纲、必需章节与版本；完成默认接受，无额外接受按钮 |
+| POST `RV/finalize` | `Review.Finalize` / 034 | GenerateRequest+`{source_revisions:FinalizationSources!}` → TaskRef | 重新校验大纲、必需章节及各自来源修订与读取资格；本次执行冻结最新发布版；首次汇总按已确认大纲顺序保留章正文措辞，只统一标题与引用编号，生成摘要、关键词和参考文献；终审对该稿修订追加意见；完成默认接受，无额外接受按钮 |
 | POST `RV/finals/{final_id}/review` | `Review.ReviewFinal` / 034,035 | GenerateRequest → TaskRef | 全文终审绑定该稿件修订并保留历史问题；不把审查当重新接受，不改变原知识版本 |
 | GET `RV/finals/{final_id}` | `Review.ReadFinal` / 034,035 | 无 → FinalView | 返回当前已保存稿及问题/下载资格，default 不等于人工确认 |
 | PATCH `RV/finals/{final_id}` | `Review.EditFinal` / 017,034,035 | `{expected_revision!,markdown:string!}` → FinalView | 仅可继续 Run 且 accepted：保存新内容修订、标记 manual_edit，立即可下载；rejected 不因保存复活；完成后只读 |

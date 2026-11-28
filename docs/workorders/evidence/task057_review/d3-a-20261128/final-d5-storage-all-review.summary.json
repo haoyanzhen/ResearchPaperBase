@@ -1,0 +1,57 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task057_review/d3-a-20261128/final-d5-storage-all-review.xml",
+  "exit_code": 1,
+  "status": "failed",
+  "counts": {
+    "tests": 48,
+    "passed": 43,
+    "failures": 5,
+    "errors": 0,
+    "skipped": 0
+  },
+  "issues": [
+    {
+      "test": "tests.integration.test_ingestion_preview::test_internal_confirmation_atomically_freezes_candidate_without_publishing[semantic]",
+      "message": "AssertionError: assert ({'graph_schem...-mentions-v2'} == {}\n  \n  Left contains 1 more item:\n  {'graph_schema_revision': 'entity-mentions-v2'}\n  Use -v to get more diff)\nsubject = (<test_search_terms.TermsClient object at 0x10d1ce350>, {'Origin': 'http://127.0.0.1:8000', 'X-CSRF-Token': 'dWm39mY7S...f39347d182e03a6e5d?host=%2Fprivate%2Ftmp%2Frpb-db-gtyfrmop&port=5432), b'lyA12uQVIyAZeaJrkakQUiSZrt4VVTrUclbLHN26V8Q=')\ntmp_path = PosixPath('/private/var/folders/dm/02d6bs4d6w169pdjfnwqxfq40000gn/T/",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": true
+    },
+    {
+      "test": "tests.integration.test_ingestion_preview::test_internal_confirmation_atomically_freezes_candidate_without_publishing[semantic_multi]",
+      "message": "AssertionError: assert ({'graph_schem...-mentions-v2'} == {}\n  \n  Left contains 1 more item:\n  {'graph_schema_revision': 'entity-mentions-v2'}\n  Use -v to get more diff)\nsubject = (<test_search_terms.TermsClient object at 0x10f7ac850>, {'Origin': 'http://127.0.0.1:8000', 'X-CSRF-Token': 'zgaKTMddk...f39347d182e03a6e5d?host=%2Fprivate%2Ftmp%2Frpb-db-gtyfrmop&port=5432), b'Ki0RLlIOFki6X75EinBHNFzHYpwTRt7fzEMokN6oXb4=')\ntmp_path = PosixPath('/private/var/folders/dm/02d6bs4d6w169pdjfnwqxfq40000gn/T/",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": true
+    },
+    {
+      "test": "tests.integration.test_ingestion_preview::test_internal_confirmation_atomically_freezes_candidate_without_publishing[ambiguous]",
+      "message": "AssertionError: assert ({'graph_schem...-mentions-v2'} == {}\n  \n  Left contains 1 more item:\n  {'graph_schema_revision': 'entity-mentions-v2'}\n  Use -v to get more diff)\nsubject = (<test_search_terms.TermsClient object at 0x110467d40>, {'Origin': 'http://127.0.0.1:8000', 'X-CSRF-Token': 'GGvP7jWex...f39347d182e03a6e5d?host=%2Fprivate%2Ftmp%2Frpb-db-gtyfrmop&port=5432), b'OIKZMEKYDV6O2pqWyw9WIm2kry3uBBe3HmK3ujtnr1E=')\ntmp_path = PosixPath('/private/var/folders/dm/02d6bs4d6w169pdjfnwqxfq40000gn/T/",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": true
+    },
+    {
+      "test": "tests.integration.test_ingestion_preview::test_internal_confirmation_atomically_freezes_candidate_without_publishing[empty]",
+      "message": "AssertionError: assert ({'graph_schem...-mentions-v2'} == {}\n  \n  Left contains 1 more item:\n  {'graph_schema_revision': 'entity-mentions-v2'}\n  Use -v to get more diff)\nsubject = (<test_search_terms.TermsClient object at 0x1119ac9f0>, {'Origin': 'http://127.0.0.1:8000', 'X-CSRF-Token': 'rHp5BeKbL...f39347d182e03a6e5d?host=%2Fprivate%2Ftmp%2Frpb-db-gtyfrmop&port=5432), b'Q9-EGZeYtTHTCihiFqNChCWxw3n9HbMmu6um2XPK2n4=')\ntmp_path = PosixPath('/private/var/folders/dm/02d6bs4d6w169pdjfnwqxfq40000gn/T/",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": true
+    },
+    {
+      "test": "tests.integration.test_ingestion_preview::test_internal_confirmation_atomically_freezes_candidate_without_publishing[failure]",
+      "message": "AssertionError: assert ({'graph_schem...-mentions-v2'} == {}\n  \n  Left contains 1 more item:\n  {'graph_schema_revision': 'entity-mentions-v2'}\n  Use -v to get more diff)\nsubject = (<test_search_terms.TermsClient object at 0x10dc32a50>, {'Origin': 'http://127.0.0.1:8000', 'X-CSRF-Token': 'ZYy2VKrV0...f39347d182e03a6e5d?host=%2Fprivate%2Ftmp%2Frpb-db-gtyfrmop&port=5432), b'VpXAJQXGh5bcYTPOWraDfwJNRDz4sOW2hSXcnmaVG70=')\ntmp_path = PosixPath('/private/var/folders/dm/02d6bs4d6w169pdjfnwqxfq40000gn/T/",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": true
+    }
+  ],
+  "omitted": 0,
+  "notice": "Only this report/exit code; verify run identity, baseline and required coverage separately.",
+  "consistent": true
+}

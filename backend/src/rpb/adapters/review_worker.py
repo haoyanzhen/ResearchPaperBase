@@ -7,11 +7,12 @@ from uuid import UUID
 
 from rpb.adapters import review_generation as g
 from rpb.adapters.immutable_files import ImmutableFileStore
-from rpb.adapters.knowledge_evidence import register, resolve
+from rpb.adapters.knowledge_evidence import paper, register, resolve
 from rpb.adapters.knowledge_query_evidence import pack_ranked_evidence
 from rpb.adapters.knowledge_query_reader import read_published_query
 from rpb.adapters.knowledge_query_scope import dependency_allowed, read_scope, vector_candidates
 from rpb.adapters.llm_provider import ProviderFailure
+from rpb.adapters.review_final import assemble_body, bibliography, final_markdown, plain_component
 from rpb.adapters.review_protection import review_access_continued, review_access_snapshot
 from rpb.adapters.search_terms import load
 from rpb.modules.knowledge.domain.query_embedding import embed_query
@@ -40,6 +41,9 @@ class ReviewWorker:
         return True
 
     def execute(self, job):
+        if job["operation"] in {"finalize", "final_review"}:
+            self.execute_final(job)
+            return
         actor, version = UUID(job["owner_id"]), UUID(job["knowledge_version_id"])
         model, config = job["model_selection"]["model_id"], job["config"]
         brief = {k: job[k] for k in ("topic", "scope", "requirements")}
@@ -260,3 +264,69 @@ class ReviewWorker:
         if review:
             proposal["evidence_context"]["retrieved_access"] = packed_access
         self.store.finish(job, proposal, validate=validate)
+
+    def execute_final(self, job):
+        model, config = job["model_selection"]["model_id"], job["config"]
+        creating = job["operation"] == "finalize"
+        if creating:
+            body, references, _ = assemble_body(job["final_chapters"])
+        else:
+            final = job["review_final"]
+            markdown, references = final["content"]["content"], final["references"]
+        citations, publications = [], {}
+        with self.store.permit(job) as (conn, project, secret):
+            for number, ref in enumerate(references, start=1):
+                version, asset = ref["knowledge_version_id"], ref["asset_id"]
+                origin = resolve(conn, self.files, project["id"], UUID(version), UUID(ref["id"]))
+                citations.append(
+                    {
+                        "number": number,
+                        "knowledge_version_id": version,
+                        "excerpt": origin["excerpt"],
+                        "text_source_kind": origin["text_source_kind"],
+                    }
+                )
+                if creating and (version, asset) not in publications:
+                    record = paper(conn, project["id"], UUID(version), UUID(asset))
+                    publications[version, asset] = publication_entry(record["metadata"])
+
+        @contextmanager
+        def dispatch():
+            with self.store.permit(job) as (_, _, current):
+                if current != secret:
+                    raise ProviderFailure("CONFIG_SECRET_UNAVAILABLE")
+                yield
+
+        def ask(system, value):
+            return self.provider.review_proposal(
+                config, model, secret, _json(value), [], dispatch, system
+            )
+
+        proposal = {"input_dependencies": job["input_dependencies"]}
+        if creating:
+            publication_list = bibliography(references, publications)
+            meta = g.FinalMetadata.model_validate(
+                ask(g.FINAL_METADATA, {"manuscript": body})
+            ).model_dump()
+            for text in [meta["abstract"], *meta["keywords"]]:
+                if not plain_component(text):
+                    raise ProviderFailure("PROVIDER_RESPONSE_INVALID")
+            markdown = final_markdown(job["outline"]["title"], body, meta, publication_list)
+            proposal.update(
+                metadata=meta, bibliography=publication_list, reviewed_markdown=markdown
+            )
+        assessment = g.Assessment.model_validate(
+            ask(g.FINAL_REVIEW, {"manuscript": markdown, "original_citations": citations})
+        )
+        proposal["review_issues"] = [issue.model_dump() for issue in assessment.issues]
+        if any("\x00" in value for issue in proposal["review_issues"] for value in issue.values()):
+            raise ProviderFailure("PROVIDER_RESPONSE_INVALID")
+        self.store.finish(job, proposal)
+
+
+def publication_entry(metadata):
+    authors = ", ".join(metadata.get("authors") or [])
+    year = metadata.get("year")
+    prefix = f"{authors} ({year})" if authors and year else authors or (str(year) if year else "")
+    title = metadata["title"]
+    return (f"{prefix}. {title}" if prefix else title, metadata.get("doi"))

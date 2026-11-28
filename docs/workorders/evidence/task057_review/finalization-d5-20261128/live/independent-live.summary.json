@@ -1,0 +1,11 @@
+{
+  "report": "/private/tmp/rpb-d5-independent-live.VF2Iis4C/independent-live.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 491,
+  "read_start_byte": 0,
+  "text": "Exact five authorized draft revisions and original introduction independently match confirmed public records.\nTwo completed 27B calls match receipts and authorization. 183 exact pinned excerpts in final review, abstract call receives exact chapter body.\nSaved manuscript matches reviewed artifact and six original chapter prosaic text blocks; 183 references and 6 exact model advisory issues verified.\nSaved manuscript digest 5882dd962f75a4cee88aee17dd22bf99dea6512c7a6845069e03d74472675d37\n",
+  "truncated": false
+}

@@ -1,0 +1,71 @@
+{
+  "run": "c9ff141f-fc5d-4015-bad1-912b0950770a",
+  "knowledge_version": "60dca950-8224-4096-898e-44453cfc720f",
+  "preview": {
+    "revision": "afb57c228b5d09ec76cd69753bc1cb10b6b0a65b57eccfb9e34c4d67763de83d",
+    "required_chapters": [
+      {
+        "chapter_id": "0a79b826-c8c1-4311-890a-7e03313f14e5",
+        "confirmed_revision": "84cd244f-a5b9-4d7b-9cde-2eab4a6aeb91"
+      },
+      {
+        "chapter_id": "a64d2655-f1b1-4b3c-8cb2-47b71aa875ed",
+        "confirmed_revision": "8d3dd83b-c8a4-43c3-864e-d7fc9e5b843f"
+      },
+      {
+        "chapter_id": "f80a45dc-6196-416a-9534-37cc52125e4b",
+        "confirmed_revision": "e434a628-5dc0-4454-ad3a-94e026fd8ce6"
+      },
+      {
+        "chapter_id": "fc075b8b-bfbd-40e2-b883-3afa84d3df49",
+        "confirmed_revision": "67d87d62-9c64-440c-9d65-123ad6006a20"
+      },
+      {
+        "chapter_id": "1a3a3291-3e3a-4e21-8fa2-f0b176dcc193",
+        "confirmed_revision": "131609c4-7bfb-4ac2-950a-bbe2b3614748"
+      },
+      {
+        "chapter_id": "96b99465-8f62-4973-ba7c-4bc9c1c516f2",
+        "confirmed_revision": "b9f1fe7d-f2c9-46a8-bb5e-88f4f05743d8"
+      }
+    ],
+    "optional_chapters": [],
+    "source_revisions": {
+      "outline_revision": "9d7cb2e0-b509-4835-81a7-84e3e26c50b3",
+      "chapters": [
+        {
+          "chapter_id": "0a79b826-c8c1-4311-890a-7e03313f14e5",
+          "revision": "84cd244f-a5b9-4d7b-9cde-2eab4a6aeb91"
+        },
+        {
+          "chapter_id": "a64d2655-f1b1-4b3c-8cb2-47b71aa875ed",
+          "revision": "8d3dd83b-c8a4-43c3-864e-d7fc9e5b843f"
+        },
+        {
+          "chapter_id": "f80a45dc-6196-416a-9534-37cc52125e4b",
+          "revision": "e434a628-5dc0-4454-ad3a-94e026fd8ce6"
+        },
+        {
+          "chapter_id": "fc075b8b-bfbd-40e2-b883-3afa84d3df49",
+          "revision": "67d87d62-9c64-440c-9d65-123ad6006a20"
+        },
+        {
+          "chapter_id": "1a3a3291-3e3a-4e21-8fa2-f0b176dcc193",
+          "revision": "131609c4-7bfb-4ac2-950a-bbe2b3614748"
+        },
+        {
+          "chapter_id": "96b99465-8f62-4973-ba7c-4bc9c1c516f2",
+          "revision": "b9f1fe7d-f2c9-46a8-bb5e-88f4f05743d8"
+        }
+      ]
+    },
+    "confirmations": [],
+    "blocked_reasons": [
+      "CHAPTER_SOURCE_RESTRICTED"
+    ]
+  },
+  "unchanged_chapters": 6,
+  "task_count": 12,
+  "submit_disabled": true,
+  "page_errors": []
+}

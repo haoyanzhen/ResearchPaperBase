@@ -11,11 +11,15 @@ const preview = {confirmation_token:'proof', affected_items:[], blocked_reasons:
 const agentTrace = {actor_id:null, at:'2026-11-27T10:00:00Z', source_action:'Review.GenerateChapter', content_revision:'c2'};
 const humanTrace = {actor_id:'author', at:'2026-11-27T09:00:00Z', source_action:'Review.EditChapter', content_revision:'c1'};
 
-function setup({confirmed=true, content=manual as typeof manual|null, missingSource=false, conflict=false, confirmConflict=false, applyConflict=false, unavailable=false, status='active', actor='a'} = {}) {
+function setup({confirmed=true, content=manual as typeof manual|null, missingSource=false, conflict=false, confirmConflict=false, applyConflict=false, unavailable=false, finalBlocked=false, status='active', actor='a'} = {}) {
   const outline = {id:'outline', revision:'o', title:'大纲', abstract_prompt:'摘要', confirmed_revision:confirmed?'o':null,
     chapters:[{id:'c', title:'第一章', key_points:['原文核验'], support_summary:'本章证据有限', risk_codes:['limited']}],
     review_issues:[{id:'i', description:'支撑不足', suggestion:'加入更多独立观测'}]};
-  const run = {id:'r', topic:'天文综述', latest_knowledge_version_id:'new', last_execution_knowledge_version_id:'old', lifecycle_status:'waiting_user', tasks:[], outline};
+  const run = {id:'r', topic:'天文综述', latest_knowledge_version_id:'new', last_execution_knowledge_version_id:'old', lifecycle_status:'waiting_user', tasks:[], outline, revision:'run-1', current_final_id:null as string|null};
+  const finalSources = {outline_revision:'o',chapters:[{chapter_id:'c',revision:'c1'}]};
+  const final = {id:'f',revision:'f1',knowledge_version_id:'new',content:{content:'确切终稿 [1]'},
+    references:[reference],citation_issues:[],review_history:[{id:'first-review',content_revision:'f1',knowledge_version_id:'new',
+      issues:[{id:'final-issue',description:'请核对段落用词',suggestion:'统一术语'}]}]};
   let chapter = {id:'c',revision:'c1',review_source_id:undefined as string|undefined,confirmed_revision:null as string|null,knowledge_version_id:content?'old':null, content, trace:content?{...(content.content_state==='agent_draft'?agentTrace:humanTrace),content_revision:'c1'}:null, evidence:content?[reference]:[],
     review_history:content?[{id:'assess',content_revision:'c1',issues:[{id:'i',revision:'i1',resolution:'open',description:'曝光时间需核对',suggestion:'参见第二页',source_revision:'c1'}]}]:[],
     citation_issues:[] as {id:string;description:string;suggestion:string;source_revision:string}[]};
@@ -24,6 +28,12 @@ function setup({confirmed=true, content=manual as typeof manual|null, missingSou
     if (url.endsWith('model-selection')) return {valid:true,selection:model};
     if (url === root) return {items:[run]};
     if (url === root+'/r') return run;
+    if (url === root+'/r/finalization-preview') return {
+      revision:'preview-1',source_revisions:finalSources,optional_chapters:[],
+      required_chapters:[{chapter_id:'c',confirmed_revision:'c1'}],
+      blocked_reasons:finalBlocked?['CHAPTER_SOURCE_RESTRICTED']:[],
+    };
+    if (url === root+'/r/finals/f') return final;
     if (url === root+'/r/chapters/c') { if (unavailable) throw Object.assign(new Error(), {status:404}); return chapter; }
     if (url.endsWith('/material-sources/c1/classification')) return {revision:'class-1',source:{content_revision:'c1'},classification:'private',confirmation_status:'unconfirmed'};
     if (url.includes('/evidence/ref?knowledge_version_id=old')) {
@@ -35,6 +45,12 @@ function setup({confirmed=true, content=manual as typeof manual|null, missingSou
     throw Error(url);
   });
   const write = vi.fn(async (url:string, body:Record<string,unknown>, _key?:string, _actor?:string, method?:string) => {
+    if (url.endsWith('/finalize')) { run.current_final_id='f'; run.revision='run-2'; return {}; }
+    if (url.endsWith('/finals/f/review')) {
+      final.review_history=[...final.review_history,{id:'second-review',content_revision:'f1',knowledge_version_id:'new',
+        issues:[{id:'second-issue',description:'请检查结论范围',suggestion:'限制推论'}]}];
+      run.revision='run-3'; return {};
+    }
     if (url.endsWith('/chapters/c/source')) { chapter={...chapter,review_source_id:'c1'}; return chapter; }
     if (url.endsWith('/material-sources/c1/classification/confirm')) return {revision:'class-2',source:{content_revision:'c1'},classification:body.classification,confirmation_status:'confirmed'};
     if (url.endsWith('/chapters/c/review')) {
@@ -341,4 +357,30 @@ test('a duplicated tab with a cloned session pointer forks its text and leaves t
   expect(await screen.findByLabelText('章节正文')).toHaveValue('被复制之前的甲窗口草稿');
   expect(within(screen.getByRole('region',{name:'核对章节修订'})).getByText('复制出来的乙窗口草稿')).toBeVisible();
   expect(s.write).toHaveBeenCalledTimes(1);
+});
+
+
+test('finalization submits the exact preview, then rereview only adds advice', async () => {
+  const s=setup(); await s.open();
+  const region=screen.getByRole('region',{name:'综述终稿'});
+  fireEvent.click(within(region).getByRole('button',{name:'查看汇总来源'}));
+  expect(await within(region).findByText('第一章 · c1')).toBeVisible();
+  fireEvent.click(within(region).getByRole('button',{name:'汇总终稿并终审'}));
+  expect(await within(region).findByText('确切终稿 [1]')).toBeVisible();
+  expect(s.write).toHaveBeenCalledWith(root+'/r/finalize',{
+    expected_revision:'preview-1',source_revisions:{outline_revision:'o',chapters:[{chapter_id:'c',revision:'c1'}]},
+    model_selection:model,acknowledged_risk_ids:[],
+  },expect.any(String),'a');
+  fireEvent.click(within(region).getByRole('button',{name:'重新终审'}));
+  expect(await within(region).findByText(/请检查结论范围/)).toBeVisible();
+  expect(within(region).getByText('确切终稿 [1]')).toBeVisible();
+  expect(within(region).getByText(/请核对段落用词/)).toBeVisible();
+});
+
+test('finalization preview prevents dispatch of restricted chapters', async () => {
+  const s=setup({finalBlocked:true}); await s.open();
+  fireEvent.click(screen.getByRole('button',{name:'查看汇总来源'}));
+  expect(await screen.findByText(/请核对来源章节的资料分类/)).toBeVisible();
+  expect(screen.getByRole('button',{name:'汇总终稿并终审'})).toBeDisabled();
+  expect(s.write).not.toHaveBeenCalled();
 });
