@@ -13,6 +13,7 @@ from rpb.adapters.knowledge_query_scope import dependency_allowed
 from rpb.adapters.knowledge_read import latest_published
 from rpb.adapters.llm import event_record, public_error, require_revision
 from rpb.adapters.research_turns import stamp
+from rpb.adapters.review_brief import brief_impact
 from rpb.adapters.review_execution import ReviewExecution
 from rpb.adapters.review_final import (
     citation_layout,
@@ -44,6 +45,7 @@ RUN_WRITES = {
     "confirm",
     "confirm_chapter",
     "edit",
+    "edit_brief",
     "edit_final",
     "finalize",
     "generate",
@@ -286,11 +288,18 @@ def brief_view(conn, project, run_id):
         "knowledge_version_id": brief_version,
         "trace": {
             "actor_id": author,
-            "at": stamp(run["created_at"]),
-            "source_action": "Review.Create",
+            "at": state.get("brief_edited_at", stamp(run["created_at"])),
+            "source_action": "Review.EditBrief"
+            if state.get("brief_edited_at")
+            else "Review.Create",
             "content_revision": revision,
         },
         "expanded_brief": state.get("expanded_brief"),
+        **(
+            {"expanded_brief_source_revision": state["expanded_brief_source_revision"]}
+            if state.get("expanded_brief_source_revision")
+            else {}
+        ),
     }
 
 
@@ -322,7 +331,10 @@ def run_view(conn, run, latest):
         else "outline",
         "outline": outline,
         "chapter_summaries": [
-            {k: c[k] for k in ("id", "revision", "title", "required", "confirmed_revision")}
+            {
+                **{k: c[k] for k in ("id", "revision", "title", "required", "confirmed_revision")},
+                "brief_reconfirmation_required": c.get("brief_reconfirmation_required", False),
+            }
             for c in data["chapters"].values()
         ],
         "current_final_id": data.get("current_final_id"),
@@ -372,7 +384,7 @@ class ReviewStore(ReviewExecution):
         self.terms, self.account = terms, terms.account
 
     def invoke(self, operation, token, csrf, target, data, key, expected_actor=None):
-        writable = operation == "create" or operation in RUN_WRITES
+        writable = operation == "create" or operation in RUN_WRITES or operation == "preview_brief"
         with self.account.authorized_connection(token, csrf) as (conn, actor):
             if expected_actor and str(actor) != expected_actor:
                 raise AccountError("AUTH_SESSION_INVALID", 401)
@@ -388,8 +400,10 @@ class ReviewStore(ReviewExecution):
                     else task_view(job)
                 )
             project = self.terms.project(conn, actor, UUID(target), writable)
-            if operation == "brief":
-                return brief_view(conn, project, data["run_id"])
+            if operation in {"brief", "edit_brief", "preview_brief"}:
+                if operation == "brief":
+                    return brief_view(conn, project, data["run_id"])
+                return self.brief_edit(conn, project, actor, operation, data, datetime.now(UTC))
             current = latest_published(conn, project["id"])["id"]
             if operation == "list":
                 rows = conn.execute(
@@ -451,6 +465,59 @@ class ReviewStore(ReviewExecution):
                 )
             )
             return result
+
+    def brief_edit(self, conn, project, actor, operation, data, now):
+        run = row_for(
+            conn,
+            runs,
+            sa.and_(runs.c.project_id == project["id"], runs.c.id == UUID(data["run_id"])),
+        )
+        state = run["data"]
+        body = data["body"]
+        current = brief_view(conn, project, data["run_id"])
+        require_revision(current["revision"], body.get("expected_revision"))
+        if state.get("completion"):
+            raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+        if conn.scalar(
+            sa.select(tasks.c.id)
+            .where(tasks.c.run_id == run["id"], tasks.c.status.in_(ACTIVE))
+            .limit(1)
+        ):
+            raise AccountError("LOCK_CONTENT_BUSY", 409)
+        values = body.get("proposed_changes", body)
+        changes = {
+            key: values[key]
+            for key in ("topic", "scope", "requirements")
+            if values.get(key) is not None and values[key] != current[key]
+        }
+        if not changes:
+            raise AccountError("VALIDATION_FIELD_INVALID", 422)
+        if operation == "preview_brief":
+            return brief_impact(run, current, actor, changes, project["authority_epoch"])
+        token = body.get("confirmation_token")
+        if state["outline"] and not token:
+            raise AccountError("STATE_CONFIRMATION_REQUIRED", 409)
+        if token:
+            brief_impact(run, current, actor, changes, project["authority_epoch"], token=token)
+        if body["acknowledged_risk_ids"]:
+            raise AccountError("VALIDATION_FIELD_INVALID", 422)
+        revision = str(uuid4())
+        source(conn, project, revision, now)
+        state.setdefault("brief_history", []).append(current)
+        if current["expanded_brief"] is not None:
+            state.setdefault("expanded_brief_source_revision", current["revision"])
+        state.update(changes)
+        state.update(
+            brief_source_id=revision,
+            brief_version=current["knowledge_version_id"],
+            brief_author=str(actor),
+            brief_edited_at=stamp(now),
+        )
+        for target in [state["outline"], *state["chapters"].values()]:
+            if target and target["confirmed_revision"]:
+                target.update(confirmed_revision=None, brief_reconfirmation_required=True)
+        persist(conn, run, now)
+        return brief_view(conn, project, data["run_id"])
 
     def _perform(self, conn, actor, project, version, op, data, now):
         body = data.get("body", {})
@@ -549,7 +616,10 @@ class ReviewStore(ReviewExecution):
                 return confirmation(*outline_args, risks=risks)
             verify(outline_args, body, risks)
             outline.update(confirmed_revision=outline["revision"], content_state="manual_confirm")
+            if outline.pop("brief_reconfirmation_required", False) and state.get("confirmation"):
+                state.setdefault("outline_confirmation_history", []).append(state["confirmation"])
             state["confirmation"] = {
+                "brief_revision": state["brief_source_id"],
                 "actor_id": str(actor),
                 "revision": outline["revision"],
                 "at": stamp(now),
@@ -633,11 +703,13 @@ class ReviewStore(ReviewExecution):
             if op == "preview_chapter":
                 return confirmation(*confirm_args)
             verify(confirm_args, body)
+            chapter.pop("brief_reconfirmation_required", None)
             chapter["confirmed_revision"] = chapter["revision"]
             if chapter["content"]["content_state"] == "agent_draft":
                 chapter["content"]["content_state"] = "manual_confirm"
             state.setdefault("chapter_confirmations", []).append(
                 {
+                    "brief_revision": state["brief_source_id"],
                     "chapter_id": chapter["id"],
                     "revision": chapter["revision"],
                     "knowledge_version_id": chapter["knowledge_version_id"],
@@ -942,6 +1014,12 @@ class ReviewStore(ReviewExecution):
                 else {"source_ids": [sid], "source_revisions": {sid: sid}}
             )
         )
+        # Chapter writing and assessment both send the current saved brief to the model.
+        if chapter and sid not in deps["source_revisions"]:
+            revisions = {**deps["source_revisions"], sid: sid}
+            deps = {"source_ids": list(revisions), "source_revisions": revisions}
+            if not dependency_allowed(deps, load(conn, project), actor, project):
+                raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
         row = dict(
             id=uuid4(),
             attempt_id=uuid4(),

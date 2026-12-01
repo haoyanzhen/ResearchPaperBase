@@ -9,9 +9,14 @@ MARKER = re.compile(r"\[([0-9]+)\]")
 
 def confirmed_sources(state):
     outline = state["outline"]
+    blockers = []
+    if (outline and outline.get("brief_reconfirmation_required")) or any(
+        chapter.get("brief_reconfirmation_required") for chapter in state["chapters"].values()
+    ):
+        blockers.append("BRIEF_RECONFIRMATION_REQUIRED")
     if not outline or outline["confirmed_revision"] != outline["revision"]:
-        return [], [], [], ["OUTLINE_NOT_CONFIRMED"]
-    required, optional, selected, blockers = [], [], [], []
+        return [], [], [], [*blockers, "OUTLINE_NOT_CONFIRMED"]
+    required, optional, selected = [], [], []
     for entry in sorted(outline["chapters"], key=lambda item: item["order"]):
         chapter = state["chapters"].get(entry["id"])
         revision = (
@@ -43,9 +48,10 @@ def current_final(state):
 
 def preview_revision(state, sources):
     current = current_final(state)
-    return content_digest(
-        {"sources": sources, "final": [current["id"], current["revision"]] if current else None}
-    )
+    basis = {"sources": sources, "final": [current["id"], current["revision"]] if current else None}
+    if state.get("brief_history"):
+        basis["brief_revision"] = state["brief_source_id"]
+    return content_digest(basis)
 
 
 FENCE = re.compile(r"^ {0,3}(\x60{3,}|~{3,})(.*)")

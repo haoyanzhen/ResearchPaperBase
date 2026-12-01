@@ -130,6 +130,8 @@ def confirmation(run, target, owner, action, version, parameters, *, token=None,
         parameters,
         risk_ids,
     ]
+    if run["data"].get("brief_history"):
+        basis.append(run["data"]["brief_source_id"])
     if chapter:
         basis.extend(
             [

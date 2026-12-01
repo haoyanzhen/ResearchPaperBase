@@ -57,7 +57,7 @@ function setup({generatingBrief=false, legacyBrief=false, confirmed=true, conten
     if (url.includes('/papers/paper/file-access?knowledge_version_id=old&document_asset_id=doc')) return {filename:'original.pdf',download_url:'/download/pdf'};
     throw Error(url);
   });
-  const write = vi.fn(async (url:string, body:Record<string,unknown>, _key?:string, _actor?:string, method?:string) => {
+  const write = vi.fn(async (url:string, body:Record<string,unknown>, _key?:string, _actor?:string, method?:string):Promise<unknown> => {
     if (url.endsWith('/finals/f') && method === 'PATCH' && finalSaveUnavailable) {
       finalUnavailable = true;
       run.revision = 'remote';
@@ -544,4 +544,80 @@ test.each([false,true])('unavailable brief checks parent access and protects aut
     expect(editor).toHaveValue('可访问的本地输入');
   }
   expect(s.write).not.toHaveBeenCalled();
+});
+
+test('brief preview binds changed fields, affected confirmations, risk acknowledgements and save', async () => {
+  const s = setup(); await s.open();
+  const saved = {revision:'b2',topic:'原主题',scope:'新范围',requirements:'用户要求',
+    knowledge_version_id:'v-original',trace:{...humanTrace,source_action:'Review.EditBrief'},
+    expanded_brief_source_revision:'brief-1',expanded_brief:{topic:'旧扩写',scope:'旧范围',background:'原背景'}};
+  s.write.mockImplementation(async (url, body) => {
+    if (url.endsWith('/brief/action-preview')) return {...preview,risks:[{id:'changed',message:'核对受影响章节'}],
+      affected_items:[{kind:'confirmation_invalidation',object:{type:'review_chapter',id:'c',revision:'c1'},confirmation_revision:'c1',reason:'需要重新确认'}],
+      retained_items:[{kind:'protected_scope',reason:'保留正文和历史'}]};
+    if (url.endsWith('/brief')) return saved;
+    throw Error(JSON.stringify(body));
+  });
+  fireEvent.click(screen.getByRole('button',{name:'打开输入简报'}));
+  fireEvent.click(await screen.findByRole('button',{name:'编辑输入简报'}));
+  fireEvent.change(screen.getByLabelText('简报范围'),{target:{value:'新范围'}});
+  fireEvent.click(screen.getByText('预览简报修改影响'));
+  const dialog = await screen.findByRole('dialog',{name:'简报修改影响'});
+  expect(s.write).toHaveBeenCalledWith(root+'/r/brief/action-preview',
+    {action:'edit',expected_revision:'brief-1',proposed_changes:{scope:'新范围'}},undefined,'a');
+  expect(within(dialog).getByText('第一章 · c1 · 需要重新确认')).toBeVisible();
+  expect(within(dialog).getByText('保留正文和历史')).toBeVisible();
+  const submit=within(dialog).getByText('确认影响并保存简报');
+  expect(submit).toBeDisabled();
+  fireEvent.click(within(dialog).getByRole('checkbox')); fireEvent.click(submit);
+  expect(await screen.findByText('扩写依据较早的简报修订 brief-1')).toBeVisible();
+  expect(s.write).toHaveBeenCalledWith(root+'/r/brief',
+    {scope:'新范围',expected_revision:'brief-1',confirmation_token:'proof',acknowledged_risk_ids:['changed']},undefined,'a','PATCH');
+});
+
+test('brief conflict preserves the draft and rebases only explicitly edited fields',async()=>{
+  const s=setup(); await s.open();
+  const open=screen.getByText('打开输入简报'); fireEvent.click(open);
+  fireEvent.click(await screen.findByText('编辑输入简报'));
+  fireEvent.change(screen.getByLabelText('简报范围'),{target:{value:'本窗口的修改'}});
+  s.write.mockRejectedValueOnce(Object.assign(Error(),{status:412}));
+  s.api.mockResolvedValueOnce({revision:'other',topic:'其他窗口的新主题',scope:'其他范围',requirements:'新要求',
+    knowledge_version_id:'v',trace:null,expanded_brief:null} as never);
+  fireEvent.click(screen.getByText('预览简报修改影响'));
+  const rebase=await screen.findByText('核对已保存简报后保留修改并采用最新修订');
+  expect(screen.getByLabelText('简报范围')).toHaveValue('本窗口的修改');
+  expect(screen.getByText('预览简报修改影响')).toBeDisabled();
+  fireEvent.click(rebase);
+  expect(screen.getByLabelText('简报主题')).toHaveValue('其他窗口的新主题');
+  expect(screen.getByLabelText('简报写作要求')).toHaveValue('新要求');
+  s.write.mockResolvedValueOnce({...preview,retained_items:[]} as never);
+  fireEvent.click(screen.getByText('预览简报修改影响'));
+  await screen.findByRole('dialog',{name:'简报修改影响'});
+  expect(s.write).toHaveBeenLastCalledWith(root+'/r/brief/action-preview',
+    {action:'edit',expected_revision:'other',proposed_changes:{scope:'本窗口的修改'}},undefined,'a');
+});
+
+test('archived project brief remains readable without edit controls', async()=>{
+  const s=setup({status:'archived'});await s.open();
+  fireEvent.click(screen.getByText('打开输入简报'));
+  expect(await screen.findByText('扩写背景原文')).toBeVisible();
+  expect(screen.queryByRole('button',{name:'编辑输入简报'})).toBeNull();
+});
+
+test('a modified unsaved brief prevents completing the run and losing the local edit',async()=>{
+  const s=setup(); await s.open();
+  fireEvent.click(screen.getByText('查看汇总来源'));
+  fireEvent.click(await screen.findByText('汇总终稿并终审'));
+  const complete=await screen.findByRole('button',{name:'完成综述'});
+  await waitFor(()=>expect(complete).toBeEnabled());
+  fireEvent.click(screen.getByText('打开输入简报'));
+  fireEvent.click(await screen.findByText('编辑输入简报'));
+  const field=screen.getByLabelText('简报范围');
+  fireEvent.change(field,{target:{value:'正在核对的范围'}});
+  expect(complete).toBeDisabled();
+  fireEvent.click(complete);
+  expect(field).toHaveValue('正在核对的范围');
+  expect(s.write.mock.calls.some(([url])=>url.endsWith('/complete'))).toBe(false);
+  fireEvent.click(screen.getByText('取消简报编辑'));
+  expect(complete).toBeEnabled();
 });

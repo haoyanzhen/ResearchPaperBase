@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Query, Request, Response
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
 from rpb.api.research import ModelSelection
 from rpb.modules.account_config.application.ports import AccountError
@@ -46,6 +46,29 @@ class Generate(Revision):
     model_selection: ModelSelection
     acknowledged_risk_ids: list[str]
     confirmation_token: Annotated[str, Field(min_length=1, max_length=512)] | None = None
+
+
+class BriefChanges(Command):
+    topic: Text | None = None
+    scope: Description | None = None
+    requirements: Description | None = None
+
+    @model_validator(mode="after")
+    def supplied_changes(self):
+        fields = self.model_fields_set & {"topic", "scope", "requirements"}
+        if not fields or any(getattr(self, key) is None for key in fields):
+            raise ValueError("Provide at least one non-null brief field")
+        return self
+
+
+class BriefEdit(BriefChanges, Revision):
+    confirmation_token: Annotated[str, Field(min_length=1, max_length=512)] | None = None
+    acknowledged_risk_ids: list[str]
+
+
+class BriefPreview(Revision):
+    action: Literal["edit"]
+    proposed_changes: BriefChanges
 
 
 class FinalChapterSource(Command):
@@ -200,6 +223,14 @@ def router_for(store, origin):
     @router.get("/{run_id}/brief")
     def brief(request: Request, project_id: UUID, run_id: UUID):
         return call(request, project_id, "brief", rid=run_id)
+
+    @router.post("/{run_id}/brief/action-preview")
+    def brief_preview(request: Request, project_id: UUID, run_id: UUID, body: BriefPreview):
+        return call(request, project_id, "preview_brief", rid=run_id, body=body)
+
+    @router.patch("/{run_id}/brief")
+    def edit_brief(request: Request, project_id: UUID, run_id: UUID, body: BriefEdit):
+        return call(request, project_id, "edit_brief", rid=run_id, body=body)
 
     @router.get("/{run_id}/outline")
     def outline(request: Request, project_id: UUID, run_id: UUID):

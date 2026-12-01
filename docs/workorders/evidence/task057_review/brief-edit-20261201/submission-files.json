@@ -1,0 +1,18 @@
+{
+  "backend/src/rpb/adapters/review.py": "d8fa76a6ba77754b9bf6965d99555b6d45394539d43f98970f813ff5696a34b2",
+  "backend/src/rpb/adapters/review_brief.py": "7ac6085d2c6cdc5b71443e62cce6bd291eed191e97949ea05b37cc3580667f15",
+  "backend/src/rpb/adapters/review_final.py": "e4d2b38b2fa31764d4c656295463a595dfc31bc6d60b365804c99f44f4acb96b",
+  "backend/src/rpb/adapters/review_protection.py": "a9f0146e17cdc68c9487f84333884a30d817513b8f0cb4a58052128183c88599",
+  "backend/src/rpb/api/review.py": "ba65ba26aff886208996f904be96824dae3f3386ebffc88c99cfc00a2b92c632",
+  "backend/tests/integration/test_review_brief_browser.py": "c5e09f0aac2383d747dc09e59e995e0f3155a480c061db824492090347c034d9",
+  "backend/tests/integration/test_review_brief_concurrency.py": "183cd691de17f69a8193d4cdfce539261cd8f3f4659b5431bf1172b93c44b573",
+  "backend/tests/integration/test_review_brief_edit.py": "f7531763e6f73c2b12871042e7eb90b610748537815b5b06583c42d2af56028b",
+  "backend/tests/integration/test_review_brief_edit_browser.py": "a50fbf8da93f61c19c2b05da7b4a46fbc4a08daa8a20678ca0410cdd0b5ee405",
+  "backend/tests/integration/test_review_brief_reconfirmation.py": "964eb2b35886798186bd45140883f738611e36ddff4208c0308ee4bcbe59b3fb",
+  "docs/PROJECT_STATUS.md": "0788a43655f6ebc114a3db787d24d83a8c21f54db4059399d84e2950d8d93486",
+  "docs/design/03-03_ui_research_review_appendix.md": "fcaa95c6b763ba8358d9ab2d0bca9adbb85dd02cbc212d8c1cbc4ccb939e27cb",
+  "docs/design/04-01_p0_operation_contracts.md": "76765250aaa1c5838042b009b8df388f8af3854a448b9e1cf914c07fc91ef99b",
+  "frontend/src/ReviewRuns.test.tsx": "c6afaf6007fd0673ced2beb38f623ee00480ba17a9396364a276f907af04681d",
+  "frontend/src/ReviewRuns.tsx": "2cf15a724be133fb43e53a2cca2a031f2fefd4f7c43ea90698764d8145d507aa",
+  "tasks/057-review-browser-workflow.md": "80e1721b59ba17d4c44715706e5de9b854b6dcf8c70451949d20f5a92df7c4b5"
+}

@@ -1,6 +1,6 @@
 # API 附录：P0 操作与数据契约
 
-文档版本：v1.51
+文档版本：v1.52
 更新日期：2026-12-01
 依据：[需求基线](01_functional_requirements.md)、[领域核心](02_domain_core.md)、[API 主文](04_api_contracts.md)
 适用范围：P0 设计契约；不是实现或验收通过声明。
@@ -36,6 +36,7 @@
 | `CW/search-terms/action-preview` | `Construction.PreviewTermGeneration` / 017,020 | generate |
 | `CR/screening/action-preview` | `Construction.PreviewScoring` / 017,022 | score |
 | `CR/candidates/{candidate_id}/analysis/action-preview` | `Construction.PreviewAnalysisGeneration` / 017,025 | generate |
+| `RV/brief/action-preview` | `Review.PreviewBriefEdit` / 017,032 | edit |
 | `RV/outline/action-preview` | `Review.PreviewOutlineAction` / 017,032 | generate、edit、confirm |
 | `RV/chapters/{chapter_id}/action-preview` | `Review.PreviewChapterAction` / 017,033 | generate、edit、confirm |
 | `RV/finals/{final_id}/action-preview` | `Review.PreviewFinalAction` / 017,034 | edit、generate_components、reject |
@@ -333,7 +334,7 @@ SupplementView 与 CandidateView 另返回只读 `document_refs:ID[]`，列出�
 ### 7.1 数据结构
 
 - `ReviewCreate` 的 scope/requirements 默认空串；同一事务中创建 Run 并按当时的当前默认版本受理首次大纲生成，返回 202。
-- `ReviewRunView=Resource+{topic,scope,requirements,latest_knowledge_version_id:ID,last_execution_knowledge_version_id:ID|null,lifecycle_status:string,phase:string,outline:OutlineView|null,chapter_summaries:object[],current_final_id:ID|null,tasks:TaskRef[],available_actions:ActionAvailability[]}`；最近执行按受理顺序确定。每项大纲、章节、正文及审查的生成记录返回其实际 knowledge_version_id；汇总稿保留来源内容修订及各自证据，不使用 Run 当前默认值回写历史。子任务完成不能擅自决定 Run succeeded。
+- `ReviewRunView=Resource+{topic,scope,requirements,latest_knowledge_version_id:ID,last_execution_knowledge_version_id:ID|null,lifecycle_status:string,phase:string,outline:OutlineView|null,chapter_summaries:object[],current_final_id:ID|null,tasks:TaskRef[],available_actions:ActionAvailability[]}`；最近执行按受理顺序确定。每项大纲、章节、正文及审查的生成记录返回其实际 knowledge_version_id；汇总稿保留来源内容修订及各自证据，不使用 Run 当前默认值回写历史。子任务完成不能擅自决定 Run succeeded。大纲和章节详情可返回 brief_reconfirmation_required，缺省为 false；chapter_summaries 同步返回各章的该标记。只要仍有标记，汇总预览须列 BRIEF_RECONFIRMATION_REQUIRED，汇总和显式完成均拒绝执行。
 - `OutlineView={revision,knowledge_version_id:ID|null,content_state,title:string,abstract_prompt:string,chapters:{id:ID,title:string,type:string,order:integer,required:boolean,key_points:string[],support_summary:string,risk_codes:string[]}[],review_issues:ReviewIssue[],confirmed_revision:Revision|null,trace:Trace}`。章节 type 是用户描述标签，1–64；order 从0起唯一；required 必须显式提供，不能根据类型猜测。
 - `OutlinePatch={expected_revision!,confirmation_token?:string,acknowledged_risk_ids:string[]!,title?:string,abstract_prompt?:string,chapters?:{id?:ID,title:string,type:string,order:integer,required:boolean,key_points:string[]}[]}`；整组章节替换中已有条目必须包含本Run的已存在ID，保留其身份；新条目省略id，由服务端分配；禁止客户端伪造/借用其他Run章节ID。移除/改变既有章节时预览下游失效范围，不删除已接受成果。
 - `ChapterView={id,revision,knowledge_version_id:ID|null,content:Content|null,required:boolean,confirmed_revision:Revision|null,evidence:EvidenceRef[],review_history:{id:ID,knowledge_version_id:ID|null,content_revision:Revision,created_at:Time,issues:ReviewIssue[]}[],trace:Trace|null}`。引用链接问题和学术审查建议复用 ReviewIssue，绑定内容修订；不提供覆盖率、严格模式、阈值或豁免。
@@ -347,7 +348,7 @@ ReviewRun 的 accepted 不自动推进 succeeded；无活动任务且可继续�
 
 引用遵循 FR-033 学术规范：借用内容注明来源、直接引文准确定位、摘要证据明确标示、事实与自己的推论区分。只做标记—参考条目—EvidenceRef 的机械对应检查和已有章节/全文建议式审查，不以数量或 Agent 分数判定学术充分性。人工正文坏标记允许保存并显示问题，不注册伪有效 EvidenceRef；越权/跨 Project/与引用自身记录版本不符的证据读取和关联仍拒绝。旧审查不能冒充当前修订审查。
 
-`FinalizationSources={outline_revision:Revision,chapters:{chapter_id:ID,revision:Revision}[]}`。`FinalizationPreview={revision:Revision,confirmations:ConfirmationPreview[],required_chapters:{chapter_id:ID,confirmed_revision:Revision|null}[],optional_chapters:{chapter_id:ID,confirmed_revision:Revision|null}[],source_revisions:FinalizationSources,blocked_reasons:string[]}`；finalize必须携带该完整来源，逐项校验确认修订仍有效且可读取；允许来源章节使用不同知识版本。每条旧引用保留其原版本与定位。汇总及终审分别在受理时冻结最新发布版，新增证据在该次任务冻结版本中校验。首次汇总无受保护终稿时 confirmations=[]，不新增确认门槛；重新汇总会覆盖受保护内容时返回绑定完整来源及替换范围的确认对象，提交其 token。输入简报为`ReviewBrief={revision:Revision,topic:string,scope:string,requirements:string,expanded_brief:{topic:string,scope:string,background:string}|null,knowledge_version_id:ID,trace:Trace}`。顶层三个文本字段返回用户输入。expanded_brief 返回单独保存的扩写结果，缺少记录时返回 null；只读请求不触发生成。知识版本只读。
+`FinalizationSources={outline_revision:Revision,chapters:{chapter_id:ID,revision:Revision}[]}`。`FinalizationPreview={revision:Revision,confirmations:ConfirmationPreview[],required_chapters:{chapter_id:ID,confirmed_revision:Revision|null}[],optional_chapters:{chapter_id:ID,confirmed_revision:Revision|null}[],source_revisions:FinalizationSources,blocked_reasons:string[]}`；finalize必须携带该完整来源，逐项校验确认修订仍有效且可读取；允许来源章节使用不同知识版本。每条旧引用保留其原版本与定位。汇总及终审分别在受理时冻结最新发布版，新增证据在该次任务冻结版本中校验。首次汇总无受保护终稿时 confirmations=[]，不新增确认门槛；重新汇总会覆盖受保护内容时返回绑定完整来源及替换范围的确认对象，提交其 token。输入简报为`ReviewBrief={revision:Revision,topic:string,scope:string,requirements:string,expanded_brief:{topic:string,scope:string,background:string}|null,knowledge_version_id:ID,trace:Trace}`。顶层三个文本字段返回用户输入。expanded_brief 返回单独保存的扩写结果，缺少记录时返回 null。人工修改用户输入后，仍有先前扩写时附只读 expanded_brief_source_revision，标识生成该扩写的原输入修订。只读请求不触发生成。知识版本只读。
 
 ### 7.2 操作
 

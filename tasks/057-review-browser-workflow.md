@@ -1,10 +1,24 @@
 # 联合知识版本综述工作流
 
-版本 v1.32　2026-12-01
+版本 v1.34　2026-12-01
 
 ## 8. 顺序交付检查点
 
-**当前里程碑（2026-12-01）：T-V1.4 已保存简报独立读取，用户已验收通过。** 在工作台创建综述，生成中打开输入简报可查看用户原文。大纲和自审成功后同一面板显示扩写主题、范围、背景。关页重开从持久化记录回读。旧简报无扩写显示“未记录”，保留原版本及来源。下一项为 T-V1.5 简报编辑、影响预览及重新确认。
+**当前里程碑（2026-12-01）：T-V1.5 简报编辑、影响预览和重新确认，用户已验收通过。** 工作台可编辑当前输入、预览将失效的确认并保存。旧扩写仍标明来源修订。已确认的大纲或章节（含可选章）在预览中逐项列出；保存后须重新确认全部受影响来源方可汇总或完成。原稿与确认历史保留，连续编辑保留未解除的门禁。
+
+| 需求场景 | 执行结果 |
+|---|---|
+| 预览不写入；预览后修改参数、确认漂移、过期或撤权；受保护内容与模型输入分类 | [接口及隔离存储专项](../docs/workorders/evidence/task057_review/brief-edit-20261201/edit-authority.summary.json) |
+| 两个窗口竞争保存，故障回滚 | [确定性交错](../docs/workorders/evidence/task057_review/brief-edit-20261201/race.summary.json) |
+| 大纲、已确认的可选章、重复修改、章节人工编辑及旧凭据 | [独立存储复验](../docs/workorders/evidence/task057_review/brief-edit-20261201/edit-independent-repeat.summary.json) |
+| 浏览器预览及取消、保留正文、保存、逐项重确认、完成和重开 | [Chromium 流程](../docs/workorders/evidence/task057_review/brief-edit-20261201/ui-browser-verified.summary.json)；[综述集成回归 18 项](../docs/workorders/evidence/task057_review/brief-edit-20261201/acceptance.summary.json) |
+| 界面冲突保留草稿、未保存时禁止完成及构建 | [前端 59 项](../docs/workorders/evidence/task057_review/brief-edit-20261201/ui-tests-verified.summary.json) · [生产构建](../docs/workorders/evidence/task057_review/brief-edit-20261201/ui-build-verified.summary.json) · [独立复验](../docs/workorders/evidence/task057_review/brief-edit-20261201/reconfirm-independent-ui-final.summary.json) |
+
+提交核验与本轮 S1 分开执行。主代理以 delivery_context.py read/entry 定向读取（context b3），用 delivery_summary.py 汇总独立 PostgreSQL 和 Chromium 的 JUnit、前端与构建日志。隔离实例已停止并清理。本轮独立复核发现未保存简报可能因显式完成而丢失，已修复并回归。2026-12-01 用户验收通过。提交前按 submission-files.json 核对全部 16 个文件指纹，复用送验时的自动验证与独立复核。
+
+T-V1.4 验收已在本地提交 `071ad465`。已核对提交范围并通过 git show --check，随后推进 T-V1.5。
+
+**上一里程碑（2026-12-01）：T-V1.4 已保存简报独立读取，用户已验收通过。** 在工作台创建综述，生成中打开输入简报可查看用户原文。大纲和自审成功后同一面板显示扩写主题、范围、背景。关页重开从持久化记录回读。旧简报无扩写显示“未记录”，保留原版本及来源。下一项为 T-V1.5 简报编辑、影响预览及重新确认。
 
 | 验收场景 | 执行证据 |
 |---|---|
