@@ -64,6 +64,11 @@ def test_finalize_and_review_mixed_versions(subject, monkeypatch, tmp_path, stal
     store.finish(
         job,
         {
+            "expanded_brief": {
+                "topic": "Observations",
+                "scope": "Measurements",
+                "background": "Prior surveys",
+            },
             "title": "Observations",
             "abstract_prompt": "Distinguish the reported measurements.",
             "chapters": [

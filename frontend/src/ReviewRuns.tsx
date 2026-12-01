@@ -6,6 +6,11 @@ import type { Evidence } from './researchStream';
 
 type Model = { source: string; config_id: string; model_id: string; available?: boolean; label?: string };
 type Trace = { actor_id: string | null; at: string; source_action: string; content_revision: string };
+type ReviewBrief = {
+  revision: string; topic: string; scope: string; requirements: string;
+  knowledge_version_id: string | null; trace: Trace | null;
+  expanded_brief: {topic: string; scope: string; background: string} | null;
+};
 type Task = { task_id: string; target: { type: string; id: string }; operation_id?:string; execution_status: string; error?: { code: string } | null };
 type Outline = {
   revision: string; knowledge_version_id: string; confirmed_revision: string | null; title: string; abstract_prompt: string;
@@ -54,7 +59,7 @@ type Props = { project: Project; actor: string; api: <T>(url: string, init?: Req
   write: <T>(url: string, body: unknown, key?: string, actor?: string, method?: string) => Promise<T>;
   failed: (error: unknown) => void };
 const running = (task: Task) => ['queued', 'running', 'waiting_user'].includes(task.execution_status);
-const unavailableFinal = (reason: unknown) => [403,404].includes((reason as {status?:number}).status ?? 0);
+const unavailableResource = (reason: unknown) => [403,404].includes((reason as {status?:number}).status ?? 0);
 const modelValue = (model: Model) => JSON.stringify({ source: model.source, config_id: model.config_id, model_id: model.model_id });
 
 export function ReviewRuns({ project, actor, api, write, failed }: Props) {
@@ -62,6 +67,8 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
   const storage = `rpb-review:${actor}:${project.id}`;
   const [runs, setRuns] = useState<Run[]>([]);
   const [run, setRun] = useState<Run | null>(null);
+  const [openedBrief, setOpenedBrief] = useState('');
+  const [brief, setBrief] = useState<ReviewBrief | null>(null);
   const [chapter, setChapter] = useState<Chapter | null>(null);
   const [final, setFinal] = useState<Final|null>(null);
   const [finalDraft, setFinalDraft] = useState<FinalDraft|null>(null);
@@ -110,11 +117,35 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
     return () => window.removeEventListener('beforeunload', warn);
   }, [finalDirty]);
   useEffect(() => {
+    setOpenedBrief('');
+    setBrief(null);
     setFinalPreview(null);
     setFinal(null);
     setFinalDraft(null);
     setIssueForm(null);
   }, [runPath]);
+  useEffect(() => {
+    let current = true;
+    setBrief(null);
+    if (runPath && openedBrief === runPath) {
+      void api<ReviewBrief>(runPath + '/brief', header).then(saved => {
+        if (current) setBrief(saved);
+      }).catch(async reason => {
+        if (!current) return;
+        if (unavailableResource(reason)) {
+          try { await api<Run>(runPath, header); }
+          catch (parentReason) { if (current) problem(parentReason); return; }
+        } else if (reason?.status === 401) {
+          problem(reason); return;
+        }
+        if (current) {
+          setOpenedBrief('');
+          setError('输入简报暂不可读，请刷新后重试。');
+        }
+      });
+    }
+    return () => { current = false; };
+  }, [openedBrief, runPath, actor, outline?.revision]);
   useEffect(() => {
     if (!run?.current_final_id) {
       setFinal(null);
@@ -125,7 +156,7 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
       .then(value => { if (live) setFinal(value); })
       .catch(async reason => {
         if (!live) return;
-        if (!unavailableFinal(reason)) { problem(reason); return; }
+        if (!unavailableResource(reason)) { problem(reason); return; }
         try {
           await api<Run>(runPath, header);
           if (live) { setFinal(null); setError('当前终稿暂不可读。'); }
@@ -460,7 +491,7 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
     let updated = null;
     if (latest.current_final_id) {
       try { updated = await api<Final>(runPath + '/finals/' + latest.current_final_id, header); }
-      catch (reason) { if (!unavailableFinal(reason)) throw reason; }
+      catch (reason) { if (!unavailableResource(reason)) throw reason; }
     }
     if (mounted.current) setFinal(updated);
     return updated;
@@ -565,6 +596,22 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
       <h3>{run.topic}</h3>
       <p>本次操作知识版本 {run.last_execution_knowledge_version_id}</p>
       {run.last_execution_knowledge_version_id !== run.latest_knowledge_version_id && <p role="status">检测到知识库版本更新</p>}
+      <button aria-expanded={openedBrief === runPath} disabled={busy} onClick={() => {
+        setOpenedBrief(openedBrief === runPath ? '' : runPath);
+      }}>{openedBrief === runPath ? '收起输入简报' : '打开输入简报'}</button>
+      {openedBrief === runPath && brief && <section aria-label="已保存的输入简报">
+        <h4>用户原始输入</h4>
+        <dl><dt>主题</dt><dd>{brief.topic}</dd><dt>范围</dt><dd>{brief.scope || '未填写'}</dd>
+          <dt>写作要求</dt><dd>{brief.requirements || '未填写'}</dd></dl>
+        <h4>Agent 扩写结果</h4>
+        {brief.expanded_brief ? <dl>
+          <dt>扩写主题</dt><dd>{brief.expanded_brief.topic}</dd>
+          <dt>扩写范围</dt><dd>{brief.expanded_brief.scope}</dd>
+          <dt>研究背景</dt><dd>{brief.expanded_brief.background}</dd>
+        </dl> : <p>未记录</p>}
+        <p>简报修订 {brief.revision}</p><p>简报知识版本 {brief.knowledge_version_id || '未记录'}</p>
+        {brief.trace && <p>简报来源 {brief.trace.source_action} · {brief.trace.actor_id} · {brief.trace.at}</p>}
+      </section>}
       {run.brief_source_id && <ResearchInputClassification key={run.brief_source_id} subject="brief" source={run.brief_source_id} project={project.id} actor={actor} disabled={busy || !canWrite} api={api} write={write} failed={problem}/>}
       {run.tasks.filter(running).map(task => <p role="status" key={task.task_id}>{
         task.operation_id === 'Review.Finalize' ? '正在汇总终稿及终审…' :

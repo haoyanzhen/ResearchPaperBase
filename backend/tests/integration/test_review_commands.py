@@ -2,7 +2,7 @@
 """Browser-facing Review authorization, identity, receipts and content protection."""
 
 from datetime import UTC, datetime, timedelta
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 import sqlalchemy as sa
@@ -76,7 +76,22 @@ def test_create_rejection_rollback_and_cross_project_reads(subject):
     other = create(c, h, key="review-second-project").json()["data"]["id"]
     seed_version(engine, other)
     assert c.get(f"/api/v1/projects/{other}/review-runs/{result['run']['id']}").status_code == 404
+    assert (
+        c.get(f"/api/v1/projects/{other}/review-runs/{result['run']['id']}/brief").status_code
+        == 404
+    )
     assert c.get(path, headers={"X-Expected-Actor": str(uuid4())}).status_code == 401
+    brief_url = path + "/" + result["run"]["id"] + "/brief"
+    assert c.get(brief_url, headers={"X-Expected-Actor": str(uuid4())}).status_code == 401
+    with engine.begin() as conn:
+        conn.execute(
+            projects.update()
+            .where(projects.c.id == UUID(root.split("/")[-1]))
+            .values(status="deleted")
+        )
+    assert c.get(brief_url).status_code == 404
+    c.cookies.clear()
+    assert c.get(brief_url).status_code == 401
 
 
 def test_chapter_pending_generation_edit_and_scoped_regeneration(subject, db):
@@ -89,11 +104,24 @@ def test_chapter_pending_generation_edit_and_scoped_regeneration(subject, db):
     run = result["run"]
     store = app.state.review_store
     url = root + "/review-runs/" + run["id"]
+    brief = c.get(url + "/brief").json()["data"]
+    assert brief["topic"] == "Observations" and brief["expanded_brief"] is None
+    assert brief["knowledge_version_id"] == version
+    assert brief["revision"] == brief["trace"]["content_revision"] == run["brief_source_id"]
+    assert brief["trace"]["actor_id"] and brief["trace"]["at"] == run["created_at"]
+    # Reopen a pre-expansion Run using the creating task's frozen attribution.
+    with engine.begin() as conn:
+        state = conn.scalar(sa.select(runs.c.data).where(runs.c.id == UUID(run["id"])))
+        del state["brief_version"], state["brief_author"]
+        conn.execute(runs.update().where(runs.c.id == UUID(run["id"])).values(data=state))
+    assert c.get(url + "/brief").json()["data"] == brief
+    expanded = {"topic": "Variable stars", "scope": "Light curves", "background": "Photometry"}
     classify(c, h, root + "/material-sources/" + run["brief_source_id"] + "/classification")
     job = store.claim()
     store.finish(
         job,
         {
+            "expanded_brief": expanded,
             "title": "Observations",
             "abstract_prompt": "Review the data",
             "chapters": [
@@ -112,6 +140,22 @@ def test_chapter_pending_generation_edit_and_scoped_regeneration(subject, db):
             "input_dependencies": job["input_dependencies"],
         },
     )
+    assert c.get(url + "/brief").json()["data"] == dict(brief, expanded_brief=expanded)
+    # Agent policy restricts model dispatch, not a human reopening their project.
+    with engine.begin() as conn:
+        project = conn.execute(sa.select(projects)).mappings().one()
+        materials = load(conn, project)
+        source_info = materials["sources"][run["brief_source_id"]]["classification"]
+        source_info["confirmation_status"] = "unconfirmed"
+        save(conn, project, materials)
+    assert c.get(url + "/brief").json()["data"] == dict(brief, expanded_brief=expanded)
+    with engine.begin() as conn:
+        project = conn.execute(sa.select(projects)).mappings().one()
+        materials = load(conn, project)
+        materials["sources"][run["brief_source_id"]]["classification"]["confirmation_status"] = (
+            "confirmed"
+        )
+        save(conn, project, materials)
     outline = c.get(url + "/outline").json()["data"]
     issue = outline["review_issues"][0]
     assert (
@@ -368,6 +412,7 @@ def test_chapter_pending_generation_edit_and_scoped_regeneration(subject, db):
         == 428
     )
     newer_version = seed_version(engine, root.split("/")[-1])
+    assert c.get(url + "/brief").json()["data"] == dict(brief, expanded_brief=expanded)
     regenerate_proof = preview(updated)
     proof = c.post(
         chapter_url + "/action-preview",
@@ -592,6 +637,10 @@ def test_version_pin_survives_default_head_removal(subject):
         with engine.begin() as conn:
             conn.execute(heads.delete().where(heads.c.version_id == version))
             conn.execute(versions.delete().where(versions.c.id == version))
+    with engine.begin() as conn:
+        conn.execute(heads.delete().where(heads.c.version_id == version))
+    brief_url = root + "/review-runs/" + result.json()["data"]["run"]["id"] + "/brief"
+    assert c.get(brief_url).json()["data"]["knowledge_version_id"] == str(version)
     # Independently exercise the deferred Review pin: statement succeeds, commit refuses it.
     task_id = UUID(result.json()["data"]["task"]["task_id"])
     with engine.connect() as conn:

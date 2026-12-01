@@ -323,6 +323,8 @@ class ReviewExecution:
                         "content_revision": revision,
                     },
                 }
+                state["expanded_brief"] = proposal["expanded_brief"]
+                state["expanded_brief_dependencies"] = deps
                 state["outline_dependencies"] = deps
                 state["chapters"] = {c["id"]: pending_chapter(c) for c in entries}
             elif row["operation"] == "chapter_review":

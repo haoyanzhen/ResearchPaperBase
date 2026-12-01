@@ -1,0 +1,147 @@
+"""Independently reopen new and legacy briefs through Chromium and real storage."""
+
+from urllib.parse import parse_qs, urlparse
+from uuid import UUID, uuid4
+
+import sqlalchemy as sa
+from playwright.sync_api import expect
+from test_browser_business import browser_app as browser_app
+from test_browser_runs import configured_browser
+from test_incremental_graph_view import Extractor
+from test_incremental_vector_view import published_baseline_and_second_run
+from test_ingestion_preview import accepted_vector_run
+from test_project_maintenance_browser import open_project
+from test_research_worker import QueryPort, Reply
+from test_review_final_editor_browser import seed_final
+
+from rpb.adapters import review_generation as g
+from rpb.adapters.llm import event_record
+from rpb.adapters.project import projects
+from rpb.adapters.review_tables import runs, tasks
+from rpb.adapters.review_worker import ReviewWorker
+
+
+def test_independent_review_brief_browser_legacy(browser_app):
+    browser, base, engine, _ = browser_app
+    with browser.new_context() as context:
+        page = context.new_page()
+        open_project(page, base, "输入简报回读")
+        project = UUID(parse_qs(urlparse(page.url).query)["project"][0])
+        run_id, final = seed_final(engine, project)
+        version = final["knowledge_version_id"]
+        url = page.url
+        with engine.begin() as conn:
+            row = conn.execute(sa.select(runs).where(runs.c.id == run_id)).mappings().one()
+            owner = conn.scalar(sa.select(projects.c.owner_id).where(projects.c.id == project))
+            historical = dict(row["data"], scope="用户范围原文", requirements="用户写作要求")
+            conn.execute(runs.update().where(runs.c.id == run_id).values(data=historical))
+            revision = uuid4()
+            conn.execute(
+                tasks.insert().values(
+                    id=uuid4(),
+                    attempt_id=uuid4(),
+                    project_id=project,
+                    owner_id=owner,
+                    run_id=run_id,
+                    operation="outline",
+                    status="succeeded",
+                    knowledge_version_id=UUID(version),
+                    created_at=row["created_at"],
+                    data={
+                        "initial": True,
+                        "revision": str(revision),
+                        "events": [event_record("succeeded", revision, row["created_at"])],
+                    },
+                )
+            )
+        page.goto(url)
+        page.get_by_role("button", name="终稿编辑验收", exact=True).click()
+        page.get_by_role("button", name="完成综述", exact=True).click()
+        expect(page.get_by_text("综述已完成，仅供阅读和下载。", exact=True)).to_be_visible()
+        button = page.get_by_role("button", name="打开输入简报", exact=True)
+        panel = page.get_by_role("region", name="已保存的输入简报")
+        button.click()
+        expect(panel.get_by_text("用户范围原文", exact=True)).to_be_visible()
+        expect(panel.get_by_text("未记录", exact=True)).to_be_visible()
+        expect(panel.get_by_text(f"简报知识版本 {version}", exact=True)).to_be_visible()
+
+
+def test_independent_review_brief_browser_persisted_expansion(monkeypatch, request, tmp_path):
+    page, _, app, client, headers, root = configured_browser(monkeypatch, request)
+    engine = request.getfixturevalue("browser_app")[2]
+    subject = client, headers, root, app, engine, None
+    accepted = accepted_vector_run.__wrapped__(subject)
+    version, _, _ = published_baseline_and_second_run(subject, accepted, tmp_path, Extractor())
+    page.reload()
+    region = page.get_by_role("region", name="主题综述", exact=True)
+    region.get_by_label("综述主题").fill("原始主题")
+    region.get_by_label("综述范围").fill("用户范围")
+    region.get_by_label("写作要求").fill("用户要求")
+    with page.expect_response(
+        lambda r: r.url.endswith(root + "/review-runs") and r.request.method == "POST"
+    ) as accepted:
+        region.get_by_role("button", name="生成大纲", exact=True).click()
+    assert accepted.value.status == 202, accepted.value.text()
+    run_id = accepted.value.json()["data"]["run"]["id"]
+    page.get_by_text("综述简报资料分类：尚未确认", exact=True).click()
+    page.get_by_label("简报分类", exact=True).select_option("public")
+    region.get_by_label("分类依据", exact=True).fill("公开的测试材料")
+    page.get_by_role("button", name="确认简报分类").click()
+    expect(page.get_by_text("综述简报资料分类：已确认公开", exact=True)).to_be_visible()
+    region.get_by_role("button", name="打开输入简报").click()
+    panel = region.get_by_role("region", name="已保存的输入简报")
+    expect(panel.get_by_text("未记录", exact=True)).to_be_visible()
+    expanded = {"topic": "扩写主题原文", "scope": "扩写研究范围", "background": "研究背景原文"}
+
+    class Model(Reply):
+        def review_proposal(self, config, model, secret, query, evidence, authorize, system):
+            with authorize():
+                if system == g.OUTLINE:
+                    return {
+                        "expanded_brief": expanded,
+                        "title": "演示大纲",
+                        "abstract_prompt": "总结观测",
+                        "chapters": [
+                            {
+                                "title": "观测",
+                                "type": "背景",
+                                "required": True,
+                                "key_points": ["证据"],
+                            }
+                        ],
+                    }
+                assert system == g.OUTLINE_ASSESS
+                return {
+                    "chapters": [
+                        {
+                            "support_summary": "证据有限",
+                            "suggestion": "补充资料",
+                            "low_support": True,
+                        }
+                    ],
+                    "issues": [],
+                }
+
+    assert ReviewWorker(app.state.review_store, tmp_path, QueryPort, Model()).run_once()
+    status = client.get(accepted.value.json()["data"]["task"]["status_url"]).json()["data"]
+    assert status["execution_status"] == "succeeded", status
+    expect(panel.get_by_text("研究背景原文", exact=True)).to_be_visible(timeout=10000)
+    url, saved_browser = page.url, page.context.storage_state()
+    page.close()
+    browser = request.getfixturevalue("browser_app")[0]
+    page = browser.new_page(storage_state=saved_browser)
+    page.goto(url)
+    with page.expect_response(lambda r: r.url.endswith(f"/{run_id}/brief")) as read:
+        page.get_by_role("button", name="打开输入简报").click()
+    assert read.value.ok and read.value.request.method == "GET"
+    panel = page.get_by_role("region", name="已保存的输入简报")
+    for value in (
+        "原始主题",
+        "用户范围",
+        "用户要求",
+        *expanded.values(),
+        f"简报知识版本 {version}",
+    ):
+        expect(panel.get_by_text(value, exact=True)).to_be_visible()
+    expect(panel.get_by_text("未记录", exact=True)).to_have_count(0)
+    page.close()

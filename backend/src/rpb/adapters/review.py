@@ -262,6 +262,38 @@ def run_jobs(conn, run):
     )
 
 
+def brief_view(conn, project, run_id):
+    run = row_for(
+        conn, runs, sa.and_(runs.c.project_id == project["id"], runs.c.id == UUID(run_id))
+    )
+    state = run["data"]
+    revision = state["brief_source_id"]
+    brief_version = state.get("brief_version")
+    author = state.get("brief_author")
+    if brief_version is None:
+        # Original Runs freeze the creating version and actor on their initial task.
+        initial = conn.execute(
+            sa.select(tasks.c.knowledge_version_id, tasks.c.owner_id).where(
+                tasks.c.run_id == run["id"], tasks.c.data["initial"].as_boolean()
+            )
+        ).first()
+        if initial is None:
+            raise AccountError("PERMISSION_RESOURCE_UNAVAILABLE", 404)
+        brief_version, author = map(str, initial)
+    return {
+        **{key: state[key] for key in ("topic", "scope", "requirements")},
+        "revision": revision,
+        "knowledge_version_id": brief_version,
+        "trace": {
+            "actor_id": author,
+            "at": stamp(run["created_at"]),
+            "source_action": "Review.Create",
+            "content_revision": revision,
+        },
+        "expanded_brief": state.get("expanded_brief"),
+    }
+
+
 def run_view(conn, run, latest):
     data = run["data"]
     jobs = run_jobs(conn, run)
@@ -356,6 +388,8 @@ class ReviewStore(ReviewExecution):
                     else task_view(job)
                 )
             project = self.terms.project(conn, actor, UUID(target), writable)
+            if operation == "brief":
+                return brief_view(conn, project, data["run_id"])
             current = latest_published(conn, project["id"])["id"]
             if operation == "list":
                 rows = conn.execute(
@@ -431,6 +465,8 @@ class ReviewStore(ReviewExecution):
                 data={
                     **{k: body.get(k, "") for k in ("topic", "scope", "requirements")},
                     "brief_source_id": ident,
+                    "brief_version": str(version),
+                    "brief_author": str(actor),
                     "secret": secrets.token_hex(32),
                     "outline": None,
                     "chapters": {},

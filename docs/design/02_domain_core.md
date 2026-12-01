@@ -1,7 +1,7 @@
 # Domain Core 设计
 
-文档版本：v1.31
-更新日期：2026-11-04
+文档版本：v1.34
+更新日期：2026-12-01
 依据文档：`00_layers.md`、`01_functional_requirements.md`、`01-01-FR-reference.md`  
 用途：从 FR 中提炼 Research Paper Base 的核心业务对象、对象关系、状态、生命周期和不变量。本文不定义 UI 布局、API 路径、数据库字段、Provider SDK、队列实现或文件存储实现。
 
@@ -267,7 +267,7 @@ API-D02 B 已采纳：P0 持久保存并可读取失败输入、未采纳片段�
 
 | 对象 | 定位 | 核心规则 | 关联 FR |
 | --- | --- | --- | --- |
-| `ReviewRunBrief` | 综述任务输入简报 | 保存原始主题、扩写后的研究范围、背景、用户要求及简报产生时的证据版本；作为大纲生成输入 | FR-032 |
+| `ReviewRunBrief` | 综述任务输入简报 | 分别保存用户输入（主题、范围、要求）和 Agent 扩写结果（主题、范围、背景），保留简报产生时的证据版本；作为大纲生成输入 | FR-032 |
 | `ReviewOutline` | ReviewRun 内的综述架构 | 绑定 ReviewRun 和 KnowledgeVersion；确认前不得自动撰写章节 | FR-032 |
 | `ReviewOutlineAssessment` | 大纲支撑与自审结果 | 记录覆盖度、章节顺序、主题边界、每章知识资产支撑度、低支撑原因和建议补充方向；低支撑信息进入 Review 内部审查迭代 | FR-032 |
 | `ReviewOutlineVersion` | 大纲版本记录 | 确认记录绑定具体大纲修订及该修订的实际证据版本 | FR-032, FR-035, FR-036 |
@@ -282,6 +282,7 @@ Review 不变量：
 
 每次生成或审查受理时确定证据版本，受理顺序及在途工作边界见[版本附录第 2.4 节](02-02_construction_versioning_appendix.md#24-读取与采用接口)。
 
+- 保存简报修改后保留正文及历次确认。影响预览列出的大纲或章节须重新确认；在全部受影响来源重新确认前，禁止汇总和显式完成。
 - ReviewRunBrief 必须绑定 ReviewRun；KnowledgeVersion 绑定与输入简报读取边界承接[版本附录第 2.4 节](02-02_construction_versioning_appendix.md#24-读取与采用接口)。
 - 大纲确认前不得自动撰写章节。
 - ReviewOutlineAssessment 必须记录低支撑章节、低支撑原因和建议补充方向；低支撑信息作为输入进入 Review 内部审查和多 Agent 迭代，不单独作为写入阻断。

@@ -1,7 +1,7 @@
 # API 附录：P0 操作与数据契约
 
-文档版本：v1.49
-更新日期：2026-11-28
+文档版本：v1.51
+更新日期：2026-12-01
 依据：[需求基线](01_functional_requirements.md)、[领域核心](02_domain_core.md)、[API 主文](04_api_contracts.md)
 适用范围：P0 设计契约；不是实现或验收通过声明。
 
@@ -347,7 +347,7 @@ ReviewRun 的 accepted 不自动推进 succeeded；无活动任务且可继续�
 
 引用遵循 FR-033 学术规范：借用内容注明来源、直接引文准确定位、摘要证据明确标示、事实与自己的推论区分。只做标记—参考条目—EvidenceRef 的机械对应检查和已有章节/全文建议式审查，不以数量或 Agent 分数判定学术充分性。人工正文坏标记允许保存并显示问题，不注册伪有效 EvidenceRef；越权/跨 Project/与引用自身记录版本不符的证据读取和关联仍拒绝。旧审查不能冒充当前修订审查。
 
-`FinalizationSources={outline_revision:Revision,chapters:{chapter_id:ID,revision:Revision}[]}`。`FinalizationPreview={revision:Revision,confirmations:ConfirmationPreview[],required_chapters:{chapter_id:ID,confirmed_revision:Revision|null}[],optional_chapters:{chapter_id:ID,confirmed_revision:Revision|null}[],source_revisions:FinalizationSources,blocked_reasons:string[]}`；finalize必须携带该完整来源，逐项校验确认修订仍有效且可读取；允许来源章节使用不同知识版本。每条旧引用保留其原版本与定位。汇总及终审分别在受理时冻结最新发布版，新增证据在该次任务冻结版本中校验。首次汇总无受保护终稿时 confirmations=[]，不新增确认门槛；重新汇总会覆盖受保护内容时返回绑定完整来源及替换范围的确认对象，提交其 token。输入简报为`ReviewBrief={revision:Revision,topic:string,scope:string,requirements:string,knowledge_version_id:ID,trace:Trace}`，知识版本只读。
+`FinalizationSources={outline_revision:Revision,chapters:{chapter_id:ID,revision:Revision}[]}`。`FinalizationPreview={revision:Revision,confirmations:ConfirmationPreview[],required_chapters:{chapter_id:ID,confirmed_revision:Revision|null}[],optional_chapters:{chapter_id:ID,confirmed_revision:Revision|null}[],source_revisions:FinalizationSources,blocked_reasons:string[]}`；finalize必须携带该完整来源，逐项校验确认修订仍有效且可读取；允许来源章节使用不同知识版本。每条旧引用保留其原版本与定位。汇总及终审分别在受理时冻结最新发布版，新增证据在该次任务冻结版本中校验。首次汇总无受保护终稿时 confirmations=[]，不新增确认门槛；重新汇总会覆盖受保护内容时返回绑定完整来源及替换范围的确认对象，提交其 token。输入简报为`ReviewBrief={revision:Revision,topic:string,scope:string,requirements:string,expanded_brief:{topic:string,scope:string,background:string}|null,knowledge_version_id:ID,trace:Trace}`。顶层三个文本字段返回用户输入。expanded_brief 返回单独保存的扩写结果，缺少记录时返回 null；只读请求不触发生成。知识版本只读。
 
 ### 7.2 操作
 
@@ -356,7 +356,7 @@ ReviewRun 的 accepted 不自动推进 succeeded；无活动任务且可继续�
 | GET/POST `P/review-runs` | `Review.List/Create` / 014,018,032 | 分页/ReviewCreate → List<ReviewRunView>/`{run:ReviewRunView,task:TaskRef}` | 无正式知识版本拒绝；冻结简报及模型 |
 | GET `RV` | `Review.Read` / 011,014,032–035 | 无 → ReviewRunView | 历史只读；不因默认版本变化改绑 |
 | GET/PATCH `RV/brief` | `Review.ReadBrief/EditBrief` / 017,032,035 | 无/`{expected_revision!,topic?:string,scope?:string,requirements?:string,confirmation_token?:string,acknowledged_risk_ids:string[]!}` → ReviewBrief | 更新已保存输入简报；影响已生成内容须预览失效范围与人工覆盖保护；成功Run分支受第9节约束 |
-| POST `RV/brief/action-preview` | `Review.PreviewBriefEdit` / 017,032 | `{expected_revision!,action:edit!,proposed_changes:部分ReviewBrief!}` → ConfirmationPreview | 仅topic/scope/requirements可写；绑定下游影响 |
+| POST `RV/brief/action-preview` | `Review.PreviewBriefEdit` / 017,032 | `{expected_revision!,action:edit!,proposed_changes:部分ReviewBrief!}` → ConfirmationPreview | 仅topic/scope/requirements可写；绑定下游影响。保存简报修改后保留正文及历次确认。影响预览列出的大纲或章节须重新确认；在全部受影响来源重新确认前，禁止汇总和显式完成。 |
 | POST `RV/outline/review` | `Review.ReviewOutline` / 032 | GenerateRequest → TaskRef | 自审绑定当前大纲修订与知识版本；只追加审查，不覆盖当前文本 |
 | GET/PATCH `RV/outline` | `Review.ReadOutline/EditOutline` / 017,032,035 | 无/OutlinePatch → OutlineView | 可继续Run中的正常修改按内容保护及影响预览使相关确认/下游结果失效，保留旧成果；Run 完成后只读，不提供平台内再编辑 |
 | POST `RV/outline/generate` | `Review.GenerateOutline` / 032 | GenerateRequest → TaskRef | 合法可继续 Run，保护已确认/人工修改内容；阶段再生成不是通用重跑 |

@@ -93,6 +93,7 @@ def test_pinned_text_mismatch_rejected_before_citing():
 def test_outline_support_preserves_writing_plan_and_flags_empty_version():
     outline = Outline.model_validate(
         {
+            "expanded_brief": {"topic": "光变测量", "scope": "光学波段", "background": "时序测光"},
             "title": "光变",
             "abstract_prompt": "范围和背景",
             "chapters": [
@@ -124,6 +125,7 @@ def test_missing_explicit_required_value_or_foreign_id_is_not_a_valid_outline():
     with pytest.raises(ValidationError):
         Outline.model_validate(
             {
+                "expanded_brief": {"topic": "T", "scope": "S", "background": "B"},
                 "title": "X",
                 "abstract_prompt": "Y",
                 "chapters": [

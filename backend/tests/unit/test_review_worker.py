@@ -76,6 +76,11 @@ class Provider:
             self.calls.append(system)
         if system == g.OUTLINE:
             return {
+                "expanded_brief": {
+                    "topic": "恒星光变",
+                    "scope": "短周期",
+                    "background": "测光观测",
+                },
                 "title": "主题",
                 "abstract_prompt": "根据现有材料分析范围",
                 "chapters": [
@@ -151,6 +156,11 @@ def test_empty_version_is_a_valid_writing_input(monkeypatch, tmp_path, operation
     assert store.failure is None
     if operation == "outline":
         assert provider.calls == [g.OUTLINE, g.OUTLINE_ASSESS]
+        assert store.result["expanded_brief"] == {
+            "topic": "恒星光变",
+            "scope": "短周期",
+            "background": "测光观测",
+        }
         assert store.result["chapters"][0]["risk_codes"]
     else:
         assert provider.calls == [g.CHAPTER, g.CHAPTER_ASSESS]
@@ -329,3 +339,27 @@ def test_packed_evidence_restriction_then_restore_blocks_real_dispatch(monkeypat
     monkeypatch.setattr(provider, "review_proposal", dispatch)
     assert execution.run_once()
     assert store.failure == "STATE_OPERATION_NOT_ALLOWED" and store.result is None
+
+
+@pytest.mark.parametrize(
+    "incomplete", [None, {"topic": "主题", "scope": "范围", "background": " "}]
+)
+def test_incomplete_generated_brief_cannot_commit_outline(monkeypatch, tmp_path, incomplete):
+    store = Store("outline")
+    execution, provider = empty(monkeypatch, tmp_path, store)
+    original = provider.review_proposal
+
+    def without_expansion(*args, **kwargs):
+        draft = original(*args, **kwargs)
+        if "expanded_brief" in draft:
+            if incomplete is None:
+                del draft["expanded_brief"]
+            else:
+                draft["expanded_brief"] = incomplete
+        return draft
+
+    monkeypatch.setattr(provider, "review_proposal", without_expansion)
+    assert execution.run_once()
+    assert provider.calls == [g.OUTLINE]
+    assert store.failure is not None
+    assert store.result is None

@@ -11,7 +11,7 @@ const preview = {confirmation_token:'proof', affected_items:[], blocked_reasons:
 const agentTrace = {actor_id:null, at:'2026-11-27T10:00:00Z', source_action:'Review.GenerateChapter', content_revision:'c2'};
 const humanTrace = {actor_id:'author', at:'2026-11-27T09:00:00Z', source_action:'Review.EditChapter', content_revision:'c1'};
 
-function setup({confirmed=true, content=manual as typeof manual|null, missingSource=false, conflict=false, confirmConflict=false, applyConflict=false, unavailable=false, finalBlocked=false, finalSaveUnavailable=false, status='active', actor='a'} = {}) {
+function setup({generatingBrief=false, legacyBrief=false, confirmed=true, content=manual as typeof manual|null, missingSource=false, conflict=false, confirmConflict=false, applyConflict=false, unavailable=false, finalBlocked=false, finalSaveUnavailable=false, status='active', actor='a'} = {}) {
   const outline = {id:'outline', revision:'o', title:'大纲', abstract_prompt:'摘要', confirmed_revision:confirmed?'o':null,
     chapters:[{id:'c', title:'第一章', key_points:['原文核验'], support_summary:'本章证据有限', risk_codes:['limited']}],
     review_issues:[{id:'i', description:'支撑不足', suggestion:'加入更多独立观测'}]};
@@ -28,7 +28,16 @@ function setup({confirmed=true, content=manual as typeof manual|null, missingSou
     if (url.endsWith('model-options')) return {items:[{...model, available:true}]};
     if (url.endsWith('model-selection')) return {valid:true,selection:model};
     if (url === root) return {items:[run]};
+    if (url === root+'/r' && generatingBrief) {
+      generatingBrief=false;
+      return {...run, outline: null, tasks:[{task_id:'initial',target:{type:'review_run',id:'r'},execution_status:'running'}]};
+    }
     if (url === root+'/r') return run;
+    if (url === root+'/r/brief') return {
+      topic:'原主题', scope:'用户范围', requirements:'用户要求', revision:'brief-1', knowledge_version_id:'v-original',
+      trace:{...humanTrace,source_action:'Review.Create'}, expanded_brief:legacyBrief ? null :
+        {topic:'扩写主题原文',scope:'扩写范围原文',background:'扩写背景原文'},
+    };
     if (url === root+'/r/finalization-preview') return {
       revision:'preview-1',source_revisions:finalSources,optional_chapters:[],
       required_chapters:[{chapter_id:'c',confirmed_revision:'c1'}],
@@ -111,6 +120,7 @@ function setup({confirmed=true, content=manual as typeof manual|null, missingSou
   return {api,write,mount,view,open:async()=>{
     fireEvent.click(await screen.findByRole('button',{name:'天文综述'}));
     await screen.findByRole('region',{name:'综述大纲'});
+    await waitFor(()=>expect(screen.getByRole('button',{name:'打开输入简报'})).toBeEnabled());
   }};
 }
 beforeEach(()=>{
@@ -480,4 +490,58 @@ test('a stale save with an unreadable nested final keeps the current run and fin
   expect(editor).toHaveValue('保留终稿输入');
   expect(screen.getByRole('article',{name:'当前综述'})).toBeVisible();
   expect(within(region).getByRole('button',{name:'保存终稿'})).toBeDisabled();
+});
+
+test.each([false, true])('opens the saved brief independently and refetches it on reopening (legacy %s)', async legacyBrief => {
+  const s=setup({legacyBrief});
+  await s.open();
+  expect(s.api.mock.calls.some(([url]) => url.endsWith('/brief'))).toBe(false);
+  fireEvent.click(screen.getByRole('button', {name:'打开输入简报'}));
+  const panel=within(await screen.findByRole('region',{name:'已保存的输入简报'}));
+  for (const text of ['原主题','用户范围','用户要求','简报修订 brief-1','简报知识版本 v-original']) {
+    expect(panel.getByText(text)).toBeVisible();
+  }
+  for (const text of legacyBrief ? ['未记录'] : ['扩写主题原文','扩写范围原文','扩写背景原文']) {
+    expect(panel.getByText(text)).toBeVisible();
+  }
+  fireEvent.click(screen.getByRole('button',{name:'收起输入简报'}));
+  expect(screen.queryByRole('region',{name:'已保存的输入简报'})).toBeNull();
+  fireEvent.click(screen.getByRole('button',{name:'打开输入简报'}));
+  await screen.findByRole('region',{name:'已保存的输入简报'});
+  expect(s.api.mock.calls.filter(([url])=>url===root+'/r/brief')).toHaveLength(2);
+  expect(s.write).not.toHaveBeenCalled();
+});
+
+test('refreshes the opened brief after the first outline completes and ignores the stale read', async () => {
+  const s=setup({generatingBrief:true});
+  fireEvent.click(await screen.findByRole('button',{name:'天文综述'}));
+  const open=await screen.findByRole('button',{name:'打开输入简报'});
+  await waitFor(()=>expect(open).toBeEnabled());
+  let finishOld!: (saved:never) => void;
+  s.api.mockImplementationOnce(() => new Promise(resolve => {finishOld=resolve;}));
+  fireEvent.click(open);
+  const region=await screen.findByRole('region',{name:'已保存的输入简报'},{timeout:4000});
+  expect(within(region).getByText('扩写背景原文')).toBeVisible();
+  finishOld({topic:'迟到的旧数据',scope:'',requirements:'',revision:'old',expanded_brief:null} as never);
+  await waitFor(()=>expect(within(region).getByText('扩写背景原文')).toBeVisible());
+  expect(screen.queryByText('迟到的旧数据')).toBeNull();
+  expect(s.write).not.toHaveBeenCalled();
+});
+
+test.each([false,true])('unavailable brief checks parent access and protects authorized drafts (revoked %s)', async revoked => {
+  const s=setup(); await s.open();
+  fireEvent.click(screen.getByRole('button',{name:'打开章节 第一章'}));
+  const editor=await screen.findByLabelText('章节正文');
+  fireEvent.change(editor,{target:{value:'可访问的本地输入'}});
+  await waitFor(()=>expect(screen.getByRole('button',{name:'打开输入简报'})).toBeEnabled());
+  s.api.mockRejectedValueOnce({status:404});
+  if (revoked) s.api.mockRejectedValueOnce({status:403});
+  fireEvent.click(screen.getByRole('button',{name:'打开输入简报'}));
+  if (revoked) {
+    await waitFor(()=>expect(screen.queryByLabelText('当前综述')).toBeNull());
+  } else {
+    expect(await screen.findByText('输入简报暂不可读，请刷新后重试。')).toBeVisible();
+    expect(editor).toHaveValue('可访问的本地输入');
+  }
+  expect(s.write).not.toHaveBeenCalled();
 });

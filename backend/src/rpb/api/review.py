@@ -197,6 +197,10 @@ def router_for(store, origin):
     def read(request: Request, project_id: UUID, run_id: UUID):
         return call(request, project_id, "read", rid=run_id)
 
+    @router.get("/{run_id}/brief")
+    def brief(request: Request, project_id: UUID, run_id: UUID):
+        return call(request, project_id, "brief", rid=run_id)
+
     @router.get("/{run_id}/outline")
     def outline(request: Request, project_id: UUID, run_id: UUID):
         return call(request, project_id, "outline", rid=run_id)

@@ -43,6 +43,7 @@ def test_queued_outline_keeps_version_and_cancelled_first_chapter_keeps_identity
     store.finish(
         job,
         {
+            "expanded_brief": {"topic": "恒星测光", "scope": "观测波段", "background": "光度校准"},
             "title": "测光",
             "abstract_prompt": "写明来源",
             "review_issues": [],
