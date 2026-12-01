@@ -129,8 +129,21 @@ class ChapterDraft(Proposal):
 
 
 def finish_outline(draft: Outline, assessment: OutlineAssessment, has_evidence: bool):
+    chapters = assessed_chapters([p.model_dump() for p in draft.chapters], assessment, has_evidence)
+    return {
+        "expanded_brief": draft.expanded_brief.model_dump(),
+        "title": draft.title,
+        "abstract_prompt": draft.abstract_prompt,
+        "chapters": chapters,
+        "review_issues": [i.model_dump() for i in assessment.issues],
+    }
+
+
+def assessed_chapters(
+    plans: list[dict[str, Any]], assessment: OutlineAssessment, has_evidence: bool
+) -> list[dict[str, Any]]:
     chapters = []
-    for index, (plan, support) in enumerate(zip(draft.chapters, assessment.chapters, strict=True)):
+    for index, (plan, support) in enumerate(zip(plans, assessment.chapters, strict=True)):
         low = support.low_support or not has_evidence
         summary = support.support_summary
         if not has_evidence:
@@ -141,18 +154,12 @@ def finish_outline(draft: Outline, assessment: OutlineAssessment, has_evidence: 
             summary += "\n" + support.suggestion.strip()
         chapters.append(
             {
-                **plan.model_dump(),
+                **plan,
                 "support_summary": summary,
                 "risk_codes": [f"low_support_{index}"] if low else [],
             }
         )
-    return {
-        "expanded_brief": draft.expanded_brief.model_dump(),
-        "title": draft.title,
-        "abstract_prompt": draft.abstract_prompt,
-        "chapters": chapters,
-        "review_issues": [i.model_dump() for i in assessment.issues],
-    }
+    return chapters
 
 
 @dataclass(frozen=True)

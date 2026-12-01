@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ResearchInputClassification } from './ResearchInputClassification';
+import { ReviewOutlineActions } from './ReviewOutlineActions';
 import { ReviewReferences } from './ReviewReferences';
 import { DraftEditor, chapterDrafts, tabChapterDraft, forgetChapterDraft, persistChapterDraft, purgeChapterDrafts, type LocalChapterDraft } from './reviewDrafts';
 import type { Evidence } from './researchStream';
@@ -23,16 +24,19 @@ function changesToBrief(draft:BriefDraft):Partial<BriefFields> {
 }
 type Task = { task_id: string; target: { type: string; id: string }; operation_id?:string; execution_status: string; error?: { code: string } | null };
 type Outline = {
+  content_state?:string;trace?:Trace;
   brief_reconfirmation_required?: boolean; revision: string; knowledge_version_id: string; confirmed_revision: string | null; title: string; abstract_prompt: string;
-  chapters: { id: string; title: string; support_summary: string; key_points: string[]; risk_codes: string[] }[];
+  review_history?:{id:string;knowledge_version_id:string;content_revision:string;issues:{id:string;description:string;suggestion:string|null}[]}[];
+  assessment_required?:boolean;review_source_id?:string;
+  chapters: { id: string; type:string; required:boolean; order:number; title: string; support_summary: string; key_points: string[]; risk_codes: string[] }[];
   review_issues: { id: string; description: string; suggestion: string | null }[];
 };
-type Run = { chapter_summaries?:{id:string;brief_reconfirmation_required?:boolean}[]; id: string; topic: string; revision?:string; current_final_id?:string|null;
+type Run = { retained_chapters?:{id:string;title:string}[];chapter_summaries?:{id:string;outline_reconfirmation_required?:boolean;brief_reconfirmation_required?:boolean}[]; id: string; topic: string; revision?:string; current_final_id?:string|null;
   latest_knowledge_version_id: string; last_execution_knowledge_version_id: string | null;
   lifecycle_status: string; brief_source_id?: string; outline: Outline | null; tasks: Task[] };
 type Issue = { id: string; revision: string; description: string; suggestion: string | null;
   source_revision: string; note?:string|null; resolution: 'open' | 'applied' | 'handled' | 'ignored' };
-type Chapter = { brief_reconfirmation_required?:boolean; citation_issues?: Issue[]; review_source_id?:string; review_history?: {id:string; content_revision:string; knowledge_version_id?:string; issues:Issue[]}[];
+type Chapter = { outline_reconfirmation_required?:boolean; brief_reconfirmation_required?:boolean; citation_issues?: Issue[]; review_source_id?:string; review_history?: {id:string; content_revision:string; knowledge_version_id?:string; issues:Issue[]}[];
   id: string; revision: string; confirmed_revision: string | null; knowledge_version_id: string | null; evidence: Evidence[];
   content: { content: string; content_state: string } | null; trace: Trace | null };
 type FinalizationPreview = {
@@ -49,6 +53,7 @@ type Final = {
 type FinalDraft = {finalId:string; base:string; initial:string; markdown:string};
 const finalBlockers: Record<string,string> = {
   BRIEF_RECONFIRMATION_REQUIRED:'请按修改后的简报重新确认受影响的大纲和章节。',
+  OUTLINE_RECONFIRMATION_REQUIRED:'请按修改后的大纲重新确认受影响的章节。',
   OUTLINE_NOT_CONFIRMED:'请先确认大纲。',
   REQUIRED_CHAPTER_NOT_CONFIRMED:'请先确认全部必需章节。',
   CHAPTER_SOURCE_RESTRICTED:'请核对来源章节的资料分类、引用和项目 Agent 读取设置。',
@@ -78,6 +83,8 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
   const storage = `rpb-review:${actor}:${project.id}`;
   const [runs, setRuns] = useState<Run[]>([]);
   const [run, setRun] = useState<Run | null>(null);
+  const [outlineEditing,setOutlineEditing] = useState(false);
+  const [retained,setRetained] = useState<Chapter|null>(null);
   const [openedBrief, setOpenedBrief] = useState('');
   const [brief, setBrief] = useState<ReviewBrief | null>(null);
   const [briefDraft, setBriefDraft] = useState<BriefDraft|null>(null);
@@ -126,13 +133,13 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
   const draftKey = draftPrefix + run?.id + ':' + chapter?.id;
 
   useEffect(() => {
-    if (!finalDirty && !briefDirty) return;
+    if (!finalDirty && !briefDirty && !outlineEditing) return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
-  }, [finalDirty,briefDirty]);
+  }, [finalDirty,briefDirty,outlineEditing]);
   useEffect(() => {
-    setOpenedBrief('');
+    setRetained(null);setOpenedBrief('');
     setBriefDraft(null); setBriefPreview(null);
     setBrief(null);
     setFinalPreview(null);
@@ -227,11 +234,12 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
     catch (reason) { if (mounted.current) problem(reason); }
     finally { inFlight.current = false; if (mounted.current) setBusy(false); }
   }
-  async function command<T>(path: string, body: unknown) {
-    const signature = JSON.stringify([path, body]);
+  async function command<T>(path: string, body: unknown, method?:string) {
+    const signature = JSON.stringify([path, method, body]);
     if (pending.current?.signature !== signature) pending.current = { signature, key: crypto.randomUUID() };
     try {
-      const response = await write<T>(path, body, pending.current.key, actor);
+      const response = method ? await write<T>(path, body, pending.current.key, actor, method)
+        : await write<T>(path, body, pending.current.key, actor);
       pending.current = null;
       return response;
     } catch (reason) {
@@ -325,6 +333,7 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
   }, [runPath, waiting, chapterPath, chapterBusy, chapter?.revision, chapter?.review_history?.length, dirty]);
 
   function leave(leavingRun = false) {
+    if (leavingRun && outlineEditing && !window.confirm('大纲编辑或预览仍在进行。保留草稿并切换综述？')) return false;
     if (leavingRun && briefDirty && !window.confirm('简报仍有未保存的修改。放弃修改并切换综述？')) return false;
     if (leavingRun && finalDirty) return window.confirm('终稿仍有未保存的修改。放弃终稿修改并切换综述？');
     if (!dirty) return true;
@@ -701,6 +710,7 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
       {run.tasks.filter(running).map(task => <p role="status" key={task.task_id}>{
         task.operation_id === 'Review.Finalize' ? '正在汇总终稿及终审…' :
         task.operation_id === 'Review.ReviewFinal' ? '正在终审…' :
+        task.operation_id === 'Review.ReviewOutline' ? '正在独立审查大纲…' :
         task.operation_id === 'Review.ReviewChapter' ? '正在重审章节…' :
         task.target.type === 'review_chapter' ? '正在生成章节草稿…' : '正在生成大纲…'
       }</p>)}
@@ -711,6 +721,10 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
         await refreshRun();
       })}>重新生成大纲</button>}
       {outline && <section aria-label="综述大纲"><h4>{outline.title}</h4><p>{outline.abstract_prompt}</p>
+        {outline.trace && <details><summary>大纲修改记录</summary><dl>
+          <dt>内容状态</dt><dd>{outline.content_state==='manual_edit'?'人工修改':outline.content_state==='manual_confirm'?'人工确认':'生成草稿'}</dd>
+          <dt>最后修改者</dt><dd>{outline.trace.actor_id ?? 'Agent'}</dd><dt>修改时间</dt><dd>{outline.trace.at}</dd>
+          <dt>来源动作</dt><dd>{outline.trace.source_action}</dd><dt>内容修订</dt><dd>{outline.revision}</dd></dl></details>}
         <ol>{outline.chapters.map(item => <li key={item.id}>
           <button disabled={locked || !outline.confirmed_revision} aria-label={'打开章节 ' + item.title} onClick={() => {
             if (leave()) void perform(async () => {
@@ -719,11 +733,45 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
             });
           }}>{item.title}</button>
           {run.chapter_summaries?.some(ch=>ch.id === item.id && ch.brief_reconfirmation_required) && <p>简报已修改，此章待重新确认。</p>}
+          {run.chapter_summaries?.some(ch=>ch.id===item.id && ch.outline_reconfirmation_required) && <p>大纲已修改，此章待重新确认。</p>}
           <p>{item.key_points.join(' · ')}</p><p>{item.support_summary}</p>
           {!!item.risk_codes.length && <p>证据支撑提示 {item.risk_codes.join('、')}</p>}
         </li>)}</ol>
+        {!!run.retained_chapters?.length && <details><summary>保留的旧章正文</summary>
+          {run.retained_chapters.map(ch=><button key={ch.id} disabled={busy} onClick={()=>void perform(async()=>{
+            const value=await api<Chapter>(runPath+'/chapters/'+ch.id,header);
+            if (mounted.current) setRetained(value);
+          })}>查看旧章 {ch.title}</button>)}
+          {retained && run.retained_chapters.some(ch=>ch.id===retained.id) && <section aria-label="保留的旧章">
+            <h5>{run.retained_chapters.find(ch=>ch.id===retained.id)?.title}</h5><p>正文修订 {retained.revision}</p>
+            {retained.confirmed_revision && <p>原确认修订 {retained.confirmed_revision}</p>}
+            <pre>{retained.content?.content}</pre>
+            {retained.review_history?.map(record=><section key={record.id}><h5>审查 · {record.knowledge_version_id}</h5>
+              {record.issues.map(i=><p key={i.id}>{i.description} {i.suggestion}</p>)}</section>)}
+            <ReviewReferences key={retained.id+retained.revision} project={project.id} actor={actor} api={api} failed={sourceFailure}
+              markdown={retained.content?.content ?? ''} references={retained.evidence}/>
+          </section>}
+        </details>}
         {outline.review_issues.map(issue => <p key={issue.id}>{issue.description} {issue.suggestion}</p>)}
-        {outline.confirmed_revision ? <p>大纲已确认</p> : <button disabled={locked || !canWrite} onClick={() => openPreview('outline')}>{outline.brief_reconfirmation_required ? '重新确认大纲' : '确认大纲'}</button>}
+        {canWrite && <ReviewOutlineActions key={runPath} draftKey={draftPrefix+run.id+':outline'} outline={outline} model={model}
+          disabled={locked || waiting || dirty || briefDirty || finalDirty} onEditing={setOutlineEditing} perform={perform}
+          refresh={async()=>{await refreshRun();displayChapter(null);setFinalPreview(null);}}
+          request={async(suffix,body,method)=>{
+            try {
+              return suffix==='/action-preview' ? await write(runPath+'/outline'+suffix,body,undefined,actor)
+                : await command(runPath+'/outline'+suffix,body,method);
+            } catch (reason) {
+              const problem=reason as {status?:number;code?:string};
+              if (problem.status===412 || problem.code==='STATE_CONFIRMATION_STALE') await refreshRun();
+              throw reason;
+            }
+          }}/>}
+        {!!outline.review_history?.length && <details><summary>大纲审查记录（{outline.review_history.length}）</summary>
+          {outline.review_history.map(entry=><section key={entry.id}><h5>{entry.content_revision===outline.revision?'当前修订':'历史修订'} · 知识版本 {entry.knowledge_version_id}</h5>
+            <p>大纲修订 {entry.content_revision}</p>{entry.issues.length ? <ul>{entry.issues.map(i=><li key={i.id}>{i.description} {i.suggestion}</li>)}</ul> : <p>本次未提出审查意见。</p>}</section>)}</details>}
+        {outline.review_source_id && <ResearchInputClassification key={outline.review_source_id} subject="outline" source={outline.review_source_id} project={project.id} actor={actor} disabled={busy || !canWrite} api={api} write={write} failed={problem}/>}
+        {outline.assessment_required && <p role="status">此修订须先完成独立审查，才能确认大纲。</p>}
+        {outline.confirmed_revision ? <p>大纲已确认</p> : <button disabled={locked || !canWrite || waiting || outlineEditing || outline.assessment_required} onClick={() => openPreview('outline')}>{outline.brief_reconfirmation_required ? '重新确认大纲' : '确认大纲'}</button>}
       </section>}
       {(outline?.confirmed_revision || (outline && final)) && <section aria-label="综述终稿">
         <h4>综述终稿</h4>
@@ -740,7 +788,7 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
           <p>当前稿已保存 · 修订 {final.revision} · 知识版本 {final.knowledge_version_id}</p>
           {run?.lifecycle_status === 'succeeded' && <p role="status">综述已完成，仅供阅读和下载。</p>}
           <button disabled={busy} onClick={downloadFinal}>下载终稿 Markdown</button>
-          {finalWritable && <button disabled={finalBusy || !!finalDraft || briefDirty || !run?.revision || outline.brief_reconfirmation_required || run.chapter_summaries?.some(ch=>ch.brief_reconfirmation_required)} onClick={completeRun}>完成综述</button>}
+          {finalWritable && <button disabled={finalBusy || outlineEditing || !!finalDraft || briefDirty || !run?.revision || outline.brief_reconfirmation_required || run.chapter_summaries?.some(ch=>ch.brief_reconfirmation_required || ch.outline_reconfirmation_required) || outline.assessment_required} onClick={completeRun}>完成综述</button>}
           {finalWritable && !finalDraft && <button disabled={finalBusy} onClick={() => {
             setIssueForm(null);
             setFinalDraft({finalId:final.id, base:final.revision, initial:final.content.content, markdown:final.content.content});
@@ -795,7 +843,7 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
           </section>}
           {chapter.confirmed_revision === chapter.revision
             ? <p>已确认修订 {chapter.confirmed_revision}</p>
-            : <button disabled={locked || chapterBusy || !canWrite || dirty || !!conflict || !outline?.confirmed_revision} onClick={() => openPreview('confirmChapter')}>{chapter.brief_reconfirmation_required ? '重新确认章节' : '确认章节'}</button>}
+            : <button disabled={locked || chapterBusy || !canWrite || dirty || !!conflict || !outline?.confirmed_revision} onClick={() => openPreview('confirmChapter')}>{chapter.brief_reconfirmation_required || chapter.outline_reconfirmation_required ? '重新确认章节' : '确认章节'}</button>}
           <label>章节正文<textarea rows={12} value={canWrite ? draft : chapter.content.content} disabled={locked || chapterBusy || !canWrite} onChange={event => updateDraft(event.target.value)}/></label>
           <button disabled={locked || chapterBusy || !canWrite || !!conflict || !dirty || !draft.trim()} onClick={() => save()}>保存人工修改</button>
           {chapter.review_source_id && <ResearchInputClassification key={chapter.review_source_id}

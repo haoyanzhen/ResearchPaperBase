@@ -3,6 +3,7 @@
 import copy
 from contextlib import contextmanager
 from datetime import UTC, datetime
+from typing import Any
 from uuid import UUID, uuid4
 
 import sqlalchemy as sa
@@ -14,6 +15,8 @@ from rpb.adapters.llm_provider import ProviderFailure
 from rpb.adapters.project import projects
 from rpb.adapters.research_turns import stamp
 from rpb.adapters.review_final import assemble_body, final_markdown, preview_revision
+from rpb.adapters.review_outline_edit import outline_assessment_record, retain_current_assessment
+from rpb.adapters.review_outline_impact import outline_impact
 from rpb.adapters.review_protection import (
     pending_chapter,
     protected,
@@ -43,6 +46,36 @@ def append_chapter_review(chapter, proposal, version, now):
         }
     )
     return identity
+
+
+def append_outline_review(
+    state: dict[str, Any],
+    proposal: dict[str, Any],
+    version: str,
+    now: datetime,
+    deps: dict[str, Any],
+) -> None:
+    outline = state["outline"]
+    history = retain_current_assessment(outline)
+    for entry, assessed in zip(outline["chapters"], proposal["chapters"], strict=True):
+        entry.update(support_summary=assessed["support_summary"], risk_codes=assessed["risk_codes"])
+    identity = str(uuid4())
+    outline.update(
+        review_issues=review_issues(
+            proposal["review_issues"], version, outline["revision"], "outline_assessment"
+        ),
+        assessment_required=False,
+        assessment_id=identity,
+    )
+    history.append(outline_assessment_record(outline, identity, version, stamp(now)))
+    state.setdefault("outline_review_dependencies", {})[identity] = deps
+    accepted_risks = set((state.get("confirmation") or {}).get("risks", []))
+    if outline["confirmed_revision"] and any(
+        set(c["risk_codes"]) - accepted_risks for c in outline["chapters"]
+    ):
+        if state.get("confirmation"):
+            state.setdefault("outline_confirmation_history", []).append(state.pop("confirmation"))
+        outline["confirmed_revision"] = None
 
 
 class ReviewExecution:
@@ -154,6 +187,20 @@ class ReviewExecution:
         outline = state["outline"]
         if (outline and outline["revision"]) != data["outline_revision"]:
             raise AccountError("STATE_REVISION_CONFLICT", 412)
+        if row["operation"] == "outline" and outline:
+            if not data.get("outline_replacement"):
+                raise AccountError("STATE_CONFIRMATION_REQUIRED", 409)
+            current = outline_impact(
+                run,
+                row["owner_id"],
+                "generate",
+                row["knowledge_version_id"],
+                {"model_selection": data["model_selection"]},
+                project["authority_epoch"],
+                state["chapters"],
+            )
+            if data["outline_replacement"] != current["impact_revision"]:
+                raise AccountError("STATE_REVISION_CONFLICT", 412)
         if row["chapter_id"]:
             chapter = state["chapters"].get(str(row["chapter_id"]))
             if (
@@ -217,7 +264,12 @@ class ReviewExecution:
                     project,
                 )
             ) and (
-                row["operation"] not in {"chapter_review", "finalize", "final_review"}
+                (
+                    row["operation"]
+                    not in {"chapter_review", "outline_review", "finalize", "final_review"}
+                    and not data.get("outline_replacement")
+                    and not (row["operation"] == "chapter" and "review_access" in data)
+                )
                 or review_access_continued(
                     data["review_access"], materials, row["owner_id"], project
                 )
@@ -305,6 +357,18 @@ class ReviewExecution:
                 ]
                 if not entries:
                     raise ValueError("Empty proposed outline")
+                replacing = state["outline"] is not None
+                if replacing:
+                    previous = state["outline"]
+                    state.setdefault("outline_history", []).append(
+                        {
+                            "outline": previous,
+                            "dependencies": state["outline_dependencies"],
+                        }
+                    )
+                    if receipt := state.pop("confirmation", None):
+                        state.setdefault("outline_confirmation_history", []).append(receipt)
+                    state.setdefault("retired_chapters", {}).update(state["chapters"])
                 state["outline"] = {
                     "revision": revision,
                     "knowledge_version_id": version,
@@ -323,10 +387,13 @@ class ReviewExecution:
                         "content_revision": revision,
                     },
                 }
-                state["expanded_brief"] = proposal["expanded_brief"]
-                state["expanded_brief_dependencies"] = deps
+                if not replacing:
+                    state["expanded_brief"] = proposal["expanded_brief"]
+                    state["expanded_brief_dependencies"] = deps
                 state["outline_dependencies"] = deps
                 state["chapters"] = {c["id"]: pending_chapter(c) for c in entries}
+            elif row["operation"] == "outline_review":
+                append_outline_review(state, proposal, version, now, deps)
             elif row["operation"] == "chapter_review":
                 chapter = state["chapters"][str(row["chapter_id"])]
                 assessment = append_chapter_review(chapter, proposal, version, now)

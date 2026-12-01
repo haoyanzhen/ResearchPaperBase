@@ -363,3 +363,30 @@ def test_incomplete_generated_brief_cannot_commit_outline(monkeypatch, tmp_path,
     assert provider.calls == [g.OUTLINE]
     assert store.failure is not None
     assert store.result is None
+
+
+def test_existing_outline_review_assesses_saved_structure_without_regeneration(
+    monkeypatch, tmp_path
+):
+    store = Store("outline_review")
+    store.job["outline"]["chapters"][0].update(required=False, order=0)
+    execution, provider = empty(monkeypatch, tmp_path, store)
+    original = provider.review_proposal
+
+    def assess(config, model, secret, query, evidence, authorize, system):
+        assert system == g.OUTLINE_ASSESS
+        plan = json.loads(query)["draft"]["chapters"][0]
+        assert plan == {
+            "title": "测量",
+            "type": "方法",
+            "key_points": ["观测"],
+            "order": 0,
+            "required": False,
+        }
+        return original(config, model, secret, query, evidence, authorize, system)
+
+    monkeypatch.setattr(provider, "review_proposal", assess)
+    assert execution.run_once() and not store.failure
+    assert provider.calls == [g.OUTLINE_ASSESS]
+    assert store.result["chapters"][0]["risk_codes"] == ["low_support_0"]
+    assert "expanded_brief" not in store.result

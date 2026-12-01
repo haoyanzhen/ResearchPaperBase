@@ -1,6 +1,6 @@
 """HTTP contracts for Review admission, outline confirmation and chapter editing."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal, Self
 from uuid import UUID
 
 from fastapi import APIRouter, Query, Request, Response
@@ -71,6 +71,45 @@ class BriefPreview(Revision):
     proposed_changes: BriefChanges
 
 
+class OutlineEntry(Command):
+    id: UUID | None = None
+    title: Text
+    type: Annotated[
+        str, Field(min_length=1, max_length=64, pattern=r"\S"), AfterValidator(database_text)
+    ]
+    order: Annotated[int, Field(strict=True, ge=0)]
+    required: Annotated[bool, Field(strict=True)]
+    key_points: list[Text]
+
+
+class OutlineChanges(Command):
+    title: Text | None = None
+    abstract_prompt: Text | None = None
+    chapters: Annotated[list[OutlineEntry], Field(min_length=1)] | None = None
+
+    @model_validator(mode="after")
+    def validate_changes(self) -> Self:
+        fields = self.model_fields_set & {"title", "abstract_prompt", "chapters"}
+        if not fields or any(getattr(self, field) is None for field in fields):
+            raise ValueError("Provide at least one non-null outline field")
+        if self.chapters:
+            ids = [entry.id for entry in self.chapters if entry.id]
+            orders = sorted(entry.order for entry in self.chapters)
+            if len(ids) != len(set(ids)) or orders != list(range(len(orders))):
+                raise ValueError("Invalid chapter identity or order")
+        return self
+
+
+class OutlineEdit(OutlineChanges, Revision):
+    acknowledged_risk_ids: list[str]
+    confirmation_token: Annotated[str, Field(min_length=1, max_length=512)] | None = None
+
+
+class OutlineEditPreview(Revision):
+    action: Literal["edit"]
+    proposed_changes: OutlineChanges
+
+
 class FinalChapterSource(Command):
     chapter_id: UUID
     revision: UUID
@@ -133,18 +172,18 @@ def router_for(store, origin):
     router = APIRouter(prefix="/api/v1/projects/{project_id}/review-runs")
 
     def call(
-        request,
-        pid,
-        operation,
+        request: Request,
+        pid: UUID,
+        operation: str,
         *,
-        rid=None,
-        cid=None,
-        tid=None,
-        iid=None,
-        fid=None,
-        body=None,
-        query=None,
-    ):
+        rid: UUID | None = None,
+        cid: UUID | None = None,
+        tid: UUID | None = None,
+        iid: UUID | None = None,
+        fid: UUID | None = None,
+        body: BaseModel | None = None,
+        query: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
         cookie = request.cookies.get("rpb_session", "")
         if not cookie:
             raise AccountError("AUTH_REQUIRED", 401)
@@ -186,6 +225,7 @@ def router_for(store, origin):
             "resolve_issue",
             "register_chapter_source",
             "review_chapter",
+            "review_outline",
             "finalize",
             "review_final",
             "resolve_final_issue",
@@ -237,8 +277,25 @@ def router_for(store, origin):
         return call(request, project_id, "outline", rid=run_id)
 
     @router.post("/{run_id}/outline/action-preview")
-    def outline_preview(request: Request, project_id: UUID, run_id: UUID, body: ConfirmPreview):
+    def outline_preview(
+        request: Request,
+        project_id: UUID,
+        run_id: UUID,
+        body: ConfirmPreview | ChapterGeneratePreview | OutlineEditPreview,
+    ) -> dict[str, Any]:
         return call(request, project_id, "preview_outline", rid=run_id, body=body)
+
+    @router.patch("/{run_id}/outline")
+    def edit_outline(
+        request: Request, project_id: UUID, run_id: UUID, body: OutlineEdit
+    ) -> dict[str, Any]:
+        return call(request, project_id, "edit_outline", rid=run_id, body=body)
+
+    @router.post("/{run_id}/outline/review", status_code=202)
+    def review_outline(
+        request: Request, project_id: UUID, run_id: UUID, body: Generate
+    ) -> dict[str, Any]:
+        return call(request, project_id, "review_outline", rid=run_id, body=body)
 
     @router.post("/{run_id}/outline/confirm")
     def confirm(request: Request, project_id: UUID, run_id: UUID, body: Confirm):

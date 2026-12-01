@@ -1,6 +1,6 @@
 # 项目进度与待完成项
 
-文档版本：v1.269
+文档版本：v1.273
 更新日期：2026-12-01
 适用项目大版本：v1
 
@@ -11,6 +11,8 @@
 开始任务读取本页当前概览、相关TRACK及任务单顶部检查点，按引用定位原始授权和证据；无需重读全部历史。每日整理遵循[整理规则](NIGHTLY_MAINTENANCE.md)，任务地图见[拆解清单](workorders/preimplementation_design_tasks_2026-10-21.md)。任务归属不等于需求覆盖或执行授权。
 
 ## 2. 当前进度概览
+
+2026-12-01 T-V1.5 已提交 `9fd26bdb`。T-V1.6 整纲再生成已选 A：新章全部使用新 ID，旧章及历史保留。局部人工修订须先重审成功，再确认实际风险（用户选择 1）。三个大纲动作已完成实现、自动验证及独立复核，用户已于 2026-12-01 验收 T-V1.6 限定里程碑，见[任务检查点](../tasks/057-review-browser-workflow.md#8-顺序交付检查点)。
 
 2026-11-27 用户验收 [task057](../tasks/057-review-browser-workflow.md) 的三个限定切片：六章大纲确认和引言初稿、人工编辑及无令牌保护；同一引言经明确确认重新生成；人工修订并确认引言，保留历史审查和 17 条原版 PDF 引用。前两个切片随 `32dd12fc` 提交，第三个随 `c8afb0f1` 提交。彼时远端读回与 `c8afb0f1` 一致。[浏览器证据与验收记录](../tasks/057-review-browser-workflow.md#首轮人工接受与-git-核验) · [远端回执](workorders/evidence/task057_review/manual/accepted/verified-remote.json)。
 

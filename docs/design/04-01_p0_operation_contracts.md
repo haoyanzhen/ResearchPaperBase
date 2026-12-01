@@ -1,6 +1,6 @@
 # API 附录：P0 操作与数据契约
 
-文档版本：v1.52
+文档版本：v1.54
 更新日期：2026-12-01
 依据：[需求基线](01_functional_requirements.md)、[领域核心](02_domain_core.md)、[API 主文](04_api_contracts.md)
 适用范围：P0 设计契约；不是实现或验收通过声明。
@@ -341,6 +341,7 @@ SupplementView 与 CandidateView 另返回只读 `document_refs:ID[]`，列出�
 - 人工保存的章节可返回只读 `review_source_id`，与该次正文修订绑定。章节来源复用 Project 素材分类确认，用户仅确认该修订的实际内容；既有生成与已应用独立审查建议的输入依赖仍须核验。旧稿仅可由所属章节入口按当前修订补登记完整可追溯的来源。
 - 待写章节可从大纲按章节 ID 打开。详情返回真实的章节 ID 和章节修订号，首次生成使用该修订号校验并发。首次生成成功前，正文和内容修改记录均为 null；任务受理、运行、取消或失败均保留这一状态。首次生成成功时原子保存正文、对应内容修改记录及新修订，沿用原章节 ID。后续重新生成遵守人工内容覆盖规则。
 - `ReviewIssue={id:ID,revision:Revision,knowledge_version_id:ID|null,source_revision:Revision,kind:string,description:string,suggestion:string|null,resolution:open|applied|handled|ignored,actor_id:ID|null,resolved_at:Time|null}`。
+- 大纲局部修改后返回 `assessment_required=true` 和本次人工修订的 `review_source_id`。按当前修订重审成功后恢复确认入口，回执绑定审查及实际风险。同修订重审出现此前未接受的低支撑风险时保留旧回执并重新确认；确认人工稿保留人工修改来源。受影响且仍在当前大纲内的已确认章节返回 `outline_reconfirmation_required=true`，汇总预览列出 `OUTLINE_RECONFIRMATION_REQUIRED`。Run 的 `retained_chapters` 提供有正文的旧章 ID 和标题，详情沿用所属 Run 的只读章节入口。
 - `GenerateRequest`（字段见机器schema）；重新生成受到已确认/人工修改内容保护，确认令牌范围必须包括具体章节/大纲/终稿片段。
 - `FinalView={id,revision,content:Content,abstract:string,keywords:string[],references:EvidenceRef[],source_outline_revision:Revision,source_chapter_revisions:{chapter_id,revision}[],knowledge_version_id:ID,acceptance:accepted|rejected,acceptance_source:default|explicit_rejection,issues:ReviewIssue[],trace:Trace}`。content 是唯一可写的完整 Markdown 文章，摘要/关键词/参考文献为同修订只读投影，不独立保存冲突正文。
 
@@ -358,9 +359,9 @@ ReviewRun 的 accepted 不自动推进 succeeded；无活动任务且可继续�
 | GET `RV` | `Review.Read` / 011,014,032–035 | 无 → ReviewRunView | 历史只读；不因默认版本变化改绑 |
 | GET/PATCH `RV/brief` | `Review.ReadBrief/EditBrief` / 017,032,035 | 无/`{expected_revision!,topic?:string,scope?:string,requirements?:string,confirmation_token?:string,acknowledged_risk_ids:string[]!}` → ReviewBrief | 更新已保存输入简报；影响已生成内容须预览失效范围与人工覆盖保护；成功Run分支受第9节约束 |
 | POST `RV/brief/action-preview` | `Review.PreviewBriefEdit` / 017,032 | `{expected_revision!,action:edit!,proposed_changes:部分ReviewBrief!}` → ConfirmationPreview | 仅topic/scope/requirements可写；绑定下游影响。保存简报修改后保留正文及历次确认。影响预览列出的大纲或章节须重新确认；在全部受影响来源重新确认前，禁止汇总和显式完成。 |
-| POST `RV/outline/review` | `Review.ReviewOutline` / 032 | GenerateRequest → TaskRef | 自审绑定当前大纲修订与知识版本；只追加审查，不覆盖当前文本 |
+| POST `RV/outline/review` | `Review.ReviewOutline` / 032 | GenerateRequest → TaskRef | 自审绑定当前大纲修订与知识版本；只追加绑定修订的审查，保留当前文本与历史。人工局部修订在当前修订重审成功前返回 assessment_required=true，并拒绝确认 |
 | GET/PATCH `RV/outline` | `Review.ReadOutline/EditOutline` / 017,032,035 | 无/OutlinePatch → OutlineView | 可继续Run中的正常修改按内容保护及影响预览使相关确认/下游结果失效，保留旧成果；Run 完成后只读，不提供平台内再编辑 |
-| POST `RV/outline/generate` | `Review.GenerateOutline` / 032 | GenerateRequest → TaskRef | 合法可继续 Run，保护已确认/人工修改内容；阶段再生成不是通用重跑 |
+| POST `RV/outline/generate` | `Review.GenerateOutline` / 032 | GenerateRequest → TaskRef | 合法可继续 Run，已有大纲整纲再生成前逐项预览受影响的确认。成功提交时为全部新章分配新 ID；旧章正文、引用、审查与确认历史按原 ID 保留。受理、失败、取消或迟到不得提前替换。新大纲须重新确认后方可逐章写作 |
 | POST `RV/outline/confirm` | `Review.ConfirmOutline` / 032 | `{expected_revision!,confirmation_token!,acknowledged_risk_ids:string[]!}` → OutlineView | 确认绑定大纲及KV；允许确认低支撑风险，不冒充无风险 |
 | GET/PATCH `RV/chapters/{chapter_id}` | `Review.ReadChapter/EditChapter` / 017,033,035 | 无/`{expected_revision!,markdown:string!}` → ChapterView | 同章生成/审查/保存互斥；编辑记录人工来源并使旧确认失效 |
 | POST `RV/chapters/{chapter_id}/generate` | `Review.GenerateChapter` / 033 | GenerateRequest → TaskRef | 当前大纲已确认；同章锁；新取证据来自本任务冻结版本 |

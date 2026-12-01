@@ -2,7 +2,9 @@
 
 import copy
 import secrets
+from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime, timedelta
+from typing import Any
 from uuid import UUID, uuid4
 
 import sqlalchemy as sa
@@ -23,6 +25,8 @@ from rpb.adapters.review_final import (
     preview_revision,
     source_revisions,
 )
+from rpb.adapters.review_outline_edit import apply_outline_edit, outline_changes
+from rpb.adapters.review_outline_impact import outline_impact
 from rpb.adapters.review_protection import (
     check_edited_markers,
     confirmation,
@@ -47,6 +51,8 @@ RUN_WRITES = {
     "edit",
     "edit_brief",
     "edit_final",
+    "edit_outline",
+    "review_outline",
     "finalize",
     "generate",
     "generate_outline",
@@ -58,7 +64,7 @@ RUN_WRITES = {
 }
 
 
-def source(conn, project, identity, now):
+def source(conn: sa.Connection, project: Mapping[str, Any], identity: str, now: datetime) -> None:
     state = load(conn, project)
     if identity in state["sources"]:
         raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
@@ -108,7 +114,37 @@ def review_dependencies(state, chapter):
     return {"source_ids": sorted(refs), "source_revisions": refs}
 
 
-def task_view(job):
+def outline_input_dependencies(
+    state: dict[str, Any],
+    materials: dict[str, Any],
+    actor: UUID,
+    project: Mapping[str, Any],
+    chapter_deps: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Authorize the saved brief, current plan, and any separately read chapter body."""
+    sid = state["brief_source_id"]
+    lineages = [
+        {"source_ids": [sid], "source_revisions": {sid: sid}},
+        state.get("outline_dependencies"),
+    ]
+    if chapter_deps is not None:
+        lineages.append(chapter_deps)
+    revisions: dict[str, str] = {}
+    for lineage in lineages:
+        if not isinstance(lineage, dict):
+            raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+        try:
+            allowed = dependency_allowed(lineage, materials, actor, project)
+        except ValueError:
+            allowed = False
+        if not allowed:
+            raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+        # Each input matches the current material revision; shared IDs therefore agree.
+        revisions.update(lineage["source_revisions"])
+    return {"source_ids": sorted(revisions), "source_revisions": revisions}
+
+
+def task_view(job: Mapping[str, Any] | sa.RowMapping) -> dict[str, Any]:
     data = job["data"]
     ids = {
         k: str(job[k]) for k in ("project_id", "run_id", "id", "attempt_id", "knowledge_version_id")
@@ -154,6 +190,7 @@ def task_view(job):
         if data["initial"]
         else {
             "chapter_review": "Review.ReviewChapter",
+            "outline_review": "Review.ReviewOutline",
             "finalize": "Review.Finalize",
             "final_review": "Review.ReviewFinal",
             "outline": "Review.GenerateOutline",
@@ -252,7 +289,7 @@ def row_for(conn, table, condition):
     return dict(row)
 
 
-def run_jobs(conn, run):
+def run_jobs(conn: sa.Connection, run: Mapping[str, Any]) -> Sequence[sa.RowMapping]:
     return (
         conn.execute(
             sa.select(tasks)
@@ -330,10 +367,16 @@ def run_view(conn, run, latest):
         if outline and outline["confirmed_revision"]
         else "outline",
         "outline": outline,
+        "retained_chapters": [
+            {"id": ch["id"], "title": ch["title"]}
+            for ch in data.get("retired_chapters", {}).values()
+            if ch.get("content")
+        ],
         "chapter_summaries": [
             {
                 **{k: c[k] for k in ("id", "revision", "title", "required", "confirmed_revision")},
                 "brief_reconfirmation_required": c.get("brief_reconfirmation_required", False),
+                "outline_reconfirmation_required": c.get("outline_reconfirmation_required", False),
             }
             for c in data["chapters"].values()
         ],
@@ -343,7 +386,9 @@ def run_view(conn, run, latest):
     }
 
 
-def verify_chapter_references(conn, project_id, chapter):
+def verify_chapter_references(
+    conn: sa.Connection, project_id: UUID, chapter: dict[str, Any]
+) -> None:
     refs = chapter["evidence"]
     if not refs:
         return
@@ -370,7 +415,7 @@ def verify_final_references(conn, project_id, final):
         )
 
 
-def persist(conn, run, now):
+def persist(conn: sa.Connection, run: dict[str, Any], now: datetime) -> None:
     run.update(revision=uuid4(), updated_at=now)
     conn.execute(
         runs.update()
@@ -399,7 +444,9 @@ class ReviewStore(ReviewExecution):
                     if operation == "events"
                     else task_view(job)
                 )
-            project = self.terms.project(conn, actor, UUID(target), writable)
+            project = self.terms.project(
+                conn, actor, UUID(target), writable or operation == "preview_outline"
+            )
             if operation in {"brief", "edit_brief", "preview_brief"}:
                 if operation == "brief":
                     return brief_view(conn, project, data["run_id"])
@@ -418,7 +465,7 @@ class ReviewStore(ReviewExecution):
                     [str(actor), target, "review-runs"],
                 )
             now = datetime.now(UTC)
-            use_receipt = writable and operation not in {"edit", "edit_final"}
+            use_receipt = writable and operation not in {"edit", "edit_final", "edit_outline"}
             if use_receipt:
                 if (
                     not key
@@ -555,6 +602,18 @@ class ReviewStore(ReviewExecution):
             return run_view(conn, run, version)
         if state.get("completion") and op in RUN_WRITES | {"preview_outline", "preview_chapter"}:
             raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+        if outline and op in (RUN_WRITES - {"cancel"}) | {"preview_outline", "preview_chapter"}:
+            replacing = conn.scalar(
+                sa.select(tasks.c.id)
+                .where(
+                    tasks.c.run_id == run["id"],
+                    tasks.c.operation == "outline",
+                    tasks.c.status.in_(ACTIVE),
+                )
+                .limit(1)
+            )
+            if replacing:
+                raise AccountError("LOCK_CONTENT_BUSY", 409)
         if op == "complete":
             return self.complete_run(conn, actor, project, version, run, body, now)
         if op == "download_final":
@@ -589,33 +648,120 @@ class ReviewStore(ReviewExecution):
                 "revision": str(run["revision"]),
                 "task": task_view(job),
             }
-        if op == "generate_outline":
-            # First failed/cancelled outline can be submitted against the still-empty Run.
-            if outline is not None:
-                raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
-            require_revision(run["revision"], body.get("expected_revision"))
-            task = self.enqueue(conn, actor, project, run, version, body, now)
+        if op == "generate_outline" or (op == "preview_outline" and body["action"] == "generate"):
+            if outline is None:
+                if op == "preview_outline":
+                    raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+                require_revision(run["revision"], body.get("expected_revision"))
+                task = self.enqueue(conn, actor, project, run, version, body, now)
+            else:
+                require_revision(outline["revision"], body.get("expected_revision"))
+                if any(job["status"] in ACTIVE for job in run_jobs(conn, run)):
+                    raise AccountError("LOCK_CONTENT_BUSY", 409)
+                model = body.get("proposed_changes", body)["model_selection"]
+                args = (
+                    run,
+                    actor,
+                    "generate",
+                    version,
+                    {"model_selection": model},
+                    project["authority_epoch"],
+                    state["chapters"],
+                )
+                if op == "preview_outline":
+                    return outline_impact(*args)
+                if not body.get("confirmation_token"):
+                    raise AccountError("STATE_CONFIRMATION_REQUIRED", 409)
+                proof = outline_impact(*args, token=body["confirmation_token"])
+                if body["acknowledged_risk_ids"]:
+                    raise AccountError("VALIDATION_FIELD_INVALID", 422)
+                brief_id = state["brief_source_id"]
+                if not dependency_allowed(
+                    {"source_ids": [brief_id], "source_revisions": {brief_id: brief_id}},
+                    load(conn, project),
+                    actor,
+                    project,
+                ):
+                    raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+                task = self.enqueue(
+                    conn,
+                    actor,
+                    project,
+                    run,
+                    version,
+                    body,
+                    now,
+                    outline_replacement=proof["impact_revision"],
+                )
             persist(conn, run, now)
             return task
         if outline is None:
             raise AccountError("PERMISSION_RESOURCE_UNAVAILABLE", 404)
+        if op == "edit_outline" or (op == "preview_outline" and body["action"] == "edit"):
+            require_revision(outline["revision"], body.get("expected_revision"))
+            if project["status"] != "active":
+                raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+            if any(job["status"] in ACTIVE for job in run_jobs(conn, run)):
+                raise AccountError("LOCK_CONTENT_BUSY", 409)
+            changes, affected = outline_changes(outline, body.get("proposed_changes", body))
+            args = (
+                run,
+                actor,
+                "edit",
+                outline["knowledge_version_id"],
+                changes,
+                project["authority_epoch"],
+                affected,
+            )
+            if op == "preview_outline":
+                return outline_impact(*args)
+            token = body.get("confirmation_token")
+            if not token and (
+                outline["content_state"] in {"manual_edit", "manual_confirm"}
+                or any(state["chapters"][key]["confirmed_revision"] for key in affected)
+            ):
+                raise AccountError("STATE_CONFIRMATION_REQUIRED", 409)
+            if token:
+                outline_impact(*args, token=token)
+            if body["acknowledged_risk_ids"]:
+                raise AccountError("VALIDATION_FIELD_INVALID", 422)
+            revision = str(uuid4())
+            source(conn, project, revision, now)
+            apply_outline_edit(state, changes, affected, revision, actor, now)
+            persist(conn, run, now)
+            return dict(outline, confirmations=[])
+        if op == "review_outline":
+            require_revision(outline["revision"], body.get("expected_revision"))
+            deps = outline_input_dependencies(state, load(conn, project), actor, project)
+            task = self.enqueue(conn, actor, project, run, version, body, now, review_deps=deps)
+            persist(conn, run, now)
+            return task
         risks = sorted({x for c in outline["chapters"] for x in c["risk_codes"]})
-        outline_args = (run, outline, actor, "confirm", outline["knowledge_version_id"], {})
+        outline_args = (
+            run,
+            outline,
+            actor,
+            "confirm",
+            outline["knowledge_version_id"],
+            {"assessment": outline.get("assessment_id")} if outline.get("assessment_id") else {},
+        )
         if op == "outline":
             return dict(
                 outline,
                 confirmations=[confirmation(*outline_args, risks=risks)]
-                if not outline["confirmed_revision"]
+                if not outline["confirmed_revision"] and not outline.get("assessment_required")
                 else [],
             )
         if op in {"preview_outline", "confirm"}:
             require_revision(outline["revision"], body.get("expected_revision"))
-            if outline["confirmed_revision"]:
+            if outline["confirmed_revision"] or outline.get("assessment_required"):
                 raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
             if op == "preview_outline":
                 return confirmation(*outline_args, risks=risks)
             verify(outline_args, body, risks)
-            outline.update(confirmed_revision=outline["revision"], content_state="manual_confirm")
+            outline["confirmed_revision"] = outline["revision"]
+            if outline.get("content_state") != "manual_edit":
+                outline["content_state"] = "manual_confirm"
             if outline.pop("brief_reconfirmation_required", False) and state.get("confirmation"):
                 state.setdefault("outline_confirmation_history", []).append(state["confirmation"])
             state["confirmation"] = {
@@ -625,10 +771,20 @@ class ReviewStore(ReviewExecution):
                 "at": stamp(now),
                 "knowledge_version_id": outline["knowledge_version_id"],
                 "risks": risks,
+                **(
+                    {"assessment_id": outline["assessment_id"]}
+                    if outline.get("assessment_id")
+                    else {}
+                ),
             }
             persist(conn, run, now)
             return dict(outline, confirmations=[])
         chapter = state["chapters"].get(data["chapter_id"])
+        if chapter is None and op == "chapter":
+            old = state.get("retired_chapters", {}).get(data["chapter_id"])
+            if old is not None:
+                verify_chapter_references(conn, project["id"], old)
+                return dict(old, confirmations=[])
         if chapter is None:
             raise AccountError("PERMISSION_RESOURCE_UNAVAILABLE", 404)
         busy = any(
@@ -686,12 +842,6 @@ class ReviewStore(ReviewExecution):
             if not chapter["content"]:
                 raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
             deps = review_dependencies(state, chapter)
-            try:
-                allowed = dependency_allowed(deps, load(conn, project), actor, project)
-            except ValueError:
-                allowed = False
-            if not allowed:
-                raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
             task = self.enqueue(
                 conn, actor, project, run, version, body, now, chapter=chapter, review_deps=deps
             )
@@ -704,6 +854,7 @@ class ReviewStore(ReviewExecution):
                 return confirmation(*confirm_args)
             verify(confirm_args, body)
             chapter.pop("brief_reconfirmation_required", None)
+            chapter.pop("outline_reconfirmation_required", None)
             chapter["confirmed_revision"] = chapter["revision"]
             if chapter["content"]["content_state"] == "agent_draft":
                 chapter["content"]["content_state"] = "manual_confirm"
@@ -793,12 +944,12 @@ class ReviewStore(ReviewExecution):
         model = (body.get("proposed_changes", {}) if op == "preview_chapter" else body)[
             "model_selection"
         ]
-        args = (run, chapter, actor, "generate", str(version), {"model_selection": model})
+        chapter_args = (run, chapter, actor, "generate", str(version), {"model_selection": model})
         if op == "preview_chapter":
-            return confirmation(*args)
+            return confirmation(*chapter_args)
         if op == "generate":
             if protected(chapter):
-                verify(args, body)
+                verify(chapter_args, body)
             task = self.enqueue(conn, actor, project, run, version, body, now, chapter=chapter)
             persist(conn, run, now)
             return task
@@ -981,19 +1132,20 @@ class ReviewStore(ReviewExecution):
 
     def enqueue(
         self,
-        conn,
-        actor,
-        project,
-        run,
-        version,
-        body,
-        now,
+        conn: sa.Connection,
+        actor: UUID,
+        project: Mapping[str, Any],
+        run: dict[str, Any],
+        version: UUID,
+        body: dict[str, Any],
+        now: datetime,
         *,
-        chapter=None,
-        initial=False,
-        review_deps=None,
-        final_context=None,
-    ):
+        chapter: dict[str, Any] | None = None,
+        initial: bool = False,
+        review_deps: dict[str, Any] | None = None,
+        final_context: dict[str, Any] | None = None,
+        outline_replacement: str | None = None,
+    ) -> dict[str, Any]:
         cid = UUID(chapter["id"]) if chapter else None
         if conn.scalar(
             sa.select(tasks.c.id).where(
@@ -1005,21 +1157,11 @@ class ReviewStore(ReviewExecution):
         revision = uuid4()
         state = run["data"]
         sid = state["brief_source_id"]
-        deps = (
-            review_deps
-            if review_deps is not None
-            else (
-                state["outline_dependencies"]
-                if chapter
-                else {"source_ids": [sid], "source_revisions": {sid: sid}}
+        deps = review_deps or {"source_ids": [sid], "source_revisions": {sid: sid}}
+        if chapter:
+            deps = outline_input_dependencies(
+                state, load(conn, project), actor, project, review_deps
             )
-        )
-        # Chapter writing and assessment both send the current saved brief to the model.
-        if chapter and sid not in deps["source_revisions"]:
-            revisions = {**deps["source_revisions"], sid: sid}
-            deps = {"source_ids": list(revisions), "source_revisions": revisions}
-            if not dependency_allowed(deps, load(conn, project), actor, project):
-                raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
         row = dict(
             id=uuid4(),
             attempt_id=uuid4(),
@@ -1030,6 +1172,8 @@ class ReviewStore(ReviewExecution):
             knowledge_version_id=version,
             operation=("final_review" if "final_revision" in final_context else "finalize")
             if final_context is not None
+            else "outline_review"
+            if review_deps is not None and chapter is None
             else "chapter_review"
             if review_deps is not None
             else "chapter"
@@ -1056,13 +1200,14 @@ class ReviewStore(ReviewExecution):
                 else None,
                 "events": [event_record("queued", revision, now)],
                 **(final_context or {}),
+                **({"outline_replacement": outline_replacement} if outline_replacement else {}),
                 **(
                     {
                         "review_access": review_access_snapshot(
                             load(conn, project), actor, project, deps["source_ids"]
                         )
                     }
-                    if review_deps is not None
+                    if chapter or review_deps is not None or outline_replacement
                     else {}
                 ),
             },

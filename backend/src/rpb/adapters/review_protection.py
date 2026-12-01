@@ -4,8 +4,10 @@ import hashlib
 import hmac
 import json
 import re
+from collections.abc import Iterable
 from datetime import UTC, datetime, timedelta
-from uuid import NAMESPACE_URL, uuid4, uuid5
+from typing import Any
+from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
 from rpb.adapters.search_terms import classification, policy_view
 from rpb.modules.account_config.application.ports import AccountError
@@ -68,7 +70,7 @@ def review_access_continued(snapshot, state, actor, project):
     )
 
 
-def pending_chapter(entry):
+def pending_chapter(entry: dict[str, Any]) -> dict[str, Any]:
     return {
         "id": entry["id"],
         "revision": str(uuid4()),
@@ -107,14 +109,24 @@ def write_content(chapter, markdown, actor, action, now):
     )
 
 
-def protected(chapter):
+def protected(chapter: dict[str, Any]) -> bool:
     return bool(
         chapter["content"]
         and chapter["content"]["content_state"] in ("manual_confirm", "manual_edit")
     )
 
 
-def confirmation(run, target, owner, action, version, parameters, *, token=None, risks=()):
+def confirmation(
+    run: dict[str, Any],
+    target: dict[str, Any],
+    owner: UUID,
+    action: str,
+    version: str | None,
+    parameters: dict[str, Any],
+    *,
+    token: str | None = None,
+    risks: Iterable[str] = (),
+) -> dict[str, Any]:
     chapter = "id" in target
     identity = target["id"] if chapter else str(run["id"])
     target_type = "review_chapter" if chapter else "review_outline"
@@ -133,6 +145,8 @@ def confirmation(run, target, owner, action, version, parameters, *, token=None,
     if run["data"].get("brief_history"):
         basis.append(run["data"]["brief_source_id"])
     if chapter:
+        if run["data"].get("outline_history"):
+            basis.append(run["data"]["outline"]["revision"])
         basis.extend(
             [
                 target["confirmed_revision"],
@@ -212,7 +226,11 @@ def confirmation(run, target, owner, action, version, parameters, *, token=None,
     }
 
 
-def verify(preview_args, body, risk_ids=()):
+def verify(
+    preview_args: tuple[dict[str, Any], dict[str, Any], UUID, str, str | None, dict[str, Any]],
+    body: dict[str, Any],
+    risk_ids: Iterable[str] = (),
+) -> None:
     if not body.get("confirmation_token"):
         raise AccountError("STATE_CONFIRMATION_REQUIRED", 409)
     confirmation(*preview_args, token=body["confirmation_token"], risks=risk_ids)
@@ -220,7 +238,9 @@ def verify(preview_args, body, risk_ids=()):
         raise AccountError("VALIDATION_FIELD_INVALID", 422)
 
 
-def review_issues(advice, version, revision, kind):
+def review_issues(
+    advice: Iterable[dict[str, Any]], version: str, revision: str, kind: str
+) -> list[dict[str, Any]]:
     return [
         {
             "id": str(uuid4()),

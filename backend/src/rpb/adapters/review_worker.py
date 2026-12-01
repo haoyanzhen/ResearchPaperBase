@@ -3,6 +3,7 @@
 import json
 from contextlib import contextmanager
 from dataclasses import replace
+from typing import Any
 from uuid import UUID
 
 from rpb.adapters import review_generation as g
@@ -19,7 +20,7 @@ from rpb.modules.knowledge.domain.query_embedding import embed_query
 from rpb.modules.knowledge.domain.retrieval import retrieve_graph
 
 
-def _json(value):
+def _json(value: object) -> str:
     return json.dumps(value, ensure_ascii=False)
 
 
@@ -48,10 +49,23 @@ class ReviewWorker:
         model, config = job["model_selection"]["model_id"], job["config"]
         brief = {k: job[k] for k in ("topic", "scope", "requirements")}
         review = job["operation"] == "chapter_review"
+        outline_review = job["operation"] == "outline_review"
         chapter = job["operation"] == "chapter" or review
-        if not chapter and job["operation"] != "outline":
+        if not chapter and not outline_review and job["operation"] != "outline":
             raise ValueError("Unsupported Review task")
         query = "\n".join(x for x in brief.values() if x)
+        if outline_review:
+            outline = job["outline"]
+            plans = [
+                {key: plan[key] for key in ("title", "type", "order", "required", "key_points")}
+                for plan in outline["chapters"]
+            ]
+            brief["draft"] = {
+                "title": outline["title"],
+                "abstract_prompt": outline["abstract_prompt"],
+                "chapters": plans,
+            }
+            query = "\n".join([query, outline["title"], *(plan["title"] for plan in plans)])
         if chapter:
             confirmed = job["outline"]
             plan = next(p for p in confirmed["chapters"] if p["id"] == job["chapter_id"])
@@ -91,12 +105,12 @@ class ReviewWorker:
                     for row in data.chunk_rows.values()
                     for identity in row["dependencies"]["source_revisions"]
                 }
-                if review
+                if review or outline_review
                 else set()
             )
             scope_access = (
                 review_access_snapshot(read_materials, actor, project, scope_ids)
-                if review and scope_ids
+                if (review or outline_review) and scope_ids
                 else None
             )
 
@@ -142,7 +156,15 @@ class ReviewWorker:
                     vector,
                 )
             ranking, trace = retrieve_graph(query, data.chunks, candidates, data.nodes, data.edges)
-        system = g.CHAPTER_REVIEW if review else g.CHAPTER if chapter else g.OUTLINE
+        system = (
+            g.OUTLINE_ASSESS
+            if outline_review
+            else g.CHAPTER_REVIEW
+            if review
+            else g.CHAPTER
+            if chapter
+            else g.OUTLINE
+        )
         capacity = self.provider.capacity(
             config,
             model,
@@ -204,7 +226,7 @@ class ReviewWorker:
                     raise ProviderFailure("STATE_OPERATION_NOT_ALLOWED")
                 yield
 
-        def ask(prompt, context, *, derived=False):
+        def ask(prompt: str, context: dict[str, Any], *, derived: bool = False) -> object:
             return self.provider.review_proposal(
                 config,
                 model,
@@ -216,7 +238,14 @@ class ReviewWorker:
             )
 
         citations = []
-        if review:
+        proposal: dict[str, Any]
+        if outline_review:
+            outline_assessment = g.OutlineAssessment.model_validate(ask(system, brief))
+            proposal = {
+                "chapters": g.assessed_chapters(plans, outline_assessment, bool(sources)),
+                "review_issues": [item.model_dump() for item in outline_assessment.issues],
+            }
+        elif review:
             assessment = g.Assessment.model_validate(ask(system, brief))
             proposal = {"review_issues": [i.model_dump() for i in assessment.issues]}
         elif chapter:
@@ -261,7 +290,7 @@ class ReviewWorker:
             "evidence_tokens": packed.used_tokens,
         }
         proposal["input_dependencies"] = lineage
-        if review:
+        if review or outline_review:
             proposal["evidence_context"]["retrieved_access"] = packed_access
         self.store.finish(job, proposal, validate=validate)
 

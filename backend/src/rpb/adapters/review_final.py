@@ -14,6 +14,10 @@ def confirmed_sources(state):
         chapter.get("brief_reconfirmation_required") for chapter in state["chapters"].values()
     ):
         blockers.append("BRIEF_RECONFIRMATION_REQUIRED")
+    if any(
+        chapter.get("outline_reconfirmation_required") for chapter in state["chapters"].values()
+    ):
+        blockers.append("OUTLINE_RECONFIRMATION_REQUIRED")
     if not outline or outline["confirmed_revision"] != outline["revision"]:
         return [], [], [], [*blockers, "OUTLINE_NOT_CONFIRMED"]
     required, optional, selected = [], [], []

@@ -33,7 +33,12 @@ def browser_app(db, request):
     sock.bind(("127.0.0.1", 0))
     sock.listen(128)
     port = sock.getsockname()[1]
-    app, owned_engine = module.create_demo(target, port)
+    key = (
+        request.getfixturevalue("browser_app_key")
+        if "browser_app_key" in request.fixturenames
+        else None
+    )
+    app, owned_engine = module.create_demo(target, port, key)
     server = uvicorn.Server(uvicorn.Config(app, log_level="warning", access_log=False))
     thread = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
     thread.start()

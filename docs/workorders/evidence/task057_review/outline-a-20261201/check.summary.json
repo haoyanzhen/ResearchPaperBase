@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task057_review/outline-a-20261201/check.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 146,
+  "read_start_byte": 0,
+  "text": "docs/design/04-01_p0_operation_contracts.md OK\ndocs/design/02_domain_core.md OK\ntasks/057-review-browser-workflow.md OK\ndocs/PROJECT_STATUS.md OK\n",
+  "truncated": false
+}

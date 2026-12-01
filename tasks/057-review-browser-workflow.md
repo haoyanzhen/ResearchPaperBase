@@ -1,10 +1,24 @@
 # 联合知识版本综述工作流
 
-版本 v1.34　2026-12-01
+版本 v1.38　2026-12-01
 
 ## 8. 顺序交付检查点
 
-**当前里程碑（2026-12-01）：T-V1.5 简报编辑、影响预览和重新确认，用户已验收通过。** 工作台可编辑当前输入、预览将失效的确认并保存。旧扩写仍标明来源修订。已确认的大纲或章节（含可选章）在预览中逐项列出；保存后须重新确认全部受影响来源方可汇总或完成。原稿与确认历史保留，连续编辑保留未解除的门禁。
+**当前里程碑（2026-12-01）：T-V1.6 已有大纲局部编辑、整纲再生成和独立审查，工程已收口，用户已验收。** 用户选择 A 和 1。局部修改保存后，只有当前修订重审成功，才可按实际风险确认。整纲再生成逐项预览失效确认，并在成功时为全部新章分配新 ID。旧章正文、引用、审查与确认历史按原身份保留。验收可从已有大纲进入“编辑大纲”“独立审查大纲”“重新生成整份大纲”。[需求与执行证据](#t-v16-已有大纲的三个动作)
+
+本轮使用 delivery_context.py read/entry（context tv16-build，[主读取记录](../docs/workorders/evidence/task057_review/outline-implementation-20261201/reader.json)），执行配方第 5 节与 S1 基线为 9fd26bdb。S3 独立审查发现当前人工大纲读取授权、人工修改状态、关页草稿、冲突刷新、旧章读取入口和模型预览漂移问题，均已修复。S4 补充权限变化、历史身份、确定性交错和 0031 降级断言。S5 复用审查历史保留、来源闭包与持久草稿逻辑。S6 使用实际退出码及 delivery_summary.py 校验 JUnit 与普通日志。后端独立核验[11 项](../docs/workorders/evidence/task057_review/outline-implementation-20261201/backend-independent-verified.junit.json)并另验角色、迁移；前端独立[修复复验](../docs/workorders/evidence/task057_review/outline-implementation-20261201/frontend-independent/repair-run.summary.json)及[模型漂移](../docs/workorders/evidence/task057_review/outline-implementation-20261201/frontend-independent/model-fixed.summary.json)。[后端单测 1398 项](../docs/workorders/evidence/task057_review/outline-implementation-20261201/unit-host.junit.json)、[隔离综述集成 29 项](../docs/workorders/evidence/task057_review/outline-implementation-20261201/review-delivery.junit.json)、[前端 68 项](../docs/workorders/evidence/task057_review/outline-implementation-20261201/vitest-delivery.summary.json)和[生产构建](../docs/workorders/evidence/task057_review/outline-implementation-20261201/build-delivery.summary.json)通过。2026-12-01 用户在本对话确认“ok，人工验收，提交git”。提交前核对 27 个送验文件指纹全部一致，复用上述执行证据；混合设计及状态文件仅提交本卡条款，全局未跟踪任务地图留在工作区。验收依据以[送验文件指纹](../docs/workorders/evidence/task057_review/outline-implementation-20261201/submission-files.json)为准。
+
+**T-V1.6 S1，2026-12-01，整纲再生成已选 A。** 用户确认逐项预览、成功后全部采用新章节 ID，并按旧 ID 保留正文、引用、审查及确认历史。决定已写入 02 与 04-01。下列首次 S1 的身份问题已解决。
+
+新的待决项是局部修改后的确认资格。例如给已审查的大纲新增一章后，新修订尚无支撑评估。FR-032 要求审查绑定修订、确认记录真实低支撑风险；05 §综述允许确认低支撑大纲。现行规则没有给“尚未评估”指定确认资格。建议先成功重审当前修订，再带实际风险确认；备选为允许显式确认“支撑未知”后继续写作。旧评估保留在原修订。独立代理核对了 FR-032、02、05 及人工输入分类规则；后者已有明确规则。按授权在新缺口暂停，三个运行时功能及业务验收仍待交付。
+
+本轮启动执行 delivery_context.py read/entry；专项原文与工具第 5 节见[读取记录](../docs/workorders/evidence/task057_review/outline-a-20261201/reader.json)。文档一致性与差异检查实际退出码由 delivery_summary.py --log [汇总](../docs/workorders/evidence/task057_review/outline-a-20261201/check.summary.json)。
+
+**T-V1.6 S1（2026-12-01）** 用户授权已有大纲局部编辑、再生成及独立审查，遇未设计项停止。T-V1.5 已提交 `9fd26bdb`。恢复时执行 delivery_context.py entry 本任务，定向读取设计权威性与工具说明第 5 节；核对 FR-032、04-01 §7、02 §ReviewRun 及当前模型 ChapterPlan。
+
+待决定：整份大纲再生成时，新方案中的章节如何继承原章节身份？人工 OutlinePatch 通过既有 ID 明确继承；模型 ChapterPlan 仅给标题、类型、是否必需和要点。当已有人工章被改名、合并或重排时，按标题或位置推断会改变人工正文与新章的归属。建议整纲再生成分配全新章节 ID，旧稿、原引用、审查与确认历史按原 ID 保留，新结构重新确认并逐章写作。另一选项为生成候选后由用户明确指定沿用的旧章，再按映射预览失效与提交。本轮未选定策略、未修改运行代码；局部编辑与只追加的独立审查已有契约，恢复时可单列交付。实际 reader 调用见[读取记录](../docs/workorders/evidence/task057_review/outline-s1-20261201/reader-ledger.json)，git diff --check 的实际退出码由 delivery_summary.py --log [汇总](../docs/workorders/evidence/task057_review/outline-s1-20261201/doc-check.summary.json)。
+
+**已验收里程碑（2026-12-01）：T-V1.5 简报编辑、影响预览和重新确认，用户已验收通过。** 工作台可编辑当前输入、预览将失效的确认并保存。旧扩写仍标明来源修订。已确认的大纲或章节（含可选章）在预览中逐项列出；保存后须重新确认全部受影响来源方可汇总或完成。原稿与确认历史保留，连续编辑保留未解除的门禁。
 
 | 需求场景 | 执行结果 |
 |---|---|
@@ -96,6 +110,19 @@ Chromium 156 在同一已登录项目中读回当前版本，核对模型选项�
 建议保留章节自己的 ID 和 revision，待写章节的 content、内容 trace 为 null；首次有效写入时一并生成正文与真实来源。另一选择是列表提供待写章节修订，首次写入前不提供章节正文详情。两种选择均保留章节级并发保护，浏览器请求路径与类型不同。前次用户要求遇到未设计问题或冲突时停下，前次记录止于该公开契约决定；大纲生成本身无此依赖。工程、自动业务验证和里程碑均未完成。恢复时更换 reader context，按最终决定验证首生成前、进行中、成功及失败后的详情，再走完整浏览器流程。
 
 ## 4. 本轮需求与验证
+
+### T-V1.6 已有大纲的三个动作
+
+| 验收场景 | 执行证据 |
+| --- | --- |
+| 保留章 ID，修改标题、类型、要点、顺序与必需性；删增章、预览取消、旧修订、重复 ID、跨 Run ID、竞争与事务回滚 | [接口和隔离事务](../docs/workorders/evidence/task057_review/outline-actions-20261201/migration-final.summary.json) · [工作台用例](../docs/workorders/evidence/task057_review/outline-implementation-20261201/vitest-delivery.summary.json) |
+| 局部保存后恢复未提交草稿、拒绝未评估确认、以实际风险确认并保留人工修改来源；同修订新增风险重确认，旧回执可追溯 | [独立存储复验](../docs/workorders/evidence/task057_review/outline-implementation-20261201/backend-independent-storage-final.junit.json) · [Chromium 与综述回归](../docs/workorders/evidence/task057_review/outline-implementation-20261201/review-delivery.junit.json) |
+| 已有大纲整纲再生成按确认逐项授权；新章节身份互不继承，旧正文/引用/审查/确认及终稿保留；任务失败、取消、迟到、重复及撤权 | [再生成专项](../docs/workorders/evidence/task057_review/outline-20261201/regen-final.junit.json) · [角色与历史读取](../docs/workorders/evidence/task057_review/outline-implementation-20261201/backend-independent-roles.junit.json) |
+| 独立审查只追加修订绑定的评估，受理后发布仍使用已冻结版本；章节重审/生成读取当前大纲、历史正文与简报时重验全部实际来源 | [Worker 单测](../docs/workorders/evidence/task057_review/outline-actions-20261201/unit.summary.json) · [撤权与交错](../docs/workorders/evidence/task057_review/outline-actions-20261201/actions-s3.summary.json) |
+| 持久化支持独立审查，已有审查时拒绝降级；空表降级和升级往返 | [迁移独立复验](../docs/workorders/evidence/task057_review/outline-implementation-20261201/backend-independent-migration.junit.json) |
+
+使用隔离 PostgreSQL、回环 Chromium 和受控模型输出。浏览器通过实际 HTTP 受理大纲审查与再生成，再由测试驱动写入固定任务结果；模型调用与提交路径另有 Worker 单测。本次未调用真实模型。扩大迁移回归时有九项旧测试固定要求迁移号 0019，在 [9fd26bdb 基线](../docs/workorders/evidence/task057_review/outline-implementation-20261201/baseline-downgrade.junit.json) 同样失败。严格 mypy 全量仍有历史诊断；[对照](../docs/workorders/evidence/task057_review/outline-actions-20261201/mypy-verified-comparison.json)未见新增。
+
 
 |场景|观察与证据入口|
 |---|---|
@@ -349,7 +376,7 @@ D1 选 A 已写入 04-01 §7.1 与 P27。新增 Review Run 持久化、受理/�
 
 | 范围 | 剩余事项 |
 |---|---|
-| FR-032 简报、大纲及证据支撑 | 独立简报读取、编辑及影响预览，大纲局部编辑、已有大纲再生成及独立审查。大纲界面已有逐章支撑提示，完整的论文、资料及图谱支撑导航仍缺。 |
+| FR-032 简报、大纲及证据支撑 | 简报读取和编辑已分项验收。已有大纲的局部编辑、整纲再生成及独立审查已实现，限定验收见顶部。完整的论文、资料及图谱支撑导航仍由 T-V1.2 跟踪。 |
 | FR-033 章节 | 章节正文编辑、独立审查及人工保护已有验收。审查历史分页、章节的材料及图谱导航、未引用重要资产侧栏尚待接通。 |
 | FR-034/035 终稿 | 终稿 Markdown 编辑及意见处理的界面已获限定接受，见下节。还缺按范围再生成摘要或参考文献、受保护终稿的重汇总确认、显式拒绝与清理、终稿人工修订的资料分类入口，以及来源一致性和大纲追溯的完整显示。当前机械校验提示越界数字标记，文内编号仍合法但其书目条目缺失或失配的场景还需配对检查。 |
 | FR-018 与 FR-032–035 跨版 | 已有隔离数据库的同 Run 跨知识版本与在途任务不换版覆盖。仍需在真实跨版本发布中验证后续任务使用新版、保留早前定位，及完成稿在新版后继续回读。 |

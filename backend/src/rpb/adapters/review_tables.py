@@ -42,7 +42,8 @@ tasks = sa.Table(
         initially="DEFERRED",
     ),
     sa.CheckConstraint(
-        "operation IN ('chapter','outline','chapter_review','finalize','final_review')"
+        "operation IN ('chapter','outline','chapter_review','finalize',"
+        "'final_review','outline_review')"
     ),
     sa.CheckConstraint("status IN ('queued','running','succeeded','failed','cancelled')"),
 )

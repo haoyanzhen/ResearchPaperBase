@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 type Classification = {revision:string;source:{content_revision:string};classification:string;confirmation_status:string};
-type Props = {subject?:'question'|'brief'|'chapter';project:string;source:string;actor:string;disabled:boolean;api:<T>(url:string, init?:RequestInit)=>Promise<T>;write:<T>(url:string,body:unknown,key?:string,actor?:string)=>Promise<T>;failed:(error:unknown)=>void};
+type Props = {subject?:'question'|'brief'|'chapter'|'outline';project:string;source:string;actor:string;disabled:boolean;api:<T>(url:string, init?:RequestInit)=>Promise<T>;write:<T>(url:string,body:unknown,key?:string,actor?:string)=>Promise<T>;failed:(error:unknown)=>void};
 const subjects = {
  question: {label:'问题', title:'历史问题', detail:'后续轮次会使用已受理的问题与成功回复。'},
  brief: {label:'简报', title:'综述简报', detail:'章节撰写将使用已保存的综述简报。'},
+ outline: {label:'大纲', title:'当前大纲修订', detail:'独立审查和章节写作会读取已保存的大纲。'},
  chapter: {label:'章节稿', title:'当前章节修订', detail:'重审使用已保存的章节修订，并核对正文及来源。'},
 };
 export function ResearchInputClassification({project,source,actor,disabled,api,write,failed,subject='question'}:Props) {

@@ -1,0 +1,89 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task057_review/outline-implementation-20261201/baseline-downgrade.xml",
+  "exit_code": 1,
+  "status": "failed",
+  "counts": {
+    "tests": 9,
+    "passed": 0,
+    "failures": 9,
+    "errors": 0,
+    "skipped": 0
+  },
+  "issues": [
+    {
+      "test": "tests.integration.test_account_auth::test_au07_session_writer_downgrade_race_preserves_committed_row",
+      "message": "AssertionError: assert '0030_review_final_tasks' == '0019_run_temporary_cleanup'\n  \n  - 0019_run_temporary_cleanup\n  + 0030_review_final_tasks\ndb = (Engine(postgresql+psycopg://rpb_test_fb8d7d8cf14d4da5b7201659ca61ae43:***@/rpb_test_fb8d7d8cf14d4da5b7201659ca61ae43?host=%2Fprivate%2Ftmp%2Frpb-db-dxl6lvxr&port=5432), <alembic.config.Config object at 0x10e5523c0>)\n\n    def test_au07_session_writer_downgrade_race_preserves_committed_row(db):\n        from threading import Event\n    \n        from ale",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": true
+    },
+    {
+      "test": "tests.integration.test_account_storage::test_ac06_downgrade_protects_committed_data_then_empty_roundtrip",
+      "message": "AssertionError: assert '0030_review_final_tasks' == '0019_run_temporary_cleanup'\n  \n  - 0019_run_temporary_cleanup\n  + 0030_review_final_tasks\ndb = (Engine(postgresql+psycopg://rpb_test_fb8d7d8cf14d4da5b7201659ca61ae43:***@/rpb_test_fb8d7d8cf14d4da5b7201659ca61ae43?host=%2Fprivate%2Ftmp%2Frpb-db-dxl6lvxr&port=5432), <alembic.config.Config object at 0x10e5523c0>)\n\n    def test_ac06_downgrade_protects_committed_data_then_empty_roundtrip(db):\n        engine, cfg = db\n        with engine.begin() as ",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": true
+    },
+    {
+      "test": "tests.integration.test_account_storage::test_ac06_concurrent_committing_writer_prevents_downgrade",
+      "message": "AssertionError: assert '0030_review_final_tasks' == '0019_run_temporary_cleanup'\n  \n  - 0019_run_temporary_cleanup\n  + 0030_review_final_tasks\ndb = (Engine(postgresql+psycopg://rpb_test_fb8d7d8cf14d4da5b7201659ca61ae43:***@/rpb_test_fb8d7d8cf14d4da5b7201659ca61ae43?host=%2Fprivate%2Ftmp%2Frpb-db-dxl6lvxr&port=5432), <alembic.config.Config object at 0x10e5523c0>)\n\n    def test_ac06_concurrent_committing_writer_prevents_downgrade(db):\n        \"\"\"R01: empty-check followed by DROP must not erase a r",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": true
+    },
+    {
+      "test": "tests.integration.test_construction_runs::test_cr14_db_unique_writer_and_nonempty_downgrade_protection",
+      "message": "AssertionError: assert '0030_review_final_tasks' == '0019_run_temporary_cleanup'\n  \n  - 0019_run_temporary_cleanup\n  + 0030_review_final_tasks\nsubject = (<test_search_terms.TermsClient object at 0x10f86d550>, {'Origin': 'http://127.0.0.1:8000', 'X-CSRF-Token': 'mgqs4JlGC...a5b7201659ca61ae43?host=%2Fprivate%2Ftmp%2Frpb-db-dxl6lvxr&port=5432), b'E6pbVgOMbqa_yRX2LiQfeTBDaOM434BPi-zWO9PQGJQ=')\ndb = (Engine(postgresql+psycopg://rpb_test_fb8d7d8cf14d4da5b7201659ca61ae43:***@/rpb_test_fb8d7d8cf14d4da5",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": true
+    },
+    {
+      "test": "tests.integration.test_mail_integration::test_mi04_smtp_audit_failure_and_downgrade_preserve_committed_config",
+      "message": "AssertionError: assert '0030_review_final_tasks' == '0019_run_temporary_cleanup'\n  \n  - 0019_run_temporary_cleanup\n  + 0030_review_final_tasks\nmail = (<starlette.testclient.TestClient object at 0x110041400>, {'Origin': 'http://127.0.0.1:8000', 'X-CSRF-Token': 'u4TQjfI...e7d-341eaa8ef6b7', 'created_at': '2026-12-01T07:52:54.976001Z', 'updated_at': '2026-12-01T07:52:54.976001Z', ...}, ...)\ndb = (Engine(postgresql+psycopg://rpb_test_fb8d7d8cf14d4da5b7201659ca61ae43:***@/rpb_test_fb8d7d8cf14d4da5b72",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": true
+    },
+    {
+      "test": "tests.integration.test_project_storage::test_ps05_populated_downgrade_refused_empty_preserves_account",
+      "message": "AssertionError: assert '0030_review_final_tasks' == '0019_run_temporary_cleanup'\n  \n  - 0019_run_temporary_cleanup\n  + 0030_review_final_tasks\ndb = (Engine(postgresql+psycopg://rpb_test_fb8d7d8cf14d4da5b7201659ca61ae43:***@/rpb_test_fb8d7d8cf14d4da5b7201659ca61ae43?host=%2Fprivate%2Ftmp%2Frpb-db-dxl6lvxr&port=5432), <alembic.config.Config object at 0x10e5523c0>)\n\n    def test_ps05_populated_downgrade_refused_empty_preserves_account(db):\n        engine, cfg = db\n        with engine.begin() as con",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": true
+    },
+    {
+      "test": "tests.integration.test_project_storage::test_ps06_committing_writer_blocks_destructive_downgrade",
+      "message": "AssertionError: assert '0030_review_final_tasks' == '0019_run_temporary_cleanup'\n  \n  - 0019_run_temporary_cleanup\n  + 0030_review_final_tasks\ndb = (Engine(postgresql+psycopg://rpb_test_fb8d7d8cf14d4da5b7201659ca61ae43:***@/rpb_test_fb8d7d8cf14d4da5b7201659ca61ae43?host=%2Fprivate%2Ftmp%2Frpb-db-dxl6lvxr&port=5432), <alembic.config.Config object at 0x10e5523c0>)\n\n    def test_ps06_committing_writer_blocks_destructive_downgrade(db):\n        engine, cfg = db\n        with engine.begin() as conn:\n  ",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": true
+    },
+    {
+      "test": "tests.integration.test_system_llm::test_sl09_failed_audit_rolls_back_and_downgrade_refused",
+      "message": "AssertionError: assert '0030_review_final_tasks' == '0019_run_temporary_cleanup'\n  \n  - 0019_run_temporary_cleanup\n  + 0030_review_final_tasks\nsystem = (<starlette.testclient.TestClient object at 0x110720690>, {'Origin': 'http://127.0.0.1:8000', 'X-CSRF-Token': 'SfmKa2V...d50-65a3e1e7199b', 'created_at': '2026-12-01T07:52:56.426987Z', 'updated_at': '2026-12-01T07:52:56.426987Z', ...}, ...)\ndb = (Engine(postgresql+psycopg://rpb_test_fb8d7d8cf14d4da5b7201659ca61ae43:***@/rpb_test_fb8d7d8cf14d4da5b",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": true
+    },
+    {
+      "test": "tests.integration.test_system_sources::test_ss09_audit_rollback_and_downgrade_refusal",
+      "message": "AssertionError: assert '0030_review_final_tasks' == '0019_run_temporary_cleanup'\n  \n  - 0019_run_temporary_cleanup\n  + 0030_review_final_tasks\nsystem = (<starlette.testclient.TestClient object at 0x1105bec40>, {'Origin': 'http://127.0.0.1:8000', 'X-CSRF-Token': 'pClUv-E...f3a-94fca5f10ffe', 'created_at': '2026-12-01T07:52:57.967898Z', 'updated_at': '2026-12-01T07:52:57.967898Z', ...}, ...)\ndb = (Engine(postgresql+psycopg://rpb_test_fb8d7d8cf14d4da5b7201659ca61ae43:***@/rpb_test_fb8d7d8cf14d4da5b",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": true
+    }
+  ],
+  "omitted": 0,
+  "notice": "Only this report/exit code; verify run identity, baseline and required coverage separately.",
+  "consistent": true
+}
