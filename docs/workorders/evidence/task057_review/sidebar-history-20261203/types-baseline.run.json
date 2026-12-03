@@ -1,0 +1,1 @@
+{"command": ["backend/.venv/bin/mypy", "--config-file", "backend/pyproject.toml", "--shadow-file", "backend/src/rpb/adapters/review.py", "/tmp/rpb-history-base-store.py", "--shadow-file", "backend/src/rpb/api/review.py", "/tmp/rpb-history-base-api.py", "backend/src/rpb/adapters/review.py", "backend/src/rpb/api/review.py"], "exit_code": 1}

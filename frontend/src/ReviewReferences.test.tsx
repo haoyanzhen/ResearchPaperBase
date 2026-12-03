@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
+import { HistoricalChapterSidebar } from './ReviewRuns';
 import { ReviewReferences } from './ReviewReferences';
 
 test('current omissions follow saved assessment and open the original version', async () => {
@@ -93,4 +94,23 @@ test.each([['close', 'success'], ['close', 'denial'], ['switch', 'success'], ['s
   });
   expect(failed).not.toHaveBeenCalled();
   expect(screen.queryByLabelText('原版节点摘要')).toBeNull();
+});
+
+test.each(['late-success', 'late-denial'])('leaving historical review discards %s', async outcome => {
+  let resolve!: (value: unknown) => void;
+  let reject!: (error: Error) => void;
+  const pending = new Promise((ok, error) => { resolve = ok; reject = error; });
+  const api = vi.fn().mockReturnValueOnce(pending);
+  const failed = vi.fn();
+  const props = {chapter:'c', revision:'old/A', path:'/chapters/c', project:'p', actor:'u', api, failed};
+  const {rerender} = render(<HistoricalChapterSidebar key="old" {...props}/>);
+  fireEvent.click(screen.getByRole('button', {name:'查看这次审查的旧稿'}));
+  expect(api.mock.calls[0][0]).toBe('/chapters/c?content_revision=old%2FA');
+  rerender(<HistoricalChapterSidebar {...props} revision="new" key="new"/>);
+  await act(async () => {
+    if (outcome === 'late-success') resolve({id:'c', revision:'old/A'});
+    else reject(new Error('旧请求无权'));
+  });
+  expect(screen.queryByLabelText('历史稿章节侧栏')).toBeNull();
+  expect(failed).not.toHaveBeenCalled();
 });

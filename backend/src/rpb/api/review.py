@@ -306,8 +306,21 @@ def router_for(store, origin):
         return call(request, project_id, "generate_outline", rid=run_id, body=body)
 
     @router.get("/{run_id}/chapters/{chapter_id}")
-    def chapter(request: Request, project_id: UUID, run_id: UUID, chapter_id: UUID):
-        return call(request, project_id, "chapter", rid=run_id, cid=chapter_id)
+    def chapter(
+        request: Request,
+        project_id: UUID,
+        run_id: UUID,
+        chapter_id: UUID,
+        content_revision: Annotated[str | None, Query(min_length=1, max_length=128)] = None,
+    ) -> dict[str, Any]:
+        return call(
+            request,
+            project_id,
+            "chapter",
+            rid=run_id,
+            cid=chapter_id,
+            query={"content_revision": content_revision} if content_revision else None,
+        )
 
     @router.patch("/{run_id}/chapters/{chapter_id}")
     def edit(request: Request, project_id: UUID, run_id: UUID, chapter_id: UUID, body: Edit):

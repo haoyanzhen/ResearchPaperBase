@@ -6,13 +6,13 @@ export type ChapterReviewRecord = {
   issues: {id: string; source_revision: string; description: string; omitted_evidence?: Evidence[]}[];
 };
 type Props = {
-  chapterVersion?: string | null; chapterRevision?: string; reviews?: ChapterReviewRecord[];
+  historical?: boolean; chapterVersion?: string | null; chapterRevision?: string; reviews?: ChapterReviewRecord[];
   project: string; actor: string; references: Evidence[]; markdown: string;
   api: <T>(url: string, init?: RequestInit) => Promise<T>;
   failed: (reason: unknown) => void;
 };
 
-export function ReviewReferences({ project, actor, references, markdown, api, failed, chapterVersion, chapterRevision, reviews = [] }: Props) {
+export function ReviewReferences({ project, actor, references, markdown, api, failed, historical, chapterVersion, chapterRevision, reviews = [] }: Props) {
   type Resolved = Evidence & { asset_kind: string; resolution: { integrity: string } };
   const [selected, setSelected] = useState<{ ref: Resolved; title: string; files: string[]; sourceNodes: string[] } | null>(null);
   const [download, setDownload] = useState<{filename:string; download_url:string} | null>(null);
@@ -85,7 +85,7 @@ export function ReviewReferences({ project, actor, references, markdown, api, fa
     {unknown.length > 0 && <p role="status">正文中的 {unknown.map(number => '[' + number + ']').join('、')} 没有对应的已登记证据。</p>}
     {references.length === 0 ? <p>本章尚无已登记的项目引用。</p> : references.map((ref, index) =>
       <button key={ref.id} aria-label={`查看章节引用 [${index + 1}]`} onClick={() => void open(ref)}>[{index + 1}] 查看原文</button>)}
-    {chapterRevision && <aside aria-label="未引用的重要知识资产">
+    {chapterRevision && !historical && <aside aria-label="未引用的重要知识资产">
       <h5>未引用的重要知识资产</h5>
       {omissions.size === 0 && <p>当前修订的审查没有指出可定位的遗漏资产。</p>}
       {Array.from(omissions, ([key, findings]) => <div key={key}>

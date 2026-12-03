@@ -1,0 +1,14 @@
+{
+  "backend/src/rpb/adapters/review.py": "fb02afbb1b6773a3f6d4ee96ab641ff0dc06262ee7825190f9d030a702d07d4c",
+  "backend/src/rpb/api/review.py": "e78528c9f7451fb4e5d4c1cdf532f2948b89e0c2dc311df433fc9495d52175fc",
+  "backend/tests/integration/test_review_commands.py": "4f45362c9a4eb2ebb8bf4350174f90775358868337c84a9996417e0b39db4e56",
+  "backend/tests/integration/test_review_brief_browser.py": "0948299ec0809fb27041f3764f07d70669b9d1aa035fff05cd22587811038da4",
+  "backend/tests/integration/test_review_outline_actions_browser.py": "379b29ac455c526ddfe47969612e345aa2360019ab9f5d0a1e03a508d807effd",
+  "frontend/src/ReviewReferences.tsx": "80c008fb03a7bea328cbf55ac1ea3dfbde3b79ecf18bd439eeefae49add8244b",
+  "frontend/src/ReviewReferences.test.tsx": "7b04d3d40ad9a314686a89ecf6c2078cd5b0762a68c9b2f9d68d0cb2e44ee869",
+  "frontend/src/ReviewRuns.tsx": "add35336be0e7883a7e509e669ed3b026e047d41d905cdc2a74f2e609fa82f8c",
+  "docs/design/04-01_p0_operation_contracts.md": "2108f1f36df7e3e6a7d99a4ee0572fc94b5fe75a58abb4d3731d2c688ae56551",
+  "docs/PROJECT_STATUS.md": "09d770d7e07c4cbfaef49eeb579d495de666c74acd920e7ec8ccbf04b2a942c5",
+  "tasks/057-review-browser-workflow.md": "ace001b1eb036e3e06dc5c30269111dd8394d71e8f97f960826f65af22b45206",
+  "docs/workorders/remaining_work_hierarchy_2026-11-05.md": "7d2e2b7740699d6898eb3d7a02dd7a86487cd7bb7d4b332c47b67c9a86f0f849"
+}

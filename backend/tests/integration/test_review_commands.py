@@ -398,6 +398,31 @@ def test_chapter_pending_generation_edit_and_scoped_regeneration(subject, db):
         ).json()["data"]
         == applied_chapter
     )
+    historic = c.get(chapter_url, params={"content_revision": confirmed["revision"]})
+    assert historic.status_code == 200
+    snapshot = historic.json()["data"]
+    assert snapshot["content"] == confirmed["content"]
+    assert snapshot["knowledge_version_id"] == confirmed["knowledge_version_id"]
+    assert snapshot["evidence"] == confirmed["evidence"]
+    assert snapshot["confirmations"] == []
+    assert all(r["content_revision"] == confirmed["revision"] for r in snapshot["review_history"])
+    assert snapshot["review_history"][-1]["issues"] == [applied, ignored]
+    query = {"content_revision": confirmed["revision"]}
+    for other_url in (
+        url + "/chapters/" + str(uuid4()),
+        chapter_url.replace(run["id"], str(uuid4())),
+        chapter_url.replace(root, "/api/v1/projects/" + str(uuid4())),
+    ):
+        assert c.get(other_url, params=query).status_code == 404
+    assert c.get(chapter_url, params={"content_revision": str(uuid4())}).status_code == 404
+    assert c.get(chapter_url, params={"content_revision": latest["revision"]}).status_code == 404
+    assert c.get(chapter_url, params={"content_revision": "unknown/Legacy+1"}).status_code == 404
+    assert c.get(chapter_url, params={"content_revision": ""}).status_code == 422
+    assert (
+        c.get(chapter_url, params=query, headers={"X-Expected-Actor": str(uuid4())}).status_code
+        == 401
+    )
+    assert c.get(chapter_url).json()["data"]["revision"] == applied_chapter["revision"]
     unchanged_content(applied_chapter)
 
     updated = edit(applied_chapter, "易混术语改为白光耀发 [999]").json()["data"]
@@ -413,6 +438,15 @@ def test_chapter_pending_generation_edit_and_scoped_regeneration(subject, db):
     )
     newer_version = seed_version(engine, root.split("/")[-1])
     assert c.get(url + "/brief").json()["data"] == dict(brief, expanded_brief=expanded)
+    assert c.get(chapter_url, params=query).json()["data"] == snapshot
+    from rpb.adapters.knowledge_tables import heads
+
+    with engine.begin() as conn:
+        saved_head = dict(conn.execute(sa.select(heads)).mappings().one())
+        conn.execute(heads.delete())
+    assert c.get(chapter_url, params=query).json()["data"] == snapshot
+    with engine.begin() as conn:
+        conn.execute(heads.insert().values(**saved_head))
     regenerate_proof = preview(updated)
     proof = c.post(
         chapter_url + "/action-preview",
@@ -601,6 +635,13 @@ def test_chapter_pending_generation_edit_and_scoped_regeneration(subject, db):
         state = conn.scalar(sa.select(runs.c.data))
         state["chapters"][edited["id"]]["evidence"] = [{"id": str(uuid4())}]
         conn.execute(runs.update().values(data=state))
+    assert c.get(chapter_url, params=query).json()["data"] == snapshot
+    with engine.begin() as conn:
+        state = conn.scalar(sa.select(runs.c.data))
+        archived = next(ch for ch in state["archive"] if ch["revision"] == confirmed["revision"])
+        archived["evidence"] = [{"id": str(uuid4())}]
+        conn.execute(runs.update().values(data=state))
+    assert c.get(chapter_url, params=query).status_code == 404
     assert c.get(chapter_url).status_code == 404
     denied = confirm_chapter(edited, edited["confirmations"][0], "forbidden-association")
     assert denied.status_code == 404
@@ -616,6 +657,16 @@ def test_chapter_pending_generation_edit_and_scoped_regeneration(subject, db):
         state = conn.scalar(sa.select(runs.c.data))
         assert state["chapters"][edited["id"]]["confirmed_revision"] is None
         assert state["chapter_confirmations"] == decisions
+
+    with engine.begin() as conn:
+        conn.execute(
+            projects.update()
+            .where(projects.c.id == UUID(root.split("/")[-1]))
+            .values(status="deleted")
+        )
+    assert c.get(chapter_url, params=query).status_code == 404
+    c.cookies.clear()
+    assert c.get(chapter_url, params=query).status_code == 401
 
 
 def test_version_pin_survives_default_head_removal(subject):

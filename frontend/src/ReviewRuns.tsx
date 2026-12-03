@@ -78,6 +78,46 @@ const running = (task: Task) => ['queued', 'running', 'waiting_user'].includes(t
 const unavailableResource = (reason: unknown) => [403,404].includes((reason as {status?:number}).status ?? 0);
 const modelValue = (model: Model) => JSON.stringify({ source: model.source, config_id: model.config_id, model_id: model.model_id });
 
+export function HistoricalChapterSidebar({chapter, revision, path, project, actor, api, failed}: {
+  chapter: string; revision: string; path: string; project: string; actor: string;
+  api: Props['api']; failed: (reason: unknown) => void;
+}) {
+  const [snapshot, setSnapshot] = useState<Chapter | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
+  const epoch = useRef(0);
+  useEffect(() => () => { epoch.current++; }, []);
+  async function open() {
+    const request = ++epoch.current;
+    setUnavailable(false);
+    try {
+      const value = await api<Chapter>(path + '?content_revision=' + encodeURIComponent(revision),
+        {headers: {'X-Expected-Actor': actor}});
+      if (value.id !== chapter || value.revision !== revision) throw new Error('旧稿修订不匹配');
+      if (epoch.current === request) setSnapshot(value);
+    } catch (error) {
+      if (epoch.current === request) { setUnavailable(true); failed(error); }
+    }
+  }
+  return <>
+    {snapshot ? <aside aria-label="历史稿章节侧栏">
+      <h5>旧稿修订 {revision}</h5>
+      <pre>{snapshot.content?.content}</pre>
+      {snapshot.citation_issues?.map(issue => <p key={issue.id}>{issue.description} {issue.suggestion}</p>)}
+      {snapshot.review_history?.filter(review => review.content_revision === revision).map(review =>
+        <section key={review.id}><h6>审查版本 {review.knowledge_version_id ?? '未记录'}</h6>
+          {review.issues.map(issue => <p key={issue.id}>{issue.description} {issue.suggestion}
+            {issue.resolution === 'applied' && ' · 已应用'}{issue.resolution === 'ignored' && ' · 已忽略'}
+          </p>)}
+        </section>)}
+      <ReviewReferences project={project} actor={actor} api={api} failed={failed}
+        chapterVersion={snapshot.knowledge_version_id} chapterRevision={revision} historical
+        references={snapshot.evidence} markdown={snapshot.content?.content ?? ''}/>
+      <button onClick={() => { epoch.current++; setSnapshot(null); }}>关闭旧稿侧栏</button>
+    </aside> : <button onClick={() => void open()}>查看这次审查的旧稿</button>}
+    {unavailable && <p role="status">该修订暂时无法读取。</p>}
+  </>;
+}
+
 export function ReviewRuns({ project, actor, api, write, failed }: Props) {
   const root = '/api/v1/projects/' + project.id + '/review-runs';
   const storage = `rpb-review:${actor}:${project.id}`;
@@ -747,6 +787,9 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
             {retained.confirmed_revision && <p>原确认修订 {retained.confirmed_revision}</p>}
             <pre>{retained.content?.content}</pre>
             {retained.review_history?.map(record=><section key={record.id}><h5>审查 · {record.knowledge_version_id}</h5>
+              {record.content_revision !== retained.revision && <HistoricalChapterSidebar key={retained.id + record.content_revision}
+                chapter={retained.id} revision={record.content_revision} path={runPath+'/chapters/'+retained.id}
+                project={project.id} actor={actor} api={api} failed={sourceFailure}/>}
               {record.issues.map(i=><p key={i.id}>{i.description} {i.suggestion}</p>)}</section>)}
             <ReviewReferences key={retained.id+retained.revision} project={project.id} actor={actor} api={api} failed={sourceFailure}
               chapterVersion={retained.knowledge_version_id} chapterRevision={retained.revision} reviews={retained.review_history} markdown={retained.content?.content ?? ''} references={retained.evidence}/>
@@ -869,7 +912,10 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
           {!!chapter.review_history?.length && <section aria-label="章节审查记录"><h5>章节审查记录</h5>{chapter.review_history.map(entry => <section key={entry.id}>
             <h6>{entry.content_revision === chapter.revision ? '当前修订审查' : '对应旧稿'} · {entry.content_revision}</h6>
             {entry.knowledge_version_id && <p>审查使用知识版本 {entry.knowledge_version_id}</p>}
-            {entry.issues.length ? entry.issues.map(issue => <div key={issue.id}>
+            {entry.content_revision !== chapter.revision && <HistoricalChapterSidebar key={chapter.id + entry.content_revision}
+                chapter={chapter.id} revision={entry.content_revision} path={chapterPath}
+                project={project.id} actor={actor} api={api} failed={sourceFailure}/>}
+              {entry.issues.length ? entry.issues.map(issue => <div key={issue.id}>
               <p>{issue.description} {issue.suggestion}</p>
               {issue.resolution === 'applied' && <p>已应用</p>}
               {issue.resolution === 'ignored' && <p>已忽略</p>}

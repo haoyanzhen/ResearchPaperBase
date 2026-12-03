@@ -1,6 +1,6 @@
 # API 附录：P0 操作与数据契约
 
-文档版本：v1.55
+文档版本：v1.56
 更新日期：2026-12-03
 依据：[需求基线](01_functional_requirements.md)、[领域核心](02_domain_core.md)、[API 主文](04_api_contracts.md)
 适用范围：P0 设计契约；不是实现或验收通过声明。
@@ -364,7 +364,7 @@ ReviewRun 的 accepted 不自动推进 succeeded；无活动任务且可继续�
 | GET/PATCH `RV/outline` | `Review.ReadOutline/EditOutline` / 017,032,035 | 无/OutlinePatch → OutlineView | 可继续Run中的正常修改按内容保护及影响预览使相关确认/下游结果失效，保留旧成果；Run 完成后只读，不提供平台内再编辑 |
 | POST `RV/outline/generate` | `Review.GenerateOutline` / 032 | GenerateRequest → TaskRef | 合法可继续 Run，已有大纲整纲再生成前逐项预览受影响的确认。成功提交时为全部新章分配新 ID；旧章正文、引用、审查与确认历史按原 ID 保留。受理、失败、取消或迟到不得提前替换。新大纲须重新确认后方可逐章写作 |
 | POST `RV/outline/confirm` | `Review.ConfirmOutline` / 032 | `{expected_revision!,confirmation_token!,acknowledged_risk_ids:string[]!}` → OutlineView | 确认绑定大纲及KV；允许确认低支撑风险，不冒充无风险 |
-| GET/PATCH `RV/chapters/{chapter_id}` | `Review.ReadChapter/EditChapter` / 017,033,035 | 无/`{expected_revision!,markdown:string!}` → ChapterView | 同章生成/审查/保存互斥；编辑记录人工来源并使旧确认失效 |
+| GET/PATCH `RV/chapters/{chapter_id}` | `Review.ReadChapter/EditChapter` / 017,033,035 | GET 可带 content_revision，按本章审查记录所关联的确切正文修订只读回查原稿、原版证据及该修订的审查处理状态，缺失或无权返回 404，confirmations 为空。PATCH `{expected_revision!,markdown:string!}` → ChapterView | 同章生成/审查/保存互斥；编辑记录人工来源并使旧确认失效 |
 | POST `RV/chapters/{chapter_id}/generate` | `Review.GenerateChapter` / 033 | GenerateRequest → TaskRef | 当前大纲已确认；同章锁；新取证据来自本任务冻结版本 |
 | POST `RV/chapters/{chapter_id}/source` | `Review.RegisterChapterSource` / 033,035 | `{expected_revision!}` → ChapterView | 对有完整可追溯依赖的当前旧人工稿补登记未确认来源，供该修订主动确认分类；登记本身不改正文、确认或审查记录 |
 | POST `RV/chapters/{chapter_id}/review` | `Review.ReviewChapter` / 033,035 | GenerateRequest → TaskRef | 受理绑定当前已保存修订和当时最新发布版，并校验完整输入依赖及资料政策。允许引用原稿原版证据，新检索仅使用本次绑定版本。派发和结果提交重验资格，结果只追加审查记录 |

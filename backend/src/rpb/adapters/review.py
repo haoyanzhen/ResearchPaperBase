@@ -282,7 +282,9 @@ def active_receipt(conn, receipt):
     )
 
 
-def row_for(conn, table, condition):
+def row_for(
+    conn: sa.Connection, table: sa.Table, condition: sa.ColumnElement[bool]
+) -> dict[str, Any]:
     row = conn.execute(sa.select(table).where(condition)).mappings().first()
     if row is None:
         raise AccountError("PERMISSION_RESOURCE_UNAVAILABLE", 404)
@@ -410,6 +412,38 @@ def verify_chapter_references(
             raise AccountError("PERMISSION_RESOURCE_UNAVAILABLE", 404)
 
 
+def reviewed_chapter_revision(
+    conn: sa.Connection, project_id: UUID, run_id: str, chapter_id: str, revision: str
+) -> dict[str, Any]:
+    run = row_for(conn, runs, sa.and_(runs.c.project_id == project_id, runs.c.id == UUID(run_id)))
+    state = run["data"]
+    owner = state["chapters"].get(chapter_id) or state.get("retired_chapters", {}).get(chapter_id)
+    reviews = [
+        review
+        for review in (owner or {}).get("review_history", [])
+        if review["content_revision"] == revision
+    ]
+    if not reviews:
+        raise AccountError("PERMISSION_RESOURCE_UNAVAILABLE", 404)
+    snapshot = (
+        owner
+        if owner["revision"] == revision
+        else next(
+            (
+                old
+                for old in state.get("archive", [])
+                if old["id"] == owner["id"] and old["revision"] == revision
+            ),
+            None,
+        )
+    )
+    if snapshot is None:
+        raise AccountError("PERMISSION_RESOURCE_UNAVAILABLE", 404)
+    view = dict(snapshot, review_history=reviews, confirmations=[])
+    verify_chapter_references(conn, project_id, view)
+    return view
+
+
 def verify_final_references(conn, project_id, final):
     grouped = {}
     for ref in final["references"]:
@@ -456,6 +490,14 @@ class ReviewStore(ReviewExecution):
                 if operation == "brief":
                     return brief_view(conn, project, data["run_id"])
                 return self.brief_edit(conn, project, actor, operation, data, datetime.now(UTC))
+            if operation == "chapter" and "content_revision" in data:
+                return reviewed_chapter_revision(
+                    conn,
+                    project["id"],
+                    data["run_id"],
+                    data["chapter_id"],
+                    data["content_revision"],
+                )
             current = latest_published(conn, project["id"])["id"]
             if operation == "list":
                 rows = conn.execute(

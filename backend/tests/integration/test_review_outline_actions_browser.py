@@ -1,5 +1,6 @@
 """A protected outline edit must survive reopening without enabling confirmation."""
 
+from copy import deepcopy
 from urllib.parse import parse_qs, urlparse
 from uuid import UUID, uuid4
 
@@ -86,6 +87,19 @@ def test_review_outline_browser_independent_review_and_replace(browser_app, subj
         state = conn.scalar(sa.select(runs.c.data).where(runs.c.id == rid))
         sid = state["brief_source_id"]
         chapter_id = state["outline"]["chapters"][0]["id"]
+        chapter = state["chapters"][chapter_id]
+        previous = deepcopy(chapter)
+        previous["revision"] = "Legacy/Observed+1"
+        previous["content"].update(revision=previous["revision"], content="早期观测记录。")
+        chapter.setdefault("review_history", []).append(
+            {
+                "id": str(uuid4()),
+                "content_revision": previous["revision"],
+                "knowledge_version_id": previous["knowledge_version_id"],
+                "issues": [],
+            }
+        )
+        state.setdefault("archive", []).append(previous)
         state.update(
             secret=str(uuid4()),
             outline_dependencies={
@@ -160,4 +174,9 @@ def test_review_outline_browser_independent_review_and_replace(browser_app, subj
         retained = page.get_by_role("region", name="保留的旧章", exact=True)
         expect(retained.get_by_text("观测记录。", exact=True).first).to_be_visible()
         expect(retained.get_by_text("原确认修订", exact=False)).to_be_visible()
+        retained.get_by_role("button", name="查看这次审查的旧稿").click()
+        historic = retained.get_by_role("complementary", name="历史稿章节侧栏")
+        expect(historic.locator("pre")).to_have_text("早期观测记录。")
+        expect(historic.get_by_text("旧稿修订 Legacy/Observed+1")).to_be_visible()
+        expect(historic.get_by_label("未引用的重要知识资产")).to_have_count(0)
         expect(page.get_by_role("button", name="打开章节 新结构")).to_be_disabled()
