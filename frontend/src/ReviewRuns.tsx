@@ -35,7 +35,7 @@ type Run = { retained_chapters?:{id:string;title:string}[];chapter_summaries?:{i
   latest_knowledge_version_id: string; last_execution_knowledge_version_id: string | null;
   lifecycle_status: string; brief_source_id?: string; outline: Outline | null; tasks: Task[] };
 type Issue = { id: string; revision: string; description: string; suggestion: string | null;
-  source_revision: string; note?:string|null; resolution: 'open' | 'applied' | 'handled' | 'ignored' };
+  omitted_evidence?: Evidence[]; source_revision: string; note?:string|null; resolution: 'open' | 'applied' | 'handled' | 'ignored' };
 type Chapter = { outline_reconfirmation_required?:boolean; brief_reconfirmation_required?:boolean; citation_issues?: Issue[]; review_source_id?:string; review_history?: {id:string; content_revision:string; knowledge_version_id?:string; issues:Issue[]}[];
   id: string; revision: string; confirmed_revision: string | null; knowledge_version_id: string | null; evidence: Evidence[];
   content: { content: string; content_state: string } | null; trace: Trace | null };
@@ -749,7 +749,7 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
             {retained.review_history?.map(record=><section key={record.id}><h5>审查 · {record.knowledge_version_id}</h5>
               {record.issues.map(i=><p key={i.id}>{i.description} {i.suggestion}</p>)}</section>)}
             <ReviewReferences key={retained.id+retained.revision} project={project.id} actor={actor} api={api} failed={sourceFailure}
-              markdown={retained.content?.content ?? ''} references={retained.evidence}/>
+              chapterRevision={retained.revision} reviews={retained.review_history} markdown={retained.content?.content ?? ''} references={retained.evidence}/>
           </section>}
         </details>}
         {outline.review_issues.map(issue => <p key={issue.id}>{issue.description} {issue.suggestion}</p>)}
@@ -879,7 +879,7 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
               </>}
             </div>) : <p>该次审查未提出修改建议。</p>}
           </section>)}</section>}
-          <ReviewReferences key={chapter.id + chapter.revision} project={project.id} actor={actor} api={api} failed={sourceFailure} markdown={draft} references={chapter.evidence}/>
+          <ReviewReferences key={chapter.id + chapter.revision} project={project.id} actor={actor} api={api} failed={sourceFailure} chapterRevision={chapter.revision} reviews={chapter.review_history} markdown={draft} references={chapter.evidence}/>
         </> : <p>待写章节</p>}
         <button disabled={locked || chapterBusy || !model || !canWrite || dirty} onClick={generate}>{chapter.content ? '重新生成章节' : '生成章节草稿'}</button>
       </section>}

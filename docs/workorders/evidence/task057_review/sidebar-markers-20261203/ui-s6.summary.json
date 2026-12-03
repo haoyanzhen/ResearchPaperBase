@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task057_review/sidebar-markers-20261203/ui-s6.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 628,
+  "read_start_byte": 0,
+  "text": "upported config options.\n\n> rpb-workspace@1.0.0 test\n> vitest run\n\n\n RUN  v5.0.5 /Users/qingyue/projects/ResearchPaperBase_codex/frontend\n\n\n Test Files  10 passed (10)\n      Tests  70 passed (70)\n   Start at  09:54:23\n   Duration  4.22s (tests 42%, environment 42%, setup 10%, transform 4%, import 2%)\n\n    Isolate  10 workers spawned · ~729ms startup each (spawn + environment, per file)\n             at least ~313ms faster with isolate: false — reuses workers across files instead of one per file\n\n",
+  "truncated": true
+}

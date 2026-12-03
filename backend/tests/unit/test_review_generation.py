@@ -133,3 +133,21 @@ def test_missing_explicit_required_value_or_foreign_id_is_not_a_valid_outline():
                 ],
             }
         )
+
+
+def test_chapter_omission_requires_explicit_in_package_passage():
+    from rpb.adapters.review_generation import ChapterAssessment
+
+    source = item()
+    source["evidence"]["asset_kind"] = "paper"
+    passages = label_passages([source], {})
+    advice = {"description": "Discussion misses this result", "suggestion": "Compare the result"}
+    assessment = ChapterAssessment(issues=[advice, dict(advice, omitted_passages=["P2", "P1"])])
+    (generic, grounded), locations = assessment.grounded_issues(passages)
+    assert generic == advice
+    assert grounded["omitted_evidence"] == [p["evidence"] for p in locations]
+    assert locations == [passages["P2"].citation(), passages["P1"].citation()]
+    with pytest.raises(ValueError, match="Unknown omission passage"):
+        ChapterAssessment(issues=[dict(advice, omitted_passages=["outside"])]).grounded_issues(
+            passages
+        )

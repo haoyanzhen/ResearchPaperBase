@@ -1,0 +1,1 @@
+{"command": ["npm", "--prefix", "frontend", "test"], "exit_code": 0, "pytest_addopts": null}

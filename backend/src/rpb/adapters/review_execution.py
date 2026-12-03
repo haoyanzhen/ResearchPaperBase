@@ -14,7 +14,12 @@ from rpb.adapters.knowledge_query_scope import dependency_allowed
 from rpb.adapters.llm_provider import ProviderFailure
 from rpb.adapters.project import projects
 from rpb.adapters.research_turns import stamp
-from rpb.adapters.review_final import assemble_body, final_markdown, preview_revision
+from rpb.adapters.review_final import (
+    assemble_body,
+    citation_layout,
+    final_markdown,
+    preview_revision,
+)
 from rpb.adapters.review_outline_edit import outline_assessment_record, retain_current_assessment
 from rpb.adapters.review_outline_impact import outline_impact
 from rpb.adapters.review_protection import (
@@ -27,6 +32,31 @@ from rpb.adapters.review_protection import (
 from rpb.adapters.review_tables import runs, tasks
 from rpb.adapters.search_terms import load
 from rpb.modules.account_config.application.ports import AccountError
+
+
+def record_chapter_omissions(conn, project_id, chapter, proposal, version):
+    if not any(issue.get("omitted_evidence") for issue in proposal.get("review_issues", [])):
+        return
+    issues = chapter["review_history"][-1]["issues"]
+    refs = {str(i): ref for i, ref in enumerate(chapter["evidence"], 1)}
+    tokens, _ = citation_layout(chapter["content"]["content"])
+    cited = {(refs[n]["asset_kind"], refs[n]["asset_id"]) for _, _, n in tokens if n in refs}
+    packed = set(proposal.get("evidence_context", {}).get("evidence_ids", []))
+    for issue, advice in zip(issues, proposal.get("review_issues", []), strict=True):
+        for ref in advice.get("omitted_evidence", []):
+            if ref.get("origin_evidence_id") not in packed:
+                raise ValueError("Omission outside review evidence package")
+            registered = conn.scalar(
+                sa.select(evidence.c.body).where(
+                    evidence.c.project_id == project_id,
+                    evidence.c.knowledge_version_id == UUID(version),
+                    evidence.c.id == UUID(ref["id"]),
+                )
+            )
+            if registered != ref:
+                raise ValueError("Unregistered omission evidence")
+            if (ref["asset_kind"], ref["asset_id"]) not in cited:
+                issue.setdefault("omitted_evidence", []).append(ref)
 
 
 def append_chapter_review(chapter, proposal, version, now):
@@ -423,6 +453,8 @@ class ReviewExecution:
                 )
                 append_chapter_review(chapter, proposal, version, now)
                 state.setdefault("chapter_dependencies", {})[chapter["id"]] = deps
+            if row["operation"] in {"chapter", "chapter_review"}:
+                record_chapter_omissions(conn, project["id"], chapter, proposal, version)
             if "evidence_context" in proposal:
                 row["data"]["evidence_context"] = proposal["evidence_context"]
             update_task(conn, row, "succeeded", now)

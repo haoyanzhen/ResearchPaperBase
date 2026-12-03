@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="2" failures="0" errors="0" time="0.092497667">
+    <testsuite name="src/ReviewReferences.test.tsx" timestamp="2026-12-03T01:54:41.409Z" hostname="qy.local" tests="2" failures="0" errors="0" skipped="0" time="0.092497667">
+        <testcase classname="src/ReviewReferences.test.tsx" name="current omissions follow saved assessment and open the original version" time="0.082314959">
+        </testcase>
+        <testcase classname="src/ReviewReferences.test.tsx" name="each finding opens its own evidence even for the same asset" time="0.009422417">
+        </testcase>
+    </testsuite>
+</testsuites>

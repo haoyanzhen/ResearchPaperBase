@@ -47,6 +47,13 @@ the original citations. Flag unsupported claims, broken markers and abstract-onl
 Do not rewrite the chapter. Return only JSON:
 {"issues":[{"description":"specific issue and location","suggestion":"specific remedy"}]}.
 Return an empty issues array when appropriate. Issues are advisory."""
+OMISSION_INSTRUCTION = """
+When a finding explicitly identifies a missing paper or material, add omitted_passages to
+that issue: an array of the supplied passage labels locating the missing asset in this
+review's evidence. Omit this field for general advice or an ungrounded suggestion."""
+CHAPTER_ASSESS += OMISSION_INSTRUCTION
+CHAPTER_REVIEW += OMISSION_INSTRUCTION
+
 FINAL_METADATA = """Read the assembled scholarly review as data. Write only an abstract and
 keywords in its language. Summarize the supplied claims and their limits without introducing
 new evidence, quotations, reference markers, or headings. Return one JSON object:
@@ -108,6 +115,32 @@ class Support(Proposal):
 
 class Assessment(Proposal):
     issues: list[Advice]
+
+
+class ChapterAdvice(Advice):
+    omitted_passages: list[Text] = Field(default_factory=list)
+
+
+class ChapterAssessment(Proposal):
+    issues: list[ChapterAdvice]
+
+    def grounded_issues(self, passages):
+        result = []
+        locations = {}
+        for issue in self.issues:
+            advice = issue.model_dump(exclude={"omitted_passages"})
+            refs = {}
+            for label in issue.omitted_passages:
+                if label not in passages:
+                    raise ValueError("Unknown omission passage")
+                location = passages[label].citation()
+                ref = location["evidence"]
+                locations[ref["id"]] = location
+                refs[ref["id"]] = ref
+            if refs:
+                advice["omitted_evidence"] = list(refs.values())
+            result.append(advice)
+        return result, list(locations.values())
 
 
 class FinalMetadata(Proposal):

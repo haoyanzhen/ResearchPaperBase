@@ -1,0 +1,1 @@
+{"command": ["backend/.venv/bin/python", "-m", "pytest", "-q", "backend/tests/unit", "--junitxml=docs/workorders/evidence/task057_review/sidebar-markers-20261203/unit-s6.xml"], "exit_code": 0, "pytest_addopts": null}

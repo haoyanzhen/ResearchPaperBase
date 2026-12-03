@@ -15,6 +15,7 @@ from test_research_worker import QueryPort, Reply
 from test_review_final_editor_browser import seed_final
 
 from rpb.adapters import review_generation as g
+from rpb.adapters.immutable_files import ImmutableFileStore
 from rpb.adapters.llm import event_record
 from rpb.adapters.project import projects
 from rpb.adapters.review_tables import runs, tasks
@@ -69,6 +70,7 @@ def test_independent_review_brief_browser_legacy(browser_app):
 def test_independent_review_brief_browser_persisted_expansion(monkeypatch, request, tmp_path):
     page, _, app, client, headers, root = configured_browser(monkeypatch, request)
     engine = request.getfixturevalue("browser_app")[2]
+    app.state.research_store.files = ImmutableFileStore(tmp_path)
     subject = client, headers, root, app, engine, None
     accepted = accepted_vector_run.__wrapped__(subject)
     version, _, _ = published_baseline_and_second_run(subject, accepted, tmp_path, Extractor())
@@ -110,6 +112,19 @@ def test_independent_review_brief_browser_persisted_expansion(monkeypatch, reque
                             }
                         ],
                     }
+                if system == g.CHAPTER:
+                    return {"paragraphs": [{"text": "已核验观测。", "passages": ["P1"]}]}
+                if system in {g.CHAPTER_ASSESS, g.CHAPTER_REVIEW}:
+                    assert "P1" in evidence[0]["passages"]
+                    return {
+                        "issues": [
+                            {
+                                "description": "遗漏本次审查的观测论文",
+                                "suggestion": "补充观测对照",
+                                "omitted_passages": ["P1"],
+                            }
+                        ]
+                    }
                 assert system == g.OUTLINE_ASSESS
                 return {
                     "chapters": [
@@ -144,4 +159,46 @@ def test_independent_review_brief_browser_persisted_expansion(monkeypatch, reque
     ):
         expect(panel.get_by_text(value, exact=True)).to_be_visible()
     expect(panel.get_by_text("未记录", exact=True)).to_have_count(0)
+    page.get_by_role("button", name="确认大纲", exact=True).click()
+    dialog = page.get_by_role("dialog", name="大纲确认")
+    expect(dialog.get_by_role("checkbox").first).to_be_visible()
+    for risk in dialog.get_by_role("checkbox").all():
+        risk.check()
+    dialog.get_by_role("button", name="确认并开始写作").click()
+    page.get_by_role("button", name="打开章节 观测").click()
+
+    def execute(action, endpoint):
+        with page.expect_response(
+            lambda r: r.request.method == "POST" and r.url.endswith(endpoint)
+        ) as response:
+            page.get_by_role("button", name=action, exact=True).click()
+        assert response.value.status == 202, response.value.text()
+        assert ReviewWorker(app.state.review_store, tmp_path, QueryPort, Model()).run_once()
+        task = client.get(response.value.json()["data"]["status_url"]).json()["data"]
+        assert task["execution_status"] == "succeeded", task
+
+    execute("生成章节草稿", "/generate")
+    sidebar = page.get_by_role("complementary", name="未引用的重要知识资产")
+    expect(sidebar.get_by_text("当前修订的审查没有指出可定位的遗漏资产。")).to_be_visible()
+    editor = page.get_by_role("textbox", name="章节正文")
+    expect(editor).to_have_value("已核验观测。 [1]")
+    editor.fill("人工删除最后一个文内引用。")
+    page.get_by_role("button", name="保存人工修改").click()
+    classification = (
+        page.locator("details")
+        .filter(has=page.get_by_text("当前章节修订资料分类：尚未确认", exact=True))
+        .last
+    )
+    classification.locator("summary").click()
+    classification.get_by_label("章节稿分类").select_option("public")
+    classification.get_by_label("分类依据").fill("隔离测试公开观测")
+    classification.get_by_role("button", name="确认章节稿分类").click()
+    expect(page.get_by_text("当前章节修订资料分类：已确认公开")).to_be_visible()
+    execute("重审当前章节", "/review")
+    expect(sidebar.get_by_text("遗漏本次审查的观测论文")).to_be_visible()
+    sidebar.get_by_role("button", name="查看遗漏论文原文").click()
+    source = page.get_by_role("complementary", name="章节引用原文")
+    expect(source.get_by_text(f"证据版本 {version}")).to_be_visible()
+    expect(source.locator("blockquote")).to_be_visible()
+    expect(editor).to_have_value("人工删除最后一个文内引用。")
     page.close()

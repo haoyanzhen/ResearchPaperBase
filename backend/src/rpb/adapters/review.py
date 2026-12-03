@@ -389,20 +389,25 @@ def run_view(conn, run, latest):
 def verify_chapter_references(
     conn: sa.Connection, project_id: UUID, chapter: dict[str, Any]
 ) -> None:
-    refs = chapter["evidence"]
-    if not refs:
-        return
-    # Registered evidence is immutable and scoped to both Project and published version.
-    registered = conn.scalars(
-        sa.select(evidence.c.body).where(
-            evidence.c.project_id == project_id,
-            evidence.c.knowledge_version_id == UUID(chapter["knowledge_version_id"]),
-            evidence.c.id.in_([UUID(ref["id"]) for ref in refs]),
+    grouped = {}
+    if chapter["evidence"]:
+        grouped[chapter["knowledge_version_id"]] = list(chapter["evidence"])
+    for review in chapter.get("review_history", []):
+        for issue in review["issues"]:
+            refs = issue.get("omitted_evidence", [])
+            if refs:
+                grouped.setdefault(review["knowledge_version_id"], []).extend(refs)
+    for version, refs in grouped.items():
+        registered = conn.scalars(
+            sa.select(evidence.c.body).where(
+                evidence.c.project_id == project_id,
+                evidence.c.knowledge_version_id == UUID(version),
+                evidence.c.id.in_([UUID(ref["id"]) for ref in refs]),
+            )
         )
-    )
-    by_id = {ref["id"]: ref for ref in registered}
-    if any(by_id.get(ref["id"]) != ref for ref in refs):
-        raise AccountError("PERMISSION_RESOURCE_UNAVAILABLE", 404)
+        by_id = {ref["id"]: ref for ref in registered}
+        if any(by_id.get(ref["id"]) != ref for ref in refs):
+            raise AccountError("PERMISSION_RESOURCE_UNAVAILABLE", 404)
 
 
 def verify_final_references(conn, project_id, final):

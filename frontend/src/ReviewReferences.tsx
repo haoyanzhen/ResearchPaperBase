@@ -1,13 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Evidence } from './researchStream';
 
+export type ChapterReviewRecord = {
+  id: string; content_revision: string; knowledge_version_id?: string;
+  issues: {id: string; source_revision: string; description: string; omitted_evidence?: Evidence[]}[];
+};
 type Props = {
+  chapterRevision?: string; reviews?: ChapterReviewRecord[];
   project: string; actor: string; references: Evidence[]; markdown: string;
   api: <T>(url: string, init?: RequestInit) => Promise<T>;
   failed: (reason: unknown) => void;
 };
 
-export function ReviewReferences({ project, actor, references, markdown, api, failed }: Props) {
+export function ReviewReferences({ project, actor, references, markdown, api, failed, chapterRevision, reviews = [] }: Props) {
   type Resolved = Evidence & { asset_kind: string; resolution: { integrity: string } };
   const [selected, setSelected] = useState<{ ref: Resolved; title: string; files: string[] } | null>(null);
   const [download, setDownload] = useState<{filename:string; download_url:string} | null>(null);
@@ -40,6 +45,20 @@ export function ReviewReferences({ project, actor, references, markdown, api, fa
       if (serial === sequence.current) setDownload(value);
     } catch (error) { if (serial === sequence.current) failed(error); }
   }
+  const omissions = new Map<string, Map<string, { ref: Evidence; reason: string }>>();
+  for (const review of reviews) {
+    if (review.content_revision !== chapterRevision) continue;
+    for (const issue of review.issues) {
+      if (issue.source_revision !== chapterRevision) continue;
+      for (const ref of issue.omitted_evidence ?? []) {
+        if (ref.project_id !== project || ref.knowledge_version_id !== review.knowledge_version_id) continue;
+        const key = JSON.stringify([ref.asset_kind, ref.asset_id]);
+        const entry = omissions.get(key) ?? new Map<string, { ref: Evidence; reason: string }>();
+        entry.set(JSON.stringify([review.id, issue.id, ref.id]), {ref, reason: issue.description});
+        omissions.set(key, entry);
+      }
+    }
+  }
   const markers = new Set(Array.from(markdown.matchAll(/\[(\d+)\]/g), match => Number(match[1])));
   const unknown = [...markers].filter(number => number < 1 || number > references.length);
   return <section aria-label="章节引用">
@@ -47,6 +66,17 @@ export function ReviewReferences({ project, actor, references, markdown, api, fa
     {unknown.length > 0 && <p role="status">正文中的 {unknown.map(number => '[' + number + ']').join('、')} 没有对应的已登记证据。</p>}
     {references.length === 0 ? <p>本章尚无已登记的项目引用。</p> : references.map((ref, index) =>
       <button key={ref.id} aria-label={`查看章节引用 [${index + 1}]`} onClick={() => void open(ref)}>[{index + 1}] 查看原文</button>)}
+    {chapterRevision && <aside aria-label="未引用的重要知识资产">
+      <h5>未引用的重要知识资产</h5>
+      {omissions.size === 0 && <p>当前修订的审查没有指出可定位的遗漏资产。</p>}
+      {Array.from(omissions, ([key, findings]) => <div key={key}>
+        {Array.from(findings, ([id, {ref, reason}]) => <div key={id}>
+          <p>{reason}</p>
+          <p>审查知识版本 {ref.knowledge_version_id}</p>
+          <button onClick={() => void open(ref)}>查看遗漏{ref.asset_kind === 'material' ? '资料' : '论文'}原文</button>
+        </div>)}
+      </div>)}
+    </aside>}
     {selected && <aside aria-label="章节引用原文">
       <h5>{selected.title}</h5>
       <p>证据版本 {selected.ref.knowledge_version_id}</p>

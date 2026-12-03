@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task057_review/sidebar-markers-20261203/accept-baseline.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 585,
+  "read_start_byte": 0,
+  "text": "ence/task057_review/sidebar-markers-20261203/source-snapshot\",\n  \"root\": \"/Users/qingyue/projects/ResearchPaperBase_codex\",\n  \"counts\": {\n    \"added\": 0,\n    \"deleted\": 0,\n    \"modified\": 0\n  },\n  \"paths\": {\n    \"added\": [],\n    \"deleted\": [],\n    \"modified\": []\n  },\n  \"omitted\": {\n    \"added\": 0,\n    \"deleted\": 0,\n    \"modified\": 0\n  },\n  \"full_report\": null,\n  \"notice\": \"File differences only; unchanged dependencies may still be affected. Increase --limit or use --report for omitted paths.\"\n}\n",
+  "truncated": true
+}

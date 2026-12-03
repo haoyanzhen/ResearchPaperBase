@@ -1,7 +1,7 @@
 # API 附录：P0 操作与数据契约
 
-文档版本：v1.54
-更新日期：2026-12-01
+文档版本：v1.55
+更新日期：2026-12-03
 依据：[需求基线](01_functional_requirements.md)、[领域核心](02_domain_core.md)、[API 主文](04_api_contracts.md)
 适用范围：P0 设计契约；不是实现或验收通过声明。
 
@@ -341,6 +341,7 @@ SupplementView 与 CandidateView 另返回只读 `document_refs:ID[]`，列出�
 - 人工保存的章节可返回只读 `review_source_id`，与该次正文修订绑定。章节来源复用 Project 素材分类确认，用户仅确认该修订的实际内容；既有生成与已应用独立审查建议的输入依赖仍须核验。旧稿仅可由所属章节入口按当前修订补登记完整可追溯的来源。
 - 待写章节可从大纲按章节 ID 打开。详情返回真实的章节 ID 和章节修订号，首次生成使用该修订号校验并发。首次生成成功前，正文和内容修改记录均为 null；任务受理、运行、取消或失败均保留这一状态。首次生成成功时原子保存正文、对应内容修改记录及新修订，沿用原章节 ID。后续重新生成遵守人工内容覆盖规则。
 - `ReviewIssue={id:ID,revision:Revision,knowledge_version_id:ID|null,source_revision:Revision,kind:string,description:string,suggestion:string|null,resolution:open|applied|handled|ignored,actor_id:ID|null,resolved_at:Time|null}`。
+- 章节自审及独立重审的 ReviewIssue 可附只读 `omitted_evidence:EvidenceRef[]`，缺省为空。每项必须来自本次审查实际输入并在该 Project 和审查版本登记，绑定该意见与章节修订。服务器仅保留已保存正文没有有效标记引用的资产，引用解析沿用终稿汇总规则。旧审查仍归原修订；当前侧栏只展示当前修订并按每条意见的原版定位回源。
 - 大纲局部修改后返回 `assessment_required=true` 和本次人工修订的 `review_source_id`。按当前修订重审成功后恢复确认入口，回执绑定审查及实际风险。同修订重审出现此前未接受的低支撑风险时保留旧回执并重新确认；确认人工稿保留人工修改来源。受影响且仍在当前大纲内的已确认章节返回 `outline_reconfirmation_required=true`，汇总预览列出 `OUTLINE_RECONFIRMATION_REQUIRED`。Run 的 `retained_chapters` 提供有正文的旧章 ID 和标题，详情沿用所属 Run 的只读章节入口。
 - `GenerateRequest`（字段见机器schema）；重新生成受到已确认/人工修改内容保护，确认令牌范围必须包括具体章节/大纲/终稿片段。
 - `FinalView={id,revision,content:Content,abstract:string,keywords:string[],references:EvidenceRef[],source_outline_revision:Revision,source_chapter_revisions:{chapter_id,revision}[],knowledge_version_id:ID,acceptance:accepted|rejected,acceptance_source:default|explicit_rejection,issues:ReviewIssue[],trace:Trace}`。content 是唯一可写的完整 Markdown 文章，摘要/关键词/参考文献为同修订只读投影，不独立保存冲突正文。

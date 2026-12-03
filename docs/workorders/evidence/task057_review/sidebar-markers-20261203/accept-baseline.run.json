@@ -1,0 +1,1 @@
+{"command": ["python3", "scripts/delivery_snapshot.py", "diff", "--directory", "docs/workorders/evidence/task057_review/sidebar-markers-20261203/source-snapshot"], "exit_code": 0, "pytest_addopts": null}

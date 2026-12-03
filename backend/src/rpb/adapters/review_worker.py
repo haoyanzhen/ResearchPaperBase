@@ -238,6 +238,7 @@ class ReviewWorker:
             )
 
         citations = []
+        omission_locations = []
         proposal: dict[str, Any]
         if outline_review:
             outline_assessment = g.OutlineAssessment.model_validate(ask(system, brief))
@@ -246,18 +247,20 @@ class ReviewWorker:
                 "review_issues": [item.model_dump() for item in outline_assessment.issues],
             }
         elif review:
-            assessment = g.Assessment.model_validate(ask(system, brief))
-            proposal = {"review_issues": [i.model_dump() for i in assessment.issues]}
+            assessment = g.ChapterAssessment.model_validate(ask(system, brief))
+            issues, omission_locations = assessment.grounded_issues(passages)
+            proposal = {"review_issues": issues}
         elif chapter:
             draft = g.ChapterDraft.model_validate(ask(g.CHAPTER, brief))
             markdown, citations = g.render_chapter(draft, passages)
-            assessment = g.Assessment.model_validate(
+            assessment = g.ChapterAssessment.model_validate(
                 ask(g.CHAPTER_ASSESS, {"brief": brief, "chapter": draft.model_dump()}, derived=True)
             )
+            issues, omission_locations = assessment.grounded_issues(passages)
             proposal = {
                 "markdown": markdown,
                 "evidence": [c["evidence"] for c in citations],
-                "review_issues": [i.model_dump() for i in assessment.issues],
+                "review_issues": issues,
             }
         else:
             outline = g.Outline.model_validate(ask(g.OUTLINE, brief))
@@ -275,6 +278,7 @@ class ReviewWorker:
                 raise ProviderFailure("STATE_OPERATION_NOT_ALLOWED")
             register(conn, pid, version, packed.items)
             register(conn, pid, version, citations)
+            register(conn, pid, version, omission_locations)
 
         proposal["evidence_context"] = {
             "project_id": str(pid),

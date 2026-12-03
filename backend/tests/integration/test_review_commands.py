@@ -675,3 +675,68 @@ def test_project_archive_binds_review_impact_and_revokes_pending_task(subject):
     assert archive(c, h, root, confirmed(live)).status_code == 200
     assert c.get(task["status_url"]).json()["data"]["execution_status"] == "cancelled"
     assert app.state.review_store.claim() is None
+
+
+def test_chapter_omissions_use_saved_markers_asset_identity_and_review_version(subject):
+    from rpb.adapters.knowledge_evidence import register
+    from rpb.adapters.review_execution import record_chapter_omissions
+
+    _, _, root, _, engine, _ = subject
+    project = UUID(root.split("/")[-1])
+    version = seed_version(engine, str(project))
+    ref = {
+        "id": str(uuid4()),
+        "project_id": str(project),
+        "asset_kind": "paper",
+        "asset_id": str(uuid4()),
+        "knowledge_version_id": version,
+    }
+    old = dict(ref, id=str(uuid4()), knowledge_version_id=str(uuid4()))
+    ref["origin_evidence_id"] = str(uuid4())
+    package = {"evidence_ids": [ref["origin_evidence_id"]]}
+    advice = {"review_issues": [{"omitted_evidence": [ref]}], "evidence_context": package}
+    with engine.begin() as conn:
+        register(conn, project, UUID(version), [{"evidence": ref, "excerpt": "Result."}])
+        for text, listed in [
+            ("Saved [2]", False),
+            ("Saved [1] and [2]", False),
+            ("Removed. Code: `[1]`. Unknown [3].", True),
+            ("Removed all.", True),
+        ]:
+            issue = {}
+            chapter = {
+                "content": {"content": text},
+                "evidence": [old, old],
+                "review_history": [{"issues": [issue]}],
+            }
+            record_chapter_omissions(conn, project, chapter, advice, version)
+            assert issue.get("omitted_evidence", []) == ([ref] if listed else [])
+            assert chapter["evidence"] == [old, old]
+        for pid, vid, candidate in [
+            (uuid4(), version, ref),
+            (project, str(uuid4()), ref),
+            (project, version, dict(ref, asset_id=str(uuid4()))),
+        ]:
+            with pytest.raises(ValueError, match="Unregistered omission evidence"):
+                record_chapter_omissions(
+                    conn,
+                    pid,
+                    chapter,
+                    {
+                        "review_issues": [{"omitted_evidence": [candidate]}],
+                        "evidence_context": package,
+                    },
+                    vid,
+                )
+
+        with pytest.raises(ValueError, match="outside review evidence package"):
+            record_chapter_omissions(
+                conn, project, chapter, dict(advice, evidence_context={}), version
+            )
+        from rpb.adapters.review import verify_chapter_references
+
+        history = [{"knowledge_version_id": version, "issues": [{"omitted_evidence": [ref]}]}]
+        verify_chapter_references(conn, project, {"evidence": [], "review_history": history})
+        history[0]["knowledge_version_id"] = str(uuid4())
+        with pytest.raises(AccountError, match="PERMISSION_RESOURCE_UNAVAILABLE"):
+            verify_chapter_references(conn, project, {"evidence": [], "review_history": history})
