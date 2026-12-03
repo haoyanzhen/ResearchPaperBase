@@ -228,7 +228,7 @@ def graph_page(
 
 
 def resolve_support(conn: Any, files: Any, project: UUID, version: UUID, identity: UUID) -> Any:
-    record, nodes, labels, edges, supports, rows, texts = verified_graph(
+    _, _, labels, edges, supports, rows, texts = verified_graph(
         conn, files, project, version
     )
     support = next((r for r in supports if r["id"] == identity), None)
@@ -284,9 +284,6 @@ def resolve_support(conn: Any, files: Any, project: UUID, version: UUID, identit
     locations = endpoint_evidence(edge, {r["id"]: r for r in labels})
     if locations:
         reference["endpoint_mentions"] = locations
-        reference["graph_node_ids"] = [str(edge["source_id"]), str(edge["target_id"])]
-        reference["target"]["graph_view_id"] = str(record["manifest"]["graph_view_id"])
-        reference["target"]["graph_edge_ids"] = [str(edge["id"])]
     return reference
 
 

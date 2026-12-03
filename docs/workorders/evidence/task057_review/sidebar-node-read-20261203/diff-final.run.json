@@ -1,0 +1,1 @@
+{"command": ["git", "diff", "--check", "--", "frontend/src", "backend/src/rpb/adapters/knowledge_graph_read.py", "backend/tests/integration/test_graph_mentions_storage.py", "backend/tests/integration/test_review_brief_browser.py", "docs/PROJECT_STATUS.md", "tasks/057-review-browser-workflow.md"], "exit_code": 0}

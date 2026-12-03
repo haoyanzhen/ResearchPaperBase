@@ -127,6 +127,12 @@ def test_mentions_publish_read_and_same_label_remains_distinct(
             assert e["source_id"] != e["target_id"]
             support = next(s for s in supports if s["edge_id"] == e["id"])
             r = resolve_support(conn, files, project, version, support["id"])
+            assert r["target"]["kind"] == "text"
+            assert r["graph_node_ids"] == []
+            assert r["target"]["graph_view_id"] is None
+            assert r["target"]["graph_edge_ids"] == []
+            assert r["locator"]["kind"] == "text_range"
+            assert r["excerpt"]
             assert len(r["endpoint_mentions"]) == 2
             assert {m["entity_id"] for m in r["endpoint_mentions"]} == {
                 str(e["source_id"]),

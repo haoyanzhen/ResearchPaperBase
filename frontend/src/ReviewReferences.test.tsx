@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { ReviewReferences } from './ReviewReferences';
 
@@ -41,4 +41,56 @@ test('each finding opens its own evidence even for the same asset', async () => 
   expect(api.mock.calls.map(call=>call[0])).toEqual([
     '/api/v1/projects/p/evidence/e2?knowledge_version_id=v', '/api/v1/projects/p/materials/a?knowledge_version_id=v',
   ]);
+});
+
+test.each(['valid', 'wrong-version', 'missing', 'wrong-project', 'denied'])('chapter node navigation checks the original identity (%s)', async (scenario) => {
+  const ref = {id:'e', project_id:'p', knowledge_version_id:'v1', asset_id:'a', text_source_kind:'full_text', locator:null};
+  const api = vi.fn().mockResolvedValueOnce({...ref, resolution:{integrity:'verified'}, excerpt:'原文段落', endpoint_mentions:[
+    {endpoint:'target', entity_id:'n', mention_id:'m', quote:'月球', start_offset:5, end_offset:7},
+  ]}).mockResolvedValueOnce({id:'a', project_id:'p', knowledge_version_id:'v1', title:'来源'});
+  if (scenario === 'denied') api.mockRejectedValueOnce(new Error('无权读取'));
+  else api.mockResolvedValueOnce({project_id:scenario === 'wrong-project' ? 'other' : 'p', knowledge_version_id:scenario === 'wrong-version' ? 'v2' : 'v1',
+    nodes: scenario === 'missing' ? [] : [{id:'n', label:'月球表面', kind:'concept'}]});
+  const failed = vi.fn();
+  render(<ReviewReferences project="p" actor="u" api={api} failed={failed} references={[ref]}
+    markdown="[1]" chapterVersion="v1" chapterRevision="r"/>);
+  expect(screen.getByText('章节知识版本 v1')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', {name:'查看章节引用 [1]'}));
+  fireEvent.click(await screen.findByRole('button', {name:'查看关联节点 月球'}));
+  expect(api.mock.calls[2]).toEqual(['/api/v1/projects/p/graph?knowledge_version_id=v1&focus_node_id=n', {headers:{'X-Expected-Actor':'u'}}]);
+  if (scenario === 'valid') expect(await screen.findByLabelText('原版节点摘要')).toHaveTextContent('月球表面');
+  else {
+    await vi.waitFor(() => expect(failed).toHaveBeenCalledOnce());
+    expect(screen.queryByLabelText('原版节点摘要')).toBeNull();
+  }
+  expect(screen.getByText('原文段落')).toBeInTheDocument();
+  expect(screen.getByText(/原文位置 5–7/)).toBeInTheDocument();
+});
+
+test.each([['close', 'success'], ['close', 'denial'], ['switch', 'success'], ['switch', 'denial']])('%s discards a late graph %s', async (action, outcome) => {
+  const ref = {id:'e', project_id:'p', knowledge_version_id:'v', asset_id:'a', text_source_kind:'full_text', locator:null};
+  let resolve!: (value: unknown) => void;
+  let reject!: (error: Error) => void;
+  const late = new Promise((done, fail) => { resolve = done; reject = fail; });
+  const api = vi.fn().mockResolvedValueOnce({...ref, resolution:{integrity:'verified'}})
+    .mockResolvedValueOnce({id:'a', project_id:'p', knowledge_version_id:'v', title:'原版来源', graph_refs:['n']})
+    .mockReturnValueOnce(late)
+    .mockResolvedValueOnce({...ref, id:'e2', resolution:{integrity:'verified'}})
+    .mockResolvedValueOnce({id:'a', project_id:'p', knowledge_version_id:'v', title:'另一处引用'});
+  const failed = vi.fn();
+  render(<ReviewReferences project="p" actor="u" api={api} failed={failed} references={[ref, {...ref, id:"e2"}]}
+    markdown="[1]" chapterVersion="v" chapterRevision="r"/>);
+  fireEvent.click(screen.getByRole('button', {name:'查看章节引用 [1]'}));
+  fireEvent.click(await screen.findByRole('button', {name:/查看来源资产节点/}));
+  if (action === 'close') fireEvent.click(screen.getByRole('button', {name:'关闭章节引用'}));
+  else {
+    fireEvent.click(screen.getByRole('button', {name:'查看章节引用 [2]'}));
+    await screen.findByText('另一处引用');
+  }
+  await act(async () => {
+    if (outcome === 'success') resolve({project_id:'p', knowledge_version_id:'v', nodes:[{id:'n', label:'旧来源', kind:'paper'}]});
+    else reject(new Error('旧请求拒绝'));
+  });
+  expect(failed).not.toHaveBeenCalled();
+  expect(screen.queryByLabelText('原版节点摘要')).toBeNull();
 });

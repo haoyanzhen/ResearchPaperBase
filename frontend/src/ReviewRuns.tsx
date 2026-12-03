@@ -749,7 +749,7 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
             {retained.review_history?.map(record=><section key={record.id}><h5>审查 · {record.knowledge_version_id}</h5>
               {record.issues.map(i=><p key={i.id}>{i.description} {i.suggestion}</p>)}</section>)}
             <ReviewReferences key={retained.id+retained.revision} project={project.id} actor={actor} api={api} failed={sourceFailure}
-              chapterRevision={retained.revision} reviews={retained.review_history} markdown={retained.content?.content ?? ''} references={retained.evidence}/>
+              chapterVersion={retained.knowledge_version_id} chapterRevision={retained.revision} reviews={retained.review_history} markdown={retained.content?.content ?? ''} references={retained.evidence}/>
           </section>}
         </details>}
         {outline.review_issues.map(issue => <p key={issue.id}>{issue.description} {issue.suggestion}</p>)}
@@ -879,7 +879,7 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
               </>}
             </div>) : <p>该次审查未提出修改建议。</p>}
           </section>)}</section>}
-          <ReviewReferences key={chapter.id + chapter.revision} project={project.id} actor={actor} api={api} failed={sourceFailure} chapterRevision={chapter.revision} reviews={chapter.review_history} markdown={draft} references={chapter.evidence}/>
+          <ReviewReferences key={chapter.id + chapter.revision} project={project.id} actor={actor} api={api} failed={sourceFailure} chapterVersion={chapter.knowledge_version_id} chapterRevision={chapter.revision} reviews={chapter.review_history} markdown={draft} references={chapter.evidence}/>
         </> : <p>待写章节</p>}
         <button disabled={locked || chapterBusy || !model || !canWrite || dirty} onClick={generate}>{chapter.content ? '重新生成章节' : '生成章节草稿'}</button>
       </section>}

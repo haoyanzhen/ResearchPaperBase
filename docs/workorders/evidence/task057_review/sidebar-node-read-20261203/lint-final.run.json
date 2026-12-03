@@ -1,0 +1,1 @@
+{"command": ["backend/.venv/bin/ruff", "check", "backend/src/rpb/adapters/knowledge_graph_read.py", "backend/tests/integration/test_review_brief_browser.py", "backend/tests/integration/test_graph_mentions_storage.py"], "exit_code": 0}

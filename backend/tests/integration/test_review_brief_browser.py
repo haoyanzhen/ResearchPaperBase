@@ -182,6 +182,21 @@ def test_independent_review_brief_browser_persisted_expansion(monkeypatch, reque
     expect(sidebar.get_by_text("当前修订的审查没有指出可定位的遗漏资产。")).to_be_visible()
     editor = page.get_by_role("textbox", name="章节正文")
     expect(editor).to_have_value("已核验观测。 [1]")
+    refs = page.get_by_role("region", name="章节引用", exact=True)
+    expect(refs.get_by_text(f"章节知识版本 {version}", exact=True)).to_be_visible()
+    refs.get_by_role("button", name="查看章节引用 [1]", exact=True).click()
+    original = refs.get_by_role("complementary", name="章节引用原文")
+    with page.expect_response(
+        lambda r: "/graph?" in r.url and r.request.method == "GET"
+    ) as graph:
+        original.get_by_role("button", name="查看来源资产节点").first.click()
+    assert graph.value.ok
+    query = parse_qs(urlparse(graph.value.url).query)
+    assert query["knowledge_version_id"] == [str(version)]
+    focus = query["focus_node_id"][0]
+    node = next(n for n in graph.value.json()["data"]["nodes"] if n["id"] == focus)
+    expect(original.get_by_label("原版节点摘要")).to_have_text(f"{node['label']} · {node['kind']}")
+    original.get_by_role("button", name="关闭章节引用").click()
     editor.fill("人工删除最后一个文内引用。")
     page.get_by_role("button", name="保存人工修改").click()
     classification = (
