@@ -46,6 +46,8 @@ def test_setext_component_projection_matches_saved_manuscript():
         ("[2]", "- [1] 论文甲", ["缺少可配对"]),
         ("[1]", "- [1] 论文乙", ["无法唯一配对"]),
         ("[1]", "- [1] 论文甲\n- [1] 论文乙", ["无法唯一配对"]),
+        ("[1]", "~~~\n- [1] 论文甲\n~~~", ["缺少可配对"]),
+        ("[1]", "示例 `跨行\n[1] 论文甲\n结束`", ["缺少可配对"]),
         ("代码 `[3]` 与 [4]", "- [1] 论文甲", ["缺少已登记"]),
     ],
 )
@@ -84,3 +86,19 @@ def test_reference_regeneration_keeps_original_numbers_and_pairing_catalog():
 def test_body_heading_named_abstract_is_not_leading_manuscript_metadata():
     with pytest.raises(ValueError):
         replace_final_components("## 第一章\n正文\n## 摘要\n附记", {"abstract": "新"})
+
+
+@pytest.mark.parametrize(
+    ("expected", "modified"),
+    [
+        ("Comparing `alpha` estimators", "Comparing `beta` estimators"),
+        ("[Source](https://example.org/a)", "[Source](https://example.org/b)"),
+    ],
+)
+def test_distinct_inline_bibliographic_identities_do_not_collapse(expected, modified):
+    from rpb.adapters.review_final import final_citation_advice
+
+    original = "- [1] " + expected
+    assert not final_citation_advice("证据 [1]\n\n## 参考文献\n" + original, [{}], original)
+    issues = final_citation_advice("证据 [1]\n\n## 参考文献\n- [1] " + modified, [{}], original)
+    assert len(issues) == 1 and "无法唯一配对" in issues[0]["description"]

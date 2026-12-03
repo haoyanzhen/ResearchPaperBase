@@ -151,3 +151,29 @@ def test_chapter_omission_requires_explicit_in_package_passage():
         ChapterAssessment(issues=[dict(advice, omitted_passages=["outside"])]).grounded_issues(
             passages
         )
+
+
+def test_outline_support_uses_only_selected_registered_passage_locations():
+    from rpb.adapters.review_generation import outline_support_locations
+
+    passages = label_passages([item("First. Second.")], {})
+
+    def assessment(labels):
+        return OutlineAssessment(
+            chapters=[
+                {
+                    "support_summary": "支撑",
+                    "suggestion": "",
+                    "low_support": False,
+                    "support_passages": labels,
+                },
+                {"support_summary": "待补", "suggestion": "补原文", "low_support": True},
+            ],
+            issues=[],
+        )
+
+    ids, locations = outline_support_locations(assessment(["P2", "P2"]), passages)
+    assert locations == [passages["P2"].citation()]
+    assert ids == [[locations[0]["evidence"]["id"]], []]
+    with pytest.raises(ValueError, match="Unknown outline support"):
+        outline_support_locations(assessment(["outside"]), passages)

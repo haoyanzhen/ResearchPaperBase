@@ -114,3 +114,22 @@ test.each(['late-success', 'late-denial'])('leaving historical review discards %
   expect(screen.queryByLabelText('历史稿章节侧栏')).toBeNull();
   expect(failed).not.toHaveBeenCalled();
 });
+
+test('outline material opens its original graph and requests the material file separately', async () => {
+  const ref = {id:'e',asset_kind:'material',asset_id:'m',project_id:'p',knowledge_version_id:'old',
+    text_source_kind:'full_text',locator:null};
+  const failed=vi.fn();
+  const api=vi.fn().mockResolvedValueOnce({...ref,resolution:{integrity:'verified'}})
+    .mockResolvedValueOnce({id:'m',project_id:'p',knowledge_version_id:'old',title:'原版资料',graph_refs:['n'],document_refs:['d']})
+    .mockResolvedValueOnce({project_id:'p',knowledge_version_id:'old',nodes:[{id:'n',label:'旧版节点',kind:'material'}]})
+    .mockRejectedValueOnce(Object.assign(new Error('权限已撤销'),{status:404}));
+  render(<ReviewReferences label="大纲支撑证据" project="p" actor="u" api={api} failed={failed} references={[ref]} markdown=""/>);
+  fireEvent.click(screen.getByRole('button',{name:'查看大纲支撑证据 [1]'}));
+  fireEvent.click(await screen.findByRole('button',{name:'查看来源资产节点 n'}));
+  expect(await screen.findByLabelText('原版节点摘要')).toHaveTextContent('旧版节点');
+  fireEvent.click(screen.getByRole('button',{name:'读取大纲支撑证据原版文件'}));
+  await act(async()=>{});
+  expect(api.mock.calls.at(-1)?.[0]).toBe('/api/v1/projects/p/materials/m/file-access?knowledge_version_id=old&document_asset_id=d');
+  expect(failed).toHaveBeenCalledOnce();
+  expect(screen.queryByRole('link')).toBeNull();
+});

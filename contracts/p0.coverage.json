@@ -1,6 +1,6 @@
 {
-  "version": "1.38",
-  "date": "2026-11-25",
+  "version": "1.39",
+  "date": "2026-12-03",
   "source_rows": [
     {
       "signature": "`CW/search-terms/action-preview`",
@@ -13,6 +13,10 @@
     {
       "signature": "`CR/candidates/{candidate_id}/analysis/action-preview`",
       "use_cases": "`Construction.PreviewAnalysisGeneration` / 017,025"
+    },
+    {
+      "signature": "`RV/brief/action-preview`",
+      "use_cases": "`Review.PreviewBriefEdit` / 017,032"
     },
     {
       "signature": "`RV/outline/action-preview`",
@@ -403,6 +407,10 @@
       "use_cases": "`Review.GenerateChapter` / 033"
     },
     {
+      "signature": "POST `RV/chapters/{chapter_id}/source`",
+      "use_cases": "`Review.RegisterChapterSource` / 033,035"
+    },
+    {
       "signature": "POST `RV/chapters/{chapter_id}/review`",
       "use_cases": "`Review.ReviewChapter` / 033,035"
     },
@@ -707,7 +715,7 @@
   ],
   "normative_fingerprints": {
     "04_api_contracts.md": "b89bb1c68f89a2191b643091ed0d1d8b7564892da530f3c447a3200ca1f98824",
-    "04-01_p0_operation_contracts.md": "e0bbfa6e9a5f2d6c28838d7efc87209907e80b32a3814b200b403bc5aea76a9c",
+    "04-01_p0_operation_contracts.md": "c486ff05beceda4796b40ab7e289a8318e3b927786dfd8825ca9068951908ffb",
     "04-02_transport_task_file_contracts.md": "de38085ad1fdc48e4b8064dfcc31768e21401e476dc12e78b5478bde0e50a9be"
   },
   "operation_coverage": {
@@ -1619,7 +1627,7 @@
       "typed_operations": {},
       "remaining": [
         {
-          "use_case_or_route": "Review.PreviewOutlineAction",
+          "use_case_or_route": "Review.PreviewBriefEdit",
           "gap": "GAP-CONFIRM"
         }
       ]
@@ -1630,7 +1638,7 @@
       "typed_operations": {},
       "remaining": [
         {
-          "use_case_or_route": "Review.PreviewChapterAction",
+          "use_case_or_route": "Review.PreviewOutlineAction",
           "gap": "GAP-CONFIRM"
         }
       ]
@@ -1641,13 +1649,24 @@
       "typed_operations": {},
       "remaining": [
         {
-          "use_case_or_route": "Review.PreviewFinalAction",
+          "use_case_or_route": "Review.PreviewChapterAction",
           "gap": "GAP-CONFIRM"
         }
       ]
     },
     {
       "source_row_index": 6,
+      "status": "not-typed",
+      "typed_operations": {},
+      "remaining": [
+        {
+          "use_case_or_route": "Review.PreviewFinalAction",
+          "gap": "GAP-CONFIRM"
+        }
+      ]
+    },
+    {
+      "source_row_index": 7,
       "status": "partial",
       "typed_operations": {
         "Account.GetCSRF": "request-success-partial"
@@ -1655,7 +1674,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 7,
+      "source_row_index": 8,
       "status": "partial",
       "typed_operations": {
         "System.ReadCapabilities": "request-success-partial"
@@ -1663,7 +1682,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 8,
+      "source_row_index": 9,
       "status": "partial",
       "typed_operations": {
         "Account.Register": "request-success-partial"
@@ -1671,7 +1690,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 9,
+      "source_row_index": 10,
       "status": "partial",
       "typed_operations": {
         "Account.Login": "request-success-partial"
@@ -1679,7 +1698,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 10,
+      "source_row_index": 11,
       "status": "partial",
       "typed_operations": {
         "Account.Logout": "request-success-partial"
@@ -1687,7 +1706,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 11,
+      "source_row_index": 12,
       "status": "partial",
       "typed_operations": {
         "Account.ReadSelf": "request-success-partial",
@@ -1696,7 +1715,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 12,
+      "source_row_index": 13,
       "status": "partial",
       "typed_operations": {
         "Config.ListLLM": "request-success-partial",
@@ -1705,7 +1724,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 13,
+      "source_row_index": 14,
       "status": "partial",
       "typed_operations": {
         "Config.ReadLLM": "request-success-partial",
@@ -1715,7 +1734,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 14,
+      "source_row_index": 15,
       "status": "partial",
       "typed_operations": {
         "Config.TestLLM": "request-success-partial"
@@ -1723,7 +1742,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 15,
+      "source_row_index": 16,
       "status": "partial",
       "typed_operations": {
         "Config.RefreshModels": "request-success-partial"
@@ -1731,7 +1750,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 16,
+      "source_row_index": 17,
       "status": "partial",
       "typed_operations": {
         "Config.ListUsableModels": "request-success-partial"
@@ -1739,7 +1758,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 17,
+      "source_row_index": 18,
       "status": "partial",
       "typed_operations": {
         "Config.ReadSelection": "request-success-partial",
@@ -1748,7 +1767,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 18,
+      "source_row_index": 19,
       "status": "partial",
       "typed_operations": {
         "Config.ListSources": "request-success-partial",
@@ -1757,7 +1776,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 19,
+      "source_row_index": 20,
       "status": "partial",
       "typed_operations": {
         "Config.ReadSource": "request-success-partial",
@@ -1767,7 +1786,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 20,
+      "source_row_index": 21,
       "status": "partial",
       "typed_operations": {
         "Config.TestSource": "request-success-partial"
@@ -1775,7 +1794,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 21,
+      "source_row_index": 22,
       "status": "partial",
       "typed_operations": {
         "Admin.ListUsers": "request-success-partial"
@@ -1783,7 +1802,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 22,
+      "source_row_index": 23,
       "status": "not-typed",
       "typed_operations": {
         "Admin.PreviewAccountAction": [
@@ -1802,7 +1821,7 @@
       ]
     },
     {
-      "source_row_index": 23,
+      "source_row_index": 24,
       "status": "not-typed",
       "typed_operations": {
         "Admin.UpdateAccount": [
@@ -1821,7 +1840,7 @@
       ]
     },
     {
-      "source_row_index": 24,
+      "source_row_index": 25,
       "status": "not-typed",
       "typed_operations": {
         "Admin.ResetPassword": [
@@ -1840,7 +1859,7 @@
       ]
     },
     {
-      "source_row_index": 25,
+      "source_row_index": 26,
       "status": "not-typed",
       "typed_operations": {
         "Admin.DeleteUser": [
@@ -1859,7 +1878,7 @@
       ]
     },
     {
-      "source_row_index": 26,
+      "source_row_index": 27,
       "status": "partial",
       "typed_operations": {
         "Admin.ManageSystemLLM.List": "request-success-partial",
@@ -1871,7 +1890,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 27,
+      "source_row_index": 28,
       "status": "partial",
       "typed_operations": {
         "Admin.TestSystemLLM": "request-success-partial",
@@ -1880,7 +1899,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 28,
+      "source_row_index": 29,
       "status": "partial",
       "typed_operations": {
         "Admin.ManageSystemSources.List": "request-success-partial",
@@ -1892,7 +1911,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 29,
+      "source_row_index": 30,
       "status": "partial",
       "typed_operations": {
         "Admin.TestSystemSource": "request-success-partial"
@@ -1900,7 +1919,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 30,
+      "source_row_index": 31,
       "status": "partial",
       "typed_operations": {
         "Admin.ReadSMTP": "request-success-partial",
@@ -1909,7 +1928,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 31,
+      "source_row_index": 32,
       "status": "partial",
       "typed_operations": {
         "Admin.TestSMTPConnection": "request-success-partial"
@@ -1921,17 +1940,17 @@
         "Admin.StartSMTPOAuth": "request-success-partial"
       },
       "remaining": [],
-      "source_row_index": 32
+      "source_row_index": 33
     },
     {
       "typed_operations": {
         "Admin.CompleteSMTPOAuth": "request-success-partial"
       },
       "remaining": [],
-      "source_row_index": 33
+      "source_row_index": 34
     },
     {
-      "source_row_index": 34,
+      "source_row_index": 35,
       "status": "partial",
       "typed_operations": {
         "Admin.ReadSecurity": "request-success-partial",
@@ -1940,7 +1959,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 35,
+      "source_row_index": 36,
       "status": "partial",
       "typed_operations": {
         "Project.List": "request-success-partial",
@@ -1949,7 +1968,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 36,
+      "source_row_index": 37,
       "status": "partial",
       "typed_operations": {
         "Project.Read": "request-success-partial",
@@ -1958,7 +1977,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 37,
+      "source_row_index": 38,
       "status": "not-typed",
       "typed_operations": {},
       "remaining": [
@@ -1969,7 +1988,7 @@
       ]
     },
     {
-      "source_row_index": 38,
+      "source_row_index": 39,
       "status": "partial",
       "typed_operations": {
         "Project.Archive": "request-only"
@@ -1977,7 +1996,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 39,
+      "source_row_index": 40,
       "status": "not-typed",
       "typed_operations": {},
       "remaining": [
@@ -1988,7 +2007,7 @@
       ]
     },
     {
-      "source_row_index": 40,
+      "source_row_index": 41,
       "status": "not-typed",
       "typed_operations": {},
       "remaining": [
@@ -1999,7 +2018,7 @@
       ]
     },
     {
-      "source_row_index": 41,
+      "source_row_index": 42,
       "status": "partial",
       "typed_operations": {
         "Project.Cleanup": "request-only"
@@ -2007,7 +2026,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 42,
+      "source_row_index": 43,
       "status": "partial",
       "typed_operations": {
         "Workspace.Open": "request-success-partial"
@@ -2015,7 +2034,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 43,
+      "source_row_index": 44,
       "status": "partial",
       "typed_operations": {
         "Workspace.SaveContext": "request-success-partial"
@@ -2023,7 +2042,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 44,
+      "source_row_index": 45,
       "status": "partial",
       "typed_operations": {
         "Construction.ReadWorkspace": [
@@ -2053,7 +2072,7 @@
       ]
     },
     {
-      "source_row_index": 45,
+      "source_row_index": 46,
       "status": "partial",
       "typed_operations": {
         "Construction.ListTerms": [
@@ -2083,7 +2102,7 @@
       ]
     },
     {
-      "source_row_index": 46,
+      "source_row_index": 47,
       "status": "partial",
       "typed_operations": {
         "Construction.ReadTerm": [
@@ -2124,7 +2143,7 @@
       ]
     },
     {
-      "source_row_index": 47,
+      "source_row_index": 48,
       "status": "partial",
       "typed_operations": {
         "Construction.GenerateTerms": [
@@ -2159,7 +2178,7 @@
           ]
         }
       ],
-      "source_row_index": 48
+      "source_row_index": 49
     },
     {
       "status": "partial",
@@ -2178,10 +2197,10 @@
           ]
         }
       ],
-      "source_row_index": 49
+      "source_row_index": 50
     },
     {
-      "source_row_index": 50,
+      "source_row_index": 51,
       "status": "partial",
       "typed_operations": {
         "Construction.ConfirmTerm": [
@@ -2200,7 +2219,7 @@
       ]
     },
     {
-      "source_row_index": 51,
+      "source_row_index": 52,
       "status": "not-typed",
       "typed_operations": {},
       "remaining": [
@@ -2215,7 +2234,7 @@
       ]
     },
     {
-      "source_row_index": 52,
+      "source_row_index": 53,
       "status": "not-typed",
       "typed_operations": {},
       "remaining": [
@@ -2226,7 +2245,7 @@
       ]
     },
     {
-      "source_row_index": 53,
+      "source_row_index": 54,
       "status": "not-typed",
       "typed_operations": {},
       "remaining": [
@@ -2241,7 +2260,7 @@
       ]
     },
     {
-      "source_row_index": 54,
+      "source_row_index": 55,
       "status": "not-typed",
       "typed_operations": {},
       "remaining": [
@@ -2257,10 +2276,10 @@
         "Construction.ReadProcessingText": "request-success-partial"
       },
       "remaining": [],
-      "source_row_index": 55
+      "source_row_index": 56
     },
     {
-      "source_row_index": 56,
+      "source_row_index": 57,
       "status": "partial",
       "typed_operations": {
         "Construction.AccessCandidateFile": "request-success-errors-partial"
@@ -2273,7 +2292,7 @@
       ]
     },
     {
-      "source_row_index": 57,
+      "source_row_index": 58,
       "status": "partial",
       "typed_operations": {
         "Construction.DownloadUnpublishedFile": "request-success-errors-partial"
@@ -2286,7 +2305,7 @@
       ]
     },
     {
-      "source_row_index": 58,
+      "source_row_index": 59,
       "status": "partial",
       "typed_operations": {
         "Construction.ConfirmSupplement": "request-only"
@@ -2294,7 +2313,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 59,
+      "source_row_index": 60,
       "status": "partial",
       "typed_operations": {
         "Construction.ListPendingRevisions": "request-success-errors-partial"
@@ -2302,7 +2321,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 60,
+      "source_row_index": 61,
       "status": "partial",
       "typed_operations": {
         "Construction.PreviewClearAssociations": "request-success-errors-partial"
@@ -2310,7 +2329,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 61,
+      "source_row_index": 62,
       "status": "partial",
       "typed_operations": {
         "Construction.ClearAssociations": "request-success-errors-partial"
@@ -2318,7 +2337,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 62,
+      "source_row_index": 63,
       "status": "not-typed",
       "typed_operations": {},
       "remaining": [
@@ -2333,7 +2352,7 @@
       ]
     },
     {
-      "source_row_index": 63,
+      "source_row_index": 64,
       "status": "not-typed",
       "typed_operations": {},
       "remaining": [
@@ -2344,7 +2363,7 @@
       ]
     },
     {
-      "source_row_index": 64,
+      "source_row_index": 65,
       "status": "not-typed",
       "typed_operations": {},
       "remaining": [
@@ -2355,7 +2374,7 @@
       ]
     },
     {
-      "source_row_index": 65,
+      "source_row_index": 66,
       "status": "partial",
       "typed_operations": {
         "Construction.AppendSearchTerms": "request-only"
@@ -2363,7 +2382,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 66,
+      "source_row_index": 67,
       "status": "partial",
       "typed_operations": {
         "Construction.ReplaceCandidateSource": "request-only"
@@ -2371,7 +2390,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 67,
+      "source_row_index": 68,
       "status": "not-typed",
       "typed_operations": {},
       "remaining": [
@@ -2382,7 +2401,7 @@
       ]
     },
     {
-      "source_row_index": 68,
+      "source_row_index": 69,
       "status": "partial",
       "typed_operations": {
         "Construction.EditCandidate": "request-success-errors-partial"
@@ -2390,7 +2409,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 69,
+      "source_row_index": 70,
       "status": "partial",
       "typed_operations": {
         "Construction.CorrectDeduplication": "request-success-errors-partial"
@@ -2398,7 +2417,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 70,
+      "source_row_index": 71,
       "status": "partial",
       "typed_operations": {
         "Construction.ScoreCandidates": "request-success-errors-partial"
@@ -2406,7 +2425,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 71,
+      "source_row_index": 72,
       "status": "partial",
       "typed_operations": {
         "Construction.GenerateAnalysis": "request-only"
@@ -2414,7 +2433,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 72,
+      "source_row_index": 73,
       "status": "partial",
       "typed_operations": {
         "Construction.PreviewIngestion": "request-success-errors-partial"
@@ -2422,7 +2441,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 73,
+      "source_row_index": 74,
       "status": "partial",
       "typed_operations": {
         "Construction.ConfirmStep": "request-success-errors-partial"
@@ -2430,7 +2449,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 74,
+      "source_row_index": 75,
       "status": "partial",
       "typed_operations": {
         "Construction.Cancel": "request-only"
@@ -2438,7 +2457,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 75,
+      "source_row_index": 76,
       "status": "partial",
       "typed_operations": {
         "Construction.CleanTemporaryAssets": "request-success-errors-partial"
@@ -2446,7 +2465,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 76,
+      "source_row_index": 77,
       "status": "not-typed",
       "typed_operations": {},
       "remaining": [
@@ -2461,7 +2480,7 @@
       ]
     },
     {
-      "source_row_index": 77,
+      "source_row_index": 78,
       "status": "not-typed",
       "typed_operations": {},
       "remaining": [
@@ -2472,7 +2491,7 @@
       ]
     },
     {
-      "source_row_index": 78,
+      "source_row_index": 79,
       "status": "not-typed",
       "typed_operations": {},
       "remaining": [
@@ -2487,7 +2506,7 @@
       ]
     },
     {
-      "source_row_index": 79,
+      "source_row_index": 80,
       "status": "partial",
       "typed_operations": {
         "Knowledge.ReadAsset": "request-success-partial"
@@ -2500,7 +2519,7 @@
       ]
     },
     {
-      "source_row_index": 80,
+      "source_row_index": 81,
       "status": "partial",
       "typed_operations": {
         "Knowledge.ReadGraph": "request-success-partial"
@@ -2508,7 +2527,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 81,
+      "source_row_index": 82,
       "status": "partial",
       "typed_operations": {
         "Knowledge.ResolveEvidence": "request-success-partial"
@@ -2521,7 +2540,7 @@
       ]
     },
     {
-      "source_row_index": 82,
+      "source_row_index": 83,
       "status": "partial",
       "typed_operations": {
         "Knowledge.AccessFile": "request-success-partial"
@@ -2534,7 +2553,7 @@
       ]
     },
     {
-      "source_row_index": 83,
+      "source_row_index": 84,
       "status": "partial",
       "typed_operations": {
         "Research.List": "request-success-partial",
@@ -2543,7 +2562,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 84,
+      "source_row_index": 85,
       "status": "partial",
       "typed_operations": {
         "Research.Read": "request-success-partial"
@@ -2551,7 +2570,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 85,
+      "source_row_index": 86,
       "status": "partial",
       "typed_operations": {
         "Research.ReadTurns": "request-success-partial"
@@ -2559,7 +2578,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 86,
+      "source_row_index": 87,
       "status": "partial",
       "typed_operations": {
         "Research.SendMessage": "request-success-partial"
@@ -2567,7 +2586,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 87,
+      "source_row_index": 88,
       "status": "partial",
       "typed_operations": {
         "Research.ReadAttempt": "request-success-partial"
@@ -2575,7 +2594,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 88,
+      "source_row_index": 89,
       "status": "partial",
       "typed_operations": {
         "Research.CancelResponse": "request-success-partial"
@@ -2583,7 +2602,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 89,
+      "source_row_index": 90,
       "status": "partial",
       "typed_operations": {
         "Research.ContinueWithoutEvidence": "request-success-partial"
@@ -2591,7 +2610,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 90,
+      "source_row_index": 91,
       "status": "partial",
       "typed_operations": {
         "Review.Create": "request-only"
@@ -2604,7 +2623,7 @@
       ]
     },
     {
-      "source_row_index": 91,
+      "source_row_index": 92,
       "status": "not-typed",
       "typed_operations": {},
       "remaining": [
@@ -2615,7 +2634,7 @@
       ]
     },
     {
-      "source_row_index": 92,
+      "source_row_index": 93,
       "status": "not-typed",
       "typed_operations": {},
       "remaining": [
@@ -2630,7 +2649,7 @@
       ]
     },
     {
-      "source_row_index": 93,
+      "source_row_index": 94,
       "status": "not-typed",
       "typed_operations": {},
       "remaining": [
@@ -2641,7 +2660,7 @@
       ]
     },
     {
-      "source_row_index": 94,
+      "source_row_index": 95,
       "status": "partial",
       "typed_operations": {
         "Review.ReviewOutline": "request-only"
@@ -2649,7 +2668,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 95,
+      "source_row_index": 96,
       "status": "not-typed",
       "typed_operations": {},
       "remaining": [
@@ -2664,7 +2683,7 @@
       ]
     },
     {
-      "source_row_index": 96,
+      "source_row_index": 97,
       "status": "partial",
       "typed_operations": {
         "Review.GenerateOutline": "request-only"
@@ -2672,7 +2691,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 97,
+      "source_row_index": 98,
       "status": "partial",
       "typed_operations": {
         "Review.ConfirmOutline": "request-only"
@@ -2680,7 +2699,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 98,
+      "source_row_index": 99,
       "status": "partial",
       "typed_operations": {
         "Review.EditChapter": "request-only"
@@ -2693,7 +2712,7 @@
       ]
     },
     {
-      "source_row_index": 99,
+      "source_row_index": 100,
       "status": "partial",
       "typed_operations": {
         "Review.GenerateChapter": "request-only"
@@ -2701,7 +2720,18 @@
       "remaining": []
     },
     {
-      "source_row_index": 100,
+      "source_row_index": 101,
+      "status": "not-typed",
+      "typed_operations": {},
+      "remaining": [
+        {
+          "use_case_or_route": "Review.RegisterChapterSource",
+          "gap": "GAP-REMAINING"
+        }
+      ]
+    },
+    {
+      "source_row_index": 102,
       "status": "partial",
       "typed_operations": {
         "Review.ReviewChapter": "request-only"
@@ -2709,7 +2739,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 101,
+      "source_row_index": 103,
       "status": "partial",
       "typed_operations": {
         "Review.ConfirmChapter": "request-only"
@@ -2717,7 +2747,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 102,
+      "source_row_index": 104,
       "status": "partial",
       "typed_operations": {
         "Review.ResolveChapterIssue": "request-only"
@@ -2725,7 +2755,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 103,
+      "source_row_index": 105,
       "status": "not-typed",
       "typed_operations": {},
       "remaining": [
@@ -2736,7 +2766,7 @@
       ]
     },
     {
-      "source_row_index": 104,
+      "source_row_index": 106,
       "status": "not-typed",
       "typed_operations": {},
       "remaining": [
@@ -2747,7 +2777,7 @@
       ]
     },
     {
-      "source_row_index": 105,
+      "source_row_index": 107,
       "status": "partial",
       "typed_operations": {
         "Review.ReviewFinal": "request-only"
@@ -2755,7 +2785,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 106,
+      "source_row_index": 108,
       "status": "not-typed",
       "typed_operations": {},
       "remaining": [
@@ -2766,7 +2796,7 @@
       ]
     },
     {
-      "source_row_index": 107,
+      "source_row_index": 109,
       "status": "partial",
       "typed_operations": {
         "Review.EditFinal": "request-only"
@@ -2774,7 +2804,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 108,
+      "source_row_index": 110,
       "status": "partial",
       "typed_operations": {
         "Review.RegenerateFinalComponents": "request-only"
@@ -2782,7 +2812,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 109,
+      "source_row_index": 111,
       "status": "partial",
       "typed_operations": {
         "Review.ResolveFinalIssue": "request-only"
@@ -2790,7 +2820,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 110,
+      "source_row_index": 112,
       "status": "partial",
       "typed_operations": {
         "Review.RejectFinal": "request-only"
@@ -2798,7 +2828,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 111,
+      "source_row_index": 113,
       "status": "partial",
       "typed_operations": {
         "Review.Complete": "request-only"
@@ -2806,7 +2836,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 112,
+      "source_row_index": 114,
       "status": "not-typed",
       "typed_operations": {},
       "remaining": [
@@ -2817,7 +2847,7 @@
       ]
     },
     {
-      "source_row_index": 113,
+      "source_row_index": 115,
       "status": "partial",
       "typed_operations": {
         "Review.CancelGeneration": "request-only"
@@ -2830,7 +2860,7 @@
         "MaterialPolicy.Read": "request-success-errors-partial"
       },
       "remaining": [],
-      "source_row_index": 114
+      "source_row_index": 116
     },
     {
       "status": "partial",
@@ -2838,7 +2868,7 @@
         "MaterialPolicy.Update": "request-success-errors-partial"
       },
       "remaining": [],
-      "source_row_index": 115
+      "source_row_index": 117
     },
     {
       "status": "partial",
@@ -2846,7 +2876,7 @@
         "MaterialSource.ReadClassification": "request-success-errors-partial"
       },
       "remaining": [],
-      "source_row_index": 116
+      "source_row_index": 118
     },
     {
       "status": "partial",
@@ -2854,7 +2884,7 @@
         "MaterialSource.ConfirmClassification": "request-success-errors-partial"
       },
       "remaining": [],
-      "source_row_index": 117
+      "source_row_index": 119
     },
     {
       "status": "partial",
@@ -2862,10 +2892,10 @@
         "MaterialSource.CorrectClassification": "request-success-errors-partial"
       },
       "remaining": [],
-      "source_row_index": 118
+      "source_row_index": 120
     },
     {
-      "source_row_index": 119,
+      "source_row_index": 121,
       "status": "partial",
       "typed_operations": {
         "Config.ReadSelection": "request-success-partial"
@@ -2873,7 +2903,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 120,
+      "source_row_index": 122,
       "status": "partial",
       "typed_operations": {
         "Admin.ReadSMTP": "request-success-partial"
@@ -2881,7 +2911,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 121,
+      "source_row_index": 123,
       "status": "partial",
       "typed_operations": {
         "Admin.ReadSecurity": "request-success-partial"
@@ -2889,7 +2919,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 122,
+      "source_row_index": 124,
       "status": "not-typed",
       "typed_operations": {},
       "remaining": [
@@ -2900,7 +2930,7 @@
       ]
     },
     {
-      "source_row_index": 123,
+      "source_row_index": 125,
       "status": "not-typed",
       "typed_operations": {},
       "remaining": [
@@ -2911,7 +2941,7 @@
       ]
     },
     {
-      "source_row_index": 124,
+      "source_row_index": 126,
       "status": "not-typed",
       "typed_operations": {},
       "remaining": [
@@ -2922,7 +2952,7 @@
       ]
     },
     {
-      "source_row_index": 125,
+      "source_row_index": 127,
       "status": "partial",
       "typed_operations": {
         "Task.ReadConnectionResult": "request-success-partial"
@@ -2930,7 +2960,7 @@
       "remaining": []
     },
     {
-      "source_row_index": 126,
+      "source_row_index": 128,
       "status": "partial",
       "typed_operations": {
         "Task.ReadOutput": "request-success-partial"
@@ -2943,7 +2973,7 @@
       ]
     },
     {
-      "source_row_index": 127,
+      "source_row_index": 129,
       "status": "not-typed",
       "typed_operations": {},
       "remaining": [
@@ -2954,7 +2984,7 @@
       ]
     },
     {
-      "source_row_index": 128,
+      "source_row_index": 130,
       "status": "not-typed",
       "typed_operations": {},
       "remaining": [
@@ -2965,7 +2995,7 @@
       ]
     },
     {
-      "source_row_index": 129,
+      "source_row_index": 131,
       "status": "not-typed",
       "typed_operations": {},
       "remaining": [
@@ -2976,7 +3006,7 @@
       ]
     },
     {
-      "source_row_index": 130,
+      "source_row_index": 132,
       "status": "partial",
       "typed_operations": {
         "System.ReadCapabilities": "request-success-partial"

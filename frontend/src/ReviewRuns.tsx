@@ -27,16 +27,16 @@ type Outline = {
   content_state?:string;trace?:Trace;
   brief_reconfirmation_required?: boolean; revision: string; knowledge_version_id: string; confirmed_revision: string | null; title: string; abstract_prompt: string;
   review_history?:{id:string;knowledge_version_id:string;content_revision:string;issues:{id:string;description:string;suggestion:string|null}[]}[];
-  assessment_required?:boolean;review_source_id?:string;
+  chapter_support?:Record<string,Evidence[]>;support_version?:string;assessment_id?:string;assessment_required?:boolean;review_source_id?:string;
   chapters: { id: string; type:string; required:boolean; order:number; title: string; support_summary: string; key_points: string[]; risk_codes: string[] }[];
   review_issues: { id: string; description: string; suggestion: string | null }[];
 };
-type Run = { retained_chapters?:{id:string;title:string}[];chapter_summaries?:{id:string;outline_reconfirmation_required?:boolean;brief_reconfirmation_required?:boolean}[]; id: string; topic: string; revision?:string; current_final_id?:string|null;
+type Run = { rejected_finals?:{id:string;revision:string;actor_id:string;at:string;source_action:string;content_state:string}[]; retained_chapters?:{id:string;title:string;review_count?:number}[];chapter_summaries?:{id:string;review_count?:number;revision?:string;confirmed_revision?:string|null;title?:string;outline_reconfirmation_required?:boolean;brief_reconfirmation_required?:boolean}[]; id: string; topic: string; revision?:string; current_final_id?:string|null;
   latest_knowledge_version_id: string; last_execution_knowledge_version_id: string | null;
   lifecycle_status: string; brief_source_id?: string; outline: Outline | null; tasks: Task[] };
 type Issue = { id: string; revision: string; description: string; suggestion: string | null;
   omitted_evidence?: Evidence[]; source_revision: string; note?:string|null; resolution: 'open' | 'applied' | 'handled' | 'ignored' };
-type Chapter = { outline_reconfirmation_required?:boolean; brief_reconfirmation_required?:boolean; citation_issues?: Issue[]; review_source_id?:string; review_history?: {id:string; content_revision:string; knowledge_version_id?:string; issues:Issue[]}[];
+type Chapter = { review_count?:number; outline_reconfirmation_required?:boolean; brief_reconfirmation_required?:boolean; citation_issues?: Issue[]; review_source_id?:string; review_history?: {id:string; content_revision:string; knowledge_version_id?:string; issues:Issue[]}[];
   id: string; revision: string; confirmed_revision: string | null; knowledge_version_id: string | null; evidence: Evidence[];
   content: { content: string; content_state: string } | null; trace: Trace | null };
 type FinalizationPreview = {
@@ -45,8 +45,10 @@ type FinalizationPreview = {
   source_revisions:{outline_revision:string;chapters:{chapter_id:string;revision:string}[]};
 };
 type Final = {
-  id:string; revision:string; knowledge_version_id:string; acceptance:string;
+  id:string; revision:string; knowledge_version_id:string; acceptance:string; review_source_id?:string;
   content:{content:string;content_state?:string}; trace?:Trace; abstract:string; keywords:string[]; references:Evidence[];
+  source_outline_title?:string;source_outline_confirmation?:{actor_id?:string;at?:string;revision:string;knowledge_version_id?:string;risks?:string[]}|null; source_chapter_titles?:Record<string,string>;
+  source_outline_revision?:string; source_chapter_revisions?:{chapter_id:string;revision:string}[];
   citation_issues:Issue[];
   review_history:{id:string; content_revision:string; knowledge_version_id:string; issues:Issue[]}[];
 };
@@ -71,7 +73,8 @@ type PreviewKind = keyof typeof previewLabels;
 type Preview = { confirmation_token: string; risks: { id: string; message: string }[];
   affected_items: (ImpactItem & {content_scope?:string[]})[]; retained_items?:{reason:string}[]; blocked_reasons: string[] };
 type Project = { id: string; status: string; default_knowledge_version_id: string | null };
-type Props = { project: Project; actor: string; api: <T>(url: string, init?: RequestInit) => Promise<T>;
+type HistoryPage = {data:{items:NonNullable<Chapter['review_history']>;total:number};meta:{next_cursor:string|null}};
+type Props = { historyPage?:(url:string, init?:RequestInit)=>Promise<HistoryPage>; project: Project; actor: string; api: <T>(url: string, init?: RequestInit) => Promise<T>;
   write: <T>(url: string, body: unknown, key?: string, actor?: string, method?: string) => Promise<T>;
   failed: (error: unknown) => void };
 const running = (task: Task) => ['queued', 'running', 'waiting_user'].includes(task.execution_status);
@@ -118,7 +121,35 @@ export function HistoricalChapterSidebar({chapter, revision, path, project, acto
   </>;
 }
 
-export function ReviewRuns({ project, actor, api, write, failed }: Props) {
+function ChapterReviewPages({chapter,path,actor,load,failed,children}:{
+  chapter:Chapter;path:string;actor:string;load:Props['historyPage'];failed:Props['failed'];
+  children:(records:NonNullable<Chapter['review_history']>)=>React.ReactNode
+}) {
+  const [page,setPage] = useState<HistoryPage|null>(null);
+  const [busy,setBusy] = useState(false);
+  const epoch=useRef(0);
+  useEffect(()=>()=>{epoch.current++},[]);
+  const records=chapter.review_history ?? [];
+  async function more(){
+    if(!load || busy) return;
+    const request=++epoch.current;
+    setBusy(true);
+    try {
+      const next=await load(path+'/review-history?page_size=20'+(page?.meta.next_cursor ? '&cursor='+encodeURIComponent(page.meta.next_cursor) : ''),{headers:{'X-Expected-Actor':actor}});
+      if(epoch.current===request) setPage(previous=>({...next,data:{...next.data,items:[...(previous?.data.items ?? []),...next.data.items]}}));
+    }catch(reason){if(epoch.current===request){setPage(null);failed(reason);}}
+    finally{if(epoch.current===request)setBusy(false);}
+  }
+  const total=chapter.review_count ?? records.length;
+  if(!total) return null;
+  const paged=!!load && total>20;
+  return <section aria-label="章节审查记录"><h5>章节审查记录（{page?.data.total ?? total}）</h5>
+    {children(paged ? page?.data.items ?? [] : records)}
+    {paged && (!page || page.meta.next_cursor) && <button disabled={busy} onClick={more}>{page?'加载更早的审查':'查看审查历史'}</button>}
+  </section>;
+}
+
+export function ReviewRuns({ project, actor, api, write, failed, historyPage }: Props) {
   const root = '/api/v1/projects/' + project.id + '/review-runs';
   const storage = `rpb-review:${actor}:${project.id}`;
   const [runs, setRuns] = useState<Run[]>([]);
@@ -134,6 +165,7 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
   const [final, setFinal] = useState<Final|null>(null);
   const [finalDraft, setFinalDraft] = useState<FinalDraft|null>(null);
   const [issueForm, setIssueForm] = useState<{id:string;note:string}|null>(null);
+  const [rejectProof, setRejectProof] = useState<{id:string; revision:string; proof:Preview}|null>(null);
   const [componentProof, setComponentProof] = useState<{
     revision:string; finalId:string; model:string; scope:'abstract'|'references'|'both'; proof:Preview
   }|null>(null);
@@ -172,6 +204,11 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
   const canWrite = active && run?.lifecycle_status !== 'succeeded';
   const runPath = run ? root + '/' + run.id : '';
   const chapterPath = chapter ? runPath + '/chapters/' + chapter.id : '';
+  function readChapter(owner:Run, id:string) {
+    const entry=owner.chapter_summaries?.find(value=>value.id === id) ?? owner.retained_chapters?.find(value=>value.id === id);
+    const paged=historyPage && (entry?.review_count ?? 0)>20 ? '?history_mode=paged' : '';
+    return api<Chapter>(root+'/'+owner.id+'/chapters/'+id+paged,header);
+  }
   const draftPrefix = storage + ':draft:';
   const draftKey = draftPrefix + run?.id + ':' + chapter?.id;
 
@@ -345,7 +382,7 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
       const current = await api<Run>(root + '/' + id, header);
       const chapterId = (tabRun ? sessionStorage : localStorage).getItem(storage + ':chapter');
       const restored = chapterId && current.outline?.chapters.some(item => item.id === chapterId)
-        ? await api<Chapter>(root + '/' + id + '/chapters/' + chapterId, header) : null;
+        ? await readChapter(current,chapterId) : null;
       if (!live || generation.current !== epoch) return;
       displayRun(current); displayChapter(restored, current);
       if (chapterId && !restored) setError('上次打开的章节已不可用，已返回大纲。');
@@ -364,16 +401,16 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
       const epoch = generation.current;
       try {
         const updated = await api<Run>(runPath, header);
-        const current = chapterBusy && chapter ? await api<Chapter>(chapterPath, header) : null;
+        const current = chapterBusy && chapter ? await readChapter(updated,chapter.id) : null;
         if (!live || epoch !== generation.current) return;
         setRun(updated);
         if (current && !dirty && (current.revision !== chapter?.revision ||
-          current.review_history?.length !== chapter?.review_history?.length)) displayChapter(current);
+          (current.review_count ?? current.review_history?.length) !== (chapter?.review_count ?? chapter?.review_history?.length))) displayChapter(current);
       } catch (reason) { if (live && epoch === generation.current) problem(reason); }
       finally { reading = false; }
     }, 900);
     return () => { live = false; window.clearInterval(timer); };
-  }, [runPath, waiting, chapterPath, chapterBusy, chapter?.revision, chapter?.review_history?.length, dirty]);
+  }, [runPath, waiting, chapterPath, chapterBusy, chapter?.revision, chapter?.review_history?.length, chapter?.review_count, dirty]);
 
   function leave(leavingRun = false) {
     if (leavingRun && outlineEditing && !window.confirm('大纲编辑或预览仍在进行。保留草稿并切换综述？')) return false;
@@ -615,6 +652,24 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
       await refreshRun();
     });
   }
+  function rejectFinal(confirmed = false) {
+    if (!final || finalDraft) return;
+    const base = runPath + '/finals/' + final.id;
+    void perform(async () => {
+      if (!confirmed) {
+        const result = await write<Preview>(base + '/action-preview',
+          {action:'reject', expected_revision:final.revision}, undefined, actor);
+        if (mounted.current) setRejectProof({id:final.id, revision:final.revision, proof:result});
+        return;
+      }
+      if (rejectProof?.id !== final.id || rejectProof.revision !== final.revision) return;
+      await command(base + '/reject', {expected_revision:final.revision,
+        acknowledged_risk_ids:[], confirmation_token:rejectProof.proof.confirmation_token});
+      setRejectProof(null);
+      setFinal(null);
+      await refreshRun();
+    });
+  }
   function reviewFinal() {
     if (!final || !model) return;
     void perform(async () => {
@@ -799,29 +854,33 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
         <ol>{outline.chapters.map(item => <li key={item.id}>
           <button disabled={locked || !outline.confirmed_revision} aria-label={'打开章节 ' + item.title} onClick={() => {
             if (leave()) void perform(async () => {
-              const next = await api<Chapter>(runPath + '/chapters/' + item.id, header);
+              const next = await readChapter(run,item.id);
               if (mounted.current) displayChapter(next);
             });
           }}>{item.title}</button>
           {run.chapter_summaries?.some(ch=>ch.id === item.id && ch.brief_reconfirmation_required) && <p>简报已修改，此章待重新确认。</p>}
           {run.chapter_summaries?.some(ch=>ch.id===item.id && ch.outline_reconfirmation_required) && <p>大纲已修改，此章待重新确认。</p>}
           <p>{item.key_points.join(' · ')}</p><p>{item.support_summary}</p>
+          {outline.chapter_support?.[item.id] && <details><summary>查看本章大纲支撑 · {outline.support_version}</summary>
+            <ReviewReferences key={item.id+outline.revision+outline.support_version+(outline.assessment_id ?? '')} label="大纲支撑证据" project={project.id} actor={actor}
+              references={outline.chapter_support[item.id]} markdown="" api={api} failed={sourceFailure}/>
+          </details>}
           {!!item.risk_codes.length && <p>证据支撑提示 {item.risk_codes.join('、')}</p>}
         </li>)}</ol>
         {!!run.retained_chapters?.length && <details><summary>保留的旧章正文</summary>
           {run.retained_chapters.map(ch=><button key={ch.id} disabled={busy} onClick={()=>void perform(async()=>{
-            const value=await api<Chapter>(runPath+'/chapters/'+ch.id,header);
+            const value=await readChapter(run,ch.id);
             if (mounted.current) setRetained(value);
           })}>查看旧章 {ch.title}</button>)}
           {retained && run.retained_chapters.some(ch=>ch.id===retained.id) && <section aria-label="保留的旧章">
             <h5>{run.retained_chapters.find(ch=>ch.id===retained.id)?.title}</h5><p>正文修订 {retained.revision}</p>
             {retained.confirmed_revision && <p>原确认修订 {retained.confirmed_revision}</p>}
             <pre>{retained.content?.content}</pre>
-            {retained.review_history?.map(record=><section key={record.id}><h5>审查 · {record.knowledge_version_id}</h5>
+            {<ChapterReviewPages chapter={retained} key={retained.id+retained.revision} path={runPath+'/chapters/'+retained.id} actor={actor} load={historyPage} failed={sourceFailure}>{records=>records.map(record=><section key={record.id}><h5>审查 · {record.knowledge_version_id}</h5>
               {record.content_revision !== retained.revision && <HistoricalChapterSidebar key={retained.id + record.content_revision}
                 chapter={retained.id} revision={record.content_revision} path={runPath+'/chapters/'+retained.id}
                 project={project.id} actor={actor} api={api} failed={sourceFailure}/>}
-              {record.issues.map(i=><p key={i.id}>{i.description} {i.suggestion}</p>)}</section>)}
+              {record.issues.map(i=><p key={i.id}>{i.description} {i.suggestion}</p>)}</section>)}</ChapterReviewPages>}
             <ReviewReferences key={retained.id+retained.revision} project={project.id} actor={actor} api={api} failed={sourceFailure}
               chapterVersion={retained.knowledge_version_id} chapterRevision={retained.revision} reviews={retained.review_history} markdown={retained.content?.content ?? ''} references={retained.evidence}/>
           </section>}
@@ -849,6 +908,9 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
       </section>}
       {(outline?.confirmed_revision || (outline && final)) && <section aria-label="综述终稿">
         <h4>综述终稿</h4>
+        {!!run?.rejected_finals?.length && <details><summary>终稿拒绝记录（{run.rejected_finals.length}）</summary>
+          {run.rejected_finals.map(record=><p key={record.id}>已拒绝 · 稿件 {record.id} · 修订 {record.revision} · {record.actor_id} · <time dateTime={record.at}>{record.at}</time> · {record.source_action}</p>)}
+        </details>}
         {canWrite && <button disabled={finalBusy || !!finalDraft} onClick={previewFinalization}>查看汇总来源</button>}
         {finalPreview && <section aria-label="终稿汇总来源">
           <p>已确认必需章节 {finalPreview.required_chapters.filter(item => item.confirmed_revision).length} / {finalPreview.required_chapters.length}</p>
@@ -879,9 +941,34 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
                 <button onClick={()=>setComponentProof(null)}>保留当前稿</button>
               </div>}
           </div>}
+          {finalWritable && !finalDraft && <div>
+            <button disabled={finalBusy} onClick={()=>rejectFinal()}>拒绝此终稿</button>
+            {rejectProof?.id === final.id && rejectProof.revision === final.revision && <div role="group" aria-label="确认拒绝终稿">
+              {finalImpact(rejectProof.proof)}
+              <button disabled={finalBusy} onClick={()=>rejectFinal(true)}>确认拒绝此稿</button>
+              <button onClick={()=>setRejectProof(null)}>保留此稿</button>
+            </div>}
+          </div>}
+          {final.source_outline_revision && <details><summary>终稿来源与确认状态</summary>
+            <p>{final.source_outline_title ?? '大纲'} · 大纲修订 {final.source_outline_revision} · {outline.confirmed_revision === final.source_outline_revision &&
+              !outline.brief_reconfirmation_required ? '当前确认一致' : '当前确认已变化'}</p>
+            {final.source_outline_confirmation?.revision === final.source_outline_revision && final.source_outline_confirmation
+              ? <p>大纲确认人 {final.source_outline_confirmation.actor_id} · <time dateTime={final.source_outline_confirmation.at}>{final.source_outline_confirmation.at}</time> · 知识版本 {final.source_outline_confirmation.knowledge_version_id}
+                {!!final.source_outline_confirmation.risks?.length && ' · 已确认风险 '+final.source_outline_confirmation.risks.join('、')}</p>
+              : <p>此稿未记录汇总时的大纲确认明细。</p>}
+            <ul>{final.source_chapter_revisions?.map(source=>{
+              const chapterSource = run?.chapter_summaries?.find(item=>item.id === source.chapter_id);
+              const consistent = chapterSource?.confirmed_revision === source.revision &&
+                !chapterSource?.brief_reconfirmation_required && !chapterSource?.outline_reconfirmation_required;
+              return <li key={source.chapter_id}>{final.source_chapter_titles?.[source.chapter_id] ?? (chapterSource?.revision === source.revision ? chapterSource.title : undefined) ?? source.chapter_id} · 修订 {source.revision} · {consistent ? '当前确认一致' : '当前确认已变化'}</li>;
+            })}</ul>
+          </details>}
+          {finalWritable && final.review_source_id === final.revision && <ResearchInputClassification key={'final-source-'+final.revision}
+            subject="final" source={final.revision} project={project.id} actor={actor}
+            disabled={finalBusy || !!finalDraft} api={api} write={write} failed={sourceFailure}/>}
           {final.trace && <p>{final.content.content_state === 'manual_edit' ? '人工修改' : '生成草稿'} · {final.trace.actor_id ?? 'Agent'} · <time dateTime={final.trace.at}>{final.trace.at}</time> · {final.trace.source_action}</p>}
           {(!finalDraft || finalConflict) && <pre style={{whiteSpace:'pre-wrap'}} aria-label="已保存的终稿正文">{final.content.content}</pre>}
-          <ReviewReferences key={final.revision} project={project.id} actor={actor}
+          <ReviewReferences key={final.revision} label="终稿引用" project={project.id} actor={actor}
             references={final.references} markdown='' api={api} failed={sourceFailure}/>
           {final.citation_issues.map(issue => <p key={issue.id}>{issue.description} {issue.suggestion}</p>)}
           <section aria-label="终审记录">
@@ -952,7 +1039,7 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
             setAlternatives(remaining => remaining.filter(other => other.id !== item.id));
           }}>恢复草稿（{new Date(item.at).toLocaleString()}）</button>)}
           {!!chapter.citation_issues?.length && <section aria-label="已保存正文的引用问题"><h5>引用问题</h5>{chapter.citation_issues.map(issue => <p key={issue.id}>{issue.description} {issue.suggestion}</p>)}</section>}
-          {!!chapter.review_history?.length && <section aria-label="章节审查记录"><h5>章节审查记录</h5>{chapter.review_history.map(entry => <section key={entry.id}>
+          {<ChapterReviewPages key={chapterPath+chapter.revision} chapter={chapter} path={chapterPath} actor={actor} load={historyPage} failed={sourceFailure}>{records=>records.map(entry => <section key={entry.id}>
             <h6>{entry.content_revision === chapter.revision ? '当前修订审查' : '对应旧稿'} · {entry.content_revision}</h6>
             {entry.knowledge_version_id && <p>审查使用知识版本 {entry.knowledge_version_id}</p>}
             {entry.content_revision !== chapter.revision && <HistoricalChapterSidebar key={chapter.id + entry.content_revision}
@@ -967,7 +1054,7 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
                 <button disabled={locked || chapterBusy || !!conflict || dirty} onClick={() => ignore(issue)}>忽略建议</button>
               </>}
             </div>) : <p>该次审查未提出修改建议。</p>}
-          </section>)}</section>}
+          </section>)}</ChapterReviewPages>}
           <ReviewReferences key={chapter.id + chapter.revision} project={project.id} actor={actor} api={api} failed={sourceFailure} chapterVersion={chapter.knowledge_version_id} chapterRevision={chapter.revision} reviews={chapter.review_history} markdown={draft} references={chapter.evidence}/>
         </> : <p>待写章节</p>}
         <button disabled={locked || chapterBusy || !model || !canWrite || dirty} onClick={generate}>{chapter.content ? '重新生成章节' : '生成章节草稿'}</button>

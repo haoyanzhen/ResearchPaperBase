@@ -226,7 +226,6 @@ def test_protected_final_model_bound_preview_and_components(browser_app, subject
     )
     assert edited.status_code == 200
     revision = edited.json()["data"]["revision"]
-    classify(c, headers, root + "/material-sources/" + revision + "/classification")
     with browser.new_context() as context:
         context.add_cookies(
             [{"name": "rpb_session", "value": c.cookies["rpb_session"], "url": base}]
@@ -235,6 +234,16 @@ def test_protected_final_model_bound_preview_and_components(browser_app, subject
         page.goto(f"{base}/workspace?project={pid}")
         page.get_by_role("button", name="终稿编辑验收", exact=True).click()
         page.get_by_label("综述模型").select_option(label="个人 / fake / " + model["model_id"])
+        page.get_by_text("当前终稿修订资料分类：尚未确认", exact=True).click()
+        page.get_by_label("终稿分类", exact=True).select_option("public")
+        selector = page.get_by_label("终稿分类", exact=True)
+        classification = page.locator("details").filter(has=selector)
+        classification.get_by_label("分类依据").fill("测试稿仅含本项目的公开观测记录")
+        classification_url = f"/{revision}/classification/confirm"
+        with page.expect_response(lambda r: r.url.endswith(classification_url)) as classified:
+            page.get_by_role("button", name="确认终稿分类", exact=True).click()
+        assert classified.value.ok, classified.value.text()
+        expect(page.get_by_text("当前终稿修订资料分类：已确认公开", exact=True)).to_be_visible()
         page.get_by_role("button", name="重新生成摘要", exact=True).click()
         confirm = page.get_by_role("group", name="确认替换终稿组件")
         expect(confirm.get_by_text(revision, exact=False)).to_be_visible()
@@ -255,3 +264,57 @@ def test_protected_final_model_bound_preview_and_components(browser_app, subject
         assert c.get(target).json()["data"]["content"]["content"] == edited.json()["data"][
             "content"
         ]["content"].replace("初稿摘要", "新摘要")
+
+
+def test_chapter_review_pages_hold_position_after_new_assessment(browser_app):
+    browser, base, engine, _ = browser_app
+    with browser.new_context() as context:
+        page = context.new_page()
+        open_project(page, base, "审查历史翻页")
+        pid = UUID(parse_qs(urlparse(page.url).query)["project"][0])
+        rid, final = seed_final(engine, pid)
+        chapter_id = final["source_chapter_revisions"][0]["chapter_id"]
+        endpoint = (
+            f"{base}/api/v1/projects/{pid}/review-runs/{rid}/chapters/{chapter_id}/review-history"
+        )
+        ids = [str(uuid4()) for _ in range(23)]
+
+        def append_history(new_ids):
+            with engine.begin() as conn:
+                data = conn.scalar(sa.select(runs.c.data).where(runs.c.id == rid))
+                ch = data["chapters"][chapter_id]
+                ch["review_history"].extend(
+                    {
+                        "id": identity,
+                        "content_revision": ch["revision"],
+                        "knowledge_version_id": ch["knowledge_version_id"],
+                        "issues": [],
+                    }
+                    for identity in new_ids
+                )
+                conn.execute(runs.update().where(runs.c.id == rid).values(data=data))
+
+        append_history(ids)
+        compact = page.request.get(
+            endpoint.removesuffix("/review-history"), params={"history_mode": "paged"}
+        ).json()["data"]
+        assert compact["review_count"] == len(ids) and compact["review_history"] == []
+        page.reload()
+        page.get_by_role("button", name="终稿编辑验收", exact=True).click()
+        page.get_by_role("button", name="打开章节 第一章").click()
+        with page.expect_response(lambda r: "/review-history?" in r.url) as response:
+            page.get_by_role("button", name="查看审查历史").click()
+        first = response.value.json()
+        assert [r["id"] for r in first["data"]["items"]] == ids[:2:-1]
+        cursor = first["meta"]["next_cursor"]
+        append_history([str(uuid4())])
+        with page.expect_response(
+            lambda r: "cursor=" in r.url and "/review-history?" in r.url
+        ) as response:
+            page.get_by_role("button", name="加载更早的审查").click()
+        second = response.value.json()
+        assert [r["id"] for r in second["data"]["items"]] == ids[2::-1]
+        assert not second["meta"]["has_more"]
+        expect(page.get_by_role("button", name="加载更早的审查")).to_have_count(0)
+        assert page.request.get(endpoint, params={"cursor": cursor + "invalid"}).status == 400
+        assert page.request.get(endpoint.replace(chapter_id, str(uuid4()))).status == 404

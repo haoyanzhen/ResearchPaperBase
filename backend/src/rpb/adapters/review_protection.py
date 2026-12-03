@@ -127,7 +127,7 @@ def confirmation(
     token: str | None = None,
     risks: Iterable[str] = (),
 ) -> dict[str, Any]:
-    final = action in {"generate_components", "finalize"}
+    final = action in {"generate_components", "reject", "finalize"}
     chapter = "id" in target and not final
     identity = target["id"] if chapter or final else str(run["id"])
     target_type = "review_chapter" if chapter else "review_outline"
@@ -204,14 +204,16 @@ def confirmation(
                     "reason": "新稿成功提交后，当前章节的确认失效。",
                 }
             )
-    if final and protected(target):
+    if final and (action == "reject" or protected(target)):
         affected.append(
             {
                 "kind": "content_change",
-                "operation": "replace",
+                "operation": "reject" if action == "reject" else "replace",
                 "content_state": target["content"]["content_state"],
                 "content_scope": parameters["components"],
-                "reason": "重新汇总将替换当前稿的全文、摘要与参考文献。"
+                "reason": "此稿将禁止编辑与下载。"
+                if action == "reject"
+                else "重新汇总将替换当前稿的全文、摘要与参考文献。"
                 if action == "finalize"
                 else "将替换所选终稿组件。",
                 "object": {
@@ -242,7 +244,9 @@ def confirmation(
             {
                 "kind": "protected_scope",
                 "scope": "existing_content",
-                "reason": "新稿成功提交前保留当前正文。",
+                "reason": "保留其他已接受稿件与历史诊断。"
+                if action == "reject"
+                else "新稿成功提交前保留当前正文。",
             }
         ]
         if affected

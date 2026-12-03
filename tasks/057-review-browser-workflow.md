@@ -1,8 +1,24 @@
 # 联合知识版本综述工作流
 
-版本 v1.53　2026-12-03
+版本 v1.55　2026-12-03
 
 ## 8. 顺序交付检查点
+
+**2026-12-03，按用户授权的综述余项队列交付。** 首项终稿覆盖保护已单独人工接受并提交 `a477adb9`。提交前从 `6aa8b8ec` 拆出 19 个验收范围文件，独立目录重新构建并执行隔离用例 5/5，通过后逐项核对源文件 SHA-256、提交树及空暂存区。文章的资料分类、拒绝、后续大纲支撑导航和分页继续在工作树交付。[提交范围及证据](../docs/workorders/evidence/task057_review/final-components-20261203/accepted-scope.json)。
+
+本轮采用用户选择的 GET model_selection。用户已决定本轮仅交付综述；真实 ProjectMaterial 附件的解析、发布和读取归 Construction K3。资料分支只验证前端按实际资产类型请求原版及不可读时的反馈。论文支撑在隔离项目通过正常发布、证据登记和浏览器回源验证。模型使用确定性测试适配器。终稿下载直接流式读取已保存 Markdown，当前实现没有单稿托管临时文件；拒绝后禁止正文回读、编辑和下载，拒绝轨迹保留，其他已接受稿保持可读。
+
+| 需求 | 可观察行为与覆盖依据 |
+|---|---|
+| FR-017/034 终稿覆盖 | test_review_final.py 的 protected_aggregate / components、test_protected_final_model_bound_preview_and_components。覆盖换模型、扩围、提交前人工修改、回读旧稿、按所选组件修改；用户已验收首项。 |
+| FR-033/034 引用配对 | test_final_components.py 和隔离 API 保存。检查分组书目、缺项、错配、重复条目、代码示例和越界编号；保留人工稿。 |
+| FR-034/035 拒绝、资料分类与来源 | test_final_rejection_preview_retains_manuscript_until_confirmed、test_finalize_and_review_mixed_versions。显式拒绝、重复回执拒读、其他稿件保留、来源一致性与公开模型输入资格；人工稿变更按修订登记。 |
+| FR-032/033 大纲支撑与历史 | test_review_generation.py、test_independent_review_brief_browser_persisted_expansion、test_chapter_review_pages_hold_position_after_new_assessment。按章存选定段落，校验版本与证据，原版图节点只读打开；23 条审查中插入第 24 条后翻页仍准确。 |
+| FR-018/034 并发 | test_finalize_and_review_mixed_versions 及跨发布浏览器场景。受理后来源变更、下载时并发保存或项目删除、完成与新任务受理及人工编辑竞争。 |
+
+定向读取使用 delivery_context.py read 状态、设计权威性和 DELIVERY_TOOLS §5，entry task057；提交前另读 IMPLEMENTATION_ENTRY 的人工接受后提交规则。JUnit 和普通日志按执行退出码运行 delivery_summary.py。独立复核修复了下划线标题越界、同稿投影、原书目基线、拒绝后旧回执、图节点入口、同版重审旧详情及跨行代码书目误配。[测试及复核证据](../docs/workorders/evidence/task057_review/final-components-20261203/)。
+
+2026-12-03 用户已验收本轮其余综述切片，并要求提交 Git。隔离 PostgreSQL/Chromium 综述集成 37/37，后端专项单测 47/47，前端 82/82、生产构建均通过。两位独立审查者复核了终稿保护、引用配对、历史分页和大纲支撑导航。静态契约在任务前的同一基线可复现 131/133 清单漂移；按照已有指纹的原始文档逐条核对，补登记简报预览、章节资料登记两个既有综述动作，保持未类型化标记。现行契约及与任务前 OpenAPI 对照检查通过。详细报告见[数据库与浏览器](../docs/workorders/evidence/task057_review/final-components-20261203/release-db.summary.json)、[单测](../docs/workorders/evidence/task057_review/final-components-20261203/release-unit.summary.json)、[前端](../docs/workorders/evidence/task057_review/final-components-20261203/queue-frontend-final.summary.json)、[契约](../docs/workorders/evidence/task057_review/final-components-20261203/contracts-release.summary.json)。
 
 用户于 2026-12-03 验收终稿覆盖保护限定里程碑（T-V3.2a）。GET 汇总预览可带所选模型，令牌绑定来源、当前终稿和范围；换模型、迟到结果均不能覆盖人工稿。隔离 Chromium 已验证摘要再生成与重汇总，隔离综述回归 35/35。独立复核已关闭书目范围、旧修订和提交竞态问题。
 
@@ -416,14 +432,7 @@ D1 选 A 已写入 04-01 §7.1 与 P27。新增 Review Run 持久化、受理/�
 
 ### 综述剩余事项核对
 
-按 FR-032–035、P26–P28、04-01 §7 的业务要求和现有代码、可执行验证逐项核对。已验收的主链覆盖首次大纲、章节生成及编辑、同版终审、修订终稿、固定修订下载及显式完成。
-
-| 范围 | 剩余事项 |
-|---|---|
-| FR-032 简报、大纲及证据支撑 | 简报读取和编辑已分项验收。已有大纲的局部编辑、整纲再生成及独立审查已实现，限定验收见顶部。完整的论文、资料及图谱支撑导航仍由 T-V1.2 跟踪。 |
-| FR-033 章节 | 章节正文编辑、独立审查及人工保护已有验收。历史分页归 T-V2.6；资料/文件/图谱原版导航归 T-V2.5，当前及历史修订的侧栏证据投影归 T-V2.5a。T-V2.5b 未引用重要资产限定切片已获人工验收；不阻塞前两个分支按现行规则细化。 |
-| FR-034/035 终稿 | 终稿 Markdown 编辑及意见处理的界面已获限定接受，见下节。还缺按范围再生成摘要或参考文献、受保护终稿的重汇总确认、显式拒绝与清理、终稿人工修订的资料分类入口，以及来源一致性和大纲追溯的完整显示。当前机械校验提示越界数字标记，文内编号仍合法但其书目条目缺失或失配的场景还需配对检查。 |
-| FR-018 与 FR-032–035 跨版 | 已有隔离数据库的同 Run 跨知识版本与在途任务不换版覆盖。隔离 Project 的实际 Construction 增量发布已验证同 Run 后续重审使用新版、旧章精确回源及完成稿在新版后继续回读；限定里程碑已于 2026-12-03 通过人工验收。 |
+2026-12-03 的终稿覆盖保护已人工验收，其余本轮实现、隔离验证及里程碑状态见本文件顶部检查点。真实资料文件回源依用户决定登记为 K3 依赖。
 
 P1 通用导出及 P2 全版本对比、回退依各自分期。EditFinal 与 ResolveFinalIssue 的工作台验收见下节。开放项按[综述任务卡](../docs/workorders/remaining_work_hierarchy_2026-11-05.md#42-综述任务卡)取证；原已完成 Run 保持只读。
 

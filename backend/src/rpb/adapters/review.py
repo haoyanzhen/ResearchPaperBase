@@ -20,9 +20,10 @@ from rpb.adapters.review_execution import ReviewExecution
 from rpb.adapters.review_final import (
     confirmed_sources,
     current_final,
-    citation_layout,
+    final_citation_advice,
     final_view,
     preview_revision,
+    saved_bibliography,
     source_revisions,
 )
 from rpb.adapters.review_outline_edit import apply_outline_edit, outline_changes
@@ -57,6 +58,7 @@ RUN_WRITES = {
     "generate",
     "generate_components",
     "generate_outline",
+    "reject_final",
     "register_chapter_source",
     "resolve_final_issue",
     "resolve_issue",
@@ -344,6 +346,43 @@ def brief_view(conn, project, run_id):
     }
 
 
+def supported_outline(conn, run):
+    state = run["data"]
+    outline = state["outline"]
+    support = state.get("outline_support")
+    if not outline or not support or support["revision"] != outline["revision"]:
+        return outline
+    groups = support["chapters"]
+    ids = {UUID(value) for group in groups.values() for value in group}
+    rows = (
+        conn.execute(
+            sa.select(evidence.c.id, evidence.c.body, evidence.c.body_digest).where(
+                evidence.c.project_id == run["project_id"],
+                evidence.c.knowledge_version_id == UUID(support["version"]),
+                evidence.c.id.in_(ids),
+            )
+        )
+        if ids
+        else ()
+    )
+    registered = {
+        str(identity): ref
+        for identity, ref, digest in rows
+        if ref.get("id") == str(identity)
+        and ref.get("project_id") == str(run["project_id"])
+        and ref.get("knowledge_version_id") == support["version"]
+        and content_digest(ref) == digest
+    }
+    return dict(
+        outline,
+        support_version=support["version"],
+        chapter_support={
+            entry["id"]: [registered[i] for i in groups.get(entry["id"], ()) if i in registered]
+            for entry in outline["chapters"]
+        },
+    )
+
+
 def run_view(conn, run, latest):
     data = run["data"]
     jobs = run_jobs(conn, run)
@@ -370,24 +409,63 @@ def run_view(conn, run, latest):
         else "chapters"
         if outline and outline["confirmed_revision"]
         else "outline",
-        "outline": outline,
+        "outline": supported_outline(conn, run),
         "retained_chapters": [
-            {"id": ch["id"], "title": ch["title"]}
+            {
+                "id": ch["id"],
+                "title": ch["title"],
+                **(
+                    {"review_count": len(ch["review_history"])}
+                    if len(ch.get("review_history", [])) > 20
+                    else {}
+                ),
+            }
             for ch in data.get("retired_chapters", {}).values()
             if ch.get("content")
         ],
         "chapter_summaries": [
             {
                 **{k: c[k] for k in ("id", "revision", "title", "required", "confirmed_revision")},
+                **(
+                    {"review_count": len(c["review_history"])}
+                    if len(c.get("review_history", [])) > 20
+                    else {}
+                ),
                 "brief_reconfirmation_required": c.get("brief_reconfirmation_required", False),
                 "outline_reconfirmation_required": c.get("outline_reconfirmation_required", False),
             }
             for c in data["chapters"].values()
         ],
         "current_final_id": data.get("current_final_id"),
+        "rejected_finals": [
+            {
+                "id": final["id"],
+                "revision": final["revision"],
+                "acceptance": "rejected",
+                "actor_id": final.get("rejected_by"),
+                "at": final.get("rejected_at"),
+                "source_action": "Review.RejectFinal",
+                "content_state": final["content"]["content_state"],
+            }
+            for final in data.get("finals", {}).values()
+            if final["acceptance"] == "rejected"
+        ],
         "tasks": [task_view(j) for j in jobs],
         "available_actions": [],
     }
+
+
+def chapter_history_summary(chapter):
+    history = chapter.get("review_history", [])
+    if len(history) <= 20:
+        return chapter
+    current = []
+    for record in history:
+        if record["content_revision"] == chapter["revision"]:
+            issues = [issue for issue in record["issues"] if issue.get("omitted_evidence")]
+            if issues:
+                current.append(dict(record, issues=issues))
+    return dict(chapter, review_history=current, review_count=len(history))
 
 
 def verify_chapter_references(
@@ -495,6 +573,28 @@ class ReviewStore(ReviewExecution):
                 if operation == "brief":
                     return brief_view(conn, project, data["run_id"])
                 return self.brief_edit(conn, project, actor, operation, data, datetime.now(UTC))
+            if operation == "chapter_history":
+                run = row_for(
+                    conn,
+                    runs,
+                    sa.and_(runs.c.project_id == project["id"], runs.c.id == UUID(data["run_id"])),
+                )
+                state = run["data"]
+                cid = data["chapter_id"]
+                chapter = state["chapters"].get(cid) or state.get("retired_chapters", {}).get(cid)
+                if not chapter:
+                    raise AccountError("PERMISSION_RESOURCE_UNAVAILABLE", 404)
+                history = chapter.get("review_history", [])
+                result = page(
+                    list(reversed(history)),
+                    data,
+                    load(conn, project)["cursor_secret"],
+                    [str(actor), target, data["run_id"], cid, "review_history"],
+                )
+                verify_chapter_references(
+                    conn, project["id"], {"evidence": [], "review_history": result["items"]}
+                )
+                return dict(result, total=len(history))
             if operation == "chapter" and "content_revision" in data:
                 return reviewed_chapter_revision(
                     conn,
@@ -546,6 +646,9 @@ class ReviewStore(ReviewExecution):
                 if old and (old["expires_at"] > now or active_receipt(conn, old["result"])):
                     if old["fingerprint"] != fingerprint:
                         raise AccountError("STATE_IDEMPOTENCY_CONFLICT", 409)
+                    if operation == "resolve_final_issue":
+                        self._perform(conn, actor, project, current, "read_final", data, now)
+                        verify_final_references(conn, project["id"], old["result"]["value"])
                     return old["result"]
                 if old:
                     conn.execute(commands.delete().where(selector))
@@ -685,6 +788,7 @@ class ReviewStore(ReviewExecution):
             return final["content"]["content"]
         if op in {
             "preview_final_action",
+            "reject_final",
             "generate_components",
             "finalization_preview",
             "finalize",
@@ -809,7 +913,7 @@ class ReviewStore(ReviewExecution):
         )
         if op == "outline":
             return dict(
-                outline,
+                supported_outline(conn, run),
                 confirmations=[confirmation(*outline_args, risks=risks)]
                 if not outline["confirmed_revision"] and not outline.get("assessment_required")
                 else [],
@@ -845,10 +949,14 @@ class ReviewStore(ReviewExecution):
         if chapter is None and op == "chapter":
             old = state.get("retired_chapters", {}).get(data["chapter_id"])
             if old is not None:
+                if data.get("history_mode") == "paged":
+                    old = chapter_history_summary(old)
                 verify_chapter_references(conn, project["id"], old)
                 return dict(old, confirmations=[])
         if chapter is None:
             raise AccountError("PERMISSION_RESOURCE_UNAVAILABLE", 404)
+        if op == "chapter" and data.get("history_mode") == "paged":
+            chapter = chapter_history_summary(chapter)
         busy = any(
             j["status"] in ACTIVE and str(j["chapter_id"]) == chapter["id"]
             for j in run_jobs(conn, run)
@@ -1056,6 +1164,7 @@ class ReviewStore(ReviewExecution):
             "edit_final",
             "resolve_final_issue",
             "preview_final_action",
+            "reject_final",
             "generate_components",
         }:
             final = state.get("finals", {}).get(data["final_id"])
@@ -1074,7 +1183,40 @@ class ReviewStore(ReviewExecution):
                     self.resolve_final_issue(final, actor, now, data["issue_id"], body)
                 persist(conn, run, now)
                 return final_view(final)
+            if op == "reject_final" or (
+                op == "preview_final_action" and body["action"] == "reject"
+            ):
+                args = (
+                    run,
+                    final,
+                    actor,
+                    "reject",
+                    final["knowledge_version_id"],
+                    {
+                        "components": ["body", "abstract", "references"],
+                        "authority_epoch": str(project["authority_epoch"]),
+                    },
+                )
+                if op == "preview_final_action":
+                    return confirmation(*args)
+                verify(args, body)
+                final.update(
+                    acceptance="rejected",
+                    acceptance_source="explicit_rejection",
+                    rejected_at=stamp(now),
+                    rejected_by=str(actor),
+                    revision=str(uuid4()),
+                )
+                if state.get("current_final_id") == final["id"]:
+                    state["current_final_id"] = None
+                persist(conn, run, now)
+                return {"id": final["id"], "revision": final["revision"], "acceptance": "rejected"}
             deps = final["input_dependencies"]
+            if final["content"].get("source_action") == "Review.EditFinal" and (
+                final.get("review_source_id") != final["revision"]
+                or deps.get("source_revisions", {}).get(final["revision"]) != final["revision"]
+            ):
+                raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
             if not dependency_allowed(deps, load(conn, project), actor, project):
                 raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
             context = {"final_id": final["id"], "final_revision": final["revision"]}
@@ -1165,19 +1307,9 @@ class ReviewStore(ReviewExecution):
         final.pop("confirmed_revision")
         final.pop("abstract", None)
         final.pop("keywords", None)
-        tokens, _ = citation_layout(markdown)
-        missing = sorted(
-            {label for _, _, label in tokens}
-            - {str(i) for i in range(1, len(final["references"]) + 1)}
-        )
+        final["original_bibliography"] = saved_bibliography(state, final)
         final["citation_issues"] = review_issues(
-            [
-                {
-                    "description": f"引用标记 [{label}] 缺少已登记的证据。",
-                    "suggestion": "核对该标记与原文。",
-                }
-                for label in missing
-            ],
+            final_citation_advice(markdown, final["references"], final["original_bibliography"]),
             final["knowledge_version_id"],
             final["revision"],
             "citation_link",

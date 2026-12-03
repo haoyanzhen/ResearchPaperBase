@@ -1,5 +1,6 @@
 """Deterministic final assembly and confirmed-source selection."""
 
+import json
 import re
 
 from markdown_it import MarkdownIt
@@ -294,12 +295,36 @@ def manuscript_citation_numbers(markdown):
 
 def bibliography_entries(section):
     entries = {}
-    for line in section.splitlines():
-        row = re.fullmatch(r"\s*(?:[-*+]\s+)?((?:\[\d+\]\s*)+)(.+)", line)
-        if row:
-            description = " ".join(row[2].split())
-            for number in MARKER.findall(row[1]):
-                entries.setdefault(number, []).append(description)
+    parents = []
+    for token in MarkdownIt("commonmark").parse(section):
+        if token.nesting == 1:
+            parents.append(token.type)
+        elif token.nesting == -1:
+            parents.pop()
+        if token.type != "inline" or parents not in (
+            ["paragraph_open"],
+            ["bullet_list_open", "list_item_open", "paragraph_open"],
+            ["ordered_list_open", "list_item_open", "paragraph_open"],
+        ):
+            continue
+        # Inline code/HTML can span lines. They cannot supply a bibliographic label.
+        lines = [""]
+        for child in token.children or ():
+            if child.type in {"softbreak", "hardbreak"}:
+                lines.append("")
+            elif child.type == "text":
+                lines[-1] += child.content
+            elif child.type in {"code_inline", "html_inline", "image", "link_open"}:
+                # Keep markup identity, without letting inline syntax introduce a label.
+                lines[-1] += "\ufffc" + json.dumps(
+                    [child.type, child.content, child.attrs], sort_keys=True
+                )
+        for line in lines:
+            row = re.fullmatch(r"\s*((?:\[\d+\][ \t]*)+)(.+)", line)
+            if row:
+                description = " ".join(row[2].split())
+                for number in MARKER.findall(row[1]):
+                    entries.setdefault(number, []).append(description)
     return entries
 
 

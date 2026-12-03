@@ -184,6 +184,10 @@ class GenerateComponents(ComponentSelection, Generate):
     pass
 
 
+class RejectPreview(Revision):
+    action: Literal["reject"]
+
+
 class ComponentPreview(Revision):
     action: Literal["generate_components"]
     proposed_changes: ComponentParameters
@@ -254,6 +258,7 @@ def router_for(store, origin):
             "finalize",
             "review_final",
             "generate_components",
+            "reject_final",
             "resolve_final_issue",
             "complete",
             "cancel",
@@ -262,7 +267,7 @@ def router_for(store, origin):
             if result["original_request_id"] != request.state.request_id:
                 meta["original_request_id"] = result["original_request_id"]
             result = result["value"]
-        if operation == "list":
+        if operation in {"list", "chapter_history"}:
             cursor = result.pop("next_cursor")
             meta.update(next_cursor=cursor, has_more=cursor is not None)
         return {"data": result, "meta": meta}
@@ -338,6 +343,7 @@ def router_for(store, origin):
         run_id: UUID,
         chapter_id: UUID,
         content_revision: Annotated[str | None, Query(min_length=1, max_length=128)] = None,
+        history_mode: Literal["paged"] | None = None,
     ) -> dict[str, Any]:
         return call(
             request,
@@ -345,7 +351,32 @@ def router_for(store, origin):
             "chapter",
             rid=run_id,
             cid=chapter_id,
-            query={"content_revision": content_revision} if content_revision else None,
+            query={
+                k: v
+                for k, v in {
+                    "content_revision": content_revision,
+                    "history_mode": history_mode,
+                }.items()
+                if v is not None
+            },
+        )
+
+    @router.get("/{run_id}/chapters/{chapter_id}/review-history")
+    def chapter_history(
+        request: Request,
+        project_id: UUID,
+        run_id: UUID,
+        chapter_id: UUID,
+        page_size: Annotated[int, Query(ge=1, le=100)] = 20,
+        cursor: Annotated[str | None, Query(max_length=4096)] = None,
+    ):
+        return call(
+            request,
+            project_id,
+            "chapter_history",
+            rid=run_id,
+            cid=chapter_id,
+            query={"page_size": page_size, "cursor": cursor},
         )
 
     @router.patch("/{run_id}/chapters/{chapter_id}")
@@ -495,7 +526,7 @@ def router_for(store, origin):
         project_id: UUID,
         run_id: UUID,
         final_id: UUID,
-        body: ComponentPreview,
+        body: ComponentPreview | RejectPreview,
     ):
         return call(
             request, project_id, "preview_final_action", rid=run_id, fid=final_id, body=body
@@ -506,6 +537,12 @@ def router_for(store, origin):
         request: Request, project_id: UUID, run_id: UUID, final_id: UUID, body: GenerateComponents
     ):
         return call(request, project_id, "generate_components", rid=run_id, fid=final_id, body=body)
+
+    @router.post("/{run_id}/finals/{final_id}/reject")
+    def reject_final(
+        request: Request, project_id: UUID, run_id: UUID, final_id: UUID, body: Confirm
+    ):
+        return call(request, project_id, "reject_final", rid=run_id, fid=final_id, body=body)
 
     @router.post("/{run_id}/finals/{final_id}/review", status_code=202)
     def review_final(

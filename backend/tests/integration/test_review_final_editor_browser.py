@@ -207,3 +207,32 @@ def test_review_final_editor_two_windows_and_issue_disposition(browser_app):
         expect(right.get_by_role("button", name="编辑终稿", exact=True)).to_have_count(0)
         expect(review.get_by_role("button", name="处理意见", exact=True)).to_have_count(0)
         expect(right.get_by_role("button", name="下载终稿 Markdown", exact=True)).to_be_enabled()
+
+
+def test_final_rejection_preview_retains_manuscript_until_confirmed(browser_app):
+    browser, base, engine, _ = browser_app
+    with browser.new_context() as context:
+        page = context.new_page()
+        open_project(page, base, "终稿拒绝验证")
+        project = parse_qs(urlparse(page.url).query)["project"][0]
+        run_id, old = seed_final(engine, UUID(project))
+        endpoint = f"{base}/api/v1/projects/{project}/review-runs/{run_id}/finals/{old['id']}"
+        page.reload()
+        page.get_by_role("button", name="终稿编辑验收", exact=True).click()
+        region = page.get_by_role("region", name="综述终稿", exact=True)
+        region.get_by_text("终稿来源与确认状态").click()
+        expect(region.get_by_text("当前确认一致", exact=False).first).to_be_visible()
+        region.get_by_role("button", name="拒绝此终稿").click()
+        region.get_by_role("button", name="保留此稿").click()
+        expect(region.get_by_label("已保存的终稿正文")).to_have_text(MANUSCRIPT)
+        region.get_by_role("button", name="拒绝此终稿").click()
+        with page.expect_response(lambda response: response.url == endpoint + "/reject") as result:
+            region.get_by_role("button", name="确认拒绝此稿").click()
+        assert result.value.ok, result.value.text()
+        assert page.request.get(endpoint).status == 404
+        assert (
+            page.request.get(
+                endpoint + "/download", params={"expected_revision": old["revision"]}
+            ).status
+            == 404
+        )

@@ -9,7 +9,7 @@ from uuid import UUID, uuid4
 
 import pytest
 from test_account_auth import csrf, login, register
-from test_project_maintenance import archive, confirmed
+from test_project_maintenance import archive, confirmed, delete
 from test_project_maintenance import preview as lifecycle_preview
 from test_research_sessions import seed_version
 from test_review_commands import classify
@@ -22,7 +22,9 @@ from rpb.adapters.knowledge_evidence_tables import evidence
 from rpb.adapters.review_final import assemble_body, components
 
 
-@pytest.mark.parametrize("stale_source", [False, True, "components", "protected_aggregate"])
+@pytest.mark.parametrize(
+    "stale_source", [False, True, "components", "protected_aggregate", "download_revocation"]
+)
 def test_finalize_and_review_mixed_versions(subject, monkeypatch, tmp_path, stale_source):
     c, headers, root, app, engine, _ = subject
     pid = UUID(root.split("/")[-1])
@@ -238,6 +240,12 @@ def test_finalize_and_review_mixed_versions(subject, monkeypatch, tmp_path, stal
     assert get("")["lifecycle_status"] == "waiting_user"
     assert final["acceptance"] == "accepted" and final["acceptance_source"] == "default"
     assert final["source_outline_revision"] == outline["revision"]
+    assert final["source_outline_confirmation"]["revision"] == outline["revision"]
+    assert (
+        final["source_outline_confirmation"]["actor_id"]
+        and final["source_outline_confirmation"]["at"]
+    )
+    assert final["source_chapter_titles"][first_confirmed["id"]] == first_confirmed["title"]
     assert final["source_chapter_revisions"] == args["source_revisions"]["chapters"]
     assert final["knowledge_version_id"] == v3 and final["references"] == refs
     assert "Human-approved wording [1] [999]." in final["content"]["content"]
@@ -319,6 +327,33 @@ def test_finalize_and_review_mixed_versions(subject, monkeypatch, tmp_path, stal
             )
             assert get("")["current_final_id"] != saved["id"]
             assert get(final_path)["content"] == saved["content"]
+            current = get("")["current_final_id"]
+            current_path = "/finals/" + current
+            accepted_final = get(current_path)
+            preview = c.post(
+                url + final_path + "/action-preview",
+                headers=headers,
+                json={"action": "reject", "expected_revision": saved["revision"]},
+            ).json()["data"]
+            reject = post(
+                c,
+                headers,
+                url + final_path + "/reject",
+                dict(
+                    expected_revision=saved["revision"],
+                    confirmation_token=preview["confirmation_token"],
+                    acknowledged_risk_ids=[],
+                ),
+            )
+            assert reject.status_code == 200
+            assert get("")["current_final_id"] == current and get(current_path) == accepted_final
+            assert (
+                c.get(
+                    url + current_path + "/download",
+                    params={"expected_revision": accepted_final["revision"]},
+                ).content
+                == accepted_final["content"]["content"].encode()
+            )
             return
         command = dict(model_body, expected_revision=saved["revision"], components=["abstract"])
         endpoint = url + final_path
@@ -361,6 +396,53 @@ def test_finalize_and_review_mixed_versions(subject, monkeypatch, tmp_path, stal
         assert updated["abstract"] == "New abstract."
         assert updated["review_history"] == saved["review_history"]
         assert get(first) == first_confirmed
+        issue = updated["review_history"][0]["issues"][0]
+        resolve_url = endpoint + "/issues/" + issue["id"] + "/resolve"
+        disposition = dict(
+            expected_revision=updated["revision"], issue_revision=issue["revision"], action="ignore"
+        )
+        assert post(c, headers, resolve_url, disposition, "before-rejection-key").status_code == 200
+        reject_preview = c.post(
+            endpoint + "/action-preview",
+            headers=headers,
+            json={"expected_revision": updated["revision"], "action": "reject"},
+        )
+        assert reject_preview.status_code == 200, reject_preview.text
+        reject_proof = reject_preview.json()["data"]
+        assert reject_proof["affected_items"][0]["operation"] == "reject"
+        assert reject_proof["target"]["id"] == updated["id"]
+        reject_body = dict(
+            expected_revision=updated["revision"],
+            acknowledged_risk_ids=[],
+            confirmation_token=reject_proof["confirmation_token"],
+        )
+        rejected = post(c, headers, endpoint + "/reject", reject_body)
+        assert rejected.status_code == 200, rejected.text
+        assert post(c, headers, resolve_url, disposition, "before-rejection-key").status_code == 404
+        assert c.get(endpoint).status_code == 404
+        assert (
+            c.get(
+                endpoint + "/download", params={"expected_revision": updated["revision"]}
+            ).status_code
+            == 404
+        )
+        assert (
+            c.patch(
+                endpoint,
+                headers=headers,
+                json={"expected_revision": updated["revision"], "markdown": "revive"},
+            ).status_code
+            == 404
+        )
+        trace = get("")["rejected_finals"]
+        assert (
+            len(trace) == 1
+            and trace[0]["id"] == final_id
+            and trace[0]["actor_id"]
+            and trace[0]["at"]
+        )
+        assert trace[0]["source_action"] == "Review.RejectFinal" and "content" not in trace[0]
+        assert get("")["current_final_id"] is None
         return
 
     review = post(
@@ -469,10 +551,44 @@ def test_finalize_and_review_mixed_versions(subject, monkeypatch, tmp_path, stal
     assert old_attachment.headers["x-content-type-options"] == "nosniff"
     assert old_attachment.content == marked["content"]["content"].encode()
     assert c.get(download).status_code == 428
+
+    def during_download(change):
+        selected, release_file = Event(), Event()
+        invoke = store.invoke
+
+        def pause_after_read(operation, *args, **kwargs):
+            value = invoke(operation, *args, **kwargs)
+            if operation == "download_final":
+                selected.set()
+                assert release_file.wait(10)
+            return value
+
+        with monkeypatch.context() as hooks, ThreadPoolExecutor(max_workers=1) as pool:
+            hooks.setattr(store, "invoke", pause_after_read)
+            pending = pool.submit(c.get, download, params={"expected_revision": marked["revision"]})
+            try:
+                assert selected.wait(5)
+                changed = change()
+            finally:
+                release_file.set()
+            streamed = pending.result(timeout=5)
+            assert streamed.status_code == 200
+            assert streamed.content == marked["content"]["content"].encode()
+            return changed
+
+    if stale_source == "download_revocation":
+        permit = lifecycle_preview(c, headers, root, c.get(root).json()["data"], "delete")
+        assert permit.status_code == 200, permit.text
+        revoked = during_download(
+            lambda: delete(c, headers, root, confirmed(permit.json()["data"]))
+        )
+        assert revoked.status_code in (200, 204), revoked.text
+        assert c.get(download, params={"expected_revision": marked["revision"]}).status_code == 404
+        return
     patch = dict(expected_revision=str(uuid4()), markdown=markdown)
     assert c.patch(url + final_path, headers=headers, json=patch).status_code == 412
     patch["expected_revision"] = marked["revision"]
-    changed = c.patch(url + final_path, headers=headers, json=patch)
+    changed = during_download(lambda: c.patch(url + final_path, headers=headers, json=patch))
     assert changed.status_code == 200, changed.json()
     new = get(final_path)
     assert new["revision"] != marked["revision"] and new["content"]["content"] == markdown
@@ -534,7 +650,7 @@ def test_finalize_and_review_mixed_versions(subject, monkeypatch, tmp_path, stal
         return
 
     # Pause completion under the Project lock while a concurrent edit reaches admission.
-    entered, release, edit_attempted = Event(), Event(), Event()
+    entered, release, edit_attempted, task_attempted = Event(), Event(), Event(), Event()
     complete = store.complete_run
     invoke = store.invoke
 
@@ -546,9 +662,11 @@ def test_finalize_and_review_mixed_versions(subject, monkeypatch, tmp_path, stal
     def observe_edit(operation, *args):
         if operation == "edit_final":
             edit_attempted.set()
+        if operation == "review_final":
+            task_attempted.set()
         return invoke(operation, *args)
 
-    with monkeypatch.context() as hooks, ThreadPoolExecutor(max_workers=2) as executor:
+    with monkeypatch.context() as hooks, ThreadPoolExecutor(max_workers=3) as executor:
         hooks.setattr(store, "complete_run", hold_completion)
         hooks.setattr(store, "invoke", observe_edit)
         completed_request = executor.submit(
@@ -562,11 +680,20 @@ def test_finalize_and_review_mixed_versions(subject, monkeypatch, tmp_path, stal
                 headers=headers,
                 json={"expected_revision": new["revision"], "markdown": "Concurrent edit"},
             )
-            assert edit_attempted.wait(5)
+            competing_task = executor.submit(
+                post,
+                c,
+                headers,
+                url + final_path + "/review",
+                dict(model_body, expected_revision=new["revision"]),
+                "concurrent-final-review",
+            )
+            assert edit_attempted.wait(5) and task_attempted.wait(5)
         finally:
             release.set()
         finished = completed_request.result(timeout=5)
         assert competing.result(timeout=5).status_code == 409
+        assert competing_task.result(timeout=5).status_code == 409
     assert finished.status_code == 200, finished.json()
     done = finished.json()["data"]
     assert (

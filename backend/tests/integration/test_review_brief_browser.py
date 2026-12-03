@@ -90,13 +90,13 @@ def test_independent_review_brief_browser_persisted_expansion(
     first_text = first_paper["objects"]["text"]
     frozen = (tmp_path / str(accepted[1]) / accepted[3]["attempt_id"] / first_text).read_text()
 
-    def open_original(section, reference):
+    def open_original(section, reference, label="章节引用"):
         assert reference["asset_id"] == first_asset
         assert reference["asset_revision"] == first_paper["paper_revision_id"]
         assert reference["knowledge_version_id"] == str(version)
         assert reference["target"]["text_revision_id"] == first_text
         with page.expect_response(lambda r: "/evidence/" in r.url) as read:
-            section.get_by_role("button", name="查看章节引用 [1]", exact=True).click()
+            section.get_by_role("button", name=f"查看{label} [1]", exact=True).click()
         assert read.value.ok and read.value.request.method == "GET"
         parsed = urlparse(read.value.url)
         assert parsed.path == root + "/evidence/" + reference["id"]
@@ -202,6 +202,7 @@ def test_independent_review_brief_browser_persisted_expansion(
                     "chapters": [
                         {
                             "support_summary": "证据有限",
+                            "support_passages": ["P1"],
                             "suggestion": "补充资料",
                             "low_support": True,
                         }
@@ -231,6 +232,16 @@ def test_independent_review_brief_browser_persisted_expansion(
     ):
         expect(panel.get_by_text(value, exact=True)).to_be_visible()
     expect(panel.get_by_text("未记录", exact=True)).to_have_count(0)
+    support = client.get(root + "/review-runs/" + run_id + "/outline").json()["data"]
+    assert support["support_version"] == str(version)
+    (support_ref,) = support["chapter_support"][support["chapters"][0]["id"]]
+    page.get_by_text("查看本章大纲支撑", exact=False).click()
+    section = page.get_by_role("region", name="大纲支撑证据")
+    open_original(section, support_ref, "大纲支撑证据")
+    section.get_by_role("button", name="查看来源资产节点").first.click()
+    expect(section.get_by_label("原版节点摘要")).to_be_visible()
+    section.get_by_role("button", name="关闭大纲支撑证据").click()
+    page.get_by_text("查看本章大纲支撑", exact=False).click()
     page.get_by_role("button", name="确认大纲", exact=True).click()
     dialog = page.get_by_role("dialog", name="大纲确认")
     expect(dialog.get_by_role("checkbox").first).to_be_visible()
@@ -309,7 +320,7 @@ def test_independent_review_brief_browser_persisted_expansion(
         assert after.is_success and after.content == before.content
         saved = page.get_by_role("region", name="已保存终稿")
         assert final["references"] == [reference]
-        open_original(saved, reference)
+        open_original(saved, reference, "终稿引用")
         expect(saved.get_by_text(f"证据版本 {version}", exact=True)).to_be_visible()
         expect(saved.locator("blockquote")).to_be_visible()
         page.close()

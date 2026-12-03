@@ -275,6 +275,12 @@ class ReviewWorker:
             )
             proposal = g.finish_outline(outline, assessment, bool(sources))
 
+        if job["operation"] in {"outline", "outline_review"}:
+            selected = outline_assessment if outline_review else assessment
+            proposal["outline_support_ids"], citations = g.outline_support_locations(
+                selected, passages
+            )
+
         def validate(conn, project):
             materials = load(conn, project)
             if (

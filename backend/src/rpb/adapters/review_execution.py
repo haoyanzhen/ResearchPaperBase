@@ -471,6 +471,20 @@ class ReviewExecution:
                 )
                 append_chapter_review(chapter, proposal, version, now)
                 state.setdefault("chapter_dependencies", {})[chapter["id"]] = deps
+            if row["operation"] in {"outline", "outline_review"}:
+                outline = state["outline"]
+                ids = proposal.get("outline_support_ids", [[] for _ in outline["chapters"]])
+                allowed = set(proposal.get("evidence_context", {}).get("citation_ids", ()))
+                if any(identity not in allowed for group in ids for identity in group):
+                    raise ValueError("Outline support is outside the assessment evidence")
+                state["outline_support"] = {
+                    "revision": outline["revision"],
+                    "version": version,
+                    "chapters": {
+                        entry["id"]: group
+                        for entry, group in zip(outline["chapters"], ids, strict=True)
+                    },
+                }
             if row["operation"] in {"chapter", "chapter_review"}:
                 record_chapter_omissions(conn, project["id"], chapter, proposal, version)
             if "evidence_context" in proposal:
@@ -493,6 +507,9 @@ class ReviewExecution:
                 raise ValueError("Final review must match the assembled manuscript")
             final = {
                 "id": identity,
+                "source_outline_title": state["outline"]["title"],
+                "source_outline_confirmation": copy.deepcopy(state.get("confirmation")),
+                "source_chapter_titles": {chapter["id"]: chapter["title"] for chapter in chapters},
                 "source_outline_revision": sources["outline_revision"],
                 "source_chapter_revisions": sources["chapters"],
                 "knowledge_version_id": version,
