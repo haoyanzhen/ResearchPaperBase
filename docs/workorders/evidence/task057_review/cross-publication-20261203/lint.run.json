@@ -1,0 +1,1 @@
+{"command": ["backend/.venv/bin/ruff", "check", "backend/tests/integration/test_review_brief_browser.py"], "exit_code": 0}

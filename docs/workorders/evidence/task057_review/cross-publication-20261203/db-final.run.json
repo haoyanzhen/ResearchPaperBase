@@ -1,0 +1,1 @@
+{"command": ["backend/.venv/bin/python", "scripts/run_storage_tests.py", "--postgres-bin", "/tmp/brief-pg-runtime/bin", "--pgvector"], "exit_code": 0}

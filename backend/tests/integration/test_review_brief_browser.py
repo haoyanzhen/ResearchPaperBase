@@ -1,25 +1,30 @@
 """Independently reopen new and legacy briefs through Chromium and real storage."""
 
+import json
 from urllib.parse import parse_qs, urlparse
 from uuid import UUID, uuid4
 
+import pytest
 import sqlalchemy as sa
 from playwright.sync_api import expect
 from test_browser_business import browser_app as browser_app
 from test_browser_runs import configured_browser
 from test_incremental_graph_view import Extractor
 from test_incremental_vector_view import published_baseline_and_second_run
-from test_ingestion_preview import accepted_vector_run
+from test_ingestion_preview import FakePort, accepted_vector_run
 from test_project_maintenance_browser import open_project
 from test_research_worker import QueryPort, Reply
 from test_review_final_editor_browser import seed_final
 
 from rpb.adapters import review_generation as g
+from rpb.adapters.first_publication_worker import FirstPublicationWorker
 from rpb.adapters.immutable_files import ImmutableFileStore
+from rpb.adapters.knowledge_tables import versions
 from rpb.adapters.llm import event_record
 from rpb.adapters.project import projects
 from rpb.adapters.review_tables import runs, tasks
 from rpb.adapters.review_worker import ReviewWorker
+from rpb.adapters.run_tables import runs as construction_runs
 
 
 def test_independent_review_brief_browser_legacy(browser_app):
@@ -67,13 +72,67 @@ def test_independent_review_brief_browser_legacy(browser_app):
         expect(panel.get_by_text(f"简报知识版本 {version}", exact=True)).to_be_visible()
 
 
-def test_independent_review_brief_browser_persisted_expansion(monkeypatch, request, tmp_path):
+@pytest.mark.parametrize("publish_at", ["chapter_admitted", "run_completed"])
+def test_independent_review_brief_browser_persisted_expansion(
+    monkeypatch, request, tmp_path, publish_at
+):
     page, _, app, client, headers, root = configured_browser(monkeypatch, request)
     engine = request.getfixturevalue("browser_app")[2]
     app.state.research_store.files = ImmutableFileStore(tmp_path)
     subject = client, headers, root, app, engine, None
     accepted = accepted_vector_run.__wrapped__(subject)
-    version, _, _ = published_baseline_and_second_run(subject, accepted, tmp_path, Extractor())
+    version, baseline, second = published_baseline_and_second_run(
+        subject, accepted, tmp_path, Extractor()
+    )
+
+    (first_paper,) = baseline["papers"]
+    first_asset = first_paper["project_paper_id"]
+    first_text = first_paper["objects"]["text"]
+    frozen = (tmp_path / str(accepted[1]) / accepted[3]["attempt_id"] / first_text).read_text()
+
+    def open_original(section, reference):
+        assert reference["asset_id"] == first_asset
+        assert reference["asset_revision"] == first_paper["paper_revision_id"]
+        assert reference["knowledge_version_id"] == str(version)
+        assert reference["target"]["text_revision_id"] == first_text
+        with page.expect_response(lambda r: "/evidence/" in r.url) as read:
+            section.get_by_role("button", name="查看章节引用 [1]", exact=True).click()
+        assert read.value.ok and read.value.request.method == "GET"
+        parsed = urlparse(read.value.url)
+        assert parsed.path == root + "/evidence/" + reference["id"]
+        assert parse_qs(parsed.query) == {"knowledge_version_id": [str(version)]}
+        resolved = read.value.json()["data"]
+        assert all(
+            resolved[k] == reference[k]
+            for k in ("id", "asset_id", "asset_revision", "target", "locator")
+        )
+        locator = reference["locator"]
+        excerpt = frozen[locator["start_offset"] : locator["end_offset"]]
+        assert excerpt and resolved["excerpt"] == excerpt
+        expect(section.locator("blockquote")).to_have_text(excerpt)
+
+    def publish_next():
+        assert client.get(root).json()["data"]["default_knowledge_version_id"] == str(version)
+        assert FirstPublicationWorker(
+            app.state.run_store, tmp_path, FakePort, Extractor()
+        ).run_once()
+        current = client.get(root).json()["data"]["default_knowledge_version_id"]
+        assert current and current != str(version)
+        with engine.connect() as conn:
+            published = conn.scalar(
+                sa.select(versions.c.manifest).where(versions.c.id == UUID(current))
+            )
+            run = conn.scalar(
+                sa.select(construction_runs.c.payload).where(
+                    construction_runs.c.id == UUID(second["id"])
+                )
+            )
+            assert run["status"] == "succeeded" and run["published_knowledge_version_id"] == current
+            assert len(published["papers"]) == 2 and first_paper in published["papers"]
+            assert len({p["project_paper_id"] for p in published["papers"]}) == 2
+        print(f"Construction {second['id']} published {current} from {version} ({publish_at})")
+        return current
+
     page.reload()
     region = page.get_by_role("region", name="主题综述", exact=True)
     region.get_by_label("综述主题").fill("原始主题")
@@ -112,16 +171,29 @@ def test_independent_review_brief_browser_persisted_expansion(monkeypatch, reque
                             }
                         ],
                     }
+                if system == g.FINAL_METADATA:
+                    return {"abstract": "观测结果摘要", "keywords": ["观测"]}
+                if system == g.FINAL_REVIEW:
+                    return {"issues": []}
                 if system == g.CHAPTER:
+                    assert {item["asset_id"] for item in evidence} == {first_asset}
                     return {"paragraphs": [{"text": "已核验观测。", "passages": ["P1"]}]}
                 if system in {g.CHAPTER_ASSESS, g.CHAPTER_REVIEW}:
+                    selected = "P1"
+                    if system == g.CHAPTER_REVIEW:
+                        (old,) = json.loads(query)["original_citations"]
+                        assert (
+                            old["knowledge_version_id"] == str(version) and old["excerpt"] in frozen
+                        )
+                        (extra,) = [item for item in evidence if item["asset_id"] != first_asset]
+                        selected = next(iter(extra["passages"]))
                     assert "P1" in evidence[0]["passages"]
                     return {
                         "issues": [
                             {
                                 "description": "遗漏本次审查的观测论文",
                                 "suggestion": "补充观测对照",
-                                "omitted_passages": ["P1"],
+                                "omitted_passages": [selected],
                             }
                         ]
                     }
@@ -167,15 +239,25 @@ def test_independent_review_brief_browser_persisted_expansion(monkeypatch, reque
     dialog.get_by_role("button", name="确认并开始写作").click()
     page.get_by_role("button", name="打开章节 观测").click()
 
+    next_version = None
+
     def execute(action, endpoint):
+        nonlocal next_version
         with page.expect_response(
             lambda r: r.request.method == "POST" and r.url.endswith(endpoint)
         ) as response:
             page.get_by_role("button", name=action, exact=True).click()
         assert response.value.status == 202, response.value.text()
+        handle = response.value.json()["data"]
+        expected_version = next_version or str(version)
+        assert handle["knowledge_version_id"] == expected_version
+        if endpoint == "/generate" and publish_at == "chapter_admitted":
+            next_version = publish_next()
         assert ReviewWorker(app.state.review_store, tmp_path, QueryPort, Model()).run_once()
         task = client.get(response.value.json()["data"]["status_url"]).json()["data"]
         assert task["execution_status"] == "succeeded", task
+        assert task["knowledge_version_id"] == expected_version
+        print(f"Review {run_id} {endpoint} task {task['task_id']} bound to {expected_version}")
 
     execute("生成章节草稿", "/generate")
     sidebar = page.get_by_role("complementary", name="未引用的重要知识资产")
@@ -184,11 +266,13 @@ def test_independent_review_brief_browser_persisted_expansion(monkeypatch, reque
     expect(editor).to_have_value("已核验观测。 [1]")
     refs = page.get_by_role("region", name="章节引用", exact=True)
     expect(refs.get_by_text(f"章节知识版本 {version}", exact=True)).to_be_visible()
-    refs.get_by_role("button", name="查看章节引用 [1]", exact=True).click()
+    run_url = root + "/review-runs/" + run_id
+    (summary,) = client.get(run_url).json()["data"]["chapter_summaries"]
+    chapter = client.get(run_url + "/chapters/" + summary["id"]).json()["data"]
+    (reference,) = chapter["evidence"]
+    open_original(refs, reference)
     original = refs.get_by_role("complementary", name="章节引用原文")
-    with page.expect_response(
-        lambda r: "/graph?" in r.url and r.request.method == "GET"
-    ) as graph:
+    with page.expect_response(lambda r: "/graph?" in r.url and r.request.method == "GET") as graph:
         original.get_by_role("button", name="查看来源资产节点").first.click()
     assert graph.value.ok
     query = parse_qs(urlparse(graph.value.url).query)
@@ -197,6 +281,40 @@ def test_independent_review_brief_browser_persisted_expansion(monkeypatch, reque
     node = next(n for n in graph.value.json()["data"]["nodes"] if n["id"] == focus)
     expect(original.get_by_label("原版节点摘要")).to_have_text(f"{node['label']} · {node['kind']}")
     original.get_by_role("button", name="关闭章节引用").click()
+    if publish_at == "run_completed":
+        page.get_by_role("button", name="确认章节", exact=True).click()
+        confirm = page.get_by_role("dialog", name="章节确认")
+        for risk in confirm.get_by_role("checkbox").all():
+            risk.check()
+        confirm.get_by_role("button", name="确认当前修订").click()
+        page.get_by_role("button", name="查看汇总来源").click()
+        execute("汇总终稿并终审", "/finalize")
+        page.get_by_role("button", name="完成综述").click()
+        expect(page.get_by_text("综述已完成，仅供阅读和下载。")).to_be_visible()
+        completed = client.get(run_url).json()["data"]
+        final_url = run_url + "/finals/" + completed["current_final_id"]
+        final = client.get(final_url).json()["data"]
+        download = final_url + "/download"
+        params = {"expected_revision": final["revision"]}
+        before = client.get(download, params=params)
+        assert before.is_success and "已核验观测" in before.text
+        next_version = publish_next()
+        page.reload()
+        expect(page.get_by_text("综述已完成，仅供阅读和下载。")).to_be_visible()
+        expect(page.get_by_text("检测到知识库版本更新", exact=True)).to_be_visible()
+        expect(page.get_by_role("button", name="编辑终稿")).to_have_count(0)
+        assert client.get(run_url).json()["data"]["lifecycle_status"] == "succeeded"
+        assert client.get(final_url).json()["data"] == final
+        after = client.get(download, params=params)
+        assert after.is_success and after.content == before.content
+        saved = page.get_by_role("region", name="已保存终稿")
+        assert final["references"] == [reference]
+        open_original(saved, reference)
+        expect(saved.get_by_text(f"证据版本 {version}", exact=True)).to_be_visible()
+        expect(saved.locator("blockquote")).to_be_visible()
+        page.close()
+        return
+    expect(page.get_by_text("检测到知识库版本更新", exact=True)).to_be_visible()
     editor.fill("人工删除最后一个文内引用。")
     page.get_by_role("button", name="保存人工修改").click()
     page.get_by_role("button", name="查看这次审查的旧稿").click()
@@ -204,7 +322,7 @@ def test_independent_review_brief_browser_persisted_expansion(monkeypatch, reque
     expect(historic.locator("pre")).to_have_text("已核验观测。 [1]")
     expect(historic.get_by_text(f"章节知识版本 {version}", exact=True)).to_be_visible()
     expect(historic.get_by_label("未引用的重要知识资产")).to_have_count(0)
-    historic.get_by_role("button", name="查看章节引用 [1]").click()
+    open_original(historic, reference)
     expect(historic.locator("blockquote")).to_be_visible()
     expect(editor).to_have_value("人工删除最后一个文内引用。")
     historic.get_by_role("button", name="关闭旧稿侧栏").click()
@@ -222,7 +340,7 @@ def test_independent_review_brief_browser_persisted_expansion(monkeypatch, reque
     expect(sidebar.get_by_text("遗漏本次审查的观测论文")).to_be_visible()
     sidebar.get_by_role("button", name="查看遗漏论文原文").click()
     source = page.get_by_role("complementary", name="章节引用原文")
-    expect(source.get_by_text(f"证据版本 {version}")).to_be_visible()
+    expect(source.get_by_text(f"证据版本 {next_version}")).to_be_visible()
     expect(source.locator("blockquote")).to_be_visible()
     expect(editor).to_have_value("人工删除最后一个文内引用。")
     page.close()

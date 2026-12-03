@@ -1,0 +1,8 @@
+[
+  "Construction 9aa4c9de-c80d-4d12-849d-20613ad9001c published 35e88bfb-14d0-4cc1-add7-e62b5885341e from 41603a73-4433-4ad3-ae52-8ba534c4aa0d (chapter_admitted)",
+  "Review dad4dfd1-d3df-4286-aaa8-d98fdfba95c9 /generate task 4bc06b17-c486-49f4-9285-4e63ce3cec0a bound to 41603a73-4433-4ad3-ae52-8ba534c4aa0d",
+  "Review dad4dfd1-d3df-4286-aaa8-d98fdfba95c9 /review task 65c7a4ad-ed9b-46c8-80dd-ad5c2b51fc82 bound to 35e88bfb-14d0-4cc1-add7-e62b5885341e",
+  "Review 285abb34-c904-4e9b-a225-dd02e5068e33 /generate task d67a0e8d-cbc6-4735-9439-6970eae5e4b8 bound to 50a43ae2-c71d-465b-9924-3eb6dbc7ffaf",
+  "Review 285abb34-c904-4e9b-a225-dd02e5068e33 /finalize task 37769fb9-1f34-4eed-8fd1-05d82777205e bound to 50a43ae2-c71d-465b-9924-3eb6dbc7ffaf",
+  "Construction 97bef83a-3c39-4c11-82c6-9e0508675bd9 published d43d9068-4a08-4773-9c2d-5eb103865d2e from 50a43ae2-c71d-465b-9924-3eb6dbc7ffaf (run_completed)"
+]
