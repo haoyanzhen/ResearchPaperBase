@@ -164,6 +164,31 @@ class ChapterGeneratePreview(Revision):
     proposed_changes: GenerateParameters
 
 
+class ComponentSelection(Command):
+    components: Annotated[
+        list[Literal["abstract", "references"]], Field(min_length=1, max_length=2)
+    ]
+
+    @model_validator(mode="after")
+    def unique_selection(self):
+        if len(set(self.components)) != len(self.components):
+            raise ValueError("Duplicate final component")
+        return self
+
+
+class ComponentParameters(ComponentSelection, GenerateParameters):
+    pass
+
+
+class GenerateComponents(ComponentSelection, Generate):
+    pass
+
+
+class ComponentPreview(Revision):
+    action: Literal["generate_components"]
+    proposed_changes: ComponentParameters
+
+
 class Cancel(Revision):
     attempt_id: UUID
 
@@ -228,6 +253,7 @@ def router_for(store, origin):
             "review_outline",
             "finalize",
             "review_final",
+            "generate_components",
             "resolve_final_issue",
             "complete",
             "cancel",
@@ -386,8 +412,21 @@ def router_for(store, origin):
         return call(request, project_id, "cancel", rid=run_id, tid=task_id, body=body)
 
     @router.get("/{run_id}/finalization-preview")
-    def finalization_preview(request: Request, project_id: UUID, run_id: UUID):
-        return call(request, project_id, "finalization_preview", rid=run_id)
+    def finalization_preview(
+        request: Request,
+        project_id: UUID,
+        run_id: UUID,
+        model_selection: Annotated[str | None, Query(max_length=2048)] = None,
+    ):
+        query = {}
+        if model_selection is not None:
+            try:
+                query["model_selection"] = ModelSelection.model_validate_json(
+                    model_selection
+                ).model_dump(mode="json")
+            except ValueError:
+                raise AccountError("VALIDATION_FIELD_INVALID", 422) from None
+        return call(request, project_id, "finalization_preview", rid=run_id, query=query)
 
     @router.post("/{run_id}/finalize", status_code=202)
     def finalize(request: Request, project_id: UUID, run_id: UUID, body: Finalize):
@@ -449,6 +488,24 @@ def router_for(store, origin):
             iid=issue_id,
             body=body,
         )
+
+    @router.post("/{run_id}/finals/{final_id}/action-preview")
+    def component_preview(
+        request: Request,
+        project_id: UUID,
+        run_id: UUID,
+        final_id: UUID,
+        body: ComponentPreview,
+    ):
+        return call(
+            request, project_id, "preview_final_action", rid=run_id, fid=final_id, body=body
+        )
+
+    @router.post("/{run_id}/finals/{final_id}/generate-components", status_code=202)
+    def generate_components(
+        request: Request, project_id: UUID, run_id: UUID, final_id: UUID, body: GenerateComponents
+    ):
+        return call(request, project_id, "generate_components", rid=run_id, fid=final_id, body=body)
 
     @router.post("/{run_id}/finals/{final_id}/review", status_code=202)
     def review_final(

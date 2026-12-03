@@ -43,7 +43,7 @@ tasks = sa.Table(
     ),
     sa.CheckConstraint(
         "operation IN ('chapter','outline','chapter_review','finalize',"
-        "'final_review','outline_review')"
+        "'final_review','outline_review','final_components')"
     ),
     sa.CheckConstraint("status IN ('queued','running','succeeded','failed','cancelled')"),
 )

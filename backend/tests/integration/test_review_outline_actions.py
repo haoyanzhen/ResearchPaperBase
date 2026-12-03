@@ -250,6 +250,7 @@ def test_review_existing_outline_edit_review_and_confirm(subject, db):  # noqa: 
     with engine.connect() as conn:
         task_rows = conn.execute(sa.select(tasks).order_by(tasks.c.id)).all()
         assert any(row.operation == "outline_review" for row in task_rows)
+    migrate(engine, db[1], "downgrade", "0031_review_outline_assessment")
     with pytest.raises(RuntimeError, match="outline review records exist"):
         migrate(engine, db[1], "downgrade", "0030_review_final_tasks")
     with engine.connect() as conn:
@@ -258,6 +259,7 @@ def test_review_existing_outline_edit_review_and_confirm(subject, db):  # noqa: 
             == "0031_review_outline_assessment"
         )
         assert conn.execute(sa.select(tasks).order_by(tasks.c.id)).all() == task_rows
+    migrate(engine, db[1], "upgrade", "head")
 
 
 def test_review_outline_migration_empty_round_trip(db):
@@ -269,7 +271,9 @@ def test_review_outline_migration_empty_round_trip(db):
     )
     with engine.connect() as conn:
         original = conn.scalar(definition)
-        assert "'outline_review'" in original and "'chapter_review'" in original
+        assert all(
+            f"'{op}'" in original for op in ("final_components", "outline_review", "chapter_review")
+        )
         assert conn.scalar(sa.select(sa.func.count()).select_from(tasks)) == 0
     migrate(engine, config, "downgrade", "0030_review_final_tasks")
     try:
@@ -285,12 +289,12 @@ def test_review_outline_migration_empty_round_trip(db):
                 for op in ("chapter", "outline", "chapter_review", "finalize", "final_review")
             )
     finally:
-        migrate(engine, config, "upgrade", "0031_review_outline_assessment")
+        migrate(engine, config, "upgrade", "head")
     with engine.connect() as conn:
         assert conn.scalar(definition) == original
         assert (
             conn.scalar(sa.text("SELECT version_num FROM alembic_version"))
-            == "0031_review_outline_assessment"
+            == "0032_review_final_components"
         )
 
 

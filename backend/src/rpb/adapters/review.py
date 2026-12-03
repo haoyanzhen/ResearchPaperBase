@@ -18,9 +18,9 @@ from rpb.adapters.research_turns import stamp
 from rpb.adapters.review_brief import brief_impact
 from rpb.adapters.review_execution import ReviewExecution
 from rpb.adapters.review_final import (
-    citation_layout,
     confirmed_sources,
     current_final,
+    citation_layout,
     final_view,
     preview_revision,
     source_revisions,
@@ -55,6 +55,7 @@ RUN_WRITES = {
     "review_outline",
     "finalize",
     "generate",
+    "generate_components",
     "generate_outline",
     "register_chapter_source",
     "resolve_final_issue",
@@ -193,6 +194,7 @@ def task_view(job: Mapping[str, Any] | sa.RowMapping) -> dict[str, Any]:
             "outline_review": "Review.ReviewOutline",
             "finalize": "Review.Finalize",
             "final_review": "Review.ReviewFinal",
+            "final_components": "Review.RegenerateFinalComponents",
             "outline": "Review.GenerateOutline",
             "chapter": "Review.GenerateChapter",
         }[job["operation"]],
@@ -484,7 +486,10 @@ class ReviewStore(ReviewExecution):
                     else task_view(job)
                 )
             project = self.terms.project(
-                conn, actor, UUID(target), writable or operation == "preview_outline"
+                conn,
+                actor,
+                UUID(target),
+                writable or operation in {"preview_outline", "preview_final_action"},
             )
             if operation in {"brief", "edit_brief", "preview_brief"}:
                 if operation == "brief":
@@ -647,9 +652,17 @@ class ReviewStore(ReviewExecution):
         outline = state["outline"]
         if op == "read":
             return run_view(conn, run, version)
-        if state.get("completion") and op in RUN_WRITES | {"preview_outline", "preview_chapter"}:
+        if state.get("completion") and op in RUN_WRITES | {
+            "preview_outline",
+            "preview_chapter",
+            "preview_final_action",
+        }:
             raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
-        if outline and op in (RUN_WRITES - {"cancel"}) | {"preview_outline", "preview_chapter"}:
+        if outline and op in (RUN_WRITES - {"cancel"}) | {
+            "preview_outline",
+            "preview_chapter",
+            "preview_final_action",
+        }:
             replacing = conn.scalar(
                 sa.select(tasks.c.id)
                 .where(
@@ -671,6 +684,8 @@ class ReviewStore(ReviewExecution):
             verify_final_references(conn, project["id"], final)
             return final["content"]["content"]
         if op in {
+            "preview_final_action",
+            "generate_components",
             "finalization_preview",
             "finalize",
             "read_final",
@@ -1035,7 +1050,14 @@ class ReviewStore(ReviewExecution):
     def final_operation(self, conn, actor, project, version, run, op, data, now):
         state = run["data"]
         body = data.get("body", {})
-        if op in {"read_final", "review_final", "edit_final", "resolve_final_issue"}:
+        if op in {
+            "read_final",
+            "review_final",
+            "edit_final",
+            "resolve_final_issue",
+            "preview_final_action",
+            "generate_components",
+        }:
             final = state.get("finals", {}).get(data["final_id"])
             if not final or final["acceptance"] != "accepted":
                 raise AccountError("PERMISSION_RESOURCE_UNAVAILABLE", 404)
@@ -1056,15 +1078,67 @@ class ReviewStore(ReviewExecution):
             if not dependency_allowed(deps, load(conn, project), actor, project):
                 raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
             context = {"final_id": final["id"], "final_revision": final["revision"]}
+            if op in {"preview_final_action", "generate_components"}:
+                if final["id"] != state["current_final_id"]:
+                    raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+                params = body.get("proposed_changes", body)
+                selection = sorted(params["components"])
+                args = (
+                    run,
+                    final,
+                    actor,
+                    "generate_components",
+                    str(version),
+                    {
+                        "components": selection,
+                        "model_selection": params["model_selection"],
+                        "authority_epoch": str(project["authority_epoch"]),
+                    },
+                )
+                if op == "preview_final_action":
+                    return confirmation(*args)
+                if protected(final) or body.get("confirmation_token"):
+                    verify(args, body)
+                context["components"] = selection
         else:
             preview, deps = self.final_preview(conn, actor, project, run)
+            existing = current_final(state)
+            selection = (
+                data.get("model_selection")
+                if op == "finalization_preview"
+                else body["model_selection"]
+            )
+            args = None
+            if existing and protected(existing) and selection is not None:
+                args = (
+                    run,
+                    existing,
+                    actor,
+                    "finalize",
+                    str(version),
+                    {
+                        "components": ["body", "abstract", "references"],
+                        "model_selection": selection,
+                        "source_revisions": preview["source_revisions"],
+                        "authority_epoch": str(project["authority_epoch"]),
+                    },
+                )
+                preview["blocked_reasons"].remove("FINAL_CONTENT_PROTECTED")
             if op == "finalization_preview":
+                if args and not preview["blocked_reasons"]:
+                    self.terms.project(conn, actor, project["id"], True)
+                    self.terms.model(conn, actor, selection)
+                    preview["confirmations"] = [confirmation(*args)]
                 return preview
             require_revision(preview["revision"], body.get("expected_revision"))
             if preview["source_revisions"] != body["source_revisions"]:
                 raise AccountError("STATE_REVISION_CONFLICT", 412)
             if preview["blocked_reasons"]:
                 raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+            if args:
+                verify(args, body)
+            elif body.get("confirmation_token"):
+                raise AccountError("STATE_CONFIRMATION_STALE", 409)
             context = {
                 "final_id": str(uuid4()),
                 "source_revisions": preview["source_revisions"],
@@ -1217,7 +1291,13 @@ class ReviewStore(ReviewExecution):
             run_id=run["id"],
             chapter_id=cid,
             knowledge_version_id=version,
-            operation=("final_review" if "final_revision" in final_context else "finalize")
+            operation=(
+                "final_components"
+                if "components" in final_context
+                else "final_review"
+                if "final_revision" in final_context
+                else "finalize"
+            )
             if final_context is not None
             else "outline_review"
             if review_deps is not None and chapter is None

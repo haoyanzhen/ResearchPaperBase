@@ -180,3 +180,78 @@ def test_review_outline_browser_independent_review_and_replace(browser_app, subj
         expect(historic.get_by_text("旧稿修订 Legacy/Observed+1")).to_be_visible()
         expect(historic.get_by_label("未引用的重要知识资产")).to_have_count(0)
         expect(page.get_by_role("button", name="打开章节 新结构")).to_be_disabled()
+
+
+@pytest.mark.usefixtures("browser_app_key")
+def test_protected_final_model_bound_preview_and_components(browser_app, subject, tmp_path):
+    from test_review_commands import classify
+    from test_search_terms import ready
+
+    from rpb.adapters import review_generation as g
+    from rpb.adapters.review_worker import ReviewWorker
+
+    browser, base, engine, _ = browser_app
+    c, headers, root, app, _, _ = subject
+    pid = UUID(root.split("/")[-1])
+    model = ready(subject, materials=False)
+    rid, final = seed_final(engine, pid)
+    with engine.begin() as conn:
+        state = conn.scalar(sa.select(runs.c.data).where(runs.c.id == rid))
+        sid = state["brief_source_id"]
+        lineage = {"source_ids": [sid], "source_revisions": {sid: sid}}
+        chapter_id = state["outline"]["chapters"][0]["id"]
+        state.update(outline_dependencies=lineage, chapter_dependencies={chapter_id: lineage})
+        conn.execute(runs.update().where(runs.c.id == rid).values(data=state))
+    classify(c, headers, root + "/material-sources/" + sid + "/classification")
+
+    class Provider:
+        def review_proposal(self, config, model, secret, query, evidence, authorize, system):
+            with authorize():
+                return (
+                    {"abstract": "新摘要", "keywords": ["观测"]}
+                    if system == g.FINAL_METADATA
+                    else {"issues": []}
+                )
+
+    worker = ReviewWorker(app.state.review_store, tmp_path, None, Provider())
+    endpoint = root + "/review-runs/" + str(rid)
+    target = endpoint + "/finals/" + final["id"]
+    edited = c.patch(
+        target,
+        headers=headers,
+        json={
+            "expected_revision": final["revision"],
+            "markdown": MANUSCRIPT + "\n\n## 参考文献\n无\n",
+        },
+    )
+    assert edited.status_code == 200
+    revision = edited.json()["data"]["revision"]
+    classify(c, headers, root + "/material-sources/" + revision + "/classification")
+    with browser.new_context() as context:
+        context.add_cookies(
+            [{"name": "rpb_session", "value": c.cookies["rpb_session"], "url": base}]
+        )
+        page = context.new_page()
+        page.goto(f"{base}/workspace?project={pid}")
+        page.get_by_role("button", name="终稿编辑验收", exact=True).click()
+        page.get_by_label("综述模型").select_option(label="个人 / fake / " + model["model_id"])
+        page.get_by_role("button", name="重新生成摘要", exact=True).click()
+        confirm = page.get_by_role("group", name="确认替换终稿组件")
+        expect(confirm.get_by_text(revision, exact=False)).to_be_visible()
+        with page.expect_response(lambda r: r.url.endswith("/generate-components")) as result:
+            confirm.get_by_role("button", name="确认替换", exact=True).click()
+        assert result.value.status == 202, result.value.text()
+        assert worker.run_once()
+        expect(page.get_by_label("已保存的终稿正文")).to_contain_text("新摘要")
+        with page.expect_response(lambda r: "/finalization-preview?" in r.url) as preview:
+            page.get_by_role("button", name="查看汇总来源").click()
+        assert preview.value.ok, preview.value.text()
+        assert preview.value.json()["data"]["confirmations"]
+        with page.expect_response(lambda r: r.url.endswith("/finalize")) as accepted:
+            page.get_by_role("button", name="确认重汇总并替换当前稿").click()
+        assert accepted.value.status == 202, accepted.value.text()
+        assert worker.run_once()
+        assert c.get(endpoint).json()["data"]["current_final_id"] != final["id"]
+        assert c.get(target).json()["data"]["content"]["content"] == edited.json()["data"][
+            "content"
+        ]["content"].replace("初稿摘要", "新摘要")

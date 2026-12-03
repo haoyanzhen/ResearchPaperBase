@@ -1,0 +1,32 @@
+{
+  "head": "6aa8b8eca4a8008b2b2b3a5d333464c6ef5aa50a",
+  "files": {
+    "backend/pyproject.toml": "e9883a7c0896a25881ab83bc410aca68d81149e621502fb09dce6dcf33acac6f",
+    "backend/uv.lock": "1aaf4cba4fbcc24a32f37249b2221d1fbe1ef513718d17dd202e3652a324139a",
+    "backend/migrations/versions/0032_review_final_components.py": "b42903f795391a0a3c4ae92fa04674c374ed4e701ab826a3f9a2468253f4f664",
+    "backend/src/rpb/api/review.py": "ef206f0ad3b54b514f5877c462ceba6d6477691f21dc579fe101ce919e5da9f7",
+    "backend/src/rpb/adapters/review.py": "3b3a2da8eade7f11b30ee204ffaa5342e636d4584e619452855525084c01239c",
+    "backend/src/rpb/adapters/review_execution.py": "c48bdd94456fa88c12ca92a250bfeb65b88aea5b1d4f5149c21c407420ebff69",
+    "backend/src/rpb/adapters/review_final.py": "d391cd12587ef41030d62ca57ee47b94c73277ef0b9726ffc72d7a85e559e1f3",
+    "backend/src/rpb/adapters/review_protection.py": "28157cb60722bb9ce1dc5efd2a54d1fa20944fc8548ba4641bcca85d14864ce0",
+    "backend/src/rpb/adapters/review_tables.py": "eaad64dd7872e54d093efe665dcf9060d748e93a68f83a06f88c758897700b80",
+    "backend/src/rpb/adapters/review_worker.py": "8f916bb72477d7a4663ae6b73b7a95fdd3c72655dc7a341916b45effc0013adc",
+    "backend/tests/integration/test_review_final.py": "85283ad01497b832b5bc7ad685d424f3080bf475006730e06fd196701eeaf9ae",
+    "backend/tests/integration/test_review_final_editor_browser.py": "61c9e5e7811f4291b5906d1a6c2cb93b12b685baacae64c3e970499566f9568c",
+    "backend/tests/integration/test_review_outline_actions.py": "c0b7ed995f1aff9ae18d81753dd0f7fb888b03f16b6f5904d2bb49d4af117496",
+    "backend/tests/integration/test_review_outline_actions_browser.py": "1990afdb53c56269adf6777347878e039b0ccf2266629a183803cb62304c9808",
+    "backend/tests/unit/test_final_components.py": "1f2d69d76cd9e32e664ae8faad4f96c12a538623523e9c005232947167244b25",
+    "frontend/src/ReviewRuns.tsx": "c643582d49b3f0dfc7541cade3004858fc331c3970dbd4bfd1093dfed9dbe47d",
+    "docs/design/04-01_p0_operation_contracts.md": "021594fdcc105733e84c9081eae5fd7ff0bd920ced473c99267b529e896e7906",
+    "tasks/057-review-browser-workflow.md": "f016e25c920213ccaacb7e4a6718d475520befafc70740903591cdd7ebba2975",
+    "docs/PROJECT_STATUS.md": "b14411254f1714a482872b0b8a4f4490e736d641218c6c93d64ab667ebef65b3"
+  },
+  "verification": [
+    "accepted-candidate-r2.summary.json",
+    "accepted-candidate-r2.xml",
+    "accepted-build-r2.summary.json",
+    "review-r2.summary.json",
+    "review-r2.xml"
+  ],
+  "accepted": "T-V3.2a 终稿覆盖保护"
+}

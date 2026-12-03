@@ -127,9 +127,12 @@ def confirmation(
     token: str | None = None,
     risks: Iterable[str] = (),
 ) -> dict[str, Any]:
-    chapter = "id" in target
-    identity = target["id"] if chapter else str(run["id"])
+    final = action in {"generate_components", "finalize"}
+    chapter = "id" in target and not final
+    identity = target["id"] if chapter or final else str(run["id"])
     target_type = "review_chapter" if chapter else "review_outline"
+    if final:
+        target_type = "review_final"
     risk_ids = sorted(set(risks))
     basis = [
         action,
@@ -201,6 +204,28 @@ def confirmation(
                     "reason": "新稿成功提交后，当前章节的确认失效。",
                 }
             )
+    if final and protected(target):
+        affected.append(
+            {
+                "kind": "content_change",
+                "operation": "replace",
+                "content_state": target["content"]["content_state"],
+                "content_scope": parameters["components"],
+                "reason": "重新汇总将替换当前稿的全文、摘要与参考文献。"
+                if action == "finalize"
+                else "将替换所选终稿组件。",
+                "object": {
+                    "type": target_type,
+                    "id": identity,
+                    "project_id": str(run["project_id"]),
+                    "revision": target["revision"],
+                    "read_url": (
+                        f"/api/v1/projects/{run['project_id']}/review-runs/"
+                        f"{run['id']}/finals/{identity}"
+                    ),
+                },
+            }
+        )
     return {
         "confirmation_id": str(uuid5(NAMESPACE_URL, valid)),
         "action": action,

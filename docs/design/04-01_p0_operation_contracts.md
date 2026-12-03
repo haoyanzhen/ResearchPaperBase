@@ -1,6 +1,6 @@
 # API 附录：P0 操作与数据契约
 
-文档版本：v1.56
+文档版本：v1.57
 更新日期：2026-12-03
 依据：[需求基线](01_functional_requirements.md)、[领域核心](02_domain_core.md)、[API 主文](04_api_contracts.md)
 适用范围：P0 设计契约；不是实现或验收通过声明。
@@ -370,7 +370,7 @@ ReviewRun 的 accepted 不自动推进 succeeded；无活动任务且可继续�
 | POST `RV/chapters/{chapter_id}/review` | `Review.ReviewChapter` / 033,035 | GenerateRequest → TaskRef | 受理绑定当前已保存修订和当时最新发布版，并校验完整输入依赖及资料政策。允许引用原稿原版证据，新检索仅使用本次绑定版本。派发和结果提交重验资格，结果只追加审查记录 |
 | POST `RV/chapters/{chapter_id}/confirm` | `Review.ConfirmChapter` / 033 | `{expected_revision!,confirmation_token!,acknowledged_risk_ids:string[]!}` → ChapterView | 引用问题/学术建议提示，不以覆盖率或未处理建议拒绝确认；证据关联权限仍强制校验 |
 | POST `RV/chapters/{chapter_id}/issues/{issue_id}/resolve` | `Review.ResolveChapterIssue` / 033,035 | `{expected_revision!,issue_revision:Revision!,action:apply\|ignore!,replacement_markdown?:string}` → ChapterView | apply 以用户审阅并显式提交的完整替换正文执行人工编辑，无需专用令牌。校验章节当前修订、建议所属正文修订和建议自身修订。应用后旧章节确认失效，建议保留在原审查记录下。ignore 禁止正文，仅更新建议处理状态；两个动作均拒绝过期建议 |
-| GET `RV/finalization-preview` | `Review.PreviewFinalization` / 034 | 无 → `FinalizationPreview` | 必需章节缺失/未确认阻断，可选缺失不阻断 |
+| GET `RV/finalization-preview` | `Review.PreviewFinalization` / 034 | 可选 query `model_selection`（ModelSelection JSON）→ `FinalizationPreview` | 必需章节缺失/未确认阻断，可选缺失不阻断。无模型可查看来源；受保护稿仅在传入所选模型且可执行时签发绑定该模型、当前稿修订、完整来源及替换范围的令牌。换模型须重新预览 |
 | POST `RV/finalize` | `Review.Finalize` / 034 | GenerateRequest+`{source_revisions:FinalizationSources!}` → TaskRef | 重新校验大纲、必需章节及各自来源修订与读取资格；本次执行冻结最新发布版；首次汇总按已确认大纲顺序保留章正文措辞，只统一标题与引用编号，生成摘要、关键词和参考文献；终审对该稿修订追加意见；完成默认接受，无额外接受按钮 |
 | POST `RV/finals/{final_id}/review` | `Review.ReviewFinal` / 034,035 | GenerateRequest → TaskRef | 全文终审绑定该稿件修订并保留历史问题；不把审查当重新接受，不改变原知识版本 |
 | GET `RV/finals/{final_id}` | `Review.ReadFinal` / 034,035 | 无 → FinalView | 返回当前已保存稿及问题/下载资格，default 不等于人工确认 |

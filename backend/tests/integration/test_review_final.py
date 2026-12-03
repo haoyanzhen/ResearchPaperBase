@@ -22,7 +22,7 @@ from rpb.adapters.knowledge_evidence_tables import evidence
 from rpb.adapters.review_final import assemble_body, components
 
 
-@pytest.mark.parametrize("stale_source", [False, True])
+@pytest.mark.parametrize("stale_source", [False, True, "components", "protected_aggregate"])
 def test_finalize_and_review_mixed_versions(subject, monkeypatch, tmp_path, stale_source):
     c, headers, root, app, engine, _ = subject
     pid = UUID(root.split("/")[-1])
@@ -248,6 +248,120 @@ def test_finalize_and_review_mixed_versions(subject, monkeypatch, tmp_path, stal
     assert [s for s, _ in recorded] == [g.FINAL_METADATA, g.FINAL_REVIEW]
     assert recorded[1][1]["manuscript"] == final["content"]["content"]
     assert [x["knowledge_version_id"] for x in recorded[1][1]["original_citations"]] == [v1, v2]
+
+    if stale_source in ("components", "protected_aggregate"):
+        edit = c.patch(
+            url + final_path,
+            headers=headers,
+            json={
+                "expected_revision": final["revision"],
+                "markdown": final["content"]["content"] + "\n## 附记\n保留",
+            },
+        )
+        assert edit.status_code == 200
+        saved = get(final_path)
+        classify(
+            c, headers, root + "/material-sources/" + saved["review_source_id"] + "/classification"
+        )
+        if stale_source == "protected_aggregate":
+            assert not get(preview_path)["confirmations"]
+            selected = c.get(url + preview_path, params={"model_selection": json.dumps(model)})
+            assert selected.status_code == 200, selected.text
+            preview = selected.json()["data"]
+            proof = preview["confirmations"][0]
+            assert proof["affected_items"][0]["content_scope"] == ["body", "abstract", "references"]
+            regenerate = dict(
+                model_body,
+                expected_revision=preview["revision"],
+                source_revisions=preview["source_revisions"],
+            )
+            assert post(c, headers, url + "/finalize", regenerate).status_code == 409
+            regenerate["confirmation_token"] = proof["confirmation_token"]
+            switched = dict(regenerate, model_selection=dict(model, model_id="other"))
+            assert post(c, headers, url + "/finalize", switched).status_code == 409
+            task = post(c, headers, url + "/finalize", regenerate, str(uuid4()))
+            assert task.status_code == 202, task.text
+            original_finish = store.finish
+            later_markdown = saved["content"]["content"] + "\n另一窗口的迟到前编辑"
+
+            def save_before_finish(job, proposal, **kwargs):
+                result = c.patch(
+                    url + final_path,
+                    headers=headers,
+                    json={"expected_revision": saved["revision"], "markdown": later_markdown},
+                )
+                assert result.status_code == 200
+                return original_finish(job, proposal, **kwargs)
+
+            with monkeypatch.context() as delayed:
+                delayed.setattr(store, "finish", save_before_finish)
+                assert worker.run_once()
+            assert (
+                c.get(task.json()["data"]["status_url"]).json()["data"]["execution_status"]
+                == "failed"
+            )
+            saved = get(final_path)
+            assert saved["content"]["content"] == later_markdown
+            assert saved["acceptance"] == "accepted" and get("")["current_final_id"] == saved["id"]
+            assert get(first) == first_confirmed and get(second) == second_confirmed
+            selected = c.get(url + preview_path, params={"model_selection": json.dumps(model)})
+            fresh = selected.json()["data"]
+            regenerate.update(
+                expected_revision=fresh["revision"],
+                confirmation_token=fresh["confirmations"][0]["confirmation_token"],
+            )
+            task = post(c, headers, url + "/finalize", regenerate, str(uuid4()))
+            assert task.status_code == 202, task.text
+            assert worker.run_once()
+            assert (
+                c.get(task.json()["data"]["status_url"]).json()["data"]["execution_status"]
+                == "succeeded"
+            )
+            assert get("")["current_final_id"] != saved["id"]
+            assert get(final_path)["content"] == saved["content"]
+            return
+        command = dict(model_body, expected_revision=saved["revision"], components=["abstract"])
+        endpoint = url + final_path
+        assert post(c, headers, endpoint + "/generate-components", command).status_code == 409
+        preview = c.post(
+            endpoint + "/action-preview",
+            headers=headers,
+            json={
+                "expected_revision": saved["revision"],
+                "action": "generate_components",
+                "proposed_changes": {"model_selection": model, "components": ["abstract"]},
+            },
+        )
+        assert preview.status_code == 200, preview.text
+        proof = preview.json()["data"]
+        assert proof["affected_items"][0]["content_scope"] == ["abstract"]
+        command["confirmation_token"] = proof["confirmation_token"]
+        assert (
+            post(
+                c,
+                headers,
+                endpoint + "/generate-components",
+                dict(command, components=["references"]),
+            ).status_code
+            == 409
+        )
+        admitted = post(c, headers, endpoint + "/generate-components", command)
+        assert admitted.status_code == 202, admitted.text
+        provider.abstract = "New abstract."
+        assert worker.run_once()
+        assert (
+            c.get(admitted.json()["data"]["status_url"]).json()["data"]["execution_status"]
+            == "succeeded"
+        )
+        updated = get(final_path)
+        assert updated["content"]["content"] == saved["content"]["content"].replace(
+            "A concise summary.", "New abstract."
+        )
+        assert updated["revision"] != saved["revision"]
+        assert updated["abstract"] == "New abstract."
+        assert updated["review_history"] == saved["review_history"]
+        assert get(first) == first_confirmed
+        return
 
     review = post(
         c,

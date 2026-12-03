@@ -100,6 +100,7 @@ def seed_final(engine, project_id):
                 created_at=now,
                 updated_at=now,
                 data={
+                    "secret": uuid4().hex,
                     "topic": "终稿编辑验收",
                     "scope": "",
                     "requirements": "",

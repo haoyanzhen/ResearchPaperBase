@@ -17,8 +17,11 @@ from rpb.adapters.research_turns import stamp
 from rpb.adapters.review_final import (
     assemble_body,
     citation_layout,
+    final_citation_advice,
     final_markdown,
     preview_revision,
+    replace_final_components,
+    saved_bibliography,
 )
 from rpb.adapters.review_outline_edit import outline_assessment_record, retain_current_assessment
 from rpb.adapters.review_outline_impact import outline_impact
@@ -172,6 +175,11 @@ class ReviewExecution:
                 },
                 "chapter_id": str(row["chapter_id"]) if row["chapter_id"] else None,
                 "operation": row["operation"],
+                **(
+                    {"components": row["data"]["components"]}
+                    if row["operation"] == "final_components"
+                    else {}
+                ),
                 **{
                     k: row["data"][k]
                     for k in (
@@ -197,7 +205,7 @@ class ReviewExecution:
                     }
                     if row["operation"] == "finalize"
                     else {"review_final": copy.deepcopy(data["finals"][row["data"]["final_id"]])}
-                    if row["operation"] == "final_review"
+                    if row["operation"] in {"final_review", "final_components"}
                     else {}
                 ),
             }
@@ -266,12 +274,16 @@ class ReviewExecution:
                 ):
                     raise AccountError("STATE_REVISION_CONFLICT", 412)
                 verify_chapter_references(conn, project["id"], chapter)
-        elif row["operation"] == "final_review":
+        elif row["operation"] in {"final_review", "final_components"}:
             from rpb.adapters.review import verify_final_references
 
             final = state.get("finals", {}).get(data["final_id"])
             if (
                 not final
+                or (
+                    row["operation"] == "final_components"
+                    and state["current_final_id"] != final["id"]
+                )
                 or final["acceptance"] != "accepted"
                 or final["revision"] != data["final_revision"]
             ):
@@ -296,7 +308,13 @@ class ReviewExecution:
             ) and (
                 (
                     row["operation"]
-                    not in {"chapter_review", "outline_review", "finalize", "final_review"}
+                    not in {
+                        "chapter_review",
+                        "outline_review",
+                        "finalize",
+                        "final_review",
+                        "final_components",
+                    }
                     and not data.get("outline_replacement")
                     and not (row["operation"] == "chapter" and "review_access" in data)
                 )
@@ -428,7 +446,7 @@ class ReviewExecution:
                 chapter = state["chapters"][str(row["chapter_id"])]
                 assessment = append_chapter_review(chapter, proposal, version, now)
                 state.setdefault("chapter_review_dependencies", {})[assessment] = deps
-            elif row["operation"] in {"finalize", "final_review"}:
+            elif row["operation"] in {"finalize", "final_review", "final_components"}:
                 self.finish_final(state, row, proposal, version, now, deps)
             else:
                 chapter = state["chapters"][str(row["chapter_id"])]
@@ -483,6 +501,7 @@ class ReviewExecution:
                 "acceptance_source": "default",
                 "review_history": [],
                 "input_dependencies": deps,
+                "original_bibliography": proposal["bibliography"],
                 "abstract": meta["abstract"],
                 "keywords": meta["keywords"],
             }
@@ -493,6 +512,34 @@ class ReviewExecution:
             )
             state.setdefault("finals", {})[identity] = final
             state["current_final_id"] = identity
+        elif row["operation"] == "final_components":
+            final = state["finals"][identity]
+            replacements = proposal["components"]
+            if set(replacements) != set(task_data["components"]):
+                raise ValueError("Final component selection changed")
+            markdown = replace_final_components(final["content"]["content"], replacements)
+            if len(markdown) > 200000:
+                raise ValueError("Manuscript too long")
+            state.setdefault("final_archive", []).append(copy.deepcopy(final))
+            previous_state = final["content"]["content_state"]
+            write_content(final, markdown, None, "Review.RegenerateFinalComponents", stamp(now))
+            final.pop("confirmed_revision")
+            final["content"]["content_state"] = previous_state
+            final.pop("review_source_id", None)
+            final.pop("abstract", None)
+            final.pop("keywords", None)
+            final["input_dependencies"] = deps
+            final["original_bibliography"] = saved_bibliography(state, final)
+            final["citation_issues"] = review_issues(
+                final_citation_advice(
+                    markdown, final["references"], final["original_bibliography"]
+                ),
+                version,
+                final["revision"],
+                "citation_link",
+            )
+            final["issues"] = list(final["citation_issues"])
+            return
         else:
             final = state["finals"][identity]
         append_chapter_review(final, proposal, version, now)

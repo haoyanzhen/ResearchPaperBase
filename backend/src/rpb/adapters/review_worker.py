@@ -13,7 +13,13 @@ from rpb.adapters.knowledge_query_evidence import pack_ranked_evidence
 from rpb.adapters.knowledge_query_reader import read_published_query
 from rpb.adapters.knowledge_query_scope import dependency_allowed, read_scope, vector_candidates
 from rpb.adapters.llm_provider import ProviderFailure
-from rpb.adapters.review_final import assemble_body, bibliography, final_markdown, plain_component
+from rpb.adapters.review_final import (
+    assemble_body,
+    bibliography,
+    final_markdown,
+    manuscript_citation_numbers,
+    plain_component,
+)
 from rpb.adapters.review_protection import review_access_continued, review_access_snapshot
 from rpb.adapters.search_terms import load
 from rpb.modules.knowledge.domain.query_embedding import embed_query
@@ -42,7 +48,7 @@ class ReviewWorker:
         return True
 
     def execute(self, job):
-        if job["operation"] in {"finalize", "final_review"}:
+        if job["operation"] in {"finalize", "final_review", "final_components"}:
             self.execute_final(job)
             return
         actor, version = UUID(job["owner_id"]), UUID(job["knowledge_version_id"])
@@ -319,7 +325,10 @@ class ReviewWorker:
                         "text_source_kind": origin["text_source_kind"],
                     }
                 )
-                if creating and (version, asset) not in publications:
+                if (creating or "references" in job.get("components", ())) and (
+                    version,
+                    asset,
+                ) not in publications:
                     record = paper(conn, project["id"], UUID(version), UUID(asset))
                     publications[version, asset] = publication_entry(record["metadata"])
 
@@ -336,6 +345,21 @@ class ReviewWorker:
             )
 
         proposal = {"input_dependencies": job["input_dependencies"]}
+        if job["operation"] == "final_components":
+            replacements = {}
+            if "abstract" in job["components"]:
+                meta = g.FinalMetadata.model_validate(
+                    ask(g.FINAL_METADATA, {"manuscript": markdown})
+                )
+                if not plain_component(meta.abstract):
+                    raise ProviderFailure("PROVIDER_RESPONSE_INVALID")
+                replacements["abstract"] = meta.abstract
+            if "references" in job["components"]:
+                replacements["references"] = bibliography(
+                    references, publications, manuscript_citation_numbers(markdown)
+                )
+            self.store.finish(job, dict(proposal, components=replacements))
+            return
         if creating:
             publication_list = bibliography(references, publications)
             meta = g.FinalMetadata.model_validate(

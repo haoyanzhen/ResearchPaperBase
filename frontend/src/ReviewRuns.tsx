@@ -17,7 +17,7 @@ const briefFields = ['topic','scope','requirements'] as const;
 type BriefFields = Pick<ReviewBrief, typeof briefFields[number]>;
 type BriefDraft = {base:ReviewBrief; fields:BriefFields};
 type ImpactItem = {kind:string; object?:{type:string;id:string;revision:string|null};reason:string;confirmation_revision?:string};
-type BriefPreview = Omit<Preview,'affected_items'> & {affected_items:ImpactItem[];retained_items:ImpactItem[]};
+type BriefPreview = Omit<Preview,'affected_items'|'retained_items'> & {affected_items:ImpactItem[];retained_items:ImpactItem[]};
 const briefLabels = {topic:'简报主题',scope:'简报范围',requirements:'简报写作要求'};
 function changesToBrief(draft:BriefDraft):Partial<BriefFields> {
   return Object.fromEntries(briefFields.filter(key => draft.fields[key] !== draft.base[key]).map(key => [key,draft.fields[key]]));
@@ -40,7 +40,7 @@ type Chapter = { outline_reconfirmation_required?:boolean; brief_reconfirmation_
   id: string; revision: string; confirmed_revision: string | null; knowledge_version_id: string | null; evidence: Evidence[];
   content: { content: string; content_state: string } | null; trace: Trace | null };
 type FinalizationPreview = {
-  revision:string; blocked_reasons:string[];
+  revision:string; blocked_reasons:string[]; confirmations?:Preview[]; selectedModel?:string;
   required_chapters:{chapter_id:string;confirmed_revision:string|null}[];
   source_revisions:{outline_revision:string;chapters:{chapter_id:string;revision:string}[]};
 };
@@ -69,7 +69,7 @@ const previewLabels = {
 };
 type PreviewKind = keyof typeof previewLabels;
 type Preview = { confirmation_token: string; risks: { id: string; message: string }[];
-  affected_items: { reason: string }[]; blocked_reasons: string[] };
+  affected_items: (ImpactItem & {content_scope?:string[]})[]; retained_items?:{reason:string}[]; blocked_reasons: string[] };
 type Project = { id: string; status: string; default_knowledge_version_id: string | null };
 type Props = { project: Project; actor: string; api: <T>(url: string, init?: RequestInit) => Promise<T>;
   write: <T>(url: string, body: unknown, key?: string, actor?: string, method?: string) => Promise<T>;
@@ -134,6 +134,9 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
   const [final, setFinal] = useState<Final|null>(null);
   const [finalDraft, setFinalDraft] = useState<FinalDraft|null>(null);
   const [issueForm, setIssueForm] = useState<{id:string;note:string}|null>(null);
+  const [componentProof, setComponentProof] = useState<{
+    revision:string; finalId:string; model:string; scope:'abstract'|'references'|'both'; proof:Preview
+  }|null>(null);
   const [finalPreview, setFinalPreview] = useState<FinalizationPreview|null>(null);
   const [draft, setDraft] = useState('');
   const [conflict, setConflict] = useState<'reload'|'compare'|null>(null);
@@ -565,16 +568,23 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
   const finalConflict = !!finalDraft && (finalDraft.finalId !== final?.id || finalDraft.base !== final.revision);
   function previewFinalization() {
     void perform(async () => {
-      const value = await api<FinalizationPreview>(runPath + '/finalization-preview', header);
-      if (mounted.current) setFinalPreview(value);
+      const query = final?.content.content_state?.startsWith('manual_') && model ? '?model_selection='+encodeURIComponent(model) : '';
+      const value = await api<FinalizationPreview>(runPath + '/finalization-preview'+query, header);
+      if (mounted.current) setFinalPreview({...value,selectedModel:model});
     });
   }
+  function finalImpact(proof:Preview) {
+    const names:Record<string,string> = {body:'正文',abstract:'摘要',references:'参考文献'};
+    return <ul>{proof.affected_items.map((item,i)=><li key={i}>{impactLabel(item)} · {item.content_scope?.map(s=>names[s] ?? s).join('、')}</li>)}
+      {proof.retained_items?.map((item,i)=><li key={'retained'+i}>{item.reason}</li>)}</ul>;
+  }
   function finalize() {
-    if (!finalPreview || finalPreview.blocked_reasons.length || !model) return;
+    if (!finalPreview || finalPreview.blocked_reasons.length || !model || finalPreview.selectedModel !== model) return;
     void perform(async () => {
       try {
         await command(runPath + '/finalize', {
           expected_revision:finalPreview.revision, source_revisions:finalPreview.source_revisions,
+          confirmation_token:finalPreview.confirmations?.[0]?.confirmation_token,
           model_selection:JSON.parse(model), acknowledged_risk_ids:[],
         });
         setFinalPreview(null);
@@ -583,6 +593,26 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
         if (mounted.current) setFinalPreview(null);
         throw reason;
       }
+    });
+  }
+  function regenerateComponent(scope: 'abstract'|'references'|'both', confirmed = false) {
+    if (!final || !model || finalDraft) return;
+    const base = runPath + '/finals/' + final.id;
+    const parameters = {components:scope === 'both' ? ['abstract','references'] : [scope], model_selection:JSON.parse(model)};
+    const proof = componentProof;
+    void perform(async () => {
+      if (!confirmed && final.content.content_state?.startsWith('manual_')) {
+        const previewData = await write<Preview>(base + '/action-preview',
+          {expected_revision:final.revision, action:'generate_components', proposed_changes:parameters}, undefined, actor);
+        if (mounted.current) setComponentProof({revision:final.revision, finalId:final.id, model, scope, proof:previewData});
+        return;
+      }
+      if (confirmed && (!proof || proof.model !== model || proof.finalId !== final.id ||
+          proof.revision !== final.revision || proof.scope !== scope)) return;
+      setComponentProof(null);
+      await command(base + '/generate-components', {...parameters, expected_revision:final.revision,
+        acknowledged_risk_ids:[], confirmation_token:confirmed ? proof?.proof.confirmation_token : undefined});
+      await refreshRun();
     });
   }
   function reviewFinal() {
@@ -749,6 +779,7 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
       {run.brief_source_id && <ResearchInputClassification key={run.brief_source_id} subject="brief" source={run.brief_source_id} project={project.id} actor={actor} disabled={busy || !canWrite} api={api} write={write} failed={problem}/>}
       {run.tasks.filter(running).map(task => <p role="status" key={task.task_id}>{
         task.operation_id === 'Review.Finalize' ? '正在汇总终稿及终审…' :
+        task.operation_id === 'Review.RegenerateFinalComponents' ? '正在重新生成终稿组件…' :
         task.operation_id === 'Review.ReviewFinal' ? '正在终审…' :
         task.operation_id === 'Review.ReviewOutline' ? '正在独立审查大纲…' :
         task.operation_id === 'Review.ReviewChapter' ? '正在重审章节…' :
@@ -825,7 +856,8 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
             {outline.chapters.find(ch => ch.id === item.chapter_id)?.title} · {item.revision}
           </li>)}</ul>
           {finalPreview.blocked_reasons.map(reason => <p key={reason}>{finalBlockers[reason] ?? reason}</p>)}
-          <button disabled={finalBusy || !!finalDraft || !model || !!finalPreview.blocked_reasons.length} onClick={finalize}>汇总终稿并终审</button>
+          {finalPreview.confirmations?.map(proof=><div key={proof.confirmation_token}>{finalImpact(proof)}</div>)}
+          <button disabled={finalBusy || !!finalDraft || !model || model !== finalPreview.selectedModel || !!finalPreview.blocked_reasons.length} onClick={finalize}>{finalPreview.confirmations?.length ? '确认重汇总并替换当前稿' : '汇总终稿并终审'}</button>
         </section>}
         {final && <section aria-label="已保存终稿">
           <p>当前稿已保存 · 修订 {final.revision} · 知识版本 {final.knowledge_version_id}</p>
@@ -836,6 +868,17 @@ export function ReviewRuns({ project, actor, api, write, failed }: Props) {
             setIssueForm(null);
             setFinalDraft({finalId:final.id, base:final.revision, initial:final.content.content, markdown:final.content.content});
           }}>编辑终稿</button>}
+          {finalWritable && !finalDraft && <div>
+            <button disabled={finalBusy || !model} onClick={()=>regenerateComponent('abstract')}>重新生成摘要</button>
+            <button disabled={finalBusy || !model} onClick={()=>regenerateComponent('references')}>重新生成参考文献</button>
+            <button disabled={finalBusy || !model} onClick={()=>regenerateComponent('both')}>同时重新生成摘要和参考文献</button>
+            {componentProof?.finalId === final.id && componentProof.revision === final.revision && componentProof.model === model &&
+              <div role="group" aria-label="确认替换终稿组件">
+                {finalImpact(componentProof.proof)}
+                <button disabled={finalBusy} onClick={()=>regenerateComponent(componentProof.scope, true)}>确认替换</button>
+                <button onClick={()=>setComponentProof(null)}>保留当前稿</button>
+              </div>}
+          </div>}
           {final.trace && <p>{final.content.content_state === 'manual_edit' ? '人工修改' : '生成草稿'} · {final.trace.actor_id ?? 'Agent'} · <time dateTime={final.trace.at}>{final.trace.at}</time> · {final.trace.source_action}</p>}
           {(!finalDraft || finalConflict) && <pre style={{whiteSpace:'pre-wrap'}} aria-label="已保存的终稿正文">{final.content.content}</pre>}
           <ReviewReferences key={final.revision} project={project.id} actor={actor}

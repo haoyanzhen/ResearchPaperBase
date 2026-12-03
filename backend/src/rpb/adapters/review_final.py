@@ -2,6 +2,8 @@
 
 import re
 
+from markdown_it import MarkdownIt
+
 from rpb.adapters.knowledge_baseline_papers import content_digest
 
 MARKER = re.compile(r"\[([0-9]+)\]")
@@ -169,10 +171,12 @@ def plain_component(text):
     )
 
 
-def bibliography(references, publications):
+def bibliography(references, publications, selected=None):
     # Group numbered excerpts only when their original bibliographic records agree.
     groups = {}
     for index, ref in enumerate(references, start=1):
+        if selected is not None and str(index) not in selected:
+            continue
         key = (ref["knowledge_version_id"], ref["asset_id"])
         title, doi = publications[key]
         title = " ".join(title.split())
@@ -192,33 +196,166 @@ def final_markdown(title, body, meta, references):
     )
 
 
+def manuscript_sections(markdown):
+    """Map CommonMark headings to offsets in the unmodified manuscript."""
+    offsets = [0]
+    for match in re.finditer(r"\r\n|\n|\r", markdown):
+        offsets.append(match.end())
+    offsets.append(len(markdown))
+    headings = []
+    tokens = MarkdownIt("commonmark").parse(markdown)
+    for index, token in enumerate(tokens):
+        if token.type == "heading_open" and token.level == 0 and token.tag in {"h1", "h2"}:
+            first, last = token.map
+            headings.append(
+                (int(token.tag[1]), tokens[index + 1].content, offsets[first], offsets[last])
+            )
+    return [
+        (
+            level,
+            title,
+            start,
+            headings[index + 1][2] if index + 1 < len(headings) else len(markdown),
+        )
+        for index, (level, title, _, start) in enumerate(headings)
+    ]
+
+
+def replace_final_components(markdown, replacements):
+    """Replace only unambiguous component sections, preserving surrounding bytes."""
+    titles = {"abstract": "摘要", "references": "参考文献"}
+    if not replacements or replacements.keys() - titles.keys():
+        raise ValueError("Invalid final components")
+    sections = manuscript_sections(markdown)
+    edits = []
+    for component, replacement in replacements.items():
+        matches = [
+            (start, end)
+            for level, title, start, end in sections
+            if level == 2 and title == titles[component]
+        ]
+        first_subheading = next((title for level, title, _, _ in sections if level == 2), None)
+        if component == "abstract" and first_subheading != titles[component]:
+            raise ValueError("Abstract is outside manuscript metadata")
+        if len(matches) != 1 or not replacement.strip():
+            raise ValueError("Missing or ambiguous final component")
+        start, end = matches[0]
+        original = markdown[start:end]
+        leading = re.match(r"(?:[ \t]*\r?\n)*", original)[0]
+        trailing = re.search(r"(?:\r?\n[ \t]*)*\Z", original[len(leading) :])[0]
+        # A heading at EOF without a line ending needs a separator before its text.
+        separator = "\n" if start and markdown[start - 1] not in "\r\n" else ""
+        edits.append(
+            (
+                start,
+                end,
+                separator
+                + leading
+                + replacement
+                + (trailing or ("\n\n" if end < len(markdown) else "")),
+            )
+        )
+    for start, end, value in sorted(edits, reverse=True):
+        markdown = markdown[:start] + value + markdown[end:]
+    return markdown
+
+
 def components(markdown):
     """Project the leading metadata sections from the canonical manuscript layout."""
     sections = {}
     headings = iter(("摘要", "关键词"))
-    active = None
-    fence = None
-    for line in markdown.splitlines():
-        boundary = FENCE.match(line)
-        if boundary and not fence:
-            fence = boundary[1]
-        elif boundary and boundary[1].startswith(fence) and not boundary[2].strip():
-            fence = None
-        elif not fence and line.startswith("## "):
-            active = line[3:].strip()
-            if active != next(headings, None):
-                break
-            sections[active] = []
+    for level, title, start, end in manuscript_sections(markdown):
+        if level == 1 and not sections:
             continue
-        if active:
-            sections[active].append(line)
-    abstract = "\n".join(sections.get("摘要", ())).strip()
-    keywords = re.split(r"[、，,；;]\s*", "\n".join(sections.get("关键词", ())).strip())
+        if level != 2 or title != next(headings, None):
+            break
+        sections[title] = markdown[start:end].strip()
+    abstract = sections.get("摘要", "")
+    keywords = re.split(r"[、，,；;]\s*", sections.get("关键词", ""))
     return abstract, [word.strip() for word in keywords if word.strip()]
 
 
+def reference_sections(markdown):
+    return [
+        (start, end)
+        for level, title, start, end in manuscript_sections(markdown)
+        if level == 2 and title == "参考文献"
+    ]
+
+
+def manuscript_citation_numbers(markdown):
+    spans = reference_sections(markdown)
+    if len(spans) != 1:
+        raise ValueError("Missing or ambiguous bibliography")
+    start, end = spans[0]
+    tokens, _ = citation_layout(markdown[:start] + markdown[end:])
+    return {number for _, _, number in tokens}
+
+
+def bibliography_entries(section):
+    entries = {}
+    for line in section.splitlines():
+        row = re.fullmatch(r"\s*(?:[-*+]\s+)?((?:\[\d+\]\s*)+)(.+)", line)
+        if row:
+            description = " ".join(row[2].split())
+            for number in MARKER.findall(row[1]):
+                entries.setdefault(number, []).append(description)
+    return entries
+
+
+def final_citation_advice(markdown, references, original_bibliography):
+    spans = reference_sections(markdown)
+    body = markdown
+    entries = {}
+    if len(spans) == 1:
+        start, end = spans[0]
+        entries = bibliography_entries(markdown[start:end])
+        body = markdown[:start] + markdown[end:]
+    expected = bibliography_entries(original_bibliography)
+    registered = {str(i) for i in range(1, len(references) + 1)}
+    tokens, _ = citation_layout(body)
+    issues = []
+    for label in sorted({label for _, _, label in tokens} | entries.keys()):
+        if label not in registered:
+            problem = "缺少已登记的证据"
+        elif label not in entries:
+            problem = "缺少可配对的参考文献条目"
+        elif len(entries[label]) != 1 or entries[label] != expected.get(label):
+            problem = "书目条目与原版证据的登记信息无法唯一配对"
+        else:
+            continue
+        issues.append(
+            {
+                "description": f"引用标记 [{label}] {problem}。",
+                "suggestion": "核对该标记、书目与原版证据。",
+            }
+        )
+    return issues
+
+
+def saved_bibliography(state, final):
+    if "original_bibliography" in final:
+        return final["original_bibliography"]
+    # Pre-existing manuscripts keep their first generated revision in the archive.
+    for original in (*state.get("final_archive", ()), final):
+        if (
+            original["id"] == final["id"]
+            and original["content"].get("source_action") == "Review.Finalize"
+        ):
+            text = original["content"]["content"]
+            spans = reference_sections(text)
+            if len(spans) == 1:
+                start, end = spans[0]
+                return text[start:end]
+    return ""
+
+
 def final_view(final):
-    view = {key: value for key, value in final.items() if key != "input_dependencies"}
+    view = {
+        key: value
+        for key, value in final.items()
+        if key not in {"input_dependencies", "original_bibliography"}
+    }
     if "abstract" not in view or "keywords" not in view:
         view["abstract"], view["keywords"] = components(view["content"]["content"])
     return view
