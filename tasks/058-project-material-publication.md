@@ -1,8 +1,23 @@
 # K3 项目资料发布与综述回源
 
-版本 v1.24，2026-12-05。
+版本 v1.26，2026-12-05。
 
 ## 8. 交付检查点
+
+### Markdown 资料接收、发布与回源（2026-12-05）
+
+用户验收 TXT AI 轻量分析并要求先提交，再继续 K3。上一切片已本地提交 `636c0a41`。提交前比较验收源码指纹、46 项隔离回归及 42 项独立证据，核对暂存树契约及业务相关文档投影；提交后校验提交树和空暂存区。本轮沿 PP-G02、06 A08.4 与 04-02 §4.2 接入 Markdown（`.md`），验收场景是从上传，经手动构建和模型替身生成分析草稿，发布后从综述回原段并下载原始附件。运行支持仍限 TXT 和 Markdown 文本资料。
+
+| 需求 | 可观察结果与证据 |
+| --- | --- |
+| FR-021/023 受理、分期与静态安全 | 公开上传入口按 UTF-8 解码与基础识别，区分原始资料格式；拒绝整份同形 CSV/TSV、无效 UTF-8、二进制与超限数据。Markdown 链接及标记保持字面值。 |
+| FR-022/023 组内去重及幂等 | TXT 和 Markdown 同属文本组，同标题同正文只发布一个候选，异正文要求改名。同键不同格式拒绝，已有 TXT 回执兼容。 |
+| FR-024/025/026 固定正文、确认和发布 | 保留原文及定位，模型替身只收到冻结正文和经确认的主题，人工确认后发布 Markdown 修订。浏览器及 API 核对暂存和已发布下载类型、原字节及安全响应头。 |
+| FR-033 历史证据与权限 | 从 Chromium 综述按版读原段、下载原件，正文链接未产生浏览器请求；跨项目和错版访问拒绝。移除及重导后旧引用仍绑定旧修订。 |
+
+S2、S4–S6 完成。使用 `delivery_context.py entry` 并定向读取 DELIVERY_TOOLS 第 5 节及 06 A08.4。隔离 PostgreSQL 和 Chromium 34/34、后端定向单测 109/109、前端单测 82/82，另核对改名浏览器回归、构建和 Ruff。真实退出码由 `delivery_summary.py` 汇总。兼容性定向检查验证旧 TXT 格式仍在允许域，Markdown 加入两个格式枚举，冻结资料项的既有重导依据已补可选 schema。04-02 日期和对应指纹同步后重验机器契约。[隔离验证](../docs/workorders/evidence/task058_material/markdown-dec05/storage-verified.summary.json) · [后端单测](../docs/workorders/evidence/task058_material/markdown-dec05/unit-final.summary.json) · [前端单测](../docs/workorders/evidence/task058_material/markdown-dec05/frontend-final.summary.json) · [改名浏览器](../docs/workorders/evidence/task058_material/markdown-dec05/browser-rename.summary.json) · [契约检查](../docs/workorders/evidence/task058_material/markdown-dec05/contract-verified.summary.json)。
+
+S3 独立复审 15/15，通过 Markdown → 移除 → TXT 重导、历史原件和 MIME、取消及 TXT 凭证兼容；主批另复验含字面链接的原句定位和无浏览器外链请求。模型和嵌入使用替身。整份内容符合已裁决的 CSV/TSV 形态时，即使扩展名为 `.md` 仍返回 415。S7 已收口，2026-12-05 用户明确验收「可以，Markdown 资料切片验收通过。先做 Git 提交，再继续推进 K3。」提交比较 `636c0a41`、验收源码指纹、34 项隔离回归和独立审查，其他格式沿 PP-G02 跟踪。[独立验证](../docs/workorders/evidence/task058_material/markdown-dec05/independent.summary.json) · [源码快照](../docs/workorders/evidence/task058_material/markdown-dec05/source-delivery.json)。
 
 ### TXT 的 AI 轻量分析（2026-12-05）
 

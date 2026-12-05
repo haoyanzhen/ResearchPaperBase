@@ -1,7 +1,8 @@
-"""Follow a real published TXT citation through the browser with controlled providers."""
+"""Follow a published static-text citation through the browser with controlled providers."""
 
 from pathlib import Path
 
+import pytest
 from playwright.sync_api import expect
 from test_browser_business import browser_app as browser_app
 from test_browser_runs import configured_browser
@@ -17,18 +18,32 @@ from rpb.adapters.run_worker import RunWorker
 from rpb.adapters.txt_supplements import prepare_one
 
 
-def test_browser_material_publication_review(monkeypatch, request, tmp_path):
+@pytest.mark.parametrize("extension", ["txt", "md"])
+def test_browser_material_publication_review(monkeypatch, request, tmp_path, extension):
     page, run, app, client, headers, root = configured_browser(monkeypatch, request)
     engine = request.getfixturevalue("browser_app")[2]
     publisher = FirstPublicationWorker(app.state.run_store, tmp_path, FakePort, EmptyGraph())
     app.state.research_store.files = ImmutableFileStore(tmp_path)
-    panel = page.get_by_role("region", name="TXT 补充资料")
+    panel = page.get_by_role("region", name="TXT 与 Markdown 补充资料")
     sentence = "观测记录表明低温组的读数升高。"
-    raw = b"\xef\xbb\xbf" + sentence.encode()
+    external = "https://example.invalid/markdown-image"
+    excerpt = (
+        sentence
+        if extension == "txt"
+        else f"观测记录表明**低温组**的读数升高，见 ![示意图]({external})。"
+    )
+    source_text = excerpt if extension == "txt" else f"{excerpt}\r\n\r\n附注：原件保留。"
+    raw = b"\xef\xbb\xbf" + source_text.encode()
+    external_requests = []
+    page.route(external, lambda route: (external_requests.append(route.request.url), route.abort()))
 
-    def upload(title, raw, *, confirm=True):
+    def upload(title, raw, *, confirm=True, suffix=extension):
         panel.get_by_label("文件", exact=True).set_input_files(
-            {"name": "observations.txt", "mimeType": "text/plain", "buffer": raw}
+            {
+                "name": f"observations.{suffix}",
+                "mimeType": "text/markdown" if suffix == "md" else "text/plain",
+                "buffer": raw,
+            }
         )
         panel.get_by_label("上传标题").fill(title)
         panel.get_by_role("button", name="上传资料").click()
@@ -47,7 +62,7 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path):
     def publish_input(title, raw, summary, duplicate=False):
         upload(title, raw)
         if duplicate:
-            upload(title + ".TXT", raw)
+            upload(title + ".TXT", raw, suffix="txt")
         publish_confirmed(title, summary, title + ".TXT" if duplicate else None)
 
     def publish_confirmed(title, summary, alternative=None, after_queue=None):
@@ -153,12 +168,17 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path):
         refs.get_by_role("button", name="查看章节引用 [1]").click()
     ref = original.value.json()["data"]
     assert ref["knowledge_version_id"] == version and ref["asset_kind"] == "material"
-    assert ref["excerpt"] == sentence
-    expect(refs.get_by_text(sentence, exact=True)).to_be_visible()
+    assert ref["excerpt"] == excerpt
+    locator = ref["locator"]
+    assert source_text[locator["start_offset"] : locator["end_offset"]] == excerpt
+    expect(refs.get_by_text(excerpt, exact=True)).to_be_visible()
+    expect(refs.locator("blockquote img")).to_have_count(0)
     refs.get_by_role("button", name="读取章节引用原版文件").click()
     with page.expect_download() as download:
         refs.get_by_role("link", name="下载章节引用原版文件").click()
     assert Path(download.value.path()).read_bytes() == raw
+    assert download.value.suggested_filename.endswith("." + extension)
+    assert not external_requests
     from uuid import UUID
 
     import sqlalchemy as sa
@@ -230,12 +250,18 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path):
             sa.select(versions.c.manifest).where(versions.c.id == UUID(second_version))
         )
     assert len(first_manifest["materials"]) == 1
+    assert (
+        client.get(root + "/materials", params={"knowledge_version_id": version}).json()["data"][
+            "items"
+        ][0]["content_format"]
+        == extension
+    )
     assert second_version != mixed
     assert len(second_manifest["papers"]) == 1
     assert len(second_manifest["materials"]) == 2
     assert first_manifest["materials"][0] in second_manifest["materials"]
     old = client.get(root + "/evidence/" + ref["id"], params={"knowledge_version_id": version})
-    assert old.json()["data"]["excerpt"] == sentence
+    assert old.json()["data"]["excerpt"] == excerpt
     newest = next(m for m in second_manifest["materials"] if m not in first_manifest["materials"])
     new_file = root + "/files/" + newest["objects"]["file"] + "/download"
     assert (
@@ -244,7 +270,14 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path):
     )
     assert client.get(new_file, params={"knowledge_version_id": version}).status_code == 409
     old_file = root + "/files/" + ref["document_asset_id"] + "/download"
-    assert client.get(old_file, params={"knowledge_version_id": version}).content == raw
+    original_file = client.get(old_file, params={"knowledge_version_id": version})
+    assert original_file.content == raw
+    assert (
+        original_file.headers["content-type"]
+        == ("text/markdown" if extension == "md" else "text/plain") + "; charset=utf-8"
+    )
+    assert original_file.headers["x-content-type-options"] == "nosniff"
+    assert original_file.headers["cache-control"] == "no-store"
 
     original_path.unlink()
     gone = client.get(root + "/evidence/" + ref["id"], params={"knowledge_version_id": version})
@@ -389,7 +422,7 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path):
         client.get(
             root + "/evidence/" + ref["id"], params={"knowledge_version_id": version}
         ).json()["data"]["excerpt"]
-        == sentence
+        == excerpt
     )
     assert (
         client.get(new_file, params={"knowledge_version_id": removal_version}).content
@@ -576,7 +609,7 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path):
     assert client.get(old_file, params={"knowledge_version_id": version}).content == raw
     assert client.get(old_file, params={"knowledge_version_id": head}).status_code == 409
     restored = client.get(root + "/evidence/" + ref["id"], params={"knowledge_version_id": version})
-    assert restored.json()["data"]["excerpt"] == sentence
+    assert restored.json()["data"]["excerpt"] == excerpt
     assert RunWorker(app.state.run_store, object()).run_once()
     stale = client.get(root + "/construction-runs/" + queued[0]).json()["data"]
     assert stale["status"] == "failed"
@@ -627,3 +660,4 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path):
         client.get(new_file, params={"knowledge_version_id": second_version}).content
         == b"Second observation."
     )
+    assert not external_requests

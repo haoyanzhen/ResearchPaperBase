@@ -8,6 +8,7 @@ import sqlalchemy as sa
 from rpb.adapters.knowledge_evidence import material, paper, version_record
 from rpb.adapters.knowledge_paper_tables import object_lifecycle, objects, version_object_pins
 from rpb.modules.account_config.application.ports import AccountError
+from rpb.modules.construction.domain.material_identity import STATIC_TEXT_MATERIAL_TYPES
 
 
 def read_file(
@@ -51,7 +52,7 @@ def read_file(
         raise AccountError("VERSION_BINDING_MISMATCH", 409)
     if asset is not None and member[asset_field] != str(asset):
         raise AccountError("PERMISSION_RESOURCE_UNAVAILABLE", 404)
-    (material if is_material else paper)(conn, project, version, UUID(member[asset_field]))
+    item = (material if is_material else paper)(conn, project, version, UUID(member[asset_field]))
     pin = conn.scalar(
         sa.select(version_object_pins.c.object_id).where(
             version_object_pins.c.project_id == project,
@@ -76,14 +77,20 @@ def read_file(
             raise ValueError("unavailable pinned file")
         data = files.read(project, obj["attempt_id"], document, obj["sha256"])
         if len(data) != obj["size_bytes"] or (not is_material and not data.startswith(b"%PDF-")):
-            raise ValueError("invalid published PDF")
+            raise ValueError("invalid published file")
+        if is_material:
+            content_format = item["content_format"]
+            filename = f"material-{document}.{content_format}"
+            media_type = STATIC_TEXT_MATERIAL_TYPES[content_format] + "; charset=utf-8"
+        else:
+            filename, media_type = f"paper-{document}.pdf", "application/pdf"
     except OSError, ValueError, KeyError, TypeError:
         raise AccountError("STORAGE_FILE_UNAVAILABLE", 410) from None
     return {
         "asset_id": str(document),
         "knowledge_version_id": str(version),
-        "filename": f"material-{document}.txt" if is_material else f"paper-{document}.pdf",
-        "media_type": "text/plain; charset=utf-8" if is_material else "application/pdf",
+        "filename": filename,
+        "media_type": media_type,
         "size_bytes": len(data),
         "download_url": (
             f"/api/v1/projects/{project}/files/{document}/download?knowledge_version_id={version}"

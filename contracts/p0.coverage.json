@@ -1,5 +1,5 @@
 {
-  "version": "1.44",
+  "version": "1.45",
   "date": "2026-12-05",
   "source_rows": [
     {
@@ -716,8 +716,8 @@
   ],
   "normative_fingerprints": {
     "04_api_contracts.md": "b89bb1c68f89a2191b643091ed0d1d8b7564892da530f3c447a3200ca1f98824",
-    "04-01_p0_operation_contracts.md": "90a5168d2c15e2615ff2eed97fa900cebe1c468cc27a28da8e1a24e74e0f0c2f",
-    "04-02_transport_task_file_contracts.md": "fb4327290444529f326beb9bc413c0bf298c6dcf7816dc9ffe1274a48d339674"
+    "04-01_p0_operation_contracts.md": "b3bbe5904d29f13838f299cccdf2f161582017eaa96ea3783bcac01840e323af",
+    "04-02_transport_task_file_contracts.md": "59df1c3ae25eb4077357bd994b348365947d22f8111fa4095786379e47d19b62"
   },
   "operation_coverage": {
     "Account.GetCSRF": {
@@ -1097,13 +1097,13 @@
         "GAP-RUNTIME",
         "GAP-REMAINING"
       ],
-      "scope": "TXT re-import uses the existing confirmation command and explicitly acknowledges REIMPORT_REMOVED_MATERIAL."
+      "scope": "TXT and Markdown re-import uses the existing confirmation command and explicitly acknowledges REIMPORT_REMOVED_MATERIAL."
     },
     "Construction.ClearAssociations": {
       "status": "request-success-errors-partial",
-      "scope": "User-confirmed removal from published paper and TXT material versions.",
+      "scope": "User-confirmed removal from published paper and TXT and Markdown material versions.",
       "gaps": [
-        "Complete error binding and material formats beyond TXT remain open."
+        "Complete error binding and material formats beyond TXT and Markdown remain open."
       ]
     },
     "Construction.AppendSearchTerms": {
@@ -1133,7 +1133,7 @@
       "gaps": [
         "GAP-RUNTIME"
       ],
-      "scope": "Version and permission-bound generation for confirmed paper text and TXT material text. Material drafts require human confirmation."
+      "scope": "Version and permission-bound generation for confirmed paper text and TXT and Markdown material text. Material drafts require human confirmation."
     },
     "Construction.ConfirmStep": {
       "status": "request-success-errors-partial",
@@ -1492,7 +1492,7 @@
       "gaps": [
         "GAP-RUNTIME"
       ],
-      "scope": "Version and permission-bound generation for confirmed paper text and TXT material text. Material drafts require human confirmation."
+      "scope": "Version and permission-bound generation for confirmed paper text and TXT and Markdown material text. Material drafts require human confirmation."
     },
     "Construction.PreviewIngestion": {
       "status": "request-success-errors-partial",
@@ -1510,16 +1510,16 @@
     },
     "Construction.PreviewClearAssociations": {
       "status": "request-success-errors-partial",
-      "scope": "User-confirmed removal from published paper and TXT material versions.",
+      "scope": "User-confirmed removal from published paper and TXT and Markdown material versions.",
       "gaps": [
-        "Complete error binding and material formats beyond TXT remain open."
+        "Complete error binding and material formats beyond TXT and Markdown remain open."
       ]
     },
     "Construction.ListPendingRevisions": {
       "status": "request-success-errors-partial",
-      "scope": "User-confirmed removal from published paper and TXT material versions. Optional view provides current explicit TXT re-import targets.",
+      "scope": "User-confirmed removal from published paper and TXT and Markdown material versions. Optional view provides current explicit TXT and Markdown re-import targets.",
       "gaps": [
-        "Complete error binding and material formats beyond TXT remain open."
+        "Complete error binding and material formats beyond TXT and Markdown remain open."
       ]
     },
     "Construction.CleanTemporaryAssets": {
@@ -1596,7 +1596,7 @@
     },
     "Knowledge.ListMaterials": {
       "status": "request-success-errors-partial",
-      "scope": "Version-bound published TXT membership with signed pagination.",
+      "scope": "Version-bound published TXT and Markdown membership with signed pagination.",
       "gaps": [
         "Full material search, filters and other material formats remain open."
       ]

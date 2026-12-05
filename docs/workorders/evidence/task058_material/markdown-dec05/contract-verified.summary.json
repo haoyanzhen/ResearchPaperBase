@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/markdown-dec05/contract-verified.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 146,
+  "read_start_byte": 0,
+  "text": "OpenAPI and coverage validate. Confirmed explicit md enum extensions and the optional, existing re-import payload; other bindings match baseline.\n",
+  "truncated": false
+}

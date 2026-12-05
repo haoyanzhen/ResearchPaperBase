@@ -1,3 +1,4 @@
+import pytest
 from playwright.sync_api import expect
 from test_browser_business import browser_app, login_ui, register_ui  # noqa: F401
 
@@ -11,7 +12,7 @@ def test_browser_txt_rename_conflict(browser_app):  # noqa: F811
     login_ui(page)
     page.get_by_label("项目名称", exact=True).fill("TXT 项目")
     page.get_by_role("button", name="创建 Project", exact=True).click()
-    panel = page.get_by_role("region", name="TXT 补充资料")
+    panel = page.get_by_role("region", name="TXT 与 Markdown 补充资料")
 
     def upload(title, body):
         panel.get_by_label("文件", exact=True).set_input_files(
@@ -39,7 +40,8 @@ def test_browser_txt_rename_conflict(browser_app):  # noqa: F811
     page.close()
 
 
-def test_browser_material_run_no_readable_text(browser_app):  # noqa: F811
+@pytest.mark.parametrize("suffix", ["txt", "md"])
+def test_browser_material_run_no_readable_text(browser_app, suffix):  # noqa: F811
     from rpb.adapters.auth import AccountStore
     from rpb.adapters.run_worker import RunWorker
     from rpb.adapters.runs import RunStore
@@ -51,9 +53,9 @@ def test_browser_material_run_no_readable_text(browser_app):  # noqa: F811
     login_ui(page)
     page.get_by_label("项目名称", exact=True).fill("资料构建")
     page.get_by_role("button", name="创建 Project", exact=True).click()
-    panel = page.get_by_role("region", name="TXT 补充资料")
+    panel = page.get_by_role("region", name="TXT 与 Markdown 补充资料")
     panel.get_by_label("文件", exact=True).set_input_files(
-        {"name": "empty.txt", "mimeType": "text/plain", "buffer": b"   "}
+        {"name": f"empty.{suffix}", "mimeType": "text/plain", "buffer": b"   "}
     )
     panel.get_by_label("上传标题").fill("空正文")
     panel.get_by_role("button", name="上传资料").click()

@@ -13,6 +13,12 @@ from sqlalchemy.dialects.postgresql import JSONB
 from rpb.adapters.llm import event_record
 from rpb.adapters.run_tables import commands
 from rpb.modules.account_config.application.ports import AccountError
+from rpb.modules.construction.domain.material_identity import (
+    STATIC_TEXT_MATERIAL_TYPES,
+    material_format_group,
+    material_suffix,
+    normalized_material_title,
+)
 
 uploads = sa.table(
     "construction_txt_supplements",
@@ -35,10 +41,15 @@ def register(conn: Any, actor: UUID, project: Any, key: str, data: Any, request_
     if not key or not 16 <= len(key) <= 128 or not all(32 <= ord(c) <= 126 for c in key):
         raise AccountError("VALIDATION_BAD_REQUEST", 400)
     content = data["content"]
+    content_format = material_suffix(data["filename"])
+    if content_format not in STATIC_TEXT_MATERIAL_TYPES:
+        raise AccountError("VALIDATION_UNSUPPORTED_FORMAT", 415)
     digest = hashlib.sha256(content).hexdigest()
-    fingerprint = hashlib.sha256(
-        json.dumps(["material", data["title"], digest]).encode()
-    ).hexdigest()
+    # Preserve stored TXT upload and cancellation receipts across upgrades.
+    basis = ["material", data["title"], digest]
+    if content_format != "txt":
+        basis.append(content_format)
+    fingerprint = hashlib.sha256(json.dumps(basis).encode()).hexdigest()
     retired = conn.scalar(
         sa.select(commands.c.fingerprint).where(
             commands.c.project_id == project["id"],
@@ -179,7 +190,7 @@ def prepare_one(engine: Any) -> bool:
     """Commit local preparation and its terminal event together, retry after rollback."""
     from rpb.adapters.account import accounts
     from rpb.adapters.auth import ACCOUNT_GOVERNANCE_LOCK
-    from rpb.adapters.material_text import MaterialTextError, prepare_txt_bytes
+    from rpb.adapters.material_text import MaterialTextError, prepare_static_text
     from rpb.adapters.project import projects
 
     queued = uploads.c.task["execution_status"].astext == "queued"
@@ -238,11 +249,15 @@ def prepare_one(engine: Any) -> bool:
         raw = conn.scalar(sa.select(uploads.c.content).where(uploads.c.id == row["id"]))
         failure = None
         prepared = None
-        if hashlib.sha256(raw).hexdigest() != row["digest"]:
+        content_format = material_suffix(row["filename"])
+        if (
+            content_format not in STATIC_TEXT_MATERIAL_TYPES
+            or hashlib.sha256(raw).hexdigest() != row["digest"]
+        ):
             failure = "input_changed"
         else:
             try:
-                text = prepare_txt_bytes(raw)
+                text = prepare_static_text(raw)
             except MaterialTextError:
                 failure = "no_usable_text"
         status = "failed" if failure else "succeeded"
@@ -292,7 +307,7 @@ def prepare_one(engine: Any) -> bool:
                 ],
             )
         item.update(
-            content_format="txt",
+            content_format=content_format,
             revision=str(uuid4()),
             updated_at=stamp,
             resolution_status=("failed" if failure else "ambiguous") if not title else "resolved",
@@ -312,7 +327,9 @@ def prepare_one(engine: Any) -> bool:
             item["metadata_candidates"] = [
                 dict(
                     id=str(uuid4()),
-                    metadata=dict(title=title, content_format="txt", primary_source=source),
+                    metadata=dict(
+                        title=title, content_format=content_format, primary_source=source
+                    ),
                     extraction_source="file",
                     conflicts=[],
                     requires_confirmation=True,
@@ -363,7 +380,9 @@ def read_file(conn: Any, project: UUID, supplement: UUID, document: UUID, *, dow
     row = (
         conn.execute(
             sa.select(
-                uploads.c.digest, sa.func.octet_length(uploads.c.content).label("size")
+                uploads.c.digest,
+                uploads.c.filename,
+                sa.func.octet_length(uploads.c.content).label("size"),
             ).where(*match)
         )
         .mappings()
@@ -371,17 +390,21 @@ def read_file(conn: Any, project: UUID, supplement: UUID, document: UUID, *, dow
     )
     if row is None:
         raise AccountError("PERMISSION_RESOURCE_UNAVAILABLE", 404)
-    filename = f"material-{document}.txt"
+    content_format = material_suffix(row["filename"])
+    media_type = STATIC_TEXT_MATERIAL_TYPES.get(content_format)
+    if not media_type:
+        raise AccountError("STORAGE_FILE_UNAVAILABLE", 410)
+    filename = f"material-{document}.{content_format}"
     if download:
         raw = conn.scalar(sa.select(uploads.c.content).where(*match))
         if raw is None or hashlib.sha256(raw).hexdigest() != row["digest"]:
             raise AccountError("STORAGE_FILE_UNAVAILABLE", 410)
-        return filename, raw
+        return filename, media_type, raw
     return dict(
         document_asset_id=str(document),
         scope=dict(type="supplement", id=str(supplement), run_id=None),
         filename=filename,
-        media_type="text/plain",
+        media_type=media_type,
         size_bytes=row["size"],
         download_url=f"/api/v1/projects/{project}/construction-workspace/supplements/{supplement}/files/{document}/download",
     )
@@ -507,15 +530,17 @@ def selected_rows(
     ]:
         raise AccountError("STATE_REVISION_CONFLICT", 412)
     from rpb.adapters.material_reimport import active_materials, reimport_target, removed_materials
-    from rpb.modules.construction.domain.material_identity import normalized_material_title
 
     active = active_materials(conn, project)
-    titles = {(r.format, normalized_material_title(r.title)): str(r.asset_id) for r in active}
+    titles = {
+        (material_format_group(r.format), normalized_material_title(r.title)): str(r.asset_id)
+        for r in active
+    }
     matches = []
     for row in ordered:
         item = row["supplement"]
         key = normalized_material_title(item["title"])
-        asset = titles.get((item["content_format"], key))
+        asset = titles.get((material_format_group(item["content_format"]), key))
         if key and asset:
             if item.get("confirmed_reimport"):
                 raise AccountError("STATE_CONFIRMATION_STALE", 409)
@@ -537,7 +562,10 @@ def selected_rows(
         target = reimport_target(item, retired)
         if target != item.get("confirmed_reimport"):
             raise AccountError("STATE_CONFIRMATION_STALE", 409)
-        key = (item["content_format"], normalized_material_title(item["title"]))
+        key = (
+            material_format_group(item["content_format"]),
+            normalized_material_title(item["title"]),
+        )
         asset = target["asset_id"] if target else None
         if group_targets.setdefault(key, asset) != asset or (
             asset and target_keys.setdefault(asset, key) != key

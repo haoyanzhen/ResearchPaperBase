@@ -45,14 +45,14 @@ class Model:
         return deepcopy(self.result)
 
 
-def setup_txt(c, h, root, store, engine, model):
+def setup_txt(c, h, root, store, engine, model, *, extension="txt", text=TEXT):
     h["X-CSRF-Token"] = c.get("/api/v1/auth/csrf").json()["data"]["csrf_token"]
     cw = root + "/construction-workspace"
     supplement = c.post(
         cw + "/supplements/upload",
         headers=h | {"Idempotency-Key": str(uuid4())},
         data={"kind": "material", "title": "低温资料"},
-        files={"file": ("notes.txt", b"\xef\xbb\xbf" + TEXT.encode())},
+        files={"file": (f"notes.{extension}", b"\xef\xbb\xbf" + text.encode())},
     ).json()["data"]["supplement"]
     source = supplement["document_refs"][0]
     classify(c, h, root, source)
@@ -205,12 +205,16 @@ def test_txt_analysis_preserves_human_content(subject, case):  # noqa: F811
         assert candidate(c, url)["analysis_state"] == "agent_draft"
 
 
-def test_browser_txt_analysis_draft_and_publication(monkeypatch, request, tmp_path):
+@pytest.mark.parametrize("extension", ["txt", "md"])
+def test_browser_txt_analysis_draft_and_publication(monkeypatch, request, tmp_path, extension):
     page, panel, app, c, h, root = configured_browser(monkeypatch, request)
     engine = request.getfixturevalue("browser_app")[2]
     model = view(c, "/api/v1/me/model-selection")["selection"]
     publisher = FirstPublicationWorker(app.state.run_store, tmp_path, FakePort, EmptyGraph())
-    url, _, _ = setup_txt(c, h, root, app.state.run_store, engine, model)
+    text = TEXT if extension == "txt" else f"**观测结论** {TEXT}"
+    url, _, _ = setup_txt(
+        c, h, root, app.state.run_store, engine, model, extension=extension, text=text
+    )
     panel.get_by_role("button", name="刷新运行与配置").click()
     panel.get_by_role("button", name="检索结果待确认", exact=False).click()
     panel.get_by_role("button", name="确认处理结果").click()
@@ -219,7 +223,7 @@ def test_browser_txt_analysis_draft_and_publication(monkeypatch, request, tmp_pa
     expect(panel.get_by_text("分析任务：queued")).to_be_visible()
     provider = Model()
     assert AnalysisWorker(app.state.run_store, provider).run_once()
-    assert provider.calls[0]["text"] == TEXT
+    assert provider.calls[0]["text"] == text
     assert provider.calls[0]["text_source_kind"] == "material_text"
     assert view(c, root)["default_knowledge_version_id"] is None
     panel.get_by_role("button", name="刷新本次结果").click()
@@ -245,6 +249,7 @@ def test_browser_txt_analysis_draft_and_publication(monkeypatch, request, tmp_pa
     expect(published.get_by_text("低温实验", exact=True)).to_be_visible()
     expect(published.get_by_text("标签 观测", exact=True)).to_be_visible()
     (asset,) = view(c, root + "/materials")["items"]
+    assert asset["content_format"] == extension
     assert asset["analysis"] == DRAFT | {"important_summary": "人工核对的低温摘要"}
     assert view(c, url)["status"] == "succeeded"
     with engine.connect() as conn:

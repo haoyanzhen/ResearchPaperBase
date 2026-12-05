@@ -1,0 +1,21 @@
+{
+  "source_commit": "636c0a4192906e276ae9bd54addc24491d4613f6",
+  "exit_code": 0,
+  "counts": {
+    "tests": 15,
+    "passed": 15,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "changed_since_snapshot": [
+    "backend/tests/integration/test_material_review_publication.py"
+  ],
+  "command": "backend/.venv/bin/python scripts/run_storage_tests.py --postgres-bin /tmp/brief-pg-runtime/bin --pgvector",
+  "pytest_select": "test_k3_markdown_independent or test_markdown_registration or test_browser_material_publication_review or test_txt_registration",
+  "cleanup": {
+    "run_id": "rpb_test_41502ca8007e42598fa9bb189b44155f",
+    "server_stopped": true,
+    "root_removed": true
+  }
+}

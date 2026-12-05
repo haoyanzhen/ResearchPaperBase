@@ -11,7 +11,7 @@ from rpb.adapters.knowledge_baseline_papers import content_digest
 from rpb.adapters.knowledge_paper_stage import locked_build_run
 from rpb.adapters.knowledge_paper_tables import material_revisions
 from rpb.adapters.material_candidates import analysis_allowed
-from rpb.adapters.material_text import MaterialTextError, prepare_txt_bytes
+from rpb.adapters.material_text import MaterialTextError, prepare_static_text
 from rpb.adapters.search_terms import allowed, classification, load
 from rpb.adapters.txt_supplements import uploads
 from rpb.modules.account_config.application.ports import AccountError
@@ -72,7 +72,7 @@ def stage_material_inputs(
     upload = row["supplement"]
     raw = bytes(row["content"])
     try:
-        text = prepare_txt_bytes(raw)
+        text = prepare_static_text(raw)
     except MaterialTextError:
         raise AccountError("STORAGE_FILE_UNAVAILABLE", 410) from None
     prepared = row["prepared"]
@@ -83,6 +83,7 @@ def stage_material_inputs(
         or upload["confirmed_revision"] != pin["confirmed_revision"]
         or upload.get("confirmed_reimport") != pin.get("reimport")
         or upload["processing_basis"] != basis
+        or upload["content_format"] != pin["content_format"]
         or not prepared
         or prepared["text_revision_id"] != basis["text_revision_id"]
         or prepared["text"] != text

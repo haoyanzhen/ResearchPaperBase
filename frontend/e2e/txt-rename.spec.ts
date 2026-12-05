@@ -41,7 +41,7 @@ test('同标题冲突保留原稿，保存新标题后使用新凭据确认', as
     await route.fulfill({json: {data, meta: {has_more: false, next_cursor: null}}});
   });
   await page.goto('/workspace?project=p');
-  const panel = page.getByRole('region', {name: 'TXT 补充资料'});
+  const panel = page.getByRole('region', {name: 'TXT 与 Markdown 补充资料'});
   await panel.getByLabel('文件', {exact: true}).setInputFiles({name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('second body')});
   await panel.getByLabel('上传标题').fill('实验记录');
   await panel.getByRole('button', {name: '上传资料'}).click();

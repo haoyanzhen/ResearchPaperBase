@@ -9,6 +9,10 @@ from starlette.concurrency import run_in_threadpool
 from rpb.api.supplement_upload import read_supplement_upload
 from rpb.modules.account_config.application.ports import AccountError
 from rpb.modules.construction.application.terms import TermService
+from rpb.modules.construction.domain.material_identity import (
+    STATIC_TEXT_MATERIAL_TYPES,
+    material_suffix,
+)
 
 
 def router_for(service: TermService) -> APIRouter:
@@ -64,7 +68,10 @@ def router_for(service: TermService) -> APIRouter:
     async def upload(request: Request, response: Response, project_id: UUID) -> Any:
         await run_in_threadpool(call, request, project_id, "authorize_upload", None, True)
         item = await read_supplement_upload(request)
-        if item.kind != "material" or not item.filename.lower().endswith(".txt"):
+        if (
+            item.kind != "material"
+            or material_suffix(item.filename) not in STATIC_TEXT_MATERIAL_TYPES
+        ):
             raise AccountError("VALIDATION_UNSUPPORTED_FORMAT", 415)
         result = await run_in_threadpool(
             call,
@@ -119,7 +126,7 @@ def router_for(service: TermService) -> APIRouter:
     ) -> Response:
         if request.query_params:
             raise AccountError("VALIDATION_BAD_REQUEST", 400)
-        filename, content = call(
+        filename, media_type, content = call(
             request,
             project_id,
             "supplement_file_download",
@@ -127,7 +134,7 @@ def router_for(service: TermService) -> APIRouter:
         )["data"]
         return Response(
             content,
-            media_type="text/plain",
+            media_type=media_type,
             headers={
                 "Content-Disposition": f'attachment; filename="{filename}"',
                 "X-Content-Type-Options": "nosniff",

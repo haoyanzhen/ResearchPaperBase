@@ -79,7 +79,7 @@ def _scope(conn: Any, project: Any, selection: Any) -> Any:
         ):
             reason = "当前构建将继承待移除成员"
             if supplements:
-                reason += "；取消将清除本轮未入库的 TXT 上传：" + "、".join(supplements)
+                reason += "；取消将清除本轮未入库的文本资料上传：" + "、".join(supplements)
             conflicts.append(
                 {
                     "run_id": run["id"],

@@ -164,17 +164,26 @@ def test_empty_records_do_not_reach_minimum_table_size(raw):
     assert receive(fields(raw)).content == raw
 
 
-def test_txt_format_scan_runs_off_event_loop(monkeypatch):
+@pytest.mark.parametrize("suffix", ["txt", "md"])
+def test_static_text_format_scan_runs_off_event_loop(monkeypatch, suffix):
     import threading
 
     caller = threading.get_ident()
-    original = upload._check_txt_format
+    original = upload._check_static_text_format
     checked = []
 
     def check(content):
         checked.append(threading.get_ident())
         original(content)
 
-    monkeypatch.setattr(upload, "_check_txt_format", check)
-    assert receive(fields()).content == b"abc"
+    monkeypatch.setattr(upload, "_check_static_text_format", check)
+    parts = [("kind", (None, "material")), ("file", (f"notes.{suffix}", b"abc", "text/plain"))]
+    assert receive(parts).content == b"abc"
     assert len(checked) == 1 and checked[0] != caller
+
+
+def test_markdown_attachment_keeps_markup_bom_and_line_endings():
+    raw = b"\xef\xbb\xbf# Header\r\n\r\n| A | B |\r\n| - | - |\r\n| x | y |\r\n"
+    result = receive([("kind", (None, "material")), ("file", ("report.MD", raw, "text/markdown"))])
+    assert result.filename == "report.MD"
+    assert result.content == raw

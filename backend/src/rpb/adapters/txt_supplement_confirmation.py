@@ -13,7 +13,10 @@ from rpb.adapters.llm import require_revision
 from rpb.adapters.material_reimport import active_materials, reimport_target, removed_materials
 from rpb.adapters.txt_supplements import uploads
 from rpb.modules.account_config.application.ports import AccountError
-from rpb.modules.construction.domain.material_identity import normalized_material_title
+from rpb.modules.construction.domain.material_identity import (
+    STATIC_TEXT_MATERIAL_TYPES,
+    normalized_material_title,
+)
 
 REIMPORT_RISK = "REIMPORT_REMOVED_MATERIAL"
 
@@ -33,6 +36,7 @@ def require_consistent_title(
     conflicts = sa.select(uploads.c.supplement["title"].astext).where(
         uploads.c.project_id == project_id,
         uploads.c.id != identity,
+        uploads.c.supplement["content_format"].astext.in_(STATIC_TEXT_MATERIAL_TYPES),
         uploads.c.supplement["confirmation_status"].astext == "confirmed",
         sa.or_(
             uploads.c.supplement["inclusion_status"].astext.not_in(("published", "duplicate")),
@@ -56,7 +60,7 @@ def eligible(item: Any) -> bool:
     return (
         item["resolution_status"] == "resolved"
         and bool((item["title"] or "").strip())
-        and item["content_format"] == "txt"
+        and item["content_format"] in STATIC_TEXT_MATERIAL_TYPES
         and item["confirmation_status"] == "unconfirmed"
         and item["inclusion_status"] == "pending"
     )

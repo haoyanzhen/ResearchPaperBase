@@ -9,7 +9,10 @@ from rpb.adapters.knowledge_paper_tables import material_revisions, version_mate
 from rpb.adapters.knowledge_tables import heads, versions
 from rpb.adapters.run_tables import runs
 from rpb.modules.account_config.application.ports import AccountError
-from rpb.modules.construction.domain.material_identity import normalized_material_title
+from rpb.modules.construction.domain.material_identity import (
+    STATIC_TEXT_MATERIAL_TYPES,
+    normalized_material_title,
+)
 
 
 def active_materials(conn: Any, project: UUID) -> list[Any]:
@@ -98,7 +101,11 @@ def removed_materials(conn: Any, project: UUID, active: list[Any]) -> dict[str, 
     result = {}
     for asset, (removal, version, base) in retired.items():
         revision = published_revisions.get((base, UUID(removal["base_asset_revision"])))
-        if revision is not None and str(revision.asset_id) == asset and revision.format == "txt":
+        if (
+            revision is not None
+            and str(revision.asset_id) == asset
+            and revision.format in STATIC_TEXT_MATERIAL_TYPES
+        ):
             result[asset] = {
                 "removal_id": removal["id"],
                 "asset_id": asset,

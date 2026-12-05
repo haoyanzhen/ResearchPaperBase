@@ -1,0 +1,10 @@
+{
+  "path": "/Users/qingyue/projects/ResearchPaperBase_codex/tasks/058-project-material-publication.md",
+  "start": 145,
+  "end": 149,
+  "sha256": "b4b3db552fc6eeec667cccf3fd7e7486154039d3a46bfaef72aa8d1c9c397e76",
+  "selected_sha256": "3ef43bc1813018bc0c77d0cbb88505b37e4dcf7d6534e997e2b1f3cbae9ba060",
+  "context": "k3-md-review-dec05",
+  "status": "complete",
+  "text": "### D-K3-02 已裁决（2026-12-04）\n\n用户决定“标题只看格式化后是否完全一致”。沿用同 Project、同格式组及既有标题归一化；非空键相同为重复，非空键不同为非重，空键待核实。此项裁决取代早先标题相似度、摘要 IoU 的提议与实现。当前调用核查仅发现领域单测调用；Run 候选接线待实施。已执行 entry、定向读取验证规程（exact-entry.json、exact-ledger.json），三个 pytest 专项退出 0，delivery_summary.py exact.xml --exit-code 0 报告 58/58；Ruff 与文档 diff 空白检查通过。\n\n\n"
+}

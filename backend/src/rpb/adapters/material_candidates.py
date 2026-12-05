@@ -8,7 +8,10 @@ import sqlalchemy as sa
 
 from rpb.adapters.txt_supplements import uploads
 from rpb.modules.account_config.application.ports import AccountError
-from rpb.modules.construction.domain.material_identity import normalized_material_title
+from rpb.modules.construction.domain.material_identity import (
+    material_format_group,
+    normalized_material_title,
+)
 
 
 def group_inputs(conn: Any, run: Any) -> list[dict[str, Any]]:
@@ -26,7 +29,8 @@ def group_inputs(conn: Any, run: Any) -> list[dict[str, Any]]:
     for pin in pins:
         source = pin["supplement_id"]
         key = normalized_material_title(pin["title"])
-        groups.setdefault((pin["content_format"], key, None if key else source), []).append(pin)
+        group = material_format_group(pin["content_format"])
+        groups.setdefault((group, key, None if key else source), []).append(pin)
     result = []
     for (_, key, _), members in groups.items():
         readable = [p for p in members if p["processing"]["status"] == "available"]
@@ -90,7 +94,7 @@ def read_primary_text(conn: Any, run: Any, pin: Any) -> str:
     """Reverify the assigned upload and return the exact frozen decoded text."""
     import hashlib
 
-    from rpb.adapters.material_text import MaterialTextError, prepare_txt_bytes
+    from rpb.adapters.material_text import MaterialTextError, prepare_static_text
 
     row = (
         conn.execute(
@@ -110,12 +114,13 @@ def read_primary_text(conn: Any, run: Any, pin: Any) -> str:
         or item["inclusion_status"] != "processing"
         or item["confirmed_revision"] != pin["confirmed_revision"]
         or item["processing_basis"] != pin["processing_basis"]
+        or item["content_format"] != pin["content_format"]
         or prepared["text_revision_id"] != pin["processing_basis"]["text_revision_id"]
         or hashlib.sha256(row["content"]).hexdigest() != pin["document_digest"]
     ):
         raise AccountError("STATE_REVISION_CONFLICT", 412)
     try:
-        text = prepare_txt_bytes(row["content"])
+        text = prepare_static_text(row["content"])
     except MaterialTextError:
         raise AccountError("STORAGE_FILE_UNAVAILABLE", 410) from None
     if prepared["text"] != text or hashlib.sha256(text.encode()).hexdigest() != prepared["sha256"]:
