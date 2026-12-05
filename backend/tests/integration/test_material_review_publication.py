@@ -1,5 +1,6 @@
 """Follow a published static-text citation through the browser with controlled providers."""
 
+from html import escape
 from pathlib import Path
 
 import pytest
@@ -18,7 +19,7 @@ from rpb.adapters.run_worker import RunWorker
 from rpb.adapters.txt_supplements import prepare_one
 
 
-@pytest.mark.parametrize("extension", ["txt", "md", "rst"])
+@pytest.mark.parametrize("extension", ["txt", "md", "rst", "html", "htm"])
 def test_browser_material_publication_review(monkeypatch, request, tmp_path, extension):
     page, run, app, client, headers, root = configured_browser(monkeypatch, request)
     engine = request.getfixturevalue("browser_app")[2]
@@ -26,9 +27,17 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
     app.state.research_store.files = ImmutableFileStore(tmp_path)
     panel = page.get_by_role("region", name="文本补充资料")
     file_input = panel.get_by_label("文件", exact=True)
-    media_types = {"txt": "text/plain", "md": "text/markdown", "rst": "text/x-rst"}
+    media_types = {
+        "txt": "text/plain",
+        "md": "text/markdown",
+        "rst": "text/x-rst",
+        "html": "text/html",
+        "htm": "text/html",
+    }
     accepted_types = file_input.get_attribute("accept").split(",")
     assert f".{extension}" in accepted_types and media_types[extension] in accepted_types
+    html_document = extension in {"html", "htm"}
+    alternate_format = {"html": "htm", "htm": "html"}.get(extension, "txt")
     external = "https://example.invalid/observation-image"
     sentence = "观测记录表明低温组的读数升高。"
     excerpts = {
@@ -36,7 +45,11 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
         "md": f"观测记录表明**低温组**的读数升高，见 ![示意图]({external})。",
         "rst": f'观测记录表明 **低温组** 的读数升高，见 <img src="{external}">。',
     }
-    excerpt = excerpts[extension]
+    excerpt = (
+        f'观测记录表明低温组的读数升高，见 <img src="{external}">。'
+        if html_document
+        else excerpts[extension]
+    )
     source_text = excerpt
     if extension == "md":
         source_text += "\r\n\r\n附注：原件保留。"
@@ -45,9 +58,22 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
             f"\r\n\r\n.. image:: {external}\r\n\r\n"
             f'.. raw:: html\r\n\r\n   <img src="{external}">\r\n'
         )
-    raw = b"\xef\xbb\xbf" + source_text.encode()
+    if html_document:
+        source_text += "\n\n附注：原件保留。"
+        original = (
+            "<!doctype html>\r\n<html><head><title>原件标题</title></head><body>"
+            f"<p>{escape(excerpt)}</p>"
+            f'<img src="{external}"><script src="{external}">隐藏脚本正文</script>'
+            "<p hidden>隐藏段落</p><p>附注：原件保留。</p></body></html>"
+        )
+    else:
+        original = source_text
+    raw = b"\xef\xbb\xbf" + original.encode()
     external_requests = []
     page.route(external, lambda route: (external_requests.append(route.request.url), route.abort()))
+
+    def observation(text):
+        return (f"<p>{escape(text)}</p>" if html_document else text).encode()
 
     def upload(title, raw, *, confirm=True, suffix=extension):
         file_input.set_input_files(
@@ -77,9 +103,11 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
 
     def publish_input(title, raw, summary, duplicate=False):
         upload(title, raw)
+        alternate_title = title + "." + alternate_format.upper()
         if duplicate:
-            upload(title + ".TXT", raw, suffix="txt")
-        publish_confirmed(title, summary, title + ".TXT" if duplicate else None)
+            alternate = raw.replace(b"<p>", b"<p class='synthetic'>") if html_document else raw
+            upload(alternate_title, alternate, suffix=alternate_format)
+        publish_confirmed(title, summary, alternate_title if duplicate else None)
 
     def publish_confirmed(title, summary, alternative=None, after_queue=None):
         run.get_by_role("button", name="加载可选资料").click()
@@ -119,7 +147,7 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
     page.reload()
     expect(panel.get_by_text("重复，已记录来源", exact=True)).to_be_visible()
     run.get_by_role("button", name="加载可选资料").click()
-    expect(run.get_by_label("低温观测.TXT", exact=True)).to_have_count(0)
+    expect(run.get_by_label("低温观测." + alternate_format.upper(), exact=True)).to_have_count(0)
     region = page.get_by_role("region", name="主题综述", exact=True)
     region.get_by_label("综述主题").fill("低温观测")
     region.get_by_label("综述范围").fill("观测读数")
@@ -265,7 +293,8 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
     assert publisher.run_once()
     mixed = client.get(root).json()["data"]["default_knowledge_version_id"]
     assert mixed and mixed != version
-    publish_input("后续观测", b"Second observation.", "第二份资料")
+    second_bytes = observation("Second observation.")
+    publish_input("后续观测", second_bytes, "第二份资料")
     second_version = client.get(root).json()["data"]["default_knowledge_version_id"]
     assert second_version and second_version != version
     from rpb.adapters.knowledge_tables import versions
@@ -294,7 +323,7 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
     new_file = root + "/files/" + newest["objects"]["file"] + "/download"
     assert (
         client.get(new_file, params={"knowledge_version_id": second_version}).content
-        == b"Second observation."
+        == second_bytes
     )
     assert client.get(new_file, params={"knowledge_version_id": version}).status_code == 409
     old_file = root + "/files/" + ref["document_asset_id"] + "/download"
@@ -303,11 +332,13 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
     assert original_file.headers["content-type"] == media_types[extension] + "; charset=utf-8"
     assert original_file.headers["x-content-type-options"] == "nosniff"
     assert original_file.headers["cache-control"] == "no-store"
+    if html_document:
+        assert original_file.headers["Content-Security-Policy"] == "sandbox; default-src 'none'"
 
     original_path.unlink()
     gone = client.get(root + "/evidence/" + ref["id"], params={"knowledge_version_id": version})
     assert gone.status_code == 410
-    publish_input("缺件验证", b"Third observation.", "第三份资料")
+    publish_input("缺件验证", observation("Third observation."), "第三份资料")
     assert client.get(root).json()["data"]["default_knowledge_version_id"] == second_version
     latest_run = client.get(root + "/construction-runs").json()["data"]["items"][0]
     assert latest_run["status"] == "failed"
@@ -366,7 +397,7 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
 
     upload(
         "本轮待取消资料",
-        b"Unpublished observation.",
+        observation("Unpublished observation."),
     )
     supplements = client.get(cw + "/supplements").json()["data"]["items"]
     unfinished = next(item for item in supplements if item["title"] == "本轮待取消资料")
@@ -451,7 +482,7 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
     )
     assert (
         client.get(new_file, params={"knowledge_version_id": removal_version}).content
-        == b"Second observation."
+        == second_bytes
     )
 
     with engine.connect() as conn:
@@ -543,7 +574,7 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
     assert client.get(options_url, params={"cursor": option_cursor}).status_code == 400
 
     # A new upload with a matching historical title requires fresh positive consent.
-    corrected = "低温组的读数经过校正后没有变化。".encode()
+    corrected = observation("低温组的读数经过校正后没有变化。")
     upload("低温观测", corrected, confirm=False)
     expect(panel.get_by_text("曾移除的资料：低温观测", exact=False)).to_be_visible()
     option = next(
@@ -582,7 +613,7 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
     assert client.get(material_list).json()["data"]["items"] == []
 
     # A second accepted request for this identity cannot revive it after the first publishes.
-    upload("竞争重导", b"Another proposed correction.", confirm=False)
+    upload("竞争重导", observation("Another proposed correction."), confirm=False)
     panel.get_by_role("button", name="选择已移除资料").click()
     panel.get_by_label("历史资料").select_option(removed_asset["asset_id"])
     panel.get_by_role("button", name="确认重新纳入").click()
@@ -658,8 +689,10 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
     assert cleared["confirmation_status"] == "unconfirmed" and "confirmed_reimport" not in cleared
 
     # A deliberate title change selects the former asset explicitly from the removal history.
-    revised_bytes = b"Second observation, revised."
-    revised_format = "md" if extension == "rst" else extension
+    revised_bytes = observation("Second observation, revised.")
+    revised_format = (
+        alternate_format if html_document else "md" if extension == "rst" else extension
+    )
     upload("校订后的后续观测", revised_bytes, confirm=False, suffix=revised_format)
     panel.get_by_role("button", name="选择已移除资料").click()
     panel.get_by_label("历史资料").select_option(retained_asset["asset_id"])
@@ -685,6 +718,6 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
     )
     assert (
         client.get(new_file, params={"knowledge_version_id": second_version}).content
-        == b"Second observation."
+        == second_bytes
     )
     assert not external_requests

@@ -1,8 +1,27 @@
 # K3 项目资料发布与综述回源
 
-版本 v1.28，2026-12-05。
+版本 v1.30，2026-12-05。
 
 ## 8. 交付检查点
+
+### HTML 资料静态提取、发布与回源（2026-12-05）
+
+S1 · 用户验收 RST 并要求先提交、继续推进 K3。已将 RST 切片提交为 `b89089dd`，核对 13 个候选交付指纹、有效原验证和暂存契约，按范围选择性暂存 58 个文件并核对提交树及空暂存区。此次按 PP-G02、06 A08.4 与 04-02 §4.2 接入 `.html` 和 `.htm`。验收范围是静态正文提取、以固定正文分析和发布、按历史版本回源及下载原始附件。[RST 暂存核验](../docs/workorders/evidence/task058_material/html-dec05/rst-staged.summary.json) · [RST 暂存契约](../docs/workorders/evidence/task058_material/html-dec05/rst-contract.summary.json) · [本轮阅读规程](../docs/workorders/evidence/task058_material/html-dec05/root-recipe.json)。
+
+| 需求 | 可观察结果与验证入口 |
+| --- | --- |
+| T-K3.1–2 / FR-021、023 · 受理与准备 | `test_html_material.py` 覆盖扩展名大小写、UTF-8、伪装 CSV/TSV 或 SVG、坏数据、无副作用、幂等、原件和越权。上传合规但无可见正文时准备失败。 |
+| T-K3.3 / FR-022、023 · 同组去重 | HTML/HTM 同组。同标题同提取正文只发布一次，异正文必须改名，与静态纯文本组同名可并存。自动重导按组，显式选择保留原确认规则。 |
+| T-K3.4 / FR-024、025 · 静态正文和分析 | `test_material_html.py` 验证 HTML5 省略标签、实体、可见段落、关闭的对话框和折叠内容、无脚本或资源访问以及固定文本范围。分析浏览器测试检验送往替身模型的精确正文及人工确认。 |
+| T-K3.5–6 / FR-026、033 · 发布、移除和回源 | 浏览器验证 HTML 原件安全下载、不同扩展名重导、历史成员和原始字节、引用偏移和缺件失败。 |
+
+S2、S4–S5 · 采用 `tinyhtml5` 解析 HTML5 树，固定 UTF-8 输入流并保留原件字节。只记录提取正文的偏移，样式表、外链和嵌入资源均不加载。HTML/HTM 同组，布局标记不同而提取正文相同的样本判重。上传鉴权和格式检查仍在登记前完成，通过组成层注入解析检查，避免 HTTP 层依赖适配器。已清除资料上传入口在 RST 基线中的越层依赖；全仓架构检查仍报告 `published_papers.py` 的 8 项既有依赖违规。[架构差异](../docs/workorders/evidence/task058_material/html-dec05/arch-comparison.summary.json)。
+
+S3 独立审查 · 初审复现全文件 CSV 含 HTML 字段绕过，以及隐式结束标签、折叠和根隐藏误判。修复后按最终 28 个候选指纹独立复验，解析、multipart 与离线 Chromium 对照 86/86，隔离持久化探针 3/3。覆盖 HTML/HTM 同组、与 TXT 同名独立存储、按组匹配已移除资料以及版本和安全附件；无待修发现。[独立读取规程](../docs/workorders/evidence/task058_material/html-dec05/independent-recipe.json) · [独立可见性与接收](../docs/workorders/evidence/task058_material/html-dec05/independent-unit-final.summary.json) · [独立持久化](../docs/workorders/evidence/task058_material/html-dec05/independent-storage-final.summary.json)。
+
+S6 · 隔离 PostgreSQL 17.11、pgvector 和 Chromium 主批 46/46，最终源码的 HTML/HTM 专项集成 8/8；后端定向单测 147/147、前端单测 82/82、Playwright 2/2、前端构建、Ruff、相关模块 mypy 和契约检查通过。各批完整输出及实际退出码由 `delivery_summary.py` 汇总。数据库停机并清理，分析与嵌入使用替身。[主批集成](../docs/workorders/evidence/task058_material/html-dec05/storage-first.summary.json) · [最终 HTML/HTM 复验](../docs/workorders/evidence/task058_material/html-dec05/storage-html-final.summary.json) · [单测](../docs/workorders/evidence/task058_material/html-dec05/unit-final.summary.json) · [契约定向检查](../docs/workorders/evidence/task058_material/html-dec05/contract-first.summary.json) · [源码指纹](../docs/workorders/evidence/task058_material/html-dec05/source-candidate.json)。
+
+S7 · 工程收口。2026-12-05 用户明确验收「可以，HTML/HTM 资料切片验收通过。先做 Git 提交，再继续推进 K3。」提交前核对最终 28 个候选指纹、46 项隔离回归、8 项最终集成复验和独立审查证据。 其余资料格式由 PP-G02 跟踪。
 
 ### reStructuredText 资料接收、发布与回源（2026-12-05）
 

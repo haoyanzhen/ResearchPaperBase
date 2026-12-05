@@ -5,6 +5,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Query, Request, Response
 
+from rpb.api.download_response import private_attachment
 from rpb.modules.account_config.application.ports import AccountError
 from rpb.modules.research.application.sessions import ResearchService
 
@@ -143,14 +144,6 @@ def router_for(service: ResearchService) -> APIRouter:
             "published_file_download",
             {"version_id": knowledge_version_id, "document_id": asset_id},
         )["data"]
-        return Response(
-            content,
-            media_type=meta["media_type"],
-            headers={
-                "Content-Disposition": 'attachment; filename="' + meta["filename"] + '"',
-                "X-Content-Type-Options": "nosniff",
-                "Cache-Control": "no-store",
-            },
-        )
+        return private_attachment(content, meta["media_type"], meta["filename"])
 
     return router

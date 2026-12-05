@@ -117,8 +117,8 @@ export function TxtSupplements({ root, actor, readonly, api, envelope, write, on
     setMessage('资料已上传。准备完成后，刷新列表并打开资料核对标题。');
   }
   return <section aria-label="文本补充资料"><h3>文本补充资料</h3>
-    <fieldset disabled={readonly || busy}><legend>上传 TXT、Markdown 或 reStructuredText</legend>
-      <label>文件<input type="file" accept=".txt,.md,.rst,text/plain,text/markdown,text/x-rst" ref={fileInput} onChange={e => {
+    <fieldset disabled={readonly || busy}><legend>上传 TXT、Markdown、reStructuredText 或 HTML</legend>
+      <label>文件<input type="file" accept=".txt,.md,.rst,.html,.htm,text/plain,text/markdown,text/x-rst,text/html" ref={fileInput} onChange={e => {
         uploadKey.current = null; setFile(e.target.files?.[0] ?? null);
       }} /></label>
       <label>上传标题<input maxLength={500} value={uploadTitle} onChange={e => {

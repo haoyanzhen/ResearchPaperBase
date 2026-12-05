@@ -1,0 +1,39 @@
+{
+  "head": "b89089dd0d3791445c9b757095fcca3431151205",
+  "sha256": {
+    "backend/pyproject.toml": "c24878a69c7aa76fe80962a5bda871a9477506e380ef89f4e6edb8a2dadde71a",
+    "backend/src/rpb/adapters/knowledge_files.py": "04479ac6654b7468fb95c91a248b796ca8f5ebe439112f566a1068bf7e726bf8",
+    "backend/src/rpb/adapters/knowledge_material_stage.py": "e355b6dd840842519ab682ce16d00fce0699d2f927d37d13c5ae259beb7f445e",
+    "backend/src/rpb/adapters/material_candidates.py": "df5ae74e934be594bb183833eac6590ec732b04ebfa791ec38a9ac0d8d24b83b",
+    "backend/src/rpb/adapters/material_html.py": "14a96ce3c3fa515d5e17d0df1928aa3c076d864acf488567cbd7d3727d50ef13",
+    "backend/src/rpb/adapters/material_reimport.py": "4acc7f277d87d12cdf06e3cfc083cab655aaf1b7acb0377650149a5c1c3e3372",
+    "backend/src/rpb/adapters/material_text.py": "d46603dae40431f82c86dbf91d037073139658750eb818e4c59197eb6857567a",
+    "backend/src/rpb/adapters/runs.py": "1c45d2e4587c9a75f8e83affab3874a7cacfa18eca9a7d65b1a8697d8ed9aa3d",
+    "backend/src/rpb/adapters/txt_supplement_confirmation.py": "37cf99eef7495e43ba5d0d78fd94f9ee3b7db847273be4fb82abb0beb35c82d8",
+    "backend/src/rpb/adapters/txt_supplements.py": "39ce5a412c6c2e17c0461944349e151e6cc1e4637492ca693d793f403ed33e9b",
+    "backend/src/rpb/api/download_response.py": "ce42db7364fe6c0c1052a5313284a8fb704ce8d2d31918571350c7af0dd822f8",
+    "backend/src/rpb/api/knowledge_evidence.py": "914eccf112fcd9b9999d02b9823230a5a446d630613ea436eee336579297c03a",
+    "backend/src/rpb/api/search_terms.py": "8a7b01894eb057ea5fdc061e32e5389cc052fffeb0a8bd89e5a7079f519314f1",
+    "backend/src/rpb/api/supplement_upload.py": "99dceb7b5eeb7d6199abe63556c3f00b055cb6d6c91299b66a5a5274ec050fed",
+    "backend/src/rpb/bootstrap/business.py": "56aa4066ca8e00f1ad7a6acf3c62905287bdec564fe11df11fcbe3527fa26b78",
+    "backend/src/rpb/modules/construction/domain/material_identity.py": "003bdb9aa48af5802218c0346b6f6ec9061b37873edd89036e056812b9404f86",
+    "backend/tests/integration/test_browser_txt_material.py": "091b1b7f5b133bd38ac8799a5cfe13f55054c735065441caab767a39c4a6d0be",
+    "backend/tests/integration/test_html_material.py": "f652680d02301e53294deda5c659b0dd18b176f2f4d75b685b85bdf2f8d0abd1",
+    "backend/tests/integration/test_material_analysis.py": "7dcff31fde6817bd9afd6a9a155939f398555c02cbb5c800dc9ad471b59d0b4c",
+    "backend/tests/integration/test_material_review_publication.py": "7a9b98ae7d77660739cd5e4c4cbd4a1ce6d1cb8a078e944eb4e99a5b06619fe4",
+    "backend/tests/unit/test_material_html.py": "70b96c16b9dbc018722f5d74bfa207a2d9594e2a6a8ea156d6d39d7f01bf4694",
+    "backend/tests/unit/test_supplement_upload.py": "4ebe8ede77891811bd99429f10f2f418f6bae9315c0f457764761d2efe1888bd",
+    "backend/uv.lock": "ea7a30771425165ffcfdfa4cae0eee21acd9ffc27a0948fb5144a660a96ba571",
+    "contracts/p0.coverage.json": "73958104723749c4c4a3984409815fe3b2a9eebb1f93857dcd451dae07e4d127",
+    "contracts/p0.openapi.json": "2ba909db7f9710a221c74221d0410355a4f38c6d3631e80d84b569734f4b3ab2",
+    "docs/design/04-01_p0_operation_contracts.md": "d532da1caaa78dc06bb081cd9e26914f280b0eb58abf7112b65c679f0be210ef",
+    "docs/design/04-02_transport_task_file_contracts.md": "9b6416251e7c1bb30b21a240f465b969082887476ef8b420de0cf6f1d3a1c199",
+    "frontend/src/TxtSupplements.tsx": "70bcf402c6fa1decde6a97564ae436bb550210abf91b9eaded125cafc1c41912"
+  },
+  "source_candidate_sha256": "86e16d3e61a09a3119392c97233de05702d3e12f0f6f97bfddfbc0d886f64f4d",
+  "probes": {
+    "persistence": "a0a56fb20bfe0f84679e873584c717700578703dbe9fc0cd0ddb50f8373db575",
+    "visibility": "7351d01a6d3ac25632c297d1f9becc02ad7682f752833e0abdd69051c9f33cdd",
+    "format_guard": "9dbb0a9002d869ba154b391ca7fe4ba4b3ede0047db3e3f0f2d2f4b55a188587"
+  }
+}

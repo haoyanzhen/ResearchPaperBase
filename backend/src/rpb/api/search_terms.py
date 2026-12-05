@@ -6,16 +6,13 @@ from uuid import UUID
 from fastapi import APIRouter, Query, Request, Response
 from starlette.concurrency import run_in_threadpool
 
-from rpb.api.supplement_upload import read_supplement_upload
+from rpb.api.download_response import private_attachment
+from rpb.api.supplement_upload import UploadValidator, read_supplement_upload
 from rpb.modules.account_config.application.ports import AccountError
 from rpb.modules.construction.application.terms import TermService
-from rpb.modules.construction.domain.material_identity import (
-    STATIC_TEXT_MATERIAL_TYPES,
-    material_suffix,
-)
 
 
-def router_for(service: TermService) -> APIRouter:
+def router_for(service: TermService, validate_upload: UploadValidator) -> APIRouter:
     router = APIRouter(prefix="/api/v1/projects/{project_id}")
     cw = "/construction-workspace"
 
@@ -67,12 +64,7 @@ def router_for(service: TermService) -> APIRouter:
     @router.post(cw + "/supplements/upload", status_code=202)
     async def upload(request: Request, response: Response, project_id: UUID) -> Any:
         await run_in_threadpool(call, request, project_id, "authorize_upload", None, True)
-        item = await read_supplement_upload(request)
-        if (
-            item.kind != "material"
-            or material_suffix(item.filename) not in STATIC_TEXT_MATERIAL_TYPES
-        ):
-            raise AccountError("VALIDATION_UNSUPPORTED_FORMAT", 415)
+        item = await read_supplement_upload(request, validate_upload)
         result = await run_in_threadpool(
             call,
             request,
@@ -132,14 +124,7 @@ def router_for(service: TermService) -> APIRouter:
             "supplement_file_download",
             {"id": supplement_id, "document_id": document_id},
         )["data"]
-        return Response(
-            content,
-            media_type=media_type,
-            headers={
-                "Content-Disposition": f'attachment; filename="{filename}"',
-                "X-Content-Type-Options": "nosniff",
-            },
-        )
+        return private_attachment(content, media_type, filename)
 
     @router.get(cw)
     def read(request: Request, project_id: UUID) -> Any:

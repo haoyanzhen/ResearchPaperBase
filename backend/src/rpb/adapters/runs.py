@@ -576,7 +576,7 @@ class RunStore:
                     retired = removed_materials(
                         conn, project["id"], active_materials(conn, project["id"])
                     )
-                    eligible = {target["removal_id"]: target for target in retired.values()}
+                    eligible = {row.target["removal_id"]: row.target for row in retired.values()}
                     return paginate(
                         [
                             item | {"reimport_target": eligible[item["id"]]}

@@ -40,7 +40,7 @@ def test_browser_txt_rename_conflict(browser_app):  # noqa: F811
     page.close()
 
 
-@pytest.mark.parametrize("suffix", ["txt", "md", "rst"])
+@pytest.mark.parametrize("suffix", ["txt", "md", "rst", "html", "htm"])
 def test_browser_material_run_no_readable_text(browser_app, suffix):  # noqa: F811
     from rpb.adapters.auth import AccountStore
     from rpb.adapters.run_worker import RunWorker
@@ -54,8 +54,14 @@ def test_browser_material_run_no_readable_text(browser_app, suffix):  # noqa: F8
     page.get_by_label("项目名称", exact=True).fill("资料构建")
     page.get_by_role("button", name="创建 Project", exact=True).click()
     panel = page.get_by_role("region", name="文本补充资料")
+    html = suffix in {"html", "htm"}
+    body = b"<html><head><title>Not body</title></head><body><p>&nbsp;</p></body></html>"
     panel.get_by_label("文件", exact=True).set_input_files(
-        {"name": f"empty.{suffix}", "mimeType": "text/plain", "buffer": b"   "}
+        {
+            "name": f"empty.{suffix}",
+            "mimeType": "text/html" if html else "text/plain",
+            "buffer": body if html else b"   ",
+        }
     )
     panel.get_by_label("上传标题").fill("空正文")
     panel.get_by_role("button", name="上传资料").click()

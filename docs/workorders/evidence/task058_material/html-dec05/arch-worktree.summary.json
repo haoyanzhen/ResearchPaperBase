@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/html-dec05/arch-worktree.log",
+  "exit_code": 1,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 724,
+  "read_start_byte": 0,
+  "text": ": forbidden import rpb.adapters.knowledge_evidence.version_record\nrpb/api/published_papers.py:14: forbidden import rpb.adapters.knowledge_paper_tables.paper_revisions\nrpb/api/published_papers.py:15: forbidden import rpb.adapters.knowledge_tables.heads\nrpb/api/published_papers.py:16: forbidden import rpb.adapters.run_tables.runs\nrpb/api/published_papers.py:17: forbidden import rpb.adapters.runs.page\nrpb/api/published_papers.py:152: forbidden import rpb.adapters.knowledge_build_tables.graph_nodes\n",
+  "truncated": true
+}

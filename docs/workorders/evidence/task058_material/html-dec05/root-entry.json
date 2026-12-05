@@ -1,0 +1,16 @@
+{
+  "checkpoint": {
+    "path": "/Users/qingyue/projects/ResearchPaperBase_codex/tasks/058-project-material-publication.md",
+    "start": 5,
+    "end": 122,
+    "sha256": "86c46c41c70618f3ba3eea7965d65c83d178e17af71518a420dd924b81c91b76",
+    "selected_sha256": "ad9976107a15e3e6d9e53b4c1ad75f7eaaf4dc4bb3ca76bc55b6d6f169dd7b0b",
+    "context": null,
+    "status": "omitted",
+    "text": "",
+    "required_chars": 15431,
+    "notice": "Selection exceeds budget; increase --chars or explicitly select lines. Not recorded as read."
+  },
+  "next": "Read referenced authorization/rules needed now; verify snapshot drift separately.",
+  "authority": "This entry is a locator, not approval or validation."
+}

@@ -94,7 +94,7 @@ def read_primary_text(conn: Any, run: Any, pin: Any) -> str:
     """Reverify the assigned upload and return the exact frozen decoded text."""
     import hashlib
 
-    from rpb.adapters.material_text import MaterialTextError, prepare_static_text
+    from rpb.adapters.material_text import MaterialTextError, prepare_material_text
 
     row = (
         conn.execute(
@@ -120,7 +120,7 @@ def read_primary_text(conn: Any, run: Any, pin: Any) -> str:
     ):
         raise AccountError("STATE_REVISION_CONFLICT", 412)
     try:
-        text = prepare_static_text(row["content"])
+        text = prepare_material_text(row["content"], pin["content_format"])
     except MaterialTextError:
         raise AccountError("STORAGE_FILE_UNAVAILABLE", 410) from None
     if prepared["text"] != text or hashlib.sha256(text.encode()).hexdigest() != prepared["sha256"]:

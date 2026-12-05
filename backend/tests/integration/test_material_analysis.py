@@ -1,6 +1,7 @@
 """FR-025: real TXT inputs, durable analysis, and explicit human adoption."""
 
 from copy import deepcopy
+from html import escape
 from uuid import UUID, uuid4
 
 import pytest
@@ -205,7 +206,7 @@ def test_txt_analysis_preserves_human_content(subject, case):  # noqa: F811
         assert candidate(c, url)["analysis_state"] == "agent_draft"
 
 
-@pytest.mark.parametrize("extension", ["txt", "md", "rst"])
+@pytest.mark.parametrize("extension", ["txt", "md", "rst", "html", "htm"])
 def test_browser_txt_analysis_draft_and_publication(monkeypatch, request, tmp_path, extension):
     page, panel, app, c, h, root = configured_browser(monkeypatch, request)
     engine = request.getfixturevalue("browser_app")[2]
@@ -217,6 +218,12 @@ def test_browser_txt_analysis_draft_and_publication(monkeypatch, request, tmp_pa
         text = f"观测结论\r\n========\r\n\r\n{TEXT}\r\n\r\n.. include:: {included}\r\n"
     elif extension == "md":
         text = f"**观测结论** {TEXT}"
+    elif extension in {"html", "htm"}:
+        text = (
+            f"<h1>观测结论</h1><p>{escape(TEXT)}</p>"
+            '<div hidden>未公开测试草稿</div><form action="https://example.invalid/form">'
+            "<p>表单输入说明</p></form><script>脚本文本</script>"
+        )
     else:
         text = TEXT
     url, _, _ = setup_txt(
@@ -230,7 +237,8 @@ def test_browser_txt_analysis_draft_and_publication(monkeypatch, request, tmp_pa
     expect(panel.get_by_text("分析任务：queued")).to_be_visible()
     provider = Model()
     assert AnalysisWorker(app.state.run_store, provider).run_once()
-    assert provider.calls[0]["text"] == text
+    expected = f"观测结论\n\n{TEXT}" if extension in {"html", "htm"} else text
+    assert provider.calls[0]["text"] == expected
     assert provider.calls[0]["text_source_kind"] == "material_text"
     assert view(c, root)["default_knowledge_version_id"] is None
     panel.get_by_role("button", name="刷新本次结果").click()

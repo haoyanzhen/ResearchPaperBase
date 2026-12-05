@@ -8,6 +8,8 @@ P0_MATERIAL_SUFFIXES = frozenset(
 )
 
 STATIC_TEXT_MATERIAL_TYPES = {"txt": "text/plain", "md": "text/markdown", "rst": "text/x-rst"}
+HTML_MATERIAL_TYPES = {"html": "text/html", "htm": "text/html"}
+MATERIAL_MEDIA_TYPES = STATIC_TEXT_MATERIAL_TYPES | HTML_MATERIAL_TYPES
 
 
 def material_suffix(filename: str) -> str:
@@ -15,7 +17,11 @@ def material_suffix(filename: str) -> str:
 
 
 def material_format_group(content_format: str) -> str:
-    return "plain_text" if content_format in {"txt", "md", "rst"} else content_format
+    if content_format in STATIC_TEXT_MATERIAL_TYPES:
+        return "plain_text"
+    if content_format in HTML_MATERIAL_TYPES:
+        return "html"
+    return content_format
 
 
 def normalized_material_title(title: str) -> str:

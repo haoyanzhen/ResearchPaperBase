@@ -14,7 +14,7 @@ from rpb.adapters.llm import event_record
 from rpb.adapters.run_tables import commands
 from rpb.modules.account_config.application.ports import AccountError
 from rpb.modules.construction.domain.material_identity import (
-    STATIC_TEXT_MATERIAL_TYPES,
+    MATERIAL_MEDIA_TYPES,
     material_format_group,
     material_suffix,
     normalized_material_title,
@@ -42,7 +42,7 @@ def register(conn: Any, actor: UUID, project: Any, key: str, data: Any, request_
         raise AccountError("VALIDATION_BAD_REQUEST", 400)
     content = data["content"]
     content_format = material_suffix(data["filename"])
-    if content_format not in STATIC_TEXT_MATERIAL_TYPES:
+    if content_format not in MATERIAL_MEDIA_TYPES:
         raise AccountError("VALIDATION_UNSUPPORTED_FORMAT", 415)
     digest = hashlib.sha256(content).hexdigest()
     # Preserve stored TXT upload and cancellation receipts across upgrades.
@@ -190,7 +190,7 @@ def prepare_one(engine: Any) -> bool:
     """Commit local preparation and its terminal event together, retry after rollback."""
     from rpb.adapters.account import accounts
     from rpb.adapters.auth import ACCOUNT_GOVERNANCE_LOCK
-    from rpb.adapters.material_text import MaterialTextError, prepare_static_text
+    from rpb.adapters.material_text import MaterialTextError, prepare_material_text
     from rpb.adapters.project import projects
 
     queued = uploads.c.task["execution_status"].astext == "queued"
@@ -251,13 +251,13 @@ def prepare_one(engine: Any) -> bool:
         prepared = None
         content_format = material_suffix(row["filename"])
         if (
-            content_format not in STATIC_TEXT_MATERIAL_TYPES
+            content_format not in MATERIAL_MEDIA_TYPES
             or hashlib.sha256(raw).hexdigest() != row["digest"]
         ):
             failure = "input_changed"
         else:
             try:
-                text = prepare_static_text(raw)
+                text = prepare_material_text(raw, content_format)
             except MaterialTextError:
                 failure = "no_usable_text"
         status = "failed" if failure else "succeeded"
@@ -391,7 +391,7 @@ def read_file(conn: Any, project: UUID, supplement: UUID, document: UUID, *, dow
     if row is None:
         raise AccountError("PERMISSION_RESOURCE_UNAVAILABLE", 404)
     content_format = material_suffix(row["filename"])
-    media_type = STATIC_TEXT_MATERIAL_TYPES.get(content_format)
+    media_type = MATERIAL_MEDIA_TYPES.get(content_format)
     if not media_type:
         raise AccountError("STORAGE_FILE_UNAVAILABLE", 410)
     filename = f"material-{document}.{content_format}"

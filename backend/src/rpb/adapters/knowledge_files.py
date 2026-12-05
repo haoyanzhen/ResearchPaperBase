@@ -8,7 +8,7 @@ import sqlalchemy as sa
 from rpb.adapters.knowledge_evidence import material, paper, version_record
 from rpb.adapters.knowledge_paper_tables import object_lifecycle, objects, version_object_pins
 from rpb.modules.account_config.application.ports import AccountError
-from rpb.modules.construction.domain.material_identity import STATIC_TEXT_MATERIAL_TYPES
+from rpb.modules.construction.domain.material_identity import MATERIAL_MEDIA_TYPES
 
 
 def read_file(
@@ -81,7 +81,7 @@ def read_file(
         if is_material:
             content_format = item["content_format"]
             filename = f"material-{document}.{content_format}"
-            media_type = STATIC_TEXT_MATERIAL_TYPES[content_format] + "; charset=utf-8"
+            media_type = MATERIAL_MEDIA_TYPES[content_format] + "; charset=utf-8"
         else:
             filename, media_type = f"paper-{document}.pdf", "application/pdf"
     except OSError, ValueError, KeyError, TypeError:

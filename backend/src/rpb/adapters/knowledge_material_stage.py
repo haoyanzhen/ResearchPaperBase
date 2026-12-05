@@ -11,7 +11,7 @@ from rpb.adapters.knowledge_baseline_papers import content_digest
 from rpb.adapters.knowledge_paper_stage import locked_build_run
 from rpb.adapters.knowledge_paper_tables import material_revisions
 from rpb.adapters.material_candidates import analysis_allowed
-from rpb.adapters.material_text import MaterialTextError, prepare_static_text
+from rpb.adapters.material_text import MaterialTextError, prepare_material_text
 from rpb.adapters.search_terms import allowed, classification, load
 from rpb.adapters.txt_supplements import uploads
 from rpb.modules.account_config.application.ports import AccountError
@@ -72,7 +72,7 @@ def stage_material_inputs(
     upload = row["supplement"]
     raw = bytes(row["content"])
     try:
-        text = prepare_static_text(raw)
+        text = prepare_material_text(raw, pin["content_format"])
     except MaterialTextError:
         raise AccountError("STORAGE_FILE_UNAVAILABLE", 410) from None
     prepared = row["prepared"]

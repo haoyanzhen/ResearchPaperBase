@@ -5,6 +5,7 @@ import pytest
 from starlette import formparsers
 from starlette.requests import Request
 
+from rpb.adapters import material_text
 from rpb.api import supplement_upload as upload
 from rpb.modules.account_config.application.ports import AccountError
 
@@ -23,7 +24,9 @@ def receive(parts, *, truncate=False):
     request = Request(
         {"type": "http", "headers": [(k.lower(), v) for k, v in req.headers.raw]}, next_message
     )
-    return asyncio.run(upload.read_supplement_upload(request))
+    return asyncio.run(
+        upload.read_supplement_upload(request, material_text.validate_material_upload)
+    )
 
 
 def fields(content=b"abc", *, suffix="txt"):
@@ -58,7 +61,7 @@ def test_multipart_rejects_invalid_fields(extra):
 
 
 @pytest.mark.parametrize("limit", ["FILE_BYTES", "BODY_BYTES"])
-@pytest.mark.parametrize("suffix", ["txt", "rst"])
+@pytest.mark.parametrize("suffix", ["txt", "rst", "html"])
 def test_limits_count_actual_stream(monkeypatch, limit, suffix):
     monkeypatch.setattr(upload, limit, 2)
     with pytest.raises(AccountError) as exc:
@@ -106,6 +109,7 @@ def test_parser_closes_owned_temporary_files(monkeypatch, case):
         ("material", "extensionless"),
         ("paper", "report.TXT"),
         ("paper", "report.RST"),
+        ("paper", "report.html"),
     ],
 )
 def test_reject_out_of_scope_declared_format(kind, filename):
@@ -166,20 +170,21 @@ def test_empty_records_do_not_reach_minimum_table_size(raw):
     assert receive(fields(raw)).content == raw
 
 
-@pytest.mark.parametrize("suffix", ["txt", "md", "rst"])
-def test_static_text_format_scan_runs_off_event_loop(monkeypatch, suffix):
+@pytest.mark.parametrize("suffix", ["txt", "md", "rst", "html", "htm"])
+def test_material_format_scan_runs_off_event_loop(monkeypatch, suffix):
     import threading
 
     caller = threading.get_ident()
-    original = upload._check_static_text_format
+    original = material_text.validate_material_upload
     checked = []
 
-    def check(content):
+    def check(kind, filename, content):
         checked.append(threading.get_ident())
-        original(content)
+        original(kind, filename, content)
 
-    monkeypatch.setattr(upload, "_check_static_text_format", check)
-    assert receive(fields(suffix=suffix)).content == b"abc"
+    monkeypatch.setattr(material_text, "validate_material_upload", check)
+    raw = b"<p>abc</p>" if suffix in {"htm", "html"} else b"abc"
+    assert receive(fields(raw, suffix=suffix)).content == raw
     assert len(checked) == 1 and checked[0] != caller
 
 

@@ -1,5 +1,5 @@
 {
-  "version": "1.46",
+  "version": "1.47",
   "date": "2026-12-05",
   "source_rows": [
     {
@@ -716,8 +716,8 @@
   ],
   "normative_fingerprints": {
     "04_api_contracts.md": "b89bb1c68f89a2191b643091ed0d1d8b7564892da530f3c447a3200ca1f98824",
-    "04-01_p0_operation_contracts.md": "587a942ebbb13ee845a81d2cc759ed96de8908b4d2b7992341697e7bc9b449ab",
-    "04-02_transport_task_file_contracts.md": "a8fc5891f2c0beabedbdb340eda5352f841b8e40194621532664f39021986f8b"
+    "04-01_p0_operation_contracts.md": "09ec6cf5d6ace3246098c3391da4ba2cb4fa0656adcc263b33b9e776601e17fc",
+    "04-02_transport_task_file_contracts.md": "9b6416251e7c1bb30b21a240f465b969082887476ef8b420de0cf6f1d3a1c199"
   },
   "operation_coverage": {
     "Account.GetCSRF": {
@@ -1097,13 +1097,13 @@
         "GAP-RUNTIME",
         "GAP-REMAINING"
       ],
-      "scope": "TXT, Markdown, and reStructuredText re-import uses the existing confirmation command and explicitly acknowledges REIMPORT_REMOVED_MATERIAL."
+      "scope": "TXT, Markdown, reStructuredText, and HTML re-import uses the existing confirmation command and explicitly acknowledges REIMPORT_REMOVED_MATERIAL."
     },
     "Construction.ClearAssociations": {
       "status": "request-success-errors-partial",
-      "scope": "User-confirmed removal from published paper and static text material versions (TXT, Markdown, and reStructuredText).",
+      "scope": "User-confirmed removal from published paper and static text material versions (TXT, Markdown, reStructuredText, and HTML).",
       "gaps": [
-        "Complete error binding and material formats beyond TXT, Markdown, and reStructuredText remain open."
+        "Complete error binding and material formats beyond TXT, Markdown, reStructuredText, and HTML remain open."
       ]
     },
     "Construction.AppendSearchTerms": {
@@ -1133,7 +1133,7 @@
       "gaps": [
         "GAP-RUNTIME"
       ],
-      "scope": "Version and permission-bound generation for confirmed paper text and static material text (TXT, Markdown, and reStructuredText). Material drafts require human confirmation."
+      "scope": "Version and permission-bound generation for confirmed paper text and static material text (TXT, Markdown, reStructuredText, and HTML). Material drafts require human confirmation."
     },
     "Construction.ConfirmStep": {
       "status": "request-success-errors-partial",
@@ -1492,7 +1492,7 @@
       "gaps": [
         "GAP-RUNTIME"
       ],
-      "scope": "Version and permission-bound generation for confirmed paper text and static material text (TXT, Markdown, and reStructuredText). Material drafts require human confirmation."
+      "scope": "Version and permission-bound generation for confirmed paper text and static material text (TXT, Markdown, reStructuredText, and HTML). Material drafts require human confirmation."
     },
     "Construction.PreviewIngestion": {
       "status": "request-success-errors-partial",
@@ -1510,16 +1510,16 @@
     },
     "Construction.PreviewClearAssociations": {
       "status": "request-success-errors-partial",
-      "scope": "User-confirmed removal from published paper and static text material versions (TXT, Markdown, and reStructuredText).",
+      "scope": "User-confirmed removal from published paper and static text material versions (TXT, Markdown, reStructuredText, and HTML).",
       "gaps": [
-        "Complete error binding and material formats beyond TXT, Markdown, and reStructuredText remain open."
+        "Complete error binding and material formats beyond TXT, Markdown, reStructuredText, and HTML remain open."
       ]
     },
     "Construction.ListPendingRevisions": {
       "status": "request-success-errors-partial",
-      "scope": "User-confirmed removal from published paper and static text material versions (TXT, Markdown, and reStructuredText). Optional view provides current explicit TXT, Markdown, and reStructuredText re-import targets.",
+      "scope": "User-confirmed removal from published paper and static text material versions (TXT, Markdown, reStructuredText, and HTML). Optional view provides current explicit TXT, Markdown, reStructuredText, and HTML re-import targets.",
       "gaps": [
-        "Complete error binding and material formats beyond TXT, Markdown, and reStructuredText remain open."
+        "Complete error binding and material formats beyond TXT, Markdown, reStructuredText, and HTML remain open."
       ]
     },
     "Construction.CleanTemporaryAssets": {
@@ -1596,7 +1596,7 @@
     },
     "Knowledge.ListMaterials": {
       "status": "request-success-errors-partial",
-      "scope": "Version-bound published TXT, Markdown, and reStructuredText membership with signed pagination.",
+      "scope": "Version-bound published TXT, Markdown, reStructuredText, and HTML membership with signed pagination.",
       "gaps": [
         "Full material search, filters and other material formats remain open."
       ]

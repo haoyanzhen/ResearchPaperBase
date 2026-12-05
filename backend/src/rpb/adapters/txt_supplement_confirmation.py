@@ -14,7 +14,8 @@ from rpb.adapters.material_reimport import active_materials, reimport_target, re
 from rpb.adapters.txt_supplements import uploads
 from rpb.modules.account_config.application.ports import AccountError
 from rpb.modules.construction.domain.material_identity import (
-    STATIC_TEXT_MATERIAL_TYPES,
+    MATERIAL_MEDIA_TYPES,
+    material_format_group,
     normalized_material_title,
 )
 
@@ -22,12 +23,14 @@ REIMPORT_RISK = "REIMPORT_REMOVED_MATERIAL"
 
 
 def require_consistent_title(
-    conn: Any, project_id: Any, identity: Any, title: str, active: list[Any]
+    conn: Any, project_id: Any, identity: Any, item: Any, active: list[Any]
 ) -> None:
     # The caller holds the project row lock through confirmation and commit.
-    key = normalized_material_title(title)
+    key = normalized_material_title(item["title"])
     if not key:
         return
+    group = material_format_group(item["content_format"])
+    formats = [fmt for fmt in MATERIAL_MEDIA_TYPES if material_format_group(fmt) == group]
     current_digest = (
         sa.select(uploads.c.prepared["sha256"].astext)
         .where(uploads.c.project_id == project_id, uploads.c.id == identity)
@@ -36,7 +39,7 @@ def require_consistent_title(
     conflicts = sa.select(uploads.c.supplement["title"].astext).where(
         uploads.c.project_id == project_id,
         uploads.c.id != identity,
-        uploads.c.supplement["content_format"].astext.in_(STATIC_TEXT_MATERIAL_TYPES),
+        uploads.c.supplement["content_format"].astext.in_(formats),
         uploads.c.supplement["confirmation_status"].astext == "confirmed",
         sa.or_(
             uploads.c.supplement["inclusion_status"].astext.not_in(("published", "duplicate")),
@@ -60,7 +63,7 @@ def eligible(item: Any) -> bool:
     return (
         item["resolution_status"] == "resolved"
         and bool((item["title"] or "").strip())
-        and item["content_format"] in STATIC_TEXT_MATERIAL_TYPES
+        and item["content_format"] in MATERIAL_MEDIA_TYPES
         and item["confirmation_status"] == "unconfirmed"
         and item["inclusion_status"] == "pending"
     )
@@ -196,7 +199,7 @@ def act(
                 if target
                 else AccountError("VALIDATION_FIELD_INVALID", 422)
             )
-        require_consistent_title(conn, project["id"], identity, item["title"], active)
+        require_consistent_title(conn, project["id"], identity, item, active)
         if target:
             item["confirmed_reimport"] = target
         item.update(

@@ -17,6 +17,7 @@ from rpb.adapters.auth import AccountStore
 from rpb.adapters.configuration_tasks import ConfigurationTasks
 from rpb.adapters.construction import ConstructionInitializer
 from rpb.adapters.llm import LLMStore
+from rpb.adapters.material_text import validate_material_upload
 from rpb.adapters.project_commands import ProjectUnitOfWork
 from rpb.adapters.runs import RunStore
 from rpb.adapters.search_terms import TermStore
@@ -93,7 +94,7 @@ def create_business_app(
     app.include_router(evidence_router(ResearchService(research_store, origin)))
     app.state.run_store = run_store
     app.include_router(runs_router(TermService(run_store, origin)))
-    app.include_router(terms_router(TermService(terms, origin)))
+    app.include_router(terms_router(TermService(terms, origin), validate_material_upload))
     sources = SourceStore(account, encryption_key)
     app.include_router(sources_router(LLMService(sources, origin)))
     app.include_router(

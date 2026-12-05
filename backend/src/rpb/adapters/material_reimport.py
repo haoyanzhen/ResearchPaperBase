@@ -1,5 +1,6 @@
 """Resolve successful, project-local material exclusions and the current membership."""
 
+from dataclasses import dataclass
 from typing import Any
 from uuid import UUID
 
@@ -10,9 +11,16 @@ from rpb.adapters.knowledge_tables import heads, versions
 from rpb.adapters.run_tables import runs
 from rpb.modules.account_config.application.ports import AccountError
 from rpb.modules.construction.domain.material_identity import (
-    STATIC_TEXT_MATERIAL_TYPES,
+    MATERIAL_MEDIA_TYPES,
+    material_format_group,
     normalized_material_title,
 )
+
+
+@dataclass(frozen=True, slots=True)
+class RemovedMaterial:
+    format_group: str
+    target: dict[str, str]
 
 
 def active_materials(conn: Any, project: UUID) -> list[Any]:
@@ -41,7 +49,7 @@ def active_materials(conn: Any, project: UUID) -> list[Any]:
     ).all()
 
 
-def removed_materials(conn: Any, project: UUID, active: list[Any]) -> dict[str, dict[str, str]]:
+def removed_materials(conn: Any, project: UUID, active: list[Any]) -> dict[str, RemovedMaterial]:
     active_ids = {str(row.asset_id) for row in active}
     retired = {}
     rows = conn.execute(
@@ -104,26 +112,36 @@ def removed_materials(conn: Any, project: UUID, active: list[Any]) -> dict[str, 
         if (
             revision is not None
             and str(revision.asset_id) == asset
-            and revision.format in STATIC_TEXT_MATERIAL_TYPES
+            and revision.format in MATERIAL_MEDIA_TYPES
         ):
-            result[asset] = {
-                "removal_id": removal["id"],
-                "asset_id": asset,
-                "asset_revision": str(revision.id),
-                "removed_in_version_id": str(version),
-                "title": revision.title,
-            }
+            result[asset] = RemovedMaterial(
+                format_group=material_format_group(revision.format),
+                target={
+                    "removal_id": removal["id"],
+                    "asset_id": asset,
+                    "asset_revision": str(revision.id),
+                    "removed_in_version_id": str(version),
+                    "title": revision.title,
+                },
+            )
     return result
 
 
-def reimport_target(item: Any, retired: Any) -> Any:
+def reimport_target(item: Any, retired: dict[str, RemovedMaterial]) -> dict[str, str] | None:
     explicit = item.get("reimport_asset_id")
     if explicit:
         if explicit not in retired:
             raise AccountError("STATE_CONFIRMATION_STALE", 409)
-        return retired[explicit]
+        return retired[explicit].target
     key = normalized_material_title(item["title"] or "")
-    matches = [r for r in retired.values() if key and normalized_material_title(r["title"]) == key]
+    group = material_format_group(item["content_format"])
+    matches = [
+        row.target
+        for row in retired.values()
+        if key
+        and group == row.format_group
+        and normalized_material_title(row.target["title"]) == key
+    ]
     if len(matches) > 1:
         raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
     return matches[0] if matches else None
