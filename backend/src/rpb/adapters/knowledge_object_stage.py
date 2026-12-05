@@ -21,7 +21,7 @@ from rpb.modules.account_config.application.ports import AccountError
 
 def validated_locators(segments: Any, text: str, source_kind: str) -> list[dict[str, Any]]:
     if (
-        source_kind not in {"full_text", "abstract_fallback"}
+        source_kind not in {"full_text", "abstract_fallback", "material_text"}
         or not isinstance(segments, list)
         or not segments
     ):
@@ -37,7 +37,7 @@ def validated_locators(segments: Any, text: str, source_kind: str) -> list[dict[
             or start != offset
             or not start < end <= len(text)
             or (page is not None and (type(page) is not int or page <= 0 or page < last_page))
-            or (source_kind == "abstract_fallback" and page is not None)
+            or (source_kind != "full_text" and page is not None)
         ):
             raise AccountError("STORAGE_FILE_UNAVAILABLE", 410)
         offset = end
@@ -97,10 +97,16 @@ def stage_objects(
     files = ImmutableFileStore(file_root)
 
     def read_inputs(conn: Any) -> tuple[dict[str, str], list[dict[str, Any]]]:
-        staged = stage_paper(conn, store, actor, project_id, run_id, attempt_id, candidate_id)
         run = conn.scalar(sa.select(runs.c.payload).where(runs.c.id == run_id))
         if publication_claim_id is not None:
             require_publication_claim(run, publication_claim_id)
+        if str(candidate_id) in run["ingestion_confirmation"]["preview"].get("valid_materials", []):
+            from rpb.adapters.knowledge_material_stage import stage_material_inputs
+
+            return stage_material_inputs(
+                conn, store, actor, project_id, run_id, attempt_id, candidate_id
+            )
+        staged = stage_paper(conn, store, actor, project_id, run_id, attempt_id, candidate_id)
         candidate = next(c for c in run["candidates"] if c["id"] == str(candidate_id))
         processing = candidate["processing"]
         basis = processing["basis"]
@@ -189,7 +195,12 @@ def stage_objects(
             values = {
                 "id": item["id"],
                 "project_id": project_id,
-                "paper_revision_id": UUID(staged["paper_revision_id"]),
+                "paper_revision_id": UUID(staged["paper_revision_id"])
+                if "paper_revision_id" in staged
+                else None,
+                "material_revision_id": UUID(staged["material_revision_id"])
+                if "material_revision_id" in staged
+                else None,
                 "attempt_id": attempt_id,
                 "kind": item["kind"],
                 "source_revision_id": UUID(item["source_revision_id"]),

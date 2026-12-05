@@ -4,7 +4,9 @@ from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Query, Request, Response
+from starlette.concurrency import run_in_threadpool
 
+from rpb.api.supplement_upload import read_supplement_upload
 from rpb.modules.account_config.application.ports import AccountError
 from rpb.modules.construction.application.terms import TermService
 
@@ -39,6 +41,98 @@ def router_for(service: TermService) -> APIRouter:
                 meta["original_request_id"] = result["original_request_id"]
             result = result["value"]
         return {"data": result, "meta": meta}
+
+    @router.get(cw + "/supplements")
+    def list_supplements(
+        request: Request,
+        project_id: UUID,
+        page_size: Annotated[int, Query(ge=1, le=100)] = 20,
+        cursor: Annotated[str | None, Query(min_length=1, max_length=2048)] = None,
+    ) -> Any:
+        if set(request.query_params) - {"page_size", "cursor"}:
+            raise AccountError("VALIDATION_BAD_REQUEST", 400)
+        result = call(
+            request, project_id, "list_supplements", {"page_size": page_size, "cursor": cursor}
+        )
+        next_cursor = result["data"].pop("next_cursor")
+        result["meta"].update(
+            next_cursor=next_cursor, has_more=next_cursor is not None, page_size=page_size
+        )
+        return result
+
+    @router.post(cw + "/supplements/upload", status_code=202)
+    async def upload(request: Request, response: Response, project_id: UUID) -> Any:
+        await run_in_threadpool(call, request, project_id, "authorize_upload", None, True)
+        item = await read_supplement_upload(request)
+        if item.kind != "material" or not item.filename.lower().endswith(".txt"):
+            raise AccountError("VALIDATION_UNSUPPORTED_FORMAT", 415)
+        result = await run_in_threadpool(
+            call,
+            request,
+            project_id,
+            "register_txt",
+            {"filename": item.filename, "content": item.content, "title": item.title},
+            True,
+            True,
+        )
+        response.headers["Location"] = result["data"]["task"]["status_url"]
+        return result
+
+    @router.get(cw + "/supplements/{supplement_id}")
+    def read_supplement(request: Request, project_id: UUID, supplement_id: UUID) -> Any:
+        return call(request, project_id, "read_supplement", {"id": supplement_id})
+
+    @router.patch(cw + "/supplements/{supplement_id}")
+    def correct_supplement(
+        request: Request, project_id: UUID, supplement_id: UUID, body: dict[str, Any]
+    ) -> Any:
+        if "id" in body or "_request_id" in body:
+            raise AccountError("VALIDATION_UNKNOWN_FIELD", 422)
+        return call(request, project_id, "correct_supplement", {**body, "id": supplement_id}, True)
+
+    @router.post(cw + "/supplements/{supplement_id}/confirm")
+    def confirm_supplement(
+        request: Request, project_id: UUID, supplement_id: UUID, body: dict[str, Any]
+    ) -> Any:
+        if "id" in body or "_request_id" in body:
+            raise AccountError("VALIDATION_UNKNOWN_FIELD", 422)
+        return call(
+            request, project_id, "confirm_supplement", {**body, "id": supplement_id}, True, True
+        )
+
+    @router.get(cw + "/supplements/{supplement_id}/file-access")
+    def supplement_file(
+        request: Request, project_id: UUID, supplement_id: UUID, document_asset_id: UUID
+    ) -> Any:
+        if set(request.query_params) != {"document_asset_id"}:
+            raise AccountError("VALIDATION_BAD_REQUEST", 400)
+        return call(
+            request,
+            project_id,
+            "supplement_file_access",
+            {"id": supplement_id, "document_id": document_asset_id},
+        )
+
+    @router.get(cw + "/supplements/{supplement_id}/files/{document_id}/download")
+    def download_supplement(
+        request: Request, project_id: UUID, supplement_id: UUID, document_id: UUID
+    ) -> Response:
+        if request.query_params:
+            raise AccountError("VALIDATION_BAD_REQUEST", 400)
+        filename, content = call(
+            request,
+            project_id,
+            "supplement_file_download",
+            {"id": supplement_id, "document_id": document_id},
+        )["data"]
+        return Response(
+            content,
+            media_type="text/plain",
+            headers={
+                "Content-Disposition": f'attachment; filename="{filename}"',
+                "X-Content-Type-Options": "nosniff",
+            },
+        )
 
     @router.get(cw)
     def read(request: Request, project_id: UUID) -> Any:

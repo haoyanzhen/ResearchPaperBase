@@ -26,8 +26,9 @@ from rpb.adapters.knowledge_build_tables import (
     vector_members,
     vector_views,
 )
+from rpb.adapters.knowledge_material_stage import build_candidate
 from rpb.adapters.knowledge_object_stage import require_build_protection, stage_objects
-from rpb.adapters.knowledge_paper_stage import locked_build_run, stage_paper
+from rpb.adapters.knowledge_paper_stage import locked_build_run
 from rpb.adapters.knowledge_paper_tables import objects as paper_objects
 from rpb.adapters.knowledge_rebuild import rebuild_requested, retained_materials
 from rpb.adapters.knowledge_table_diagnostics import enrich_pending_review
@@ -119,13 +120,13 @@ def build_vector_view(
         or "base_knowledge_version_id" not in snapshot
         or (
             snapshot["base_knowledge_version_id"] is not None
+            and not (snapshot.get("mode") == "revision_only" and snapshot.get("supplement_ids"))
             and snapshot.get("graph_mode") not in {"incremental", "rebuild"}
         )
     ):
         raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
-    selected = (
-        (initial.get("ingestion_confirmation") or {}).get("preview", {}).get("valid_papers", [])
-    )
+    preview = (initial.get("ingestion_confirmation") or {}).get("preview", {})
+    selected = preview.get("valid_papers", []) + preview.get("valid_materials", [])
     rebuild = rebuild_requested(initial)
     if not selected and not rebuild:
         raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
@@ -151,12 +152,14 @@ def build_vector_view(
         identities = []
         for candidate in selected:
             identities.append(
-                stage_paper(conn, store, actor, project_id, run_id, attempt_id, UUID(candidate))
+                build_candidate(
+                    conn, store, actor, project_id, run_id, attempt_id, initial, candidate
+                )
             )
         run = conn.scalar(sa.select(runs.c.payload).where(runs.c.id == run_id))
         if publication_claim_id is not None:
             require_publication_claim(run, publication_claim_id)
-        if run["ingestion_confirmation"]["preview"]["valid_papers"] != selected:
+        if run["ingestion_confirmation"]["preview"] != preview:
             raise AccountError("STATE_REVISION_CONFLICT", 409)
         project = store.terms.project(conn, actor, project_id, write=True)
         state = load(conn, project)
@@ -168,12 +171,21 @@ def build_vector_view(
             materials, dependencies = retained_materials(
                 conn, store, files, project, actor, state, run
             )
+            for item in materials:
+                original = item["identity"]
+                item["identity"] = {
+                    "asset_id": original["project_paper_id"],
+                    "asset_revision": original["paper_revision_id"],
+                }
         elif base_id is not None and verify_baseline:
             checked = read_baseline_vectors(
                 conn,
                 project_id,
                 UUID(base_id),
                 run["ingestion_confirmation"]["retained_papers"],
+                retained_materials=tuple(
+                    run["ingestion_confirmation"].get("retained_materials", [])
+                ),
             )
             if baseline is not None and baseline != checked:
                 raise AccountError("STATE_REVISION_CONFLICT", 409)
@@ -195,12 +207,18 @@ def build_vector_view(
             if verify_baseline:
                 baseline.verify_artifacts(conn, files, project_id)
         for candidate_id, identity in zip(selected, identities, strict=True):
-            candidate = next(c for c in run["candidates"] if c["id"] == candidate_id)
+            asset, revision, candidate = identity
+            is_material = candidate.get("kind") == "material"
             obj = (
                 conn.execute(
                     sa.select(paper_objects).where(
                         paper_objects.c.project_id == project_id,
-                        paper_objects.c.paper_revision_id == UUID(identity["paper_revision_id"]),
+                        (
+                            paper_objects.c.material_revision_id
+                            if is_material
+                            else paper_objects.c.paper_revision_id
+                        )
+                        == UUID(revision),
                         paper_objects.c.kind == "text",
                         paper_objects.c.attempt_id == attempt_id,
                     )
@@ -241,7 +259,7 @@ def build_vector_view(
             materials.append(
                 {
                     "candidate": copy.deepcopy(candidate),
-                    "identity": identity,
+                    "identity": {"asset_id": asset, "asset_revision": revision},
                     "object": dict(obj),
                     "text": text,
                 }
@@ -257,7 +275,7 @@ def build_vector_view(
                 {
                     "candidate_id": item["candidate"]["id"],
                     "candidate_revision": item["candidate"]["revision"],
-                    "paper_revision_id": item["identity"]["paper_revision_id"],
+                    "paper_revision_id": item["identity"]["asset_revision"],
                     "text_object_id": str(item["object"]["id"]),
                     "text_digest": item["object"]["sha256"],
                     "locators": item["object"]["locators"],
@@ -532,8 +550,8 @@ def build_vector_view(
             for material, piece, binding, root_id in prepared_roots:
                 root_data = dict(
                     project_id=project_id,
-                    asset_id=UUID(material["identity"]["project_paper_id"]),
-                    asset_revision=UUID(material["identity"]["paper_revision_id"]),
+                    asset_id=UUID(material["identity"]["asset_id"]),
+                    asset_revision=UUID(material["identity"]["asset_revision"]),
                     text_revision_id=material["object"]["id"],
                     start_offset=piece.start,
                     end_offset=piece.end,
@@ -565,8 +583,8 @@ def build_vector_view(
             for material, piece, text, vector, locators, binding in prepared:
                 chunk_data = dict(
                     project_id=project_id,
-                    asset_id=UUID(material["identity"]["project_paper_id"]),
-                    asset_revision=UUID(material["identity"]["paper_revision_id"]),
+                    asset_id=UUID(material["identity"]["asset_id"]),
+                    asset_revision=UUID(material["identity"]["asset_revision"]),
                     text_revision_id=material["object"]["id"],
                     start_offset=piece.start,
                     end_offset=piece.end,

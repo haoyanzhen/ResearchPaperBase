@@ -88,7 +88,13 @@ def _read(
     if published is None:
         raise ValueError("version unavailable")
     manifest, proof = published["manifest"], published["ready_proof"]
-    baseline = read_baseline_vectors(conn, pid, version, manifest["papers"])
+    baseline = read_baseline_vectors(
+        conn,
+        pid,
+        version,
+        manifest["papers"],
+        retained_materials=tuple(manifest.get("materials", [])),
+    )
     profile = baseline.profile["embedding"]
     if not valid_profile(profile):
         raise ValueError("embedding profile unavailable")
@@ -188,7 +194,7 @@ def _read(
                 objects.c.id == object_lifecycle.c.object_id,
             ),
         )
-        .join(
+        .outerjoin(
             paper_revisions,
             sa.and_(
                 objects.c.project_id == paper_revisions.c.project_id,
@@ -232,6 +238,23 @@ def _read(
                 pdf_readers[member["objects"]["text"]] = partial(
                     files.read, pid, obj["attempt_id"], obj["id"], obj["sha256"]
                 )
+    material_documents = {}
+    for member in manifest.get("materials", []):
+        tid = UUID(member["objects"]["text"])
+        if tid not in grouped:
+            continue
+        from rpb.adapters.knowledge_files import read_file
+
+        read_file(
+            conn,
+            files,
+            pid,
+            version,
+            UUID(member["objects"]["file"]),
+            UUID(member["asset_id"]),
+            "material",
+        )
+        material_documents[tid] = member["objects"]["file"]
     for tid, group in grouped.items():
         obj = source_objects.get(tid)
         if obj is None or obj["lifecycle"] != "ready":
@@ -265,7 +288,11 @@ def _read(
                         part["citation_scopes"] = [(part["start_offset"], part["end_offset"])]
         vector_group = [part for part in group if part["id"] in baseline.members]
         verify_chunk_closure(
-            text, obj, obj["source_kind"], vector_group, table_manifest_digests=manifests or None
+            text,
+            obj,
+            "material_text" if tid in material_documents else obj["source_kind"],
+            vector_group,
+            table_manifest_digests=manifests or None,
         )
         if obj["source_kind"] == "full_text" and all(
             loc["page"] is not None for loc in obj["locators"]
@@ -274,6 +301,8 @@ def _read(
                 text, obj["locators"], pdf_readers.get(str(tid))
             )
         for row in group:
+            if tid in material_documents:
+                row["document_asset_id"] = material_documents[tid]
             fragments[row["id"]] = text[row["start_offset"] : row["end_offset"]]
     nodes, edges = read_graph(
         conn,
@@ -282,7 +311,8 @@ def _read(
         scope,
         rows,
         fragments,
-        {(UUID(p["project_paper_id"]), UUID(p["paper_revision_id"])) for p in manifest["papers"]},
+        {(UUID(p["project_paper_id"]), UUID(p["paper_revision_id"])) for p in manifest["papers"]}
+        | {(UUID(m["asset_id"]), UUID(m["asset_revision"])) for m in manifest.get("materials", [])},
     )
     return PublishedQueryInput(
         version,

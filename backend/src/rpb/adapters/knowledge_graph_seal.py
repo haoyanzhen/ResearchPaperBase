@@ -18,7 +18,7 @@ from rpb.adapters.knowledge_build_tables import (
     graph_supports,
     graph_views,
 )
-from rpb.adapters.knowledge_paper_tables import paper_revisions
+from rpb.adapters.knowledge_paper_tables import material_revisions, paper_revisions
 from rpb.adapters.knowledge_table_links import sealed_structure_scopes
 from rpb.modules.knowledge.domain.graph_correction import replay_report
 from rpb.modules.knowledge.domain.graph_partial import (
@@ -225,6 +225,14 @@ def _digest(
             )
         ).mappings()
     }
+
+    for row in conn.execute(
+        sa.select(material_revisions).where(
+            material_revisions.c.project_id == project_id,
+            material_revisions.c.id.in_({revision for _, revision in members}),
+        )
+    ).mappings():
+        metadata[(row["asset_id"], row["id"])] = {"title": row["content"]["title"]}
 
     def check_source(source: Any, label: str | None = None) -> None:
         try:

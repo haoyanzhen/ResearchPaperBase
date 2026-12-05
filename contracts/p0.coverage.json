@@ -1,6 +1,6 @@
 {
-  "version": "1.39",
-  "date": "2026-12-03",
+  "version": "1.41",
+  "date": "2026-12-05",
   "source_rows": [
     {
       "signature": "`CW/search-terms/action-preview`",
@@ -715,8 +715,8 @@
   ],
   "normative_fingerprints": {
     "04_api_contracts.md": "b89bb1c68f89a2191b643091ed0d1d8b7564892da530f3c447a3200ca1f98824",
-    "04-01_p0_operation_contracts.md": "c486ff05beceda4796b40ab7e289a8318e3b927786dfd8825ca9068951908ffb",
-    "04-02_transport_task_file_contracts.md": "de38085ad1fdc48e4b8064dfcc31768e21401e476dc12e78b5478bde0e50a9be"
+    "04-01_p0_operation_contracts.md": "1d75075ddac3eea5bbd91b824961e8e0858998614929ff5b77445ee63eadb3e9",
+    "04-02_transport_task_file_contracts.md": "fb4327290444529f326beb9bc413c0bf298c6dcf7816dc9ffe1274a48d339674"
   },
   "operation_coverage": {
     "Account.GetCSRF": {

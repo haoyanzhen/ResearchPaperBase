@@ -331,3 +331,22 @@ def test_retain_fitting_member_when_highest_ranked_single_chunk_exceeds_budget()
     assert len(packed.items) == 1
     assert packed.items[0]["excerpt"] == "defgh"
     assert packed.items[0]["graph_paths"] == []
+
+
+def test_material_evidence_preserves_version_text_range_and_pinned_original():
+    project, data, ranking = fixture()
+    document = str(uuid4())
+    for row in data.chunk_rows.values():
+        row.update(source_kind="material_text", document_asset_id=document)
+    item = evidence_candidates(project, data, ranking)[0].item
+    ref = item["evidence"]
+    assert (ref["asset_kind"], ref["document_asset_id"], ref["knowledge_version_id"]) == (
+        "material",
+        document,
+        str(data.version),
+    )
+    assert item["excerpt"] == "abcdefgh"
+    assert ref["locator"] == {"kind": "text_range", "start_offset": 0, "end_offset": 8}
+    data.chunk_rows[next(iter(data.chunk_rows))]["document_asset_id"] = str(uuid4())
+    with pytest.raises(ValueError, match="one pinned original"):
+        evidence_candidates(project, data, ranking)

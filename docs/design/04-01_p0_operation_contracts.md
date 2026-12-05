@@ -1,7 +1,7 @@
 # API 附录：P0 操作与数据契约
 
-文档版本：v1.58
-更新日期：2026-12-03
+文档版本：v1.59
+更新日期：2026-12-05
 依据：[需求基线](01_functional_requirements.md)、[领域核心](02_domain_core.md)、[API 主文](04_api_contracts.md)
 适用范围：P0 设计契约；不是实现或验收通过声明。
 
@@ -196,7 +196,7 @@ Workspace 草稿保存不是章节/检索词内容保存；业务写入必须调
 - `SearchTermWrite={query:string!,keywords?:string[],synonyms?:string[],exclusions?:string[],rationale?:string,coverage?:string,source_policy?:SourcePolicy,auto_update_enabled?:boolean}`；字符串数组每项1–200、最多100项；缺省数组空，理由/覆盖空串，source_policy 默认 all_resolvable，auto_update_enabled 默认 true。
 - `SearchTermView=Resource+SearchTermWrite+{status:candidate|accepted,content_state:agent_draft|manual_edit|manual_confirm,confirmed_revision:Revision|null,confirmed_at:Time|null,modified_by:ID|null,modified_at:Time,confirmations:ConfirmationPreview[],source_dependencies?:TermSourceDependencies}`；不存在独立 enabled 字段。
 - `ConstructionWorkspaceView=Resource+{auto_update_enabled:boolean,scheduler_available:boolean,occupying_run_id:ID|null,pending_supplement_count:integer,pending_revision_count:integer}`；P0 scheduler_available=false。
-- `SupplementCreate={kind:paper|material!,source:{type:doi|arxiv_id|url!,value:string!},title?:string}`；paper 可 DOI/arXiv/URL，material 只 URL；单文件使用下表 upload。`SupplementView=Resource+{kind,source,title:string|null,content_format:string|null,metadata_candidates:MetadataCandidate[],resolution_status:pending|resolved|ambiguous|failed,confirmation_status:unconfirmed|confirmed,inclusion_status:pending|processing|published,assigned_run_id:ID|null,published_version_id:ID|null,error:TaskError|null}`；未解析不伪造 title/format，ambiguous 必须用户选择。
+- `SupplementCreate={kind:paper|material!,source:{type:doi|arxiv_id|url!,value:string!},title?:string}`；paper 可 DOI/arXiv/URL，material 只 URL；单文件使用下表 upload。`SupplementView=Resource+{kind,source,title:string|null,content_format:string|null,metadata_candidates:MetadataCandidate[],resolution_status:pending|resolved|ambiguous|failed,confirmation_status:unconfirmed|confirmed,inclusion_status:pending|processing|published|duplicate,assigned_run_id:ID|null,published_version_id:ID|null,error:TaskError|null}`；未解析不伪造 title/format，ambiguous 必须用户选择。 成功构建中的重复上传标为 duplicate，在资料列表显示“重复，已记录来源”，从可选清单移出，只保留版本外来源线索。
 - `SupplementPatch={expected_revision!,title?:string,selected_candidate_id?:ID,source_note?:string,metadata?:{doi?:string|null,arxiv_id?:string|null,title?:string,authors?:string[],year?:integer|null}}`；metadata 仅 paper；source_note为1–10000字符的人工来源说明，供关键元数据不足时确认依据；资料不强制作者/年份/语言/provider。
 - `PendingRevisionCreate` 不再是公开写 DTO。已发布 paper/material 只读；移除必须走 association-clear-preview/confirm，由服务端生成仅 operation=exclude、changes={} 的 PendingRevisionView 并直接关联移除构建；不得借 pending revision 修改已发布内容。
 - `RetrievalConstructionStart={mode?:retrieval,selected_terms:{term_id:ID,confirmed_revision:Revision}[]!,supplement_ids?:ID[],retrieval_range:{published_from:Time|null,published_until:Time|null}!,result_limit_per_source:integer!,model_selection:ModelSelection!,graph_mode?:incremental|rebuild}`；默认空补充范围、incremental；检索时间为左闭右开，null 表示该端无界，两端同时非空时from<until；result_limit_per_source为1–1000，每个解析后数据源按全部选中检索词累计返回上限，服务端能力上限更低时明确拒绝而不静默截断；去重后数量可更少。首次构建实际创建图谱。selected_terms 必须非空，表示常规检索构建；ConstructionStart 的另一分支见下文。

@@ -17,6 +17,7 @@ from rpb.modules.account_config.application.ports import AccountError
 @dataclass
 class RetainedInputs:
     file_stamps: dict[str, Any] = field(default_factory=dict)
+    materials: list[Any] = field(default_factory=list)
     papers: list[Any] = field(default_factory=list)
     digests: dict[str, str] = field(default_factory=dict)
     text_dependencies: dict[str, Any] = field(default_factory=dict)
@@ -98,6 +99,31 @@ def retained_inputs(
     ):
         raise unavailable
     source_revisions: dict[str, str] = {}
+    retained.materials = record.manifest.get("materials", [])
+    if retained.materials != run["ingestion_confirmation"].get("retained_materials", []):
+        raise unavailable
+    from rpb.adapters.knowledge_evidence import material
+
+    for member in retained.materials:
+        material(conn, project_id, version, UUID(member["asset_id"]))
+        if set(member["objects"]) != {"text", "file"}:
+            raise unavailable
+        for kind, oid in member["objects"].items():
+            obj = actual.get(UUID(oid))
+            if (
+                not obj
+                or obj["kind"] != kind
+                or str(obj["material_revision_id"]) != member["asset_revision"]
+                or oid in retained.digests
+            ):
+                raise unavailable
+            retained.digests[oid] = obj["sha256"]
+            for sid, revision in obj["dependencies"]["source_revisions"].items():
+                if source_revisions.setdefault(sid, revision) != revision:
+                    raise unavailable
+                retained.metadata_dependencies[sid] = metadata_dependency(
+                    state, actor, project, sid
+                )
     for member in retained.papers:
         paper = pinned[member["paper_revision_id"]]
         cid = str(paper.candidate_id)
@@ -142,7 +168,7 @@ def retained_inputs(
         raise unavailable
     if files is not None:
         # Rehash the persisted paper contents after validating all source permissions.
-        baseline_papers(conn, run, papers_only=True)
+        baseline_papers(conn, run, papers_only=not retained.materials)
         for oid, row in actual.items():
             try:
                 stamp = files.stamp(project_id, row["attempt_id"], oid) if capture_stamps else None

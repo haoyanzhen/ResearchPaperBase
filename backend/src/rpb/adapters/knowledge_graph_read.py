@@ -21,7 +21,7 @@ from rpb.adapters.knowledge_build_tables import (
     graph_views,
     publication_events,
 )
-from rpb.adapters.knowledge_evidence import paper, version_record
+from rpb.adapters.knowledge_evidence import material, paper, version_record
 from rpb.adapters.knowledge_graph_seal import verify_graph_view
 from rpb.adapters.knowledge_query_graph import read_graph
 from rpb.adapters.knowledge_query_scope import QueryScope
@@ -37,7 +37,13 @@ def verified_graph(
     record = version_record(conn, project, version)
     try:
         manifest, proof = record["manifest"], record["ready_proof"]
-        baseline = read_baseline_vectors(conn, project, version, manifest["papers"])
+        baseline = read_baseline_vectors(
+            conn,
+            project,
+            version,
+            manifest["papers"],
+            retained_materials=tuple(manifest.get("materials", [])),
+        )
         view = UUID(manifest["graph_view_id"])
         graph = (
             conn.execute(
@@ -138,6 +144,10 @@ def verified_graph(
             {
                 (UUID(m["project_paper_id"]), UUID(m["paper_revision_id"]))
                 for m in manifest["papers"]
+            }
+            | {
+                (UUID(m["asset_id"]), UUID(m["asset_revision"]))
+                for m in manifest.get("materials", [])
             },
         )
         raw = record, nodes, labels, edges, supports, rows, texts
@@ -228,21 +238,22 @@ def graph_page(
 
 
 def resolve_support(conn: Any, files: Any, project: UUID, version: UUID, identity: UUID) -> Any:
-    _, _, labels, edges, supports, rows, texts = verified_graph(
-        conn, files, project, version
-    )
+    record, _, labels, edges, supports, rows, texts = verified_graph(conn, files, project, version)
     support = next((r for r in supports if r["id"] == identity), None)
     if support is None:
         raise AccountError("PERMISSION_RESOURCE_UNAVAILABLE", 404)
     text = support["kind"] == "text"
     chunk = rows[support["chunk_id"]] if text else None
     asset_id = chunk["asset_id"] if text else support["asset_id"]
-    asset = paper(conn, project, version, asset_id)
+    is_material = any(
+        m["asset_id"] == str(asset_id) for m in record["manifest"].get("materials", [])
+    )
+    asset = (material if is_material else paper)(conn, project, version, asset_id)
     reference = {
         "id": str(identity),
         "project_id": str(project),
         "knowledge_version_id": str(version),
-        "asset_kind": "paper",
+        "asset_kind": "material" if is_material else "paper",
         "asset_id": str(asset_id),
         "asset_revision": asset["asset_revision"],
         "document_asset_id": asset["document_refs"][0] if asset["document_refs"] else None,

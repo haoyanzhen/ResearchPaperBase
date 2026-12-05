@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="5" time="5.286" timestamp="2026-12-04T15:04:43.825111+08:00" hostname="qy.local"><testcase classname="tests.integration.test_review_outline_actions" name="test_review_outline_migration_empty_round_trip" time="0.263" /><testcase classname="tests.integration.test_search_terms" name="test_st01_manual_confirm_edit_delete_replay_and_forbidden_side_effects" time="0.918" /><testcase classname="tests.integration.test_txt_registration" name="test_txt_registration" time="1.640"><failure message="jsonschema.exceptions.ValidationError: 0 was expected&#10;&#10;Failed validating 'const' in schema['properties']['data']['properties']['pending_supplement_count']:&#10;    {'const': 0}&#10;&#10;On instance['data']['pending_supplement_count']:&#10;    1">subject = (&lt;test_search_terms.TermsClient object at 0x110267610&gt;, {'Origin': 'http://127.0.0.1:8000', 'X-CSRF-Token': 'FhGJZkuSR...c0b336a48b3c481065?host=%2Fprivate%2Ftmp%2Frpb-db-sxr4k8x8&amp;port=5432), b'mIqJlhhOxbsoiYkClNdAAalNEa28nlcHjvkCMIc-gPw=')
+
+    def test_txt_registration(subject):
+        client, headers, root, _, engine, _ = subject
+        path = root + "/construction-workspace/supplements/upload"
+        fields = {"kind": "material", "title": "观测"}
+        key = {"Idempotency-Key": "k3-registration-key-1"}
+    
+        def post(content, *, h=None):
+            return client.post(
+                path,
+                headers=headers | key if h is None else h,
+                data=fields,
+                files={"file": ("notes.txt", content, "text/plain")},
+            )
+    
+        assert post(b"hi", h=key).status_code == 403
+        assert post(b"hi", h=headers).status_code == 400
+        assert post(b"a,b\n1,2").status_code == 415
+        barrier = Barrier(2)
+    
+        def concurrent(_):
+            barrier.wait()
+            return post(b"observation")
+    
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            first, replay = pool.map(concurrent, range(2))
+        assert first.status_code == replay.status_code == 202, (first.text, replay.text)
+        item = first.json()["data"]
+        assert replay.json()["data"] == item
+        assert item["supplement"]["confirmation_status"] == "unconfirmed"
+        assert item["task"]["target"] == {"type": "supplement", "id": item["supplement"]["id"]}
+        assert first.headers["Location"] == item["task"]["status_url"]
+        assert client.get(first.headers["Location"]).json()["data"] == item["task"]
+        detail = path.removesuffix("/upload") + "/" + item["supplement"]["id"]
+        assert client.get(detail).json()["data"] == item["supplement"]
+        assert post(b"changed").status_code == 409
+        other, oh = signed_in(engine, "Other")
+        assert other.get(detail).status_code == 404
+        assert other.get(first.headers["Location"]).status_code == 404
+        assert (
+            other.post(
+                path, headers=oh | key, data=fields, files={"file": ("notes.txt", b"other")}
+            ).status_code
+            == 404
+        )
+        with engine.connect() as conn:
+            assert conn.execute(sa.select(uploads.c.content)).scalars().all() == [b"observation"]
+        assert item["task"]["target_location"] == {
+            "parent_type": "project",
+            "parent_id": root.rsplit("/", 1)[1],
+            "read_url": detail,
+        }
+        assert (
+&gt;           client.get(root + "/construction-workspace").json()["data"]["pending_supplement_count"] == 1
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+
+tests/integration/test_txt_registration.py:63: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.14/site-packages/httpx/_client.py:1053: in get
+    return self.request(
+tests/integration/test_search_terms.py:64: in request
+    ).validate(response.json())
+      ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Draft202012Validator(schema={'additionalProperties': False, 'components': {'responses': {'PublicError400': {'content':...ecker=&lt;FormatChecker checkers=['date', 'email', 'idn-email', 'idn-hostname', 'ipv4', 'ipv6', 'regex', 'time', 'uuid']&gt;)
+args = ({'data': {'id': 'a5c1b67e-4ebe-4487-84dc-990554cfc7fb', 'revision': 'ea5e62bf-e8dd-4022-9231-e33d8823f26c', 'created_...', 'updated_at': '2026-12-04T07:04:46.402086Z', ...}, 'meta': {'request_id': 'aeda803c-77cc-4ed4-be48-a57ec4c5a619'}},)
+kwargs = {}
+
+    def validate(self, *args, **kwargs):
+        for error in self.iter_errors(*args, **kwargs):
+&gt;           raise error
+E           jsonschema.exceptions.ValidationError: 0 was expected
+E           
+E           Failed validating 'const' in schema['properties']['data']['properties']['pending_supplement_count']:
+E               {'const': 0}
+E           
+E           On instance['data']['pending_supplement_count']:
+E               1
+
+.venv/lib/python3.14/site-packages/jsonschema/validators.py:450: ValidationError</failure></testcase><testcase classname="tests.integration.test_txt_registration" name="test_txt_registration_rolls_back_and_rechecks_project" time="0.934" /><testcase classname="tests.integration.test_txt_registration" name="test_txt_registration_missing_title_and_empty_text" time="0.838" /></testsuite></testsuites>

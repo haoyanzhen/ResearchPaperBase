@@ -34,6 +34,7 @@ from rpb.adapters.smtp_worker import SMTPWorker
 from rpb.adapters.source_provider import SourceProvider
 from rpb.adapters.source_worker import SourceWorker
 from rpb.adapters.sources import SourceStore
+from rpb.adapters.txt_supplements import prepare_one as prepare_supplement
 from rpb.bootstrap.business import create_business_app
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -209,7 +210,8 @@ def main() -> None:
             system_source_work = system_source_worker.run_once()
             smtp_work = smtp_worker.run_once()
             term_work = (
-                term_worker.run_once()
+                prepare_supplement(engine)
+                or term_worker.run_once()
                 or run_worker.run_once()
                 or score_worker.run_once()
                 or processing_worker.run_once()

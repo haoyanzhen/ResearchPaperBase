@@ -118,12 +118,32 @@ class ResearchStore:
                 "continue_without_evidence",
             }:
                 return research_turns.invoke(self, conn, actor, project, operation, data, key)
-            if operation in {"resolve_evidence", "read_published_paper"}:
-                from rpb.adapters.knowledge_evidence import paper, resolve
+            if operation in {"resolve_evidence", "read_published_paper", "read_published_material"}:
+                from rpb.adapters.knowledge_evidence import material, paper, resolve
 
                 version_id = data.get("version_id") or latest_published(conn, project["id"])["id"]
                 if operation == "resolve_evidence":
                     return resolve(conn, self.files, project["id"], version_id, data["evidence_id"])
+                if operation == "read_published_material":
+                    from rpb.adapters.txt_supplements import candidate_sources
+
+                    result = material(conn, project["id"], version_id, data["asset_id"])
+                    sources = conn.execute(
+                        sa.select(
+                            candidate_sources.c.supplement_id,
+                            candidate_sources.c.input_revision,
+                            candidate_sources.c.document_asset_id,
+                        )
+                        .where(
+                            candidate_sources.c.project_id == project["id"],
+                            candidate_sources.c.asset_id == data["asset_id"],
+                        )
+                        .order_by(candidate_sources.c.supplement_id)
+                    ).mappings()
+                    result["candidate_sources"] = [
+                        {k: str(v) for k, v in source.items()} for source in sources
+                    ]
+                    return result
                 return paper(conn, project["id"], version_id, data["asset_id"])
             if operation == "read_published_graph":
                 from rpb.adapters.knowledge_graph_read import graph_page
@@ -143,6 +163,7 @@ class ResearchStore:
                     data["version_id"],
                     data["document_id"],
                     data.get("asset_id"),
+                    data.get("asset_kind"),
                 )
                 return meta if operation == "published_file_access" else (meta, content)
             # The shared Project lock serializes this resolution with publication.

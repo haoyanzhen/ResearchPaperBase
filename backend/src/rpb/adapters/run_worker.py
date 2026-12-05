@@ -125,6 +125,43 @@ class RunWorker:
                     )
             yield
 
+    def start_material(self, conn: Any, run: Any, project: Any) -> None:
+        selection = run["request"].get("model_selection")
+        model = (
+            self.store.terms.model(conn, UUID(run["owner_id"]), selection)[1] if selection else None
+        )
+        acquire(conn, run)
+        base = conn.scalar(sa.select(heads.c.version_id).where(heads.c.project_id == project["id"]))
+        stamp = now()
+        revision = str(uuid4())
+        run.update(
+            model_config=copy.deepcopy(model["data"]) if model else None,
+            source_configs={},
+            started_at=stamp,
+            effective_input_revision=str(uuid4()),
+            candidate_revision=revision,
+            candidate_version={"state": "preparing", "revision": revision, "closing_reason": None},
+            input_snapshot={
+                "mode": "revision_only",
+                "supplement_ids": run["request"]["supplement_ids"],
+                "pending_revision_ids": [],
+                "base_knowledge_version_id": str(base) if base else None,
+                "frozen_at": stamp,
+            },
+            config_snapshot={
+                "model_selection": selection,
+                "parameters": copy.deepcopy(model["data"]["parameters"])
+                if model
+                else {"temperature": None, "max_output_tokens": None},
+                "config_revision": str(model["revision"]) if model else str(uuid4()),
+                "resolved_source_config_revisions": [],
+                "captured_at": stamp,
+            },
+            waiting={"id": str(uuid4()), "revision": str(uuid4())},
+        )
+        transition(run, "waiting_user")
+        persist(conn, run)
+
     def run_once(self) -> bool:
         selected = None
         with self.store.account.engine.begin() as conn:
@@ -159,6 +196,22 @@ class RunWorker:
                     if still_occupied is None:
                         occupied.discard(row["project_id"])
                     continue
+                if run.get("accepted_supplement_revisions"):
+                    if selected or run["status"] != "queued" or row["project_id"] in occupied:
+                        continue
+                    # Discard the slot and every partial claim together on a stale input.
+                    try:
+                        with conn.begin_nested():
+                            self.start_material(conn, run, project)
+                    except (AccountError, ParameterError) as exc:
+                        from rpb.adapters.txt_supplements import PublishedMaterialMatch
+
+                        if isinstance(exc, PublishedMaterialMatch):
+                            exc.record(conn)
+                        run = copy.deepcopy(row["payload"])
+                        transition(run, "failed", getattr(exc, "code", "CONFIG_CONNECTION_FAILED"))
+                        persist(conn, run)
+                    return True
                 if run.get("phase", "retrieval") != "retrieval":
                     continue
                 if run["status"] == "running" and datetime.fromisoformat(

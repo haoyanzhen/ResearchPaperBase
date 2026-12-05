@@ -12,9 +12,11 @@ from rpb.adapters.knowledge_baseline_papers import content_digest, pinned_revisi
 from rpb.adapters.knowledge_build_tables import graph_nodes
 from rpb.adapters.knowledge_evidence_tables import evidence
 from rpb.adapters.knowledge_paper_tables import (
+    material_revisions,
     object_lifecycle,
     objects,
     paper_revisions,
+    version_material_pins,
     version_object_pins,
 )
 from rpb.adapters.knowledge_tables import versions
@@ -117,6 +119,60 @@ def paper(conn: Any, project: UUID, version: UUID, asset: UUID) -> dict[str, Any
     }
 
 
+def material(conn: Any, project: UUID, version: UUID, asset: UUID) -> dict[str, Any]:
+    record = version_record(conn, project, version)
+    member = next(
+        (m for m in record["manifest"].get("materials", []) if m["asset_id"] == str(asset)), None
+    )
+    if member is None:
+        raise AccountError("PERMISSION_RESOURCE_UNAVAILABLE", 404)
+    revision = UUID(member["asset_revision"])
+    row = (
+        conn.execute(
+            sa.select(material_revisions.c.content, material_revisions.c.digest)
+            .join(
+                version_material_pins,
+                sa.and_(
+                    version_material_pins.c.project_id == material_revisions.c.project_id,
+                    version_material_pins.c.material_revision_id == material_revisions.c.id,
+                ),
+            )
+            .where(
+                material_revisions.c.project_id == project,
+                material_revisions.c.asset_id == asset,
+                material_revisions.c.id == revision,
+                version_material_pins.c.version_id == version,
+            )
+        )
+        .mappings()
+        .one_or_none()
+    )
+    if (
+        not row
+        or content_digest(row["content"]) != row["digest"]
+        or row["digest"] != member["digest"]
+    ):
+        raise AccountError("STORAGE_FILE_UNAVAILABLE", 410)
+    nodes = conn.scalars(
+        sa.select(graph_nodes.c.id).where(
+            graph_nodes.c.project_id == project,
+            graph_nodes.c.view_id == UUID(record["manifest"]["graph_view_id"]),
+            graph_nodes.c.kind == "material",
+            graph_nodes.c.identity_key == str(asset) + ":" + str(revision),
+        )
+    )
+    return {
+        **row["content"],
+        "id": str(asset),
+        "project_id": str(project),
+        "knowledge_version_id": str(version),
+        "asset_revision": str(revision),
+        "document_refs": [member["objects"]["file"]],
+        "graph_refs": [str(n) for n in nodes],
+        "unavailable_reason": None,
+    }
+
+
 def resolve(conn: Any, files: Any, project: UUID, version: UUID, identity: UUID) -> dict[str, Any]:
     row = (
         conn.execute(
@@ -138,12 +194,31 @@ def resolve(conn: Any, files: Any, project: UUID, version: UUID, identity: UUID)
         record = version_record(conn, project, version)
         if content_digest(ref) != row["body_digest"] or files is None:
             raise ValueError()
+        is_material = ref["asset_kind"] == "material"
+        collection, asset_key, revision_key = (
+            ("materials", "asset_id", "asset_revision")
+            if is_material
+            else ("papers", "project_paper_id", "paper_revision_id")
+        )
         member = next(
             p
-            for p in record["manifest"]["papers"]
-            if p["project_paper_id"] == ref["asset_id"]
-            and p["paper_revision_id"] == ref["asset_revision"]
+            for p in record["manifest"][collection]
+            if p[asset_key] == ref["asset_id"] and p[revision_key] == ref["asset_revision"]
         )
+        if is_material and ref.get("document_asset_id") != member["objects"]["file"]:
+            raise ValueError("material evidence document differs from pinned original")
+        if is_material:
+            from rpb.adapters.knowledge_files import read_file
+
+            read_file(
+                conn,
+                files,
+                project,
+                version,
+                UUID(member["objects"]["file"]),
+                UUID(ref["asset_id"]),
+                "material",
+            )
         text_id = UUID(ref["target"]["text_revision_id"])
         if member["objects"]["text"] != str(text_id):
             raise ValueError()
@@ -178,7 +253,8 @@ def resolve(conn: Any, files: Any, project: UUID, version: UUID, identity: UUID)
         if (
             obj is None
             or obj["lifecycle"] != "ready"
-            or str(obj["paper_revision_id"]) != ref["asset_revision"]
+            or str(obj["material_revision_id" if is_material else "paper_revision_id"])
+            != ref["asset_revision"]
             or record["ready_proof"]["object_digests"].get(str(text_id)) != obj["sha256"]
         ):
             raise ValueError()
@@ -189,14 +265,14 @@ def resolve(conn: Any, files: Any, project: UUID, version: UUID, identity: UUID)
             or hashlib.sha256(text[start:end].encode()).hexdigest() != row["excerpt_digest"]
         ):
             raise ValueError()
-        asset = paper(conn, project, version, UUID(ref["asset_id"]))
+        asset = (material if is_material else paper)(conn, project, version, UUID(ref["asset_id"]))
         if asset["processing"]["text_source_kind"] != ref["text_source_kind"]:
             raise ValueError()
     except OSError, ValueError, KeyError, TypeError, StopIteration:
         raise AccountError("STORAGE_FILE_UNAVAILABLE", 410) from None
     return {
         **ref,
-        **({"excerpt": text[start:end]} if ref.get("origin_evidence_id") else {}),
+        **({"excerpt": text[start:end]} if is_material or ref.get("origin_evidence_id") else {}),
         "resolution": {
             "checked_at": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
             "integrity": "verified",

@@ -1,0 +1,25 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/public-browser.xml",
+  "exit_code": 1,
+  "status": "failed",
+  "counts": {
+    "tests": 1,
+    "passed": 0,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "issues": [
+    {
+      "test": "tests.integration.test_browser_txt_material::test_browser_material_run_no_readable_text",
+      "message": "AssertionError: Locator expected to be visible\nActual value: hidden \nCall log:\n  - Expect \"to_be_visible\" get_by_role(\"region\", name=\"构建运行\").get_by_text(\"空正文 · 准备失败\") with timeout 5000ms\n  - waiting for get_by_role(\"region\", name=\"构建运行\").get_by_text(\"空正文 · 准备失败\")\n    13 × locator resolved to <li>空正文 · 准备失败 no_usable_text</li>\n       - unexpected value \"hidden\"\n\nAria snapshot:\n- link \"跳到内容\":\n  - /url: \"#content\"\n- banner:\n  - link \"Research Paper Base\":\n    - /url: /workspace\n  - text: BrowserUse",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": true
+    }
+  ],
+  "omitted": 0,
+  "notice": "Only this report/exit code; verify run identity, baseline and required coverage separately.",
+  "consistent": true
+}

@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/lint.log",
+  "exit_code": 1,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 518,
+  "read_start_byte": 0,
+  "text": "ock is un-sorted or un-formatted\n --> backend/src/rpb/adapters/material_text.py:3:1\n  |\n1 |   \"\"\"Static TXT preparation from a pinned Construction file.\"\"\"\n2 |\n3 | / import re\n4 | | from uuid import UUID\n5 | |\n6 | | from rpb.adapters.immutable_files import ImmutableFileStore\n  | |___________________________________________________________^\nhelp: Organize imports\n  |\n7 |\n  -\n8 | _BINARY_CONTROL = re.compile(r\"[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\x7f-\\x9f]\")\n  |\n\nFound 1 error.\n[*] 1 fixable with `--fix`.\n",
+  "truncated": true
+}

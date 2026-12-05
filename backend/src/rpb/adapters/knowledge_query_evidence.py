@@ -150,14 +150,20 @@ def evidence_candidates(
     for group in merged:
         asset, revision, text_revision, source = group["key"]
         parts = group["parts"]
+        document = None
+        if source == "material_text":
+            documents = {part["row"].get("document_asset_id") for part in parts}
+            if len(documents) != 1 or None in documents:
+                raise ValueError("material evidence requires one pinned original file")
+            document = str(UUID(str(documents.pop())))
         reference = {
             "id": group["id"],
             "project_id": str(project),
             "knowledge_version_id": str(data.version),
-            "asset_kind": "paper",
+            "asset_kind": "material" if source == "material_text" else "paper",
             "asset_id": str(asset),
             "asset_revision": str(revision),
-            "document_asset_id": None,
+            "document_asset_id": document,
             "text_source_kind": source,
             "graph_node_ids": [],
             "origin_evidence_id": None,

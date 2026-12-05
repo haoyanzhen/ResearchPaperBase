@@ -1,0 +1,6 @@
+<testsuites id="" name="" tests="1" failures="0" skipped="0" errors="0" time="2.074634">
+<testsuite name="txt-rename.spec.ts" timestamp="2026-12-05T05:11:55.700Z" hostname="" tests="1" failures="0" skipped="0" time="0.613" errors="0">
+<testcase name="同标题冲突保留原稿，保存新标题后使用新凭据确认" classname="txt-rename.spec.ts" time="0.613">
+</testcase>
+</testsuite>
+</testsuites>

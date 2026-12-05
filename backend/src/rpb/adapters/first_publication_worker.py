@@ -43,6 +43,15 @@ class FirstPublicationWorker:
                     sa.or_(
                         snapshot["base_knowledge_version_id"].astext.is_(None),
                         sa.and_(
+                            snapshot["mode"].astext == "revision_only",
+                            sa.func.jsonb_array_length(
+                                runs.c.payload["ingestion_confirmation"]["preview"][
+                                    "valid_materials"
+                                ]
+                            )
+                            > 0,
+                        ),
+                        sa.and_(
                             snapshot["mode"].astext == "retrieval",
                             snapshot["graph_mode"].astext.in_(["incremental", "rebuild"]),
                             snapshot["pending_revision_ids"] == [],

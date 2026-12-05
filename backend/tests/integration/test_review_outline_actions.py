@@ -294,7 +294,7 @@ def test_review_outline_migration_empty_round_trip(db):
         assert conn.scalar(definition) == original
         assert (
             conn.scalar(sa.text("SELECT version_num FROM alembic_version"))
-            == "0032_review_final_components"
+            == "0035_duplicate_uploads"
         )
 
 

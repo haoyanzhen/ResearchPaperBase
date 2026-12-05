@@ -48,6 +48,9 @@ def signature(run: Any, actor: str, expires: str) -> str:
         "candidates": run["candidates"],
         "expires_at": expires,
     }
+    if run.get("material_candidates"):
+        basis["material_candidates"] = run["material_candidates"]
+        basis["frozen_supplements"] = run["frozen_supplements"]
     if rebuild_requested(run):
         basis["rebuild_dependency_digest"] = run.get("rebuild_preview_digest")
     if run.get("matched_screening"):
@@ -130,6 +133,24 @@ def accept_locked(
     if preview["base_knowledge_version_id"] != (str(latest) if latest else None):
         raise AccountError("STATE_CONFIRMATION_STALE", 409)
     state = load(conn, project)
+    material_ids = set(preview.get("valid_materials", []))
+    if material_ids:
+        from rpb.adapters.material_candidates import verify_primary_sources
+        from rpb.adapters.search_terms import allowed, classification
+
+        verify_primary_sources(conn, run)
+        pins = {p["supplement_id"]: p for p in run["frozen_supplements"]}
+        for candidate in run["material_candidates"]:
+            if candidate["id"] not in material_ids:
+                continue
+            pin = pins[candidate["source_supplement_id"]]
+            document = pin["processing_basis"]["document_asset_id"]
+            if (
+                not allowed(state, actor, project, document)
+                or classification(state, project, document)["source"]["content_revision"]
+                != pin["input_revision"]
+            ):
+                raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
     selected = set(preview["valid_papers"])
     decision = run.get("matched_screening")
     if decision and (
@@ -140,20 +161,25 @@ def accept_locked(
         or decision["scope"] != matched_baseline_scope(conn, run)
     ):
         raise AccountError("STATE_CONFIRMATION_STALE", 409)
-    if (not selected and preview["base_knowledge_version_id"] is None) or any(
+    if (not selected and not material_ids and preview["base_knowledge_version_id"] is None) or any(
         not currently_usable(run, candidate, state, project, actor)
         for candidate in run["candidates"]
         if candidate["id"] in selected
     ):
         raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
-    if latest and (
-        run["input_snapshot"].get("mode") != "retrieval"
-        or run["input_snapshot"].get("pending_revision_ids") != []
-        or run["input_snapshot"].get("supplement_ids") != []
+    if (
+        latest
+        and not material_ids
+        and (
+            run["input_snapshot"].get("mode") != "retrieval"
+            or run["input_snapshot"].get("pending_revision_ids") != []
+            or run["input_snapshot"].get("supplement_ids") != []
+        )
     ):
         raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
-    retained = baseline_papers(conn, run, papers_only=True)
-    if retained != run.get("baseline_papers"):
+    append_members = bool(material_ids or (selected and not rebuild_requested(run)))
+    retained = baseline_papers(conn, run, papers_only=not append_members)
+    if not material_ids and retained != run.get("baseline_papers"):
         raise AccountError("STATE_CONFIRMATION_STALE", 409)
     accepted_attempt = run["attempt_id"]
     run["attempt_id"] = str(uuid4())
@@ -177,6 +203,19 @@ def accept_locked(
         "candidate_snapshot": copy.deepcopy(run["candidates"]),
         "acknowledged_risk_ids": copy.deepcopy(body["acknowledged_risk_ids"]),
     }
+    if append_members and latest:
+        from rpb.adapters.knowledge_evidence import version_record
+
+        run["ingestion_confirmation"]["retained_materials"] = version_record(
+            conn, project_id, latest
+        )["manifest"].get("materials", [])
+    if material_ids:
+        run["ingestion_confirmation"]["material_candidate_snapshot"] = copy.deepcopy(
+            run["material_candidates"]
+        )
+        run["ingestion_confirmation"]["frozen_supplements"] = copy.deepcopy(
+            run["frozen_supplements"]
+        )
     if rebuild_requested(run):
         run["ingestion_confirmation"]["rebuild_dependency_digest"] = run.pop(
             "rebuild_preview_digest"

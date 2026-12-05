@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="9.458" timestamp="2026-12-05T14:00:12.996825+08:00" hostname="qy.local"><testcase classname="tests.integration.test_browser_txt_material" name="test_browser_material_run_no_readable_text" time="8.799"><failure message="AssertionError: Locator expected to be visible&#10;Actual value: hidden &#10;Call log:&#10;  - Expect &quot;to_be_visible&quot; get_by_role(&quot;region&quot;, name=&quot;构建运行&quot;).get_by_text(&quot;空正文 · 准备失败&quot;) with timeout 5000ms&#10;  - waiting for get_by_role(&quot;region&quot;, name=&quot;构建运行&quot;).get_by_text(&quot;空正文 · 准备失败&quot;)&#10;    13 × locator resolved to &lt;li&gt;空正文 · 准备失败 no_usable_text&lt;/li&gt;&#10;       - unexpected value &quot;hidden&quot;&#10;&#10;Aria snapshot:&#10;- link &quot;跳到内容&quot;:&#10;  - /url: &quot;#content&quot;&#10;- banner:&#10;  - link &quot;Research Paper Base&quot;:&#10;    - /url: /workspace&#10;  - text: BrowserUser&#10;  - button &quot;个人资料&quot;&#10;  - button &quot;LLM设置&quot;&#10;  - button &quot;数据源设置&quot;&#10;  - button &quot;管理员用户&quot;&#10;  - button &quot;系统LLM&quot;&#10;  - button &quot;系统数据源&quot;&#10;  - button &quot;系统SMTP&quot;&#10;  - button &quot;基础安全&quot;&#10;  - button &quot;退出登录&quot;&#10;- main:&#10;  - paragraph: 你的研究，始于一个问题&#10;  - heading &quot;研究项目&quot; [level=1]&#10;  - status: Project 已创建。&#10;  - text: 当前模型&#10;  - combobox &quot;当前模型&quot;:&#10;    - option &quot;请选择模型&quot; [selected]&#10;  - button &quot;刷新模型选择&quot;&#10;  - region &quot;当前项目&quot;:&#10;    - text: 进行中&#10;    - link &quot;我的项目&quot;:&#10;      - /url: /workspace&#10;    - link &quot;新建项目&quot;:&#10;      - /url: /workspace&#10;    - heading &quot;资料构建&quot; [level=2]&#10;    - heading &quot;研究描述&quot; [level=3]&#10;    - paragraph: 未填写&#10;    - heading &quot;研究范围&quot; [level=3]&#10;    - paragraph: 未填写&#10;    - paragraph: 尚未构建知识版本&#10;    - link &quot;项目链接&quot;:&#10;      - /url: /workspace?project=54f46c4b-7ba2-4d58-bf63-3b092bbaff49&#10;    - region &quot;构建检索词&quot;:&#10;      - heading &quot;构建检索词&quot; [level=2]&#10;      - paragraph: 调度未启用 · 配置修改用于下一轮。生成建议不会覆盖已有检索词。&#10;      - button &quot;刷新检索词&quot;&#10;      - complementary &quot;检索词配置摘要&quot;:&#10;        - heading &quot;当前检索词配置&quot; [level=3]&#10;        - paragraph: 版本：ca9eb58a-28a8-4852-90c2-23656bffff54&#10;        - paragraph: 已加载 0 词，待确认 0 词；已加载全部检索词。&#10;        - paragraph: Project自动更新：开启；调度未启用，无自动运行记录。逐词来源和更新策略见审核列表。&#10;      - checkbox &quot;保存Project自动更新策略（调度未启用）&quot; [checked]&#10;      - text: 保存Project自动更新策略（调度未启用）&#10;      - heading &quot;手动添加检索词&quot; [level=3]&#10;      - text: 查询表达式&#10;      - textbox &quot;查询表达式&quot;&#10;      - text: 自然语言关键词（每行一项）&#10;      - textbox &quot;自然语言关键词（每行一项）&quot;&#10;      - text: 同义词与缩写（每行一项）&#10;      - textbox &quot;同义词与缩写（每行一项）&quot;&#10;      - text: 排除词（每行一项）&#10;      - textbox &quot;排除词（每行一项）&quot;&#10;      - text: 生成或修改理由&#10;      - textbox &quot;生成或修改理由&quot;&#10;      - text: 预期覆盖方向&#10;      - textbox &quot;预期覆盖方向&quot;&#10;      - checkbox &quot;参与自动更新（不影响手动选择）&quot; [checked]&#10;      - text: 参与自动更新（不影响手动选择） 适用数据源&#10;      - combobox &quot;适用数据源&quot;:&#10;        - option &quot;全部可解析数据源&quot; [selected]&#10;        - option &quot;显式选择数据源&quot;&#10;      - button &quot;添加检索词&quot;&#10;      - heading &quot;长期检索词与待审核候选&quot; [level=3]&#10;      - paragraph: 批量操作逐词校验；发生冲突时保留已完成项，剩余项可重新核查。&#10;      - button &quot;接受并确认所选候选&quot; [disabled]&#10;      - button &quot;弃用所选候选&quot; [disabled]&#10;      - paragraph: 还没有检索词，可以手动添加或生成建议。&#10;      - group: 主题资料分类与Agent使用范围&#10;      - heading &quot;生成检索词建议&quot; [level=3]&#10;      - text: 本次补充要求&#10;      - textbox &quot;本次补充要求&quot;&#10;      - button &quot;生成检索词建议&quot;&#10;    - region &quot;TXT 补充资料&quot;:&#10;      - heading &quot;TXT 补充资料&quot; [level=3]&#10;      - group &quot;上传 TXT&quot;:&#10;        - text: 上传 TXT 文件&#10;        - button &quot;文件&quot;&#10;        - text: 上传标题&#10;        - textbox &quot;上传标题&quot;&#10;        - button &quot;上传资料&quot; [disabled]&#10;      - button &quot;刷新资料列表&quot;&#10;      - list:&#10;        - listitem:&#10;          - button &quot;空正文&quot;&#10;      - group &quot;核对资料&quot;:&#10;        - text: 核对资料 资料标题&#10;        - textbox &quot;资料标题&quot;: 空正文&#10;        - button &quot;保存标题&quot; [disabled]&#10;        - button &quot;确认资料&quot; [disabled]&#10;      - status: 资料已确认。&#10;    - region &quot;构建运行&quot;:&#10;      - heading &quot;构建运行&quot; [level=2]&#10;      - paragraph: 选择已确认检索词和模型，检索论文并查看来源结果。确认检索后按标题去标点、转小写去重，可人工拆分或合并。可评分、查看理由并人工调整。确认筛选后获取全文；无全文时使用真实摘要并标明来源，处理确认后可生成、编辑和确认AI分析。确认入库前可核对新增论文和保留的基线版本。&#10;      - button &quot;刷新运行与配置&quot;&#10;      - group &quot;启动论文检索&quot;:&#10;        - text: 启动论文检索&#10;        - paragraph: 请先在模型设置中显式选择已验证模型，然后刷新。&#10;        - paragraph: 未确认的词不能用于启动；每次最多选择100条。&#10;        - text: PDF提取引擎&#10;        - combobox &quot;PDF提取引擎&quot;:&#10;          - option &quot;pypdf 静态文字提取&quot; [selected]&#10;          - option &quot;LLM 文本整理&quot;&#10;        - text: 知识构建方式&#10;        - combobox &quot;知识构建方式&quot;:&#10;          - option &quot;增量构建&quot; [selected]&#10;          - option &quot;按当前配置与依赖重建&quot;&#10;        - text: 开始日期（UTC，含当日）&#10;        - textbox &quot;开始日期（UTC，含当日）&quot;&#10;        - text: 结束日期（UTC，不含当日）&#10;        - textbox &quot;结束日期（UTC，不含当日）&quot;&#10;        - text: 每个来源返回上限&#10;        - spinbutton &quot;每个来源返回上限&quot;: &quot;100&quot;&#10;        - button &quot;启动检索&quot; [disabled]&#10;      - group &quot;从已确认资料启动构建&quot;:&#10;        - text: 从已确认资料启动构建&#10;        - button &quot;加载可选资料&quot;&#10;        - checkbox &quot;空正文&quot; [checked]&#10;        - text: 空正文&#10;        - button &quot;启动资料构建&quot;&#10;      - group &quot;移除知识成员&quot;:&#10;        - text: 移除知识成员&#10;        - button &quot;加载当前版本论文&quot; [disabled]&#10;      - heading &quot;历史运行&quot; [level=3]&#10;      - list:&#10;        - listitem:&#10;          - button &quot;2026-12-05T06:00:16.944127Z · 检索结果待确认&quot;&#10;      - heading &quot;下载解析结果待确认&quot; [level=3]&#10;      - paragraph: 请核对所选资料的正文准备结果和失败项。该运行仍占用构建槽，可查看结果或取消。&#10;      - button &quot;确认处理结果&quot;&#10;      - button &quot;刷新本次结果&quot;&#10;      - paragraph: 取消后会删除本次选中且尚未入库的上传资料，再次使用需要重新上传。&#10;      - button &quot;取消本次构建&quot;&#10;      - paragraph: 有效 0 · 无效 0 · 待判定 0 · 评分失败 0&#10;      - paragraph: 有效分析 0 · 失败 0 · 待完成 0 · 人工修改 0&#10;      - group: 本轮输入与模型&#10;      - list&#10;    - region &quot;研究会话&quot;:&#10;      - heading &quot;研究会话&quot; [level=3]&#10;      - paragraph: 发布知识版本后可创建研究会话。&#10;    - region &quot;主题综述&quot;:&#10;      - heading &quot;主题综述&quot; [level=2]&#10;      - group:&#10;        - text: 综述模型&#10;        - combobox &quot;综述模型&quot; [disabled]:&#10;          - option &quot;选择已测试模型&quot; [disabled] [selected]&#10;        - text: 综述主题&#10;        - textbox &quot;综述主题&quot; [disabled]&#10;        - text: 综述范围&#10;        - textbox &quot;综述范围&quot; [disabled]&#10;        - text: 写作要求&#10;        - textbox &quot;写作要求&quot; [disabled]&#10;        - button &quot;生成大纲&quot; [disabled]&#10;      - paragraph: 发布项目知识版本后即可创建综述。&#10;    - region &quot;项目维护&quot;:&#10;      - button &quot;编辑信息&quot;&#10;      - button &quot;归档项目&quot;&#10;      - button &quot;删除项目&quot;">browser_app = (&lt;Browser type=&lt;BrowserType name=chromium executable_path=/Users/qingyue/Library/Caches/ms-playwright/chromium-1248/ch...7043649b5361bfb9a516a3?host=%2Fprivate%2Ftmp%2Frpb-db-wg7whis6&amp;port=5432), 'rpb_test_5c9b463ace7043649b5361bfb9a516a3')
+
+    def test_browser_material_run_no_readable_text(browser_app):  # noqa: F811
+        from rpb.adapters.auth import AccountStore
+        from rpb.adapters.run_worker import RunWorker
+        from rpb.adapters.runs import RunStore
+        from rpb.adapters.search_terms import TermStore
+    
+        browser, base, engine, _ = browser_app
+        page = browser.new_page()
+        register_ui(page, base)
+        login_ui(page)
+        page.get_by_label("项目名称", exact=True).fill("资料构建")
+        page.get_by_role("button", name="创建 Project", exact=True).click()
+        panel = page.get_by_role("region", name="TXT 补充资料")
+        panel.get_by_label("文件", exact=True).set_input_files(
+            {"name": "empty.txt", "mimeType": "text/plain", "buffer": b"   "}
+        )
+        panel.get_by_label("上传标题").fill("空正文")
+        panel.get_by_role("button", name="上传资料").click()
+        expect(panel.get_by_role("status")).to_contain_text("资料已上传")
+        assert prepare_one(engine)
+        panel.get_by_role("button", name="空正文", exact=True).click()
+        panel.get_by_role("button", name="确认资料", exact=True).click()
+        expect(panel.get_by_role("status")).to_have_text("资料已确认。")
+        run = page.get_by_role("region", name="构建运行")
+        run.get_by_role("button", name="加载可选资料").click()
+        run.get_by_label("空正文", exact=True).check()
+        run.get_by_role("button", name="启动资料构建").click()
+        expect(run.get_by_role("heading", name="排队中")).to_be_visible()
+        assert RunWorker(RunStore(TermStore(AccountStore(engine))), object()).run_once()
+        run.get_by_role("button", name="刷新运行与配置").click()
+&gt;       expect(run.get_by_text("空正文 · 准备失败", exact=False)).to_be_visible()
+E       AssertionError: Locator expected to be visible
+E       Actual value: hidden 
+E       Call log:
+E         - Expect "to_be_visible" get_by_role("region", name="构建运行").get_by_text("空正文 · 准备失败") with timeout 5000ms
+E         - waiting for get_by_role("region", name="构建运行").get_by_text("空正文 · 准备失败")
+E           13 × locator resolved to &lt;li&gt;空正文 · 准备失败 no_usable_text&lt;/li&gt;
+E              - unexpected value "hidden"
+E       
+E       Aria snapshot:
+E       - link "跳到内容":
+E         - /url: "#content"
+E       - banner:
+E         - link "Research Paper Base":
+E           - /url: /workspace
+E         - text: BrowserUser
+E         - button "个人资料"
+E         - button "LLM设置"
+E         - button "数据源设置"
+E         - button "管理员用户"
+E         - button "系统LLM"
+E         - button "系统数据源"
+E         - button "系统SMTP"
+E         - button "基础安全"
+E         - button "退出登录"
+E       - main:
+E         - paragraph: 你的研究，始于一个问题
+E         - heading "研究项目" [level=1]
+E         - status: Project 已创建。
+E         - text: 当前模型
+E         - combobox "当前模型":
+E           - option "请选择模型" [selected]
+E         - button "刷新模型选择"
+E         - region "当前项目":
+E           - text: 进行中
+E           - link "我的项目":
+E             - /url: /workspace
+E           - link "新建项目":
+E             - /url: /workspace
+E           - heading "资料构建" [level=2]
+E           - heading "研究描述" [level=3]
+E           - paragraph: 未填写
+E           - heading "研究范围" [level=3]
+E           - paragraph: 未填写
+E           - paragraph: 尚未构建知识版本
+E           - link "项目链接":
+E             - /url: /workspace?project=54f46c4b-7ba2-4d58-bf63-3b092bbaff49
+E           - region "构建检索词":
+E             - heading "构建检索词" [level=2]
+E             - paragraph: 调度未启用 · 配置修改用于下一轮。生成建议不会覆盖已有检索词。
+E             - button "刷新检索词"
+E             - complementary "检索词配置摘要":
+E               - heading "当前检索词配置" [level=3]
+E               - paragraph: 版本：ca9eb58a-28a8-4852-90c2-23656bffff54
+E               - paragraph: 已加载 0 词，待确认 0 词；已加载全部检索词。
+E               - paragraph: Project自动更新：开启；调度未启用，无自动运行记录。逐词来源和更新策略见审核列表。
+E             - checkbox "保存Project自动更新策略（调度未启用）" [checked]
+E             - text: 保存Project自动更新策略（调度未启用）
+E             - heading "手动添加检索词" [level=3]
+E             - text: 查询表达式
+E             - textbox "查询表达式"
+E             - text: 自然语言关键词（每行一项）
+E             - textbox "自然语言关键词（每行一项）"
+E             - text: 同义词与缩写（每行一项）
+E             - textbox "同义词与缩写（每行一项）"
+E             - text: 排除词（每行一项）
+E             - textbox "排除词（每行一项）"
+E             - text: 生成或修改理由
+E             - textbox "生成或修改理由"
+E             - text: 预期覆盖方向
+E             - textbox "预期覆盖方向"
+E             - checkbox "参与自动更新（不影响手动选择）" [checked]
+E             - text: 参与自动更新（不影响手动选择） 适用数据源
+E             - combobox "适用数据源":
+E               - option "全部可解析数据源" [selected]
+E               - option "显式选择数据源"
+E             - button "添加检索词"
+E             - heading "长期检索词与待审核候选" [level=3]
+E             - paragraph: 批量操作逐词校验；发生冲突时保留已完成项，剩余项可重新核查。
+E             - button "接受并确认所选候选" [disabled]
+E             - button "弃用所选候选" [disabled]
+E             - paragraph: 还没有检索词，可以手动添加或生成建议。
+E             - group: 主题资料分类与Agent使用范围
+E             - heading "生成检索词建议" [level=3]
+E             - text: 本次补充要求
+E             - textbox "本次补充要求"
+E             - button "生成检索词建议"
+E           - region "TXT 补充资料":
+E             - heading "TXT 补充资料" [level=3]
+E             - group "上传 TXT":
+E               - text: 上传 TXT 文件
+E               - button "文件"
+E               - text: 上传标题
+E               - textbox "上传标题"
+E               - button "上传资料" [disabled]
+E             - button "刷新资料列表"
+E             - list:
+E               - listitem:
+E                 - button "空正文"
+E             - group "核对资料":
+E               - text: 核对资料 资料标题
+E               - textbox "资料标题": 空正文
+E               - button "保存标题" [disabled]
+E               - button "确认资料" [disabled]
+E             - status: 资料已确认。
+E           - region "构建运行":
+E             - heading "构建运行" [level=2]
+E             - paragraph: 选择已确认检索词和模型，检索论文并查看来源结果。确认检索后按标题去标点、转小写去重，可人工拆分或合并。可评分、查看理由并人工调整。确认筛选后获取全文；无全文时使用真实摘要并标明来源，处理确认后可生成、编辑和确认AI分析。确认入库前可核对新增论文和保留的基线版本。
+E             - button "刷新运行与配置"
+E             - group "启动论文检索":
+E               - text: 启动论文检索
+E               - paragraph: 请先在模型设置中显式选择已验证模型，然后刷新。
+E               - paragraph: 未确认的词不能用于启动；每次最多选择100条。
+E               - text: PDF提取引擎
+E               - combobox "PDF提取引擎":
+E                 - option "pypdf 静态文字提取" [selected]
+E                 - option "LLM 文本整理"
+E               - text: 知识构建方式
+E               - combobox "知识构建方式":
+E                 - option "增量构建" [selected]
+E                 - option "按当前配置与依赖重建"
+E               - text: 开始日期（UTC，含当日）
+E               - textbox "开始日期（UTC，含当日）"
+E               - text: 结束日期（UTC，不含当日）
+E               - textbox "结束日期（UTC，不含当日）"
+E               - text: 每个来源返回上限
+E               - spinbutton "每个来源返回上限": "100"
+E               - button "启动检索" [disabled]
+E             - group "从已确认资料启动构建":
+E               - text: 从已确认资料启动构建
+E               - button "加载可选资料"
+E               - checkbox "空正文" [checked]
+E               - text: 空正文
+E               - button "启动资料构建"
+E             - group "移除知识成员":
+E               - text: 移除知识成员
+E               - button "加载当前版本论文" [disabled]
+E             - heading "历史运行" [level=3]
+E             - list:
+E               - listitem:
+E                 - button "2026-12-05T06:00:16.944127Z · 检索结果待确认"
+E             - heading "下载解析结果待确认" [level=3]
+E             - paragraph: 请核对所选资料的正文准备结果和失败项。该运行仍占用构建槽，可查看结果或取消。
+E             - button "确认处理结果"
+E             - button "刷新本次结果"
+E             - paragraph: 取消后会删除本次选中且尚未入库的上传资料，再次使用需要重新上传。
+E             - button "取消本次构建"
+E             - paragraph: 有效 0 · 无效 0 · 待判定 0 · 评分失败 0
+E             - paragraph: 有效分析 0 · 失败 0 · 待完成 0 · 人工修改 0
+E             - group: 本轮输入与模型
+E             - list
+E           - region "研究会话":
+E             - heading "研究会话" [level=3]
+E             - paragraph: 发布知识版本后可创建研究会话。
+E           - region "主题综述":
+E             - heading "主题综述" [level=2]
+E             - group:
+E               - text: 综述模型
+E               - combobox "综述模型" [disabled]:
+E                 - option "选择已测试模型" [disabled] [selected]
+E               - text: 综述主题
+E               - textbox "综述主题" [disabled]
+E               - text: 综述范围
+E               - textbox "综述范围" [disabled]
+E               - text: 写作要求
+E               - textbox "写作要求" [disabled]
+E               - button "生成大纲" [disabled]
+E             - paragraph: 发布项目知识版本后即可创建综述。
+E           - region "项目维护":
+E             - button "编辑信息"
+E             - button "归档项目"
+E             - button "删除项目"
+
+tests/integration/test_browser_txt_material.py:72: AssertionError</failure></testcase></testsuite></testsuites>

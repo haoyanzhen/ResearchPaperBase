@@ -1,0 +1,57 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/registration-contracts.xml",
+  "exit_code": 1,
+  "status": "failed",
+  "counts": {
+    "tests": 90,
+    "passed": 85,
+    "failures": 5,
+    "errors": 0,
+    "skipped": 0
+  },
+  "issues": [
+    {
+      "test": ".ContractTests::test_coverage_and_refs_fail_closed",
+      "message": "ModuleNotFoundError: No module named 'openapi_spec_validator'\nself = <test_api_contracts.ContractTests testMethod=test_coverage_and_refs_fail_closed>\n\n    def test_coverage_and_refs_fail_closed(self):\n        cov = json.loads(COVERAGE.read_text())\n        cov['source_rows'].pop()\n        with self.assertRaises(AssertionError):\n>           check(SPEC_DATA, cov)\n\nscripts/tests/test_api_contracts.py:159: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def chec",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": true
+    },
+    {
+      "test": ".ContractTests::test_inline_schema_and_text_drift_fail",
+      "message": "ModuleNotFoundError: No module named 'openapi_spec_validator'\nself = <test_api_contracts.ContractTests testMethod=test_inline_schema_and_text_drift_fail>\n\n    def test_inline_schema_and_text_drift_fail(self):\n        changed = copy.deepcopy(SPEC_DATA)\n        changed['paths']['/me']['get']['responses']['200']['content']['application/json']['schema']['additionalProperties'] = True\n        with self.assertRaises(AssertionError):\n>           check(changed, json.loads(COVERAGE.read_text()))\n\nscripts",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": true
+    },
+    {
+      "test": ".ContractTests::test_published_contract",
+      "message": "ModuleNotFoundError: No module named 'openapi_spec_validator'\nself = <test_api_contracts.ContractTests testMethod=test_published_contract>\n\n    def test_published_contract(self):\n>       check(SPEC_DATA, json.loads(COVERAGE.read_text()))\n\nscripts/tests/test_api_contracts.py:24: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nspec = {'openapi': '3.1.0', 'info': {'title': 'Research Paper Base P0 typed contract subset', 'version': '1.35', 'description...'operation",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": true
+    },
+    {
+      "test": ".ContractTests::test_request_only_does_not_claim_success_schema",
+      "message": "KeyError: 'x-coverage'\nself = <test_api_contracts.ContractTests testMethod=test_request_only_does_not_claim_success_schema>\n\n    def test_request_only_does_not_claim_success_schema(self):\n        op = SPEC_DATA['paths']['/projects/{project_id}/research-sessions/{session_id}/messages']['post']\n>       self.assertEqual(op['x-coverage'], 'request-only')\n                         ^^^^^^^^^^^^^^^^\nE       KeyError: 'x-coverage'\n\nscripts/tests/test_api_contracts.py:53: KeyError",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    },
+    {
+      "test": ".ContractTests::test_required_headers_and_nullable_objects_fail_closed",
+      "message": "ModuleNotFoundError: No module named 'openapi_spec_validator'\nself = <test_api_contracts.ContractTests testMethod=test_required_headers_and_nullable_objects_fail_closed>\n\n    def test_required_headers_and_nullable_objects_fail_closed(self):\n        for header in ['X-CSRF-Token', 'Idempotency-Key']:\n            changed = copy.deepcopy(SPEC_DATA)\n            for parameter in changed['paths']['/projects']['post']['parameters']:\n                if parameter['name'] == header:\n                    par",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": true
+    }
+  ],
+  "omitted": 0,
+  "notice": "Only this report/exit code; verify run identity, baseline and required coverage separately.",
+  "consistent": false
+}

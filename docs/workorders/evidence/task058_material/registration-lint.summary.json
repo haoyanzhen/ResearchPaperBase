@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/registration-lint.log",
+  "exit_code": 1,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 4691,
+  "read_start_byte": 2691,
+  "text": "ments import uploads\n    |\nhelp: Remove definition: `subject`\n\nBLE001 Do not catch blind exception: `Exception`\n   --> scripts/run_business_demo.py:115:12\n    |\n113 |         key = key_path.read_bytes()\n114 |         app, engine = create_demo(args.target, args.port, key)\n115 |     except Exception:\n    |            ^^^^^^^^^\n116 |         raise SystemExit(\n117 |             \"Demo startup refused; explicit isolated target and built client required.\"\n    |\n\nFound 12 errors (4 fixed, 8 remaining).\n",
+  "truncated": true
+}

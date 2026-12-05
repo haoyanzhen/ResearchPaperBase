@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/registration-api-tests-fixed.log",
+  "exit_code": 1,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 718,
+  "read_start_byte": 0,
+  "text": "_schema)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/qingyue/projects/ResearchPaperBase_codex/scripts/tests/test_api_contracts.py\", line 53, in test_request_only_does_not_claim_success_schema\n    self.assertEqual(op['x-coverage'], 'request-only')\n                     ~~^^^^^^^^^^^^^^\nKeyError: 'x-coverage'\n\n----------------------------------------------------------------------\nRan 17 tests in 12.033s\n\nFAILED (errors=1)\n",
+  "truncated": true
+}

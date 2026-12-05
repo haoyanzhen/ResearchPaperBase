@@ -10,6 +10,53 @@ from rpb.modules.account_config.application.ports import AccountError
 
 def preview(run: Any, waiting_item: Any) -> dict[str, Any]:
     if (
+        run.get("material_candidates")
+        and run["status"] == "waiting_user"
+        and run.get("phase") == "ingestion_preview"
+    ):
+        if (
+            run.get("analysis_confirmation", {}).get("candidate_revision")
+            != run["candidate_revision"]
+        ):
+            raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+        materials, failed = [], []
+        for candidate in run["material_candidates"]:
+            if candidate["state"] == "available":
+                if (
+                    candidate["analysis_confirmed_revision"]
+                    != candidate["analysis_basis"]["analysis_revision"]
+                ):
+                    raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+                materials.append(candidate["id"])
+                for pin in run["frozen_supplements"]:
+                    if (
+                        pin["supplement_id"] in candidate["supplement_ids"]
+                        and pin["processing"]["status"] != "available"
+                    ):
+                        failed.append(
+                            {
+                                "candidate_id": candidate["id"],
+                                "reason": "来源 "
+                                + pin["supplement_id"]
+                                + "："
+                                + (pin["processing"]["failure_reason"] or "正文不可用"),
+                            }
+                        )
+            else:
+                failed.append({"candidate_id": candidate["id"], "reason": candidate["state"]})
+        return dict(
+            revision=run["candidate_revision"],
+            base_knowledge_version_id=run["input_snapshot"]["base_knowledge_version_id"],
+            valid_materials=materials,
+            valid_papers=[],
+            failed=failed,
+            skipped=[],
+            degraded=[],
+            non_knowledge_items=[],
+            risks=[],
+            waiting_item=waiting_item,
+        )
+    if (
         run["status"] != "waiting_user"
         or run.get("phase") != "ingestion_preview"
         or analysis.busy(run)

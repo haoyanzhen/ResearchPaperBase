@@ -134,6 +134,8 @@ def create_business_app(
                     ),
                     "message": "资源不可用"
                     if code == "PERMISSION_RESOURCE_UNAVAILABLE"
+                    else (details or {}).get("message", "Request could not be completed")
+                    if (details or {}).get("reason") == "same_title_different_text"
                     else "Request could not be completed",
                     "retryable": False,
                     "details": details,
@@ -161,7 +163,10 @@ def create_business_app(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
         request.state.request_id = str(uuid4())
-        if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+        supplement_upload = request.method == "POST" and re.fullmatch(
+            r"/api/v1/projects/[^/]+/construction-workspace/supplements/upload", request.url.path
+        )
+        if request.method in {"POST", "PUT", "PATCH", "DELETE"} and not supplement_upload:
             if (
                 request.headers.get("content-type", "").split(";", 1)[0].strip()
                 != "application/json"

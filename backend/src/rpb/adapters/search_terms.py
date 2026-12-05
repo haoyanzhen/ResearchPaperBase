@@ -14,6 +14,7 @@ from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import JSONB
 
+from rpb.adapters import txt_supplement_confirmation, txt_supplements
 from rpb.adapters.auth import AccountStore
 from rpb.adapters.llm import LLMStore, event_record, public_error, require_revision, uuid_value
 from rpb.adapters.project import construction_workspaces, metadata, projects
@@ -200,7 +201,7 @@ class TermStore:
             raise AccountError("STATE_PROJECT_READ_ONLY", 409)
         return project
 
-    def workspace(self, state: Any, project: Any) -> dict[str, Any]:
+    def workspace(self, conn: Any, state: Any, project: Any) -> dict[str, Any]:
         return {
             "id": str(project["construction_workspace_id"]),
             "revision": state["revision"],
@@ -211,7 +212,14 @@ class TermStore:
             "auto_update_enabled": state["auto_update_enabled"],
             "scheduler_available": False,
             "occupying_run_id": state.get("occupying_run_id"),
-            "pending_supplement_count": 0,
+            "pending_supplement_count": conn.scalar(
+                sa.select(sa.func.count())
+                .select_from(txt_supplements.uploads)
+                .where(
+                    txt_supplements.uploads.c.project_id == project["id"],
+                    txt_supplements.uploads.c.supplement["inclusion_status"].astext == "pending",
+                )
+            ),
             "pending_revision_count": 0,
             "topic_source": source_for(project),
             "generation_tasks": [
@@ -373,6 +381,27 @@ class TermStore:
                     .mappings()
                     .first()
                 )  # noqa: W601
+                if not row and operation in {"task", "events"}:
+                    uploads = txt_supplements.uploads
+                    linked = (
+                        conn.execute(
+                            sa.select(uploads.c.project_id, uploads.c.task, uploads.c.events)
+                            .join(projects, projects.c.id == uploads.c.project_id)
+                            .where(
+                                uploads.c.task_id == uuid_value(str(target)),
+                                projects.c.owner_id == actor,
+                            )
+                        )
+                        .mappings()
+                        .first()
+                    )
+                    if linked:
+                        self.project(conn, actor, linked["project_id"])
+                        return (
+                            {"view": linked["task"], "events": linked["events"]}
+                            if operation == "events"
+                            else linked["task"]
+                        )
                 if not row:
                     raise AccountError("PERMISSION_RESOURCE_UNAVAILABLE", 404)
                 project = self.project(conn, actor, row["id"])
@@ -385,6 +414,27 @@ class TermStore:
             data = dict(data)
             request_id = data.pop("_request_id", str(uuid4()))
             project = self.project(conn, actor, uuid_value(str(target)), csrf is not None)
+            if operation == "list_supplements":
+                return txt_supplements.listing(
+                    conn, project["id"], actor, data["page_size"], data["cursor"]
+                )
+            if operation == "authorize_upload":
+                return None
+            if operation == "register_txt":
+                return txt_supplements.register(conn, actor, project, key or "", data, request_id)
+            if operation in {"supplement_file_access", "supplement_file_download"}:
+                return txt_supplements.read_file(
+                    conn,
+                    project["id"],
+                    data["id"],
+                    data["document_id"],
+                    download=operation == "supplement_file_download",
+                )
+            if operation in {"read_supplement", "correct_supplement", "confirm_supplement"}:
+                identity = data.pop("id")
+                return txt_supplement_confirmation.act(
+                    conn, project, actor, operation, identity, data, key, request_id
+                )
             state = load(conn, project)
             term_id = str(data.get("term_id", ""))
             if operation == "workspace":
@@ -397,7 +447,7 @@ class TermStore:
                     )
                 )
                 state["occupying_run_id"] = str(occupying) if occupying else None
-                return self.workspace(state, project)
+                return self.workspace(conn, state, project)
             if operation == "list_terms":
                 values = sorted(
                     (
@@ -448,6 +498,40 @@ class TermStore:
                 return self.term_view(self.term(state, term_id), actor, project, state)
             if operation == "policy":
                 return policy_view(state, actor, project)
+            if operation in {"classification", "classify", "correct_classification"}:
+                source_id = data["source_id"]
+                if (
+                    source_id not in state["sources"]
+                    and source_id != source_for(project)["source_id"]
+                ):
+                    upload = conn.scalar(
+                        sa.select(txt_supplements.uploads.c.supplement).where(
+                            txt_supplements.uploads.c.project_id == project["id"],
+                            txt_supplements.uploads.c.supplement["document_refs"][0].astext
+                            == source_id,
+                        )
+                    )
+                    if upload is None:
+                        raise AccountError("PERMISSION_RESOURCE_UNAVAILABLE", 404)
+                    state["sources"][source_id] = {
+                        "content": {},
+                        "classification": {
+                            "source": {
+                                "source_id": source_id,
+                                "project_id": str(project["id"]),
+                                "content_revision": upload["input_revision"],
+                            },
+                            "classification": "private",
+                            "confirmation_status": "unconfirmed",
+                            "revision": stable(source_id + ":classification"),
+                            "confirmation": None,
+                            "provenance": {
+                                "kind": "uploaded_file",
+                                "submission_scope_id": None,
+                                "dependency_status": "complete",
+                            },
+                        },
+                    }
             if operation == "classification":
                 return classification(state, project, data["source_id"])
             fingerprint = hashlib.sha256(
@@ -715,7 +799,7 @@ class TermStore:
                 state["revision"] = str(uuid4())
                 state["updated_at"] = timestamp
             if operation == "save_config":
-                result = self.workspace(state, project)
+                result = self.workspace(conn, state, project)
             if idempotent:
                 result = {
                     "value": result,

@@ -50,7 +50,7 @@ chunks = sa.Table(
         initially="DEFERRED",
     ),
     sa.CheckConstraint("start_offset >= 0 AND end_offset > start_offset", name="ck_chunk_offsets"),
-    sa.CheckConstraint("source_kind IN ('full_text','abstract_fallback')", name="ck_chunk_source"),
+    sa.CheckConstraint("source_kind IN ('full_text','abstract_fallback','material_text')", name="ck_chunk_source"),
 )
 embeddings = sa.Table(
     "knowledge_embeddings",

@@ -7,13 +7,14 @@ import hashlib
 import hmac
 import json
 import secrets
+from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import UUID, uuid4
 
 import sqlalchemy as sa
 
-from rpb.adapters import construction_slots, ingestion_preview
+from rpb.adapters import construction_slots, ingestion_preview, material_candidates
 from rpb.adapters import paper_analysis as analysis
 from rpb.adapters import paper_deduplication as dedup
 from rpb.adapters import paper_processing as processing
@@ -109,6 +110,24 @@ def persist(conn: Any, run: Any) -> None:
             raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
     elif run["status"] in {"running", "waiting_user", "succeeded"} or previous != "queued":
         raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+    snapshot = run.get("input_snapshot") or {}
+    if previous == "queued" and run["status"] in {"running", "waiting_user"}:
+        requested = previous_row["payload"].get("request", {}).get("supplement_ids", [])
+        if requested != snapshot.get("supplement_ids", []):
+            raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+    if (
+        previous == "queued"
+        and run["status"] in {"running", "waiting_user"}
+        and snapshot.get("supplement_ids")
+    ):
+        from rpb.adapters.txt_supplements import freeze_selected
+
+        run["frozen_supplements"] = freeze_selected(conn, run, snapshot["supplement_ids"])
+        run["material_candidates"] = material_candidates.group_inputs(conn, run)
+    if run["status"] == "cancelled":
+        from rpb.adapters.txt_supplements import discard_cancelled_selection
+
+        discard_cancelled_selection(conn, previous_row["payload"])
     if run["status"] in {"failed", "cancelled", "succeeded"}:
         construction_slots.release(conn, run)
     conn.execute(
@@ -202,6 +221,11 @@ class RunStore:
 
     def publication_available(self, run: Any) -> bool:
         snapshot = run["input_snapshot"]
+        if run.get("frozen_supplements"):
+            return bool(
+                getattr(self, "first_publication_enabled", False)
+                and run.get("analysis_confirmation")
+            )
         return getattr(self, "first_publication_enabled", False) and (
             snapshot["base_knowledge_version_id"] is None
             or (
@@ -226,6 +250,7 @@ class RunStore:
             or screening.busy(run)
             or (
                 run.get("phase") == "analysis"
+                and not material_candidates.ready(run)
                 and not any(analysis.valid(c) for c in processing.eligible(run))
             )
             or (
@@ -240,6 +265,7 @@ class RunStore:
             )
             or (
                 run.get("phase") == "processing"
+                and not run.get("frozen_supplements")
                 and not any(
                     c.get("processing", {}).get("status") in {"available", "degraded"}
                     for c in processing.eligible(run)
@@ -403,7 +429,11 @@ class RunStore:
             "steps": [
                 {
                     "id": run["task_id"],
-                    "kind": "association_removal" if run.get("removal") else "retrieval",
+                    "kind": "association_removal"
+                    if run.get("removal")
+                    else "material_processing"
+                    if run.get("accepted_supplement_revisions")
+                    else "retrieval",
                     "state": run["status"],
                     "result_summary": {
                         "candidate_count": len(run["candidates"])
@@ -427,6 +457,16 @@ class RunStore:
                     "error": public_error(run["error"]) if run.get("error") else None,
                 }
             ],
+            **(
+                {"material_inputs": copy.deepcopy(run["frozen_supplements"])}
+                if run.get("frozen_supplements")
+                else {}
+            ),
+            **(
+                {"material_candidates": copy.deepcopy(run["material_candidates"])}
+                if "material_candidates" in run
+                else {}
+            ),
             "waiting_items": self.waiting(run),
             "scoring_tasks": [
                 screening.task_view(run, job, self.task(run))
@@ -448,6 +488,20 @@ class RunStore:
             ],
         }
 
+    @contextmanager
+    def _command_connection(self, token, csrf):
+        from rpb.adapters.txt_supplements import PublishedMaterialMatch
+
+        rejected = None
+        with self.account.authorized_connection(token, csrf) as (conn, actor):
+            try:
+                yield conn, actor
+            except PublishedMaterialMatch as match:
+                match.record(conn)
+                rejected = match
+        if rejected is not None:
+            raise rejected
+
     def invoke(
         self,
         operation: str,
@@ -458,7 +512,7 @@ class RunStore:
         key: str | None,
         expected_actor: str | None = None,
     ) -> Any:
-        with self.account.authorized_connection(token, csrf) as (conn, actor):
+        with self._command_connection(token, csrf) as (conn, actor):
             if expected_actor is not None and str(actor) != expected_actor:
                 raise AccountError("AUTH_SESSION_INVALID", 401)
             if operation in {"task", "events", "result"}:
@@ -541,6 +595,12 @@ class RunStore:
                 run = copy.deepcopy(row["payload"])
                 self.revoke(conn, project, run)
                 if (
+                    run["status"] == "waiting_user"
+                    and run.get("frozen_supplements")
+                    and "material_candidates" not in run
+                ):
+                    run["material_candidates"] = material_candidates.group_inputs(conn, run)
+                if (
                     operation in {"read_run", "ingestion_preview"}
                     and run.get("phase") == "ingestion_preview"
                     and run["status"] == "waiting_user"
@@ -573,6 +633,8 @@ class RunStore:
                 if operation == "processing_text":
                     return processing.text_view(conn, run, data["candidate_id"])
                 if operation == "candidates":
+                    if run.get("material_candidates"):
+                        return paginate(copy.deepcopy(run["material_candidates"]), run["revision"])
                     values = copy.deepcopy(run["candidates"])
                     errors = analysis.latest_errors(run)
                     for c in values:
@@ -671,7 +733,20 @@ class RunStore:
                     inputs = start_input(requested)
                 except RunInputError:
                     raise AccountError("VALIDATION_FIELD_INVALID", 422) from None
-                self.resolve(conn, actor, project, inputs)
+                selected_revisions = None
+                if inputs["mode"] == "revision_only":
+                    from rpb.adapters.txt_supplements import selected_rows
+
+                    selected = selected_rows(conn, project["id"], inputs["supplement_ids"])
+                    selected_revisions = [r["supplement"]["confirmed_revision"] for r in selected]
+                    if any(
+                        r["supplement"]["processing"]["status"] == "available" for r in selected
+                    ):
+                        self.terms.model(conn, actor, inputs.get("model_selection"))
+                    else:
+                        inputs.pop("model_selection", None)
+                else:
+                    self.resolve(conn, actor, project, inputs)
                 # queued registrations may coexist; occupied writers may not.
                 for active in conn.execute(
                     sa.select(runs).where(
@@ -695,6 +770,11 @@ class RunStore:
                     "task_id": task_id,
                     "attempt_id": str(uuid4()),
                     "request": inputs,
+                    **(
+                        {"accepted_supplement_revisions": selected_revisions, "phase": "processing"}
+                        if selected_revisions
+                        else {}
+                    ),
                     **({"rerun_of": source_id} if source_id else {}),
                     "input_snapshot": None,
                     "config_snapshot": None,
@@ -792,7 +872,24 @@ class RunStore:
                 ):
                     raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
                 if run.get("phase") == "analysis":
-                    analysis.confirm(run, actor)
+                    if run.get("frozen_supplements"):
+                        if not material_candidates.ready(run):
+                            raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+                        material_candidates.verify_primary_sources(conn, run)
+                        for candidate in run["material_candidates"]:
+                            if candidate["state"] == "available":
+                                candidate["analysis_confirmed_revision"] = candidate[
+                                    "analysis_basis"
+                                ]["analysis_revision"]
+                        run["analysis_confirmation"] = {
+                            "actor_id": str(actor),
+                            "at": now(),
+                            "candidate_revision": run["candidate_revision"],
+                        }
+                        run["phase"] = "ingestion_preview"
+                        run["waiting"] = {"id": str(uuid4()), "revision": str(uuid4())}
+                    else:
+                        analysis.confirm(run, actor)
                     transition(run, "waiting_user")
                 elif run.get("phase") == "screening":
                     if matched is None:
@@ -817,8 +914,28 @@ class RunStore:
                         run["waiting"] = {"id": str(uuid4()), "revision": str(uuid4())}
                         transition(run, "waiting_user")
                 elif run.get("phase") == "processing":
-                    processing.confirm(run, actor)
-                    transition(run, "waiting_user")
+                    if run.get("frozen_supplements"):
+                        pins = run["frozen_supplements"]
+                        if "material_candidates" not in run:
+                            run["material_candidates"] = material_candidates.group_inputs(conn, run)
+                        run["processing_confirmation"] = {
+                            "actor_id": str(actor),
+                            "at": now(),
+                            "candidate_revision": run["candidate_revision"],
+                            "supplement_revisions": {
+                                p["supplement_id"]: p["processing_basis"]["processing_revision"]
+                                for p in pins
+                            },
+                        }
+                        if any(p["processing"]["status"] == "available" for p in pins):
+                            run["phase"] = "analysis"
+                            run["waiting"] = {"id": str(uuid4()), "revision": str(uuid4())}
+                            transition(run, "waiting_user")
+                        else:
+                            transition(run, "failed", "VALIDATION_FILE_UNREADABLE")
+                    else:
+                        processing.confirm(run, actor)
+                        transition(run, "waiting_user")
                 else:
                     run["retrieval_confirmation"] = {
                         "actor_id": str(actor),
@@ -847,7 +964,9 @@ class RunStore:
                     persist(conn, run)
                 else:
                     value = copy.deepcopy(
-                        analysis.edit(run, body, actor)
+                        material_candidates.edit_analysis(run, body, actor)
+                        if run.get("material_candidates")
+                        else analysis.edit(run, body, actor)
                         if "analysis" in body
                         else screening.edit(run, body, actor)
                     )

@@ -1,0 +1,114 @@
+# K3 项目资料发布与综述回源
+
+版本 v1.18，2026-12-05。
+
+## 8. 交付检查点
+
+2026-12-05 用户确认“可以，这个里程碑验收通过。进行git提交”。提交前 HEAD 为 94f9a5fa，原暂存区为空；按 K3 路径及共享文档的对应段落构造提交，保留其他工作区修改。复用最终隔离回归 28 项、独立复核和前端构建证据，提交时复核契约及证据引用。
+
+**首个 TXT 发布与综述回源场景已通过自动联验，待人工验收。** 在无已发布版本的 Project 中，从浏览器上传含 BOM 的合成 TXT，确认文件分类、资料标题、处理、轻量分析和入库。实际 Construction worker 构建并封存正文、附件、向量和图谱，提交知识版本。实际 Review worker 生成有引用的章节，浏览器从章节打开原句并下载与原上传完全相同的字节；测试随后移除隔离目录中的原件，读取同一引用返回 410。模型、图谱提取及嵌入使用测试替身。入口和验证规程使用 delivery_context.py entry 以及 read DELIVERY_TOOLS §5；使用 delivery_summary.py 按实际退出码生成[正式发布、取消、浏览器回源最终验证](../docs/workorders/evidence/task058_material/material-release-final.summary.json)、[发布与导航受影响回归](../docs/workorders/evidence/task058_material/material-publication-regression.summary.json)、[引用组装单测](../docs/workorders/evidence/task058_material/material-query.summary.json)。验证范围限首个 TXT 版本，含备选来源单独记录的同批重复用例。
+
+**备用上传终态已裁决并实现。** 成功构建将同批备用上传与版本外来源线索一起提交，备用上传显示“重复，已记录来源”，从可选列表移出。迁移 0035 按既有成功构建记录、项目、补充 ID 和输入修订回填旧记录。公开受理及取得槽时检查当前版的标题与格式组，显式重新导入已有资料会提示先移除，并幂等保存该上传的版本外来源线索，资料详情可查询。本动作不创建新构建或改写版本成员。排队请求取得槽时先核对已受理的修订，过期请求返回修订冲突，且不会登记新修订的来源。
+
+**已有知识版本追加资料里程碑已于 2026-12-05 人工验收通过。** 复用封存基线的成员、原件、正文、向量和图谱，核验来源权限、依赖和构建配置；版本提交保留旧资料修订并固定本轮新增成员。Chromium 经过资料首版、追加论文、再追加资料，校验旧版综述原句与附件、新附件不能从旧版读取、原件缺失时追加失败且默认版本不变。受影响回归与迁移测试共 28 项通过。读取使用 delivery_context.py entry 及 DELIVERY_TOOLS 第 5 节，JUnit 与普通日志通过 delivery_summary.py 使用真实退出码汇总。[隔离回归](../docs/workorders/evidence/task058_material/material-append-final.summary.json) · [前端构建](../docs/workorders/evidence/task058_material/material-append-build.summary.json) · [契约一致性](../docs/workorders/evidence/task058_material/material-append-contract.summary.json)。模型、图谱提取和嵌入使用测试替身。
+
+2026-12-05，构建内同格式同归一标题的上传已按组生成候选，人工分析可保存摘要和相关性要点，确认绑定主文件和处理修订。过期编辑被拒绝，入库预览显示候选与失败来源。正式发布入口仍受保护。已添加资料修订、版本固定关系的迁移和按版读取代码，发布写入、已入库匹配、检索产出资料引用及综述回源仍待联验。定向读取使用 delivery_context.py entry 和 DELIVERY_TOOLS 第 5 节；delivery_summary.py 按实际退出码汇总[候选及受影响回归 20 项](../docs/workorders/evidence/task058_material/material-candidate-final.summary.json)、[加入迁移后的隔离回归 11 项](../docs/workorders/evidence/task058_material/material-schema.summary.json)与[前端构建](../docs/workorders/evidence/task058_material/material-analysis-build.summary.json)。两组回归有重叠。未达首个里程碑。
+
+2026-12-05 浏览器工作台已接入 TXT 上传、分页、冲突提示、改名及重新确认。未保存标题在切换对象时提示保留或放弃。构建取得槽时，冻结资料须与持久受理请求完全一致。定向读取使用 delivery_context.py entry、DELIVERY_TOOLS 第 5 节和 06 第 235–241 行。delivery_summary.py 按实际退出码汇总[前端构建](../docs/workorders/evidence/task058_material/browser-rename-build.summary.json)、[浏览器交互](../docs/workorders/evidence/task058_material/browser-rename.summary.json)及[隔离数据库冻结与受影响回归](../docs/workorders/evidence/task058_material/request-pins.summary.json)。[真实 Chromium、HTTP 与隔离 PostgreSQL 联验](../docs/workorders/evidence/task058_material/browser-txt-postgres.summary.json)通过上传两份异正文、确认首份、拒绝第二份、改名后确认、刷新读回两份标题；测试主动执行准备 worker。独立复核含完整 10 项关联移除回归。
+
+**D-K3-04 已裁决（取消）**。取消构建清除本次选中且未入库的 TXT 及其上传记录，下次须重新上传。基于持久请求筛选本项目、本 Run 冻结或未分配的暂存项，在取消事务内一并删除文件、文本、准备任务、文件访问依据、确认记录。幂等键仅留去重凭证，迟到重放不得重新创建资料。失败不触发取消清理。执行 delivery_context.py entry 与定向读取 DELIVERY_TOOLS §5；使用 delivery_summary.py 汇总[隔离 PostgreSQL 回归](../docs/workorders/evidence/task058_material/cancel-txt.summary.json)。验证包含回滚、排队与取得槽后取消、旧下载返回 404、重传得到新 ID、其他已占用或未选资料受保护。
+
+**T-K3.3a 公开启动及处理确认已接入**。沿用项目独占执行槽。新入口接受已确认的补充 ID，受理时绑定确认修订，取得槽后重验并冻结；修订变化、取消后资料已删除均不得以其他文件替代。revision_only 不派发检索，不写正式知识。工作台可加载可选资料、启动、查看冻结结果、确认处理或取消。无可用正文允许省略模型；人工确认失败清单后 Run 失败并释放槽。可用正文转入资料分析阶段；正式候选去重、资料分析、发布和综述回源仍开放。
+
+核验使用 delivery_context.py entry 及定向读取 DELIVERY_TOOLS §5；原资料流程与关联移除回归、跨项目调度、公开 HTTP 与 Chromium 走工作台均使用隔离 PostgreSQL。delivery_summary.py 按实际退出码汇总[回归](../docs/workorders/evidence/task058_material/public-final.summary.json)、[构建](../docs/workorders/evidence/task058_material/public-start-build.summary.json)和[契约检查](../docs/workorders/evidence/task058_material/public-start-contract.summary.json)。独立复核无模型的处理确认、无可用正文时失败收尾、跨项目调度与快照形状。
+
+2026-12-04 已实现项目资料分页读取和 Run 取得执行槽后的事务冻结。隔离 PostgreSQL 定向回归 8 项通过，独立复审另跑 2 项通过。公开启动入口尚未接入资料，发布与综述回源仍待验证。读取使用 delivery_context.py entry tasks/058-project-material-publication.md 和 read docs/DELIVERY_TOOLS.md --section '5. 启动执行与交接必做步骤'；执行摘要由 delivery_summary.py 读取 run-bind.xml 并传入实际退出码 0，见 [测试摘要](../docs/workorders/evidence/task058_material/run-bind.summary.json)。
+
+D-K3-03 已裁决。同项目同组内，格式化标题相同、正文不同须在入库前提示用户改名。见 [T-K3.3c](#同标题异正文入库冲突)。
+
+用户授权「可以，进入K3」。首个里程碑是在隔离 Project 上传一份 TXT 资料，经手动 Construction 确认、发布后，从综述回到该版原句并下载同一附件。模型使用沿用资料政策，测试默认模拟。任务覆盖 FR-021 至 FR-026 的资料分支和 FR-033 原版读取。完整格式矩阵独立跟踪。
+
+当前已验证正式 TXT 上传、准备、暂存原件下载、元数据修正确认、分页及内部槽内冻结。D-K3-02 已落实到领域判定，公开启动和正式候选接线仍开放。整个 K3 的工程收口与人工验收仍开放。
+
+## 验证与决定
+
+FR-022 精确键覆盖大小写、空白、已知后缀、非后缀和标点。用户已裁决相似标题的摘要重叠阈值，见 FR-022 v1.73。不得直接套用论文身份或从历史备份搬入阈值。
+
+启动使用 delivery_context.py read 读取项目状态第2节、设计索引第1节、DELIVERY_TOOLS 第5节；执行证据见 docs/workorders/evidence/task058_material。
+
+已实现 FR-022 资料标题键。backend/.venv/bin/python -m pytest backend/tests/unit/test_material_identity.py 输出 title.xml 和 title.log；delivery_summary.py title.xml --exit-code 0 摘要为 8/8。尚未接入 Run。
+
+2026-12-03：判定函数接收已限定 Project、格式组的候选对及重叠百分比；严格边界、空值及非法输入检查，pytest 与 delivery_summary 实际结果为 21/21、退出 0（decision.xml、decision.summary.json）。尚无候选调用点。摘要重叠计算口径待定，会影响长短摘要的实际判定。
+
+2026-12-03 IoU 裁决取代上一检查点的计算口径待定项。FR-022 v1.74。分类函数接收摘要原文；工程取词按 NFKC 与大小写归一，汉字逐字，其余连续字母数字成词，去重后计算交并比。任一摘要无有效元素时保留人工选择。运行 entry、read（iou-ledger.json、iou-recipe.json），backend/.venv/bin/python -m pytest backend/tests/unit/test_material_identity.py --junitxml=docs/workorders/evidence/task058_material/iou.xml，退出 0；delivery_summary.py iou.xml --exit-code 0 得到 iou.summary.json，22/22。当前 S2，尚未接入候选流程。
+
+### TXT 与 multipart 接收组件
+
+2026-12-03。文件按 Project、尝试、文档和 SHA-256 固定读取。UTF-8（含 BOM）按码点保留正文与换行；不可用正文拒绝，原始字节仍可复读。multipart 单文件与总体积按实际流量分别限额，字段数量与重复项逐项校验。接收组件仅拆表单，不赋予项目权限。
+
+S3 独立审查发现纯不可见内容及截断表单资源清理两处问题，均已修复。S4/S6 将实际临时文件关闭纳入仓内回归。入口与验证规程读取见 txt-entry.json、txt-recipe.json、txt-ledger.json。运行 backend/.venv/bin/python -m pytest backend/tests/unit/test_{supplement_upload,material_identity,material_txt}.py，保存 upload-final.xml、完整日志；delivery_summary.py upload-final.xml --exit-code 0 输出 42/42。独立复审已有 38/38 与文件关闭 4/4；ruff 限定检查修复后退出 0。证据均在 docs/workorders/evidence/task058_material。
+
+K3 仍在 S2 集成阶段。正式业务 app 写中间件当前要求 JSON；Run.start_input 拒绝非空 supplement_ids，入库确认及发布 worker 也校验空补充集合。下次从认证上传、幂等登记和可查询的异步准备任务接入；保留当前保护，增加合法资料分支及隔离事务回归后才能纳入发布。真实浏览器、已发布附件回源、业务里程碑尚未验证。
+
+### 正式受理前的文件类型判定
+
+2026-12-03。用户要求推进至未设计、冲突或实现里程碑。已将 04-02 §4.2 的声明格式白名单接入 multipart 读取（paper 仅 PDF）；它仅完成扩展名校验。入口及规则指纹见 upload-contract-entry.json、upload-contract-ledger.json。按 upload-contract-recipe.json 执行三组 pytest（upload-format.xml，退出 0；delivery_summary.py 输出 49/49）和 Ruff（upload-format-lint.log，退出 0；普通日志摘要）。均位于本任务证据目录。
+
+**D-K3-01 等待人工决定。** FR-021/023 将普通 TXT 与 CSV/TSV 分期，04-02 §4.2 要求文件改名不能绕过分期。原生 TXT 的制表符观测记录与同内容 TSV 改名后可提交完全相同的请求。已用同名、同媒体类型、同字节分别经过 multipart 和固定文件读取，见 txt-tsv-observation.log 与对应摘要。现行规范没有规定兼容两种解释时采用哪种内容规则。建议把整份按同一逗号或制表符可解析为至少两条非空记录、固定至少两列的文件认定为表格，P0 返回 415；正文夹带表格片段可按 TXT。另一选项是优先接收相同内容的 TXT，需明确允许这类双重可读文本通过。暂不开放正式上传、登记任务或声称端到端通过。
+
+限定 S3 独立复核 49/49，通过扩展名切片；复核者也未找到同字节歧义的裁决。摘要 upload-format-independent.summary.json。权限与可靠登记本身不依赖此决定。
+
+## 9. 首个 TXT 里程碑的交接与验收
+
+以下细拆沿用用户已授权的首个 TXT 范围。P0 其余格式逐项由 PP-G02／K3 格式矩阵跟踪；CSV/TSV 按原 P1 分期，D-K3-01 于 2026-12-04 采纳整份表格规则。资料 Provider 运行接入沿 CFG-05；论文身份、分析及发布沿 task042/046/048/049。
+
+| 子条目 | 写入所有者、前置与输出 | 完成条件和缺失证据 |
+| --- | --- | --- |
+| T-K3.1 FR-021 分期约束、FR-023 格式受理 | Construction 上传 API 与类型检查；项目内授权上传的扩展名、媒体类型与固定字节 → 可受理的 TXT 或拒绝。同形内容依已确认的 D-K3-01。 | 已验证扩展名、限额、截断及临时资源清理；同形内容裁决的验证见下文。未通过不得登记可处理附件。 |
+| T-K3.2 FR-023 认证登记、准备与确认 | Construction API、应用事务与暂存存储；消耗 T-K3.1 的固定字节、当前权限及幂等键，写补充、附件及可查询任务。准备生成文本、定位和状态；缺标题待补齐或确认 Agent 草稿。元数据确认绑定当前补充修订，Run 选入及冻结交 T-K3.3a。 | 受理、同键并发、异参冲突、跨 Project、回滚、重放、缺标题、准备失败及旧确认见下述隔离证据。资料登记和元数据确认只写暂存与补充状态；正式纳入与发布场景另验。 |
+| T-K3.3 FR-022/023 Run 纳入、去重与筛选 | Construction 公共启动、候选及确认事务，从已确认补充到选定并通过筛选确认的固定候选，边界见 [T-K3.3a–d](#10-run-纳入去重与筛选交接2026-12-05)。 | 现有分页、槽内冻结及领域判定属于阶段证据；公开启动、正式候选路径、来源隔离、并发与入下游门禁仍需联验。 |
+| T-K3.4 FR-024/025 TXT 准备、轻量分析与确认 | Construction 处理 Worker、人工确认事务；T-K3.3d 放行的候选和固定原文件 → 可复查正文、已确认处理结果、轻量重要摘要与相关性要点及人工确认后的资料修订。 | TXT 读取已有组件证据；补状态衔接、处理与分析分别确认、解析或分析失败、有限重试、文件错配、来源可追溯、过期确认和人工内容保护。作者等可选字段缺失不阻塞；Agent 元数据保持草稿。PP-G02、PA-G01 提供共用要求。 |
+| T-K3.5 FR-026 入版和失败补偿 | Construction 发布 Worker 与提交事务消费 T-K3.4；锁定资料修订和基线 → 在主文本、必要向量/图谱与索引就绪后原子提交版本、成员、文件闭包和默认指针。 | 复用 PUB-G05 和正式发布协议；验证首版、基线 CAS、重复/迟到 Worker、失败不切默认指针、版本成员与文件固定、回收不破坏历史。尚缺正式持久化和隔离执行证据。 |
+| T-K3.6 FR-033 原版段落与附件 | Knowledge 授权读取提供原文与原文件，Review 的 T-V2.5 消费；依赖 T-K3.5 已发布资料及已登记引用。仅只读。 | 隔离 Chromium 从综述回原句并下载同一附件，核对版本、资料修订、定位、字节及撤权/缺失反馈；历史引用不可回退新文件。已有 Review 资料路由，待实际文件联验及人工接受。 |
+
+TRACK-008a 由 T-K3.1–4 补类型、任务与处理状态，TRACK-008b 由 T-K3.2/5 补登记持久化与发布闭包，TRACK-008c 由 T-K3.4–6 补解析同步与回源验收。完整格式矩阵、TRACK-012a/e 的逐条用例与执行证据继续开放。
+
+2026-12-04，用户确认 D-K3-01 采用整份规则表格返回 415；覆盖整份 CSV/TSV、引号内分隔符与跨行、空行、超长字段、局部表格、不等列与混用分隔符。正式 HTTP 受理和发布里程碑尚未验收。执行 entry 及定向读取记录见 table-entry.json、table-recipe.json 和 table-ledger.json。
+
+S4–S6：字符解码与整份扫描在工作线程执行。只有空白字段的记录不计入记录数。专项 pytest 覆盖 multipart、TXT、资料判重，退出 0，delivery_summary.py table-repaired.xml --exit-code 0 报告 66/66。
+
+
+### 2026-12-04 正式 TXT 登记、准备与元数据确认
+
+授权延续至里程碑、未设计或冲突。正式业务 API 新增 TXT 上传、补充详情、文件访问/下载、修正和元数据确认。迁移 0033 使用同一 PostgreSQL 事务暂存固定字节、摘要、补充和可查询任务；准备 worker 核对资格和文件摘要，再保存文本、修订与码点定位；管理撤销终止任务。工作台计数可反映真实待纳入请求。附件和修订确认使用当前项目权限。文件准备失败且元数据已解决时可单独确认元数据；只有处理可用才能生成准备正文。没有写正式知识版本。
+
+- 受理、并发同键、异参冲突、写后回滚、原件读回、跨项目拒绝；任务队列、成功、失败、管理撤销、过期资格、降级迁移保护；缺标题、修正、旧凭据、超时、同键重放、再编辑解除有效确认均有受影响测试。
+- entry、规程读取记录为 registration-entry.json、registration-recipe.json、registration-ledger.json。使用 scripts/run_storage_tests.py 配合 /tmp/brief-pg-runtime/bin 和 --pgvector 运行显式隔离 PostgreSQL。registration-terminal.log 保存完整执行与清理，pytest 退出 0，delivery_summary.py registration-terminal.xml --exit-code 0 得 9/9。独立 PostgreSQL 复审 5/5，独立过期、权限与修订探针 4/4，见 registration-independent-*。单元及关联契约 73/73，见 registration-final-unit.summary.json，类型及 Ruff 见 registration-types 与 registration-final-lint。API 校验使用 contracts/.venv，校正已批准的 D-K3-01 文档指纹与旧 request-only 测试样本。证据均在 docs/workorders/evidence/task058_material。
+- T-K3.2 的补充修订已可确认；显式 Run 纳入、完整比较摘要来源、跨 Run 防重、发布、浏览器综述回源与整体验收仍开放。本轮没有调用模型、使用业务数据库或发布。
+- D-K3-02 历史提案（已被下述裁决取代）：当时的 FR-022 定义了完全一致标题与摘要 IoU 阈值；调用者尚无法从两个不同标题计算 titles_similar。建议归一化标题后使用字符 Levenshtein 相似度 1−编辑距离/较长标题长度，≥0.80 进入摘要比较。此为待选方案；另一选项是同格式组全部非完全一致标题都比较摘要，会扩大判重集合。人工裁决前不把算法设为产品默认。
+
+契约验证另发现既有 Admin.TestSystemSource 在覆盖登记中列为 request-only，而 OpenAPI 已含 202 响应；该跨模块差异待核对，未改动管理员接口或范围分类。
+
+### D-K3-02 已裁决（2026-12-04）
+
+用户决定“标题只看格式化后是否完全一致”。沿用同 Project、同格式组及既有标题归一化；非空键相同为重复，非空键不同为非重，空键待核实。此项裁决取代早先标题相似度、摘要 IoU 的提议与实现。当前调用核查仅发现领域单测调用；Run 候选接线待实施。已执行 entry、定向读取验证规程（exact-entry.json、exact-ledger.json），三个 pytest 专项退出 0，delivery_summary.py exact.xml --exit-code 0 报告 58/58；Ruff 与文档 diff 空白检查通过。
+
+
+## 10. Run 纳入、去重与筛选交接（2026-12-05）
+
+本节细化既有首个 TXT 授权的交接。其他格式、真实 Provider、自动 Run 和完整人工纠错矩阵沿原规划。2026-12-04 登记段“完整比较摘要来源”是裁决前的记录；D-K3-02 取消摘要身份比较，T-K3.4 的轻量分析摘要仍是独立产物。
+
+| 子条目 | 所有者、前置与产物 | 验收规格与缺口 |
+| --- | --- | --- |
+| T-K3.3a FR-023 补充选择、公开受理与槽内冻结 | Construction 启动及持久事务。T-K3.2 已确认补充与显式所选 ID → Run 持久化带补充修订、准备依据和文件摘要的冻结输入。现有文件为 `api/search_terms.py`、`adapters/txt_supplements.py`、`adapters/runs.py`；公开启动接续 `modules/construction/domain/runs.py`。 | 分页和槽内冻结已有隔离用例；补公开启动到事务的联验，核对首个 TXT 的纯补充启动在无已确认选项时拒绝、重复 ID、未确认、跨 Project/撤权、陈旧或编辑竞争、两个 Run 争同一补充、批量拒绝或回滚后无部分占用、取消/失败时的已选状态及重放。只冻结显式选择的补充，入槽结果不产生候选决定或正式资产。联验须核对确认、输入、文件及文本修订和 CandidateWriteScope，复用静态结果不继承处理或分析确认。 |
+| T-K3.3b FR-022 Project 内身份与已入库匹配（DD-G05） | Construction 候选所有者消费 T-K3.3a 冻结输入及该 Project 的已有 ProjectMaterial。使用 `material_identity.py` 的非空标题键精确判定，候选接线文件和决策载荷待落实。以冻结的确认修订、输入修订与文件摘要保留来源；准备失败只给可追溯诊断，不生成可分析文本。产出独立资料候选与匹配依据，命中已有资料时只记版本外 `candidate_sources`。 | 领域函数已有专项；正式验证大小写/空白/已知扩展名、格式组隔离、异键、空键、跨 Project、同批分组及并发重放。手动补充命中已有资料时提示先移除关联再新导入，保持元数据、文件、正式来源、向量与图版本稳定；完整误合并撤销与各统计归 DD-G05。 |
+| T-K3.3c 同标题异正文 | TXT 确认时比较项目内已确认资料的标题键与解码正文，冲突返回 409 并提示改名。 | 已验证并发、失败后修订保持、改名重试、同正文含 BOM。正式发布链路待联验。 |
+| T-K3.3d FR-022 有效性、筛选确认及侧栏（DD-G06 资料分支） | Construction 筛选所有者消费 T-K3.3b 的可筛选候选，只有受 T-K3.3c 影响的组需要其结果。当前候选、适用的有效性判断、人工调整与确认 → 可处理范围；UI 投影当前 Run 的计数和跳转。 | 缺筛选端口、载荷和隔离测试。适用评分的路径验证理由与阈值；纯补充/纯修订无检索时不造检索或评分结果，保留适用人工确认。验证排除与失败诊断、调整后本轮统计、旧确认/越权拒绝、重放及未确认不得进入所需正式处理；正式 Project/KV 统计仅在成功发布时更新。 |
+
+### 同标题异正文入库冲突
+
+D-K3-03（2026-12-05）：同标题异正文必须提示用户修改标题后重新确认。已实现 TXT 确认入口。定向读取 delivery_context.py entry 及 DELIVERY_TOOLS §5，隔离 PostgreSQL 执行日志与 delivery_summary.py 的实际退出码摘要见[回归证据](../docs/workorders/evidence/task058_material/title-final.summary.json)。
+
+### 证据边界
+
+[分页专项](../docs/workorders/evidence/task058_material/run-selection.summary.json) 6/6，[槽内冻结回归](../docs/workorders/evidence/task058_material/run-bind.summary.json) 8/8，两批有重叠。后者用真实隔离数据库创建 queued Run，再从内部取得执行槽并调用持久化；公共启动校验当前仍拒绝非空 `supplement_ids`。D-K3-02 的历史领域专项只证明标题判定，不覆盖候选写入。12-05 整理未发现 K3 人工验收记录，也未重新运行应用测试。既有 Admin.TestSystemSource 清单与响应分级差异交 TRACK-004，测试映射见 TRACK-012a。

@@ -81,7 +81,11 @@ def read_baseline_graph(
     project_id = project["id"]
     version = UUID(run["input_snapshot"]["base_knowledge_version_id"])
     base = read_baseline_vectors(
-        conn, project_id, version, run["ingestion_confirmation"]["retained_papers"]
+        conn,
+        project_id,
+        version,
+        run["ingestion_confirmation"]["retained_papers"],
+        retained_materials=tuple(run["ingestion_confirmation"].get("retained_materials", [])),
     )
     graph_ids = graph_source_ids(conn, project_id, set(base.members))
     row = (
@@ -128,6 +132,18 @@ def read_baseline_graph(
             pinned_revisions(project_id, version).with_only_columns(paper_revisions.c.candidate_id)
         )
     }
+    for member in run["ingestion_confirmation"].get("retained_materials", []):
+        lineage = conn.scalar(
+            sa.select(objects.c.dependencies).where(
+                objects.c.project_id == project_id,
+                objects.c.id == UUID(member["objects"]["text"]),
+                objects.c.material_revision_id == UUID(member["asset_revision"]),
+            )
+        )
+        if not lineage:
+            raise AccountError("STORAGE_FILE_UNAVAILABLE", 410)
+        for sid in lineage["source_ids"]:
+            metadata[sid] = metadata_dependency(state, actor, project, sid)
     dependencies = current_text_dependencies(state, actor, project, base.source_revisions)
     if (
         content_digest(dependencies) != base.dependency_digest
@@ -176,7 +192,7 @@ def read_baseline_graph(
                         "source_kind"
                     ),
                 )
-                .join(
+                .outerjoin(
                     paper_revisions,
                     sa.and_(
                         objects.c.project_id == paper_revisions.c.project_id,
@@ -200,7 +216,7 @@ def read_baseline_graph(
                 verify_chunk_closure(
                     texts[obj["id"]],
                     obj,
-                    obj["source_kind"],
+                    "material_text" if obj["material_revision_id"] else obj["source_kind"],
                     rows,
                     table_manifest_digests=manifests or None,
                 )

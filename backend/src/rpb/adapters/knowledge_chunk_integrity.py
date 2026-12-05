@@ -42,7 +42,10 @@ def verify_chunk_closure(
             or (start > covered and (not structured or text[covered:start].strip()))
             or not start < end <= len(text)
             or row["text_revision_id"] != obj["id"]
-            or row["asset_revision"] != obj["paper_revision_id"]
+            or row["asset_revision"]
+            != obj[
+                "material_revision_id" if source_kind == "material_text" else "paper_revision_id"
+            ]
             or row["source_kind"] != source_kind
             or (
                 not structured

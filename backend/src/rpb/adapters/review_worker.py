@@ -335,8 +335,15 @@ class ReviewWorker:
                     version,
                     asset,
                 ) not in publications:
-                    record = paper(conn, project["id"], UUID(version), UUID(asset))
-                    publications[version, asset] = publication_entry(record["metadata"])
+                    if ref["asset_kind"] == "material":
+                        from rpb.adapters.knowledge_evidence import material
+
+                        metadata = material(conn, project["id"], UUID(version), UUID(asset))
+                    else:
+                        metadata = paper(conn, project["id"], UUID(version), UUID(asset))[
+                            "metadata"
+                        ]
+                    publications[version, asset] = publication_entry(metadata)
 
         @contextmanager
         def dispatch():

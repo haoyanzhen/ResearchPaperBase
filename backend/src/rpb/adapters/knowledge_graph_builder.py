@@ -39,8 +39,9 @@ from rpb.adapters.knowledge_graph_baseline import (
 )
 from rpb.adapters.knowledge_graph_mentions import storage_revision
 from rpb.adapters.knowledge_graph_seal import seal_graph_view, verify_graph_view
+from rpb.adapters.knowledge_material_stage import build_candidate
 from rpb.adapters.knowledge_object_stage import require_build_protection
-from rpb.adapters.knowledge_paper_stage import locked_build_run, stage_paper
+from rpb.adapters.knowledge_paper_stage import locked_build_run
 from rpb.adapters.knowledge_paper_tables import objects as paper_objects
 from rpb.adapters.knowledge_rebuild import rebuild_requested, retained_materials
 from rpb.adapters.knowledge_table_links import graph_source_ids, source_context
@@ -96,13 +97,14 @@ def build_graph_view(
             require_publication_claim(initial, publication_claim_id)
         if not initial or initial.get("vector_build") != vector:
             raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
-        selected = initial["ingestion_confirmation"]["preview"]["valid_papers"]
+        preview = initial["ingestion_confirmation"]["preview"]
+        selected = preview["valid_papers"] + preview.get("valid_materials", [])
         rebuild = rebuild_requested(initial)
         if rebuild and not selected:
             locked_build_run(conn, store, actor, project_id, run_id, attempt_id)
         identities = {
-            candidate: stage_paper(
-                conn, store, actor, project_id, run_id, attempt_id, UUID(candidate)
+            candidate: build_candidate(
+                conn, store, actor, project_id, run_id, attempt_id, initial, candidate
             )
             for candidate in selected
         }
@@ -111,7 +113,7 @@ def build_graph_view(
             raise AccountError("STATE_REVISION_CONFLICT", 409)
         project = store.terms.project(conn, actor, project_id, write=True)
         state = load(conn, project)
-        candidates = {c["id"]: c for c in run["candidates"]}
+        candidates = {cid: value[2] for cid, value in identities.items()}
         pinned_texts = set()
         material, dependencies, metadata_dependencies, secret = [], {}, {}, None
         baseline = None
@@ -121,7 +123,11 @@ def build_graph_view(
             for item in retained:
                 cid = item["candidate"]["id"]
                 candidates[cid] = item["candidate"]
-                identities[cid] = item["identity"]
+                identities[cid] = (
+                    item["identity"]["project_paper_id"],
+                    item["identity"]["paper_revision_id"],
+                    item["candidate"],
+                )
                 pinned_texts.add(item["object"]["id"])
         elif run["input_snapshot"]["base_knowledge_version_id"] is not None:
             baseline = read_baseline_graph(
@@ -144,25 +150,28 @@ def build_graph_view(
                 .order_by(chunks.c.id)
             ).mappings()
         )
-        by_asset = {item["project_paper_id"]: cid for cid, item in identities.items()}
+        by_asset = {item[0]: cid for cid, item in identities.items()}
         if len(rows) != len(new_chunks) or {str(row["asset_id"]) for row in rows} != set(by_asset):
             raise AccountError("STORAGE_FILE_UNAVAILABLE", 410)
         for row in rows:
             candidate_id = by_asset.get(str(row["asset_id"]))
-            if (
-                candidate_id is None
-                or str(row["asset_revision"]) != identities[candidate_id]["paper_revision_id"]
-            ):
+            if candidate_id is None or str(row["asset_revision"]) != identities[candidate_id][1]:
                 raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
             candidate = candidates[candidate_id]
-            meta_deps = metadata_dependency(state, actor, project, candidate_id)
-            metadata_dependencies[candidate_id] = meta_deps
+            metadata_source = candidate.get("metadata_source_id", candidate_id)
+            meta_deps = metadata_dependency(state, actor, project, metadata_source)
+            metadata_dependencies[metadata_source] = meta_deps
             obj = (
                 conn.execute(
                     sa.select(paper_objects).where(
                         paper_objects.c.project_id == project_id,
                         paper_objects.c.id == row["text_revision_id"],
-                        paper_objects.c.paper_revision_id == row["asset_revision"],
+                        (
+                            paper_objects.c.material_revision_id
+                            if candidate.get("kind") == "material"
+                            else paper_objects.c.paper_revision_id
+                        )
+                        == row["asset_revision"],
                         paper_objects.c.kind == "text",
                     )
                 )
@@ -659,7 +668,9 @@ def build_graph_view(
                     chunk["text_revision_id"],
                     chunk["id"],
                 )
-                paper = node("paper", f"{aid}:{arev}")
+                paper = node(
+                    "material" if candidate.get("kind") == "material" else "paper", f"{aid}:{arev}"
+                )
                 chunk_node = node("chunk", str(cid))
                 meta = {
                     "kind": "metadata",

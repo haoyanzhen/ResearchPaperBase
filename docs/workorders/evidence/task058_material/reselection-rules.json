@@ -1,0 +1,10 @@
+{
+  "path": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/design/06_agent_knowledge_services.md",
+  "start": 235,
+  "end": 241,
+  "sha256": "d65bc5387e1aa606a01874accc2a31c694f52f7880a92cf48010555768395a9c",
+  "selected_sha256": "32e5e7c0a91aba4b9b76f5bfdcb32f9adb51cc45a3a6c54181dcda188bd3efd0",
+  "context": "next",
+  "status": "complete",
+  "text": "| 深度获取/解析失败或资料无文本 | processing=failed、text=null；解析诊断持久保留；metadata能独立解决时resolution仍可resolved，否则failed | 准备Task=failed（若无其他致命失败，纯元数据歧义不计失败）；安全原文件仍可读，不能以resolution推导处理可用 |\n| 论文PDF不可得/解析失败但有真实摘要 | processing=degraded、abstract_fallback及诊断；resolution独立判定 | Task可succeeded并展示降级；不生成摘要冒充来源，进入Run后仍须处理确认 |\n| P0格式解析器未就绪 | processing=unsupported、reason=parser_unavailable；resolution独立判定 | Task=failed；记录P0实现缺口，不自动把doc/ppt移到P1、不伪造成功 |\n| 已有Project成员重复/疑似重复 | 元数据解析结果不等于纳入决定；应用去重并形成既有决策 | 确认不创建重复活动成员，命中已发布成员只记备选来源/提示先移除；不改旧文件、分析或人工决定 |\n| 已确认补充被Run选中并冻结 | inclusion processing，固定supplement确认修订及文件/文本/元数据修订；签发新CandidateWriteScope | 复用经验证不可变提取结果但不继承处理/分析确认；新补充默认下轮 |\n| Run失败/取消，或补充被编辑/撤权 | 不将inclusion改为published；保留可追溯assigned_run及独立补充记录 | 迟到结果不得提交；不凭Task状态重新排队或删除独立补充，后续纳入遵循既有构建入口 |\n| 正式发布 | 本次实际纳入成员才标published并记录version；重复/未纳入者不假报published | 只有Construction成功发布切换知识状态，解析服务无发布资格 |\n"
+}

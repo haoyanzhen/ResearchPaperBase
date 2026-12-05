@@ -1,0 +1,25 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/registration-full.xml",
+  "exit_code": 1,
+  "status": "failed",
+  "counts": {
+    "tests": 5,
+    "passed": 4,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "issues": [
+    {
+      "test": "tests.integration.test_txt_registration::test_txt_registration",
+      "message": "jsonschema.exceptions.ValidationError: 0 was expected\n\nFailed validating 'const' in schema['properties']['data']['properties']['pending_supplement_count']:\n    {'const': 0}\n\nOn instance['data']['pending_supplement_count']:\n    1\nsubject = (<test_search_terms.TermsClient object at 0x110267610>, {'Origin': 'http://127.0.0.1:8000', 'X-CSRF-Token': 'FhGJZkuSR...c0b336a48b3c481065?host=%2Fprivate%2Ftmp%2Frpb-db-sxr4k8x8&port=5432), b'mIqJlhhOxbsoiYkClNdAAalNEa28nlcHjvkCMIc-gPw=')\n\n    def test_txt_re",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": true
+    }
+  ],
+  "omitted": 0,
+  "notice": "Only this report/exit code; verify run identity, baseline and required coverage separately.",
+  "consistent": true
+}

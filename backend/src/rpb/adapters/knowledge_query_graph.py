@@ -12,7 +12,7 @@ from rpb.adapters.knowledge_build_tables import (
     graph_nodes,
     graph_supports,
 )
-from rpb.adapters.knowledge_paper_tables import paper_revisions
+from rpb.adapters.knowledge_paper_tables import material_revisions, paper_revisions
 from rpb.adapters.knowledge_query_scope import QueryScope
 from rpb.modules.knowledge.domain.graph_associations import project_edges
 from rpb.modules.knowledge.domain.retrieval import RetrievalEdge, RetrievalNode
@@ -62,6 +62,14 @@ def read_graph(
                     paper_revisions.c.project_paper_id == member[0],
                 )
             )
+            if value is None and field == "title":
+                value = conn.scalar(
+                    sa.select(material_revisions.c.content["title"].astext).where(
+                        material_revisions.c.project_id == project,
+                        material_revisions.c.asset_id == member[0],
+                        material_revisions.c.id == member[1],
+                    )
+                )
             if not value or (
                 label is not None
                 and (

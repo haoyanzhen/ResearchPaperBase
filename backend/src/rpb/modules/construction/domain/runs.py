@@ -38,6 +38,23 @@ def start_input(value: Any) -> dict[str, Any]:
         "pdf_extraction_engine",
     }:
         raise RunInputError("fields")
+    if value.get("mode") == "revision_only":
+        if "supplement_ids" not in value or set(value) - {
+            "mode",
+            "supplement_ids",
+            "model_selection",
+        }:
+            raise RunInputError("material inputs")
+        ids = value["supplement_ids"]
+        if not isinstance(ids, list) or not ids:
+            raise RunInputError("supplement ids")
+        try:
+            canonical = [str(UUID(i)) for i in ids]
+        except ValueError, TypeError, AttributeError:
+            raise RunInputError("supplement id") from None
+        if len(set(canonical)) != len(ids):
+            raise RunInputError("duplicate")
+        return {**value, "supplement_ids": canonical}
     if value.get("mode", "retrieval") != "retrieval" or value.get("supplement_ids", []) != []:
         raise RunInputError("unsupported input")
     terms = value.get("selected_terms")

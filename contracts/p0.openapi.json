@@ -2,9 +2,9 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Research Paper Base P0 typed contract subset",
-    "version": "1.34",
+    "version": "1.38",
     "description": "Bounded request/success and public error field contracts; endpoint error applicability and runtime invariants remain in p0.coverage.json.",
-    "x-updated": "2026-11-25"
+    "x-updated": "2026-12-05"
   },
   "servers": [
     {
@@ -11342,6 +11342,9 @@
                       "expected_revision"
                     ],
                     "additionalProperties": false
+                  },
+                  {
+                    "$ref": "#/components/schemas/MaterialRunStart"
                   }
                 ]
               }
@@ -11544,7 +11547,14 @@
                         "items": {
                           "type": "array",
                           "items": {
-                            "$ref": "#/components/schemas/RetrievalCandidate"
+                            "oneOf": [
+                              {
+                                "$ref": "#/components/schemas/RetrievalCandidate"
+                              },
+                              {
+                                "$ref": "#/components/schemas/RunMaterialCandidate"
+                              }
+                            ]
                           }
                         }
                       },
@@ -11706,6 +11716,9 @@
                                   },
                                   {
                                     "$ref": "#/components/schemas/RetrievalSnapshot"
+                                  },
+                                  {
+                                    "$ref": "#/components/schemas/MaterialInputSnapshot"
                                   }
                                 ]
                               }
@@ -12170,7 +12183,14 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/RetrievalCandidate"
+                      "oneOf": [
+                        {
+                          "$ref": "#/components/schemas/RetrievalCandidate"
+                        },
+                        {
+                          "$ref": "#/components/schemas/RunMaterialCandidate"
+                        }
+                      ]
                     },
                     "meta": {
                       "$ref": "#/components/schemas/IdempotentMeta"
@@ -12191,7 +12211,48 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PaperCandidatePatch"
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/PaperCandidatePatch"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "expected_revision": {
+                        "$ref": "#/components/schemas/ID"
+                      },
+                      "analysis": {
+                        "type": "object",
+                        "properties": {
+                          "important_summary": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 10000
+                          },
+                          "relevance_points": {
+                            "type": "array",
+                            "maxItems": 100,
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000
+                            }
+                          }
+                        },
+                        "additionalProperties": false,
+                        "required": [
+                          "important_summary",
+                          "relevance_points"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "expected_revision",
+                      "analysis"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
               }
             }
           }
@@ -17970,7 +18031,29 @@
             "const": false
           },
           "details": {
-            "type": "null"
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "const": "material_already_published"
+                  },
+                  "message": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                },
+                "required": [
+                  "reason",
+                  "message"
+                ],
+                "additionalProperties": false
+              }
+            ]
           },
           "recovery": {
             "type": "null"
@@ -23234,7 +23317,8 @@
             ]
           },
           "pending_supplement_count": {
-            "const": 0
+            "type": "integer",
+            "minimum": 0
           },
           "pending_revision_count": {
             "const": 0
@@ -24842,6 +24926,9 @@
                       },
                       {
                         "$ref": "#/components/schemas/RemovalSnapshot"
+                      },
+                      {
+                        "$ref": "#/components/schemas/MaterialInputSnapshot"
                       }
                     ]
                   }
@@ -24891,6 +24978,9 @@
               },
               {
                 "$ref": "#/components/schemas/RemovalSnapshot"
+              },
+              {
+                "$ref": "#/components/schemas/MaterialInputSnapshot"
               }
             ]
           },
@@ -24901,6 +24991,37 @@
               },
               {
                 "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "model_selection": {
+                    "type": "null"
+                  },
+                  "parameters": {
+                    "const": {
+                      "temperature": null,
+                      "max_output_tokens": null
+                    }
+                  },
+                  "config_revision": {
+                    "$ref": "#/components/schemas/Revision"
+                  },
+                  "resolved_source_config_revisions": {
+                    "const": []
+                  },
+                  "captured_at": {
+                    "$ref": "#/components/schemas/Time"
+                  }
+                },
+                "required": [
+                  "model_selection",
+                  "parameters",
+                  "config_revision",
+                  "resolved_source_config_revisions",
+                  "captured_at"
+                ],
+                "additionalProperties": false
               }
             ]
           },
@@ -24994,7 +25115,8 @@
                 "kind": {
                   "enum": [
                     "retrieval",
-                    "association_removal"
+                    "association_removal",
+                    "material_processing"
                   ]
                 },
                 "state": {
@@ -25317,6 +25439,127 @@
               "error"
             ],
             "additionalProperties": false
+          },
+          "material_inputs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "supplement_id": {
+                  "$ref": "#/components/schemas/ID"
+                },
+                "confirmed_revision": {
+                  "$ref": "#/components/schemas/ID"
+                },
+                "supplement_revision": {
+                  "$ref": "#/components/schemas/ID"
+                },
+                "input_revision": {
+                  "$ref": "#/components/schemas/ID"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "content_format": {
+                  "const": "txt"
+                },
+                "document_digest": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "processing": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "available",
+                        "failed"
+                      ]
+                    },
+                    "text_source_kind": {
+                      "enum": [
+                        "material_text",
+                        null
+                      ]
+                    },
+                    "failure_reason": {
+                      "enum": [
+                        "no_usable_text",
+                        "input_changed",
+                        null
+                      ]
+                    },
+                    "participates_in_knowledge": {
+                      "const": false
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "text_source_kind",
+                    "failure_reason",
+                    "participates_in_knowledge"
+                  ],
+                  "additionalProperties": false
+                },
+                "processing_basis": {
+                  "type": "object",
+                  "properties": {
+                    "processing_revision": {
+                      "$ref": "#/components/schemas/ID"
+                    },
+                    "input_revision": {
+                      "$ref": "#/components/schemas/ID"
+                    },
+                    "text_revision_id": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/ID"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "document_asset_id": {
+                      "$ref": "#/components/schemas/ID"
+                    },
+                    "file_revision": {
+                      "$ref": "#/components/schemas/ID"
+                    },
+                    "confirmed_revision": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "processing_revision",
+                    "input_revision",
+                    "text_revision_id",
+                    "document_asset_id",
+                    "file_revision",
+                    "confirmed_revision"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "supplement_id",
+                "confirmed_revision",
+                "supplement_revision",
+                "input_revision",
+                "title",
+                "content_format",
+                "document_digest",
+                "processing",
+                "processing_basis"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "material_candidates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RunMaterialCandidate"
+            }
           }
         },
         "required": [
@@ -27697,7 +27940,10 @@
           },
           "valid_materials": {
             "type": "array",
-            "maxItems": 0
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/ID"
+            }
           },
           "skipped": {
             "type": "array",
@@ -30191,6 +30437,205 @@
           "negative",
           "attributed_to",
           "condition"
+        ],
+        "additionalProperties": false
+      },
+      "MaterialRunStart": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "const": "revision_only"
+          },
+          "supplement_ids": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ID"
+            },
+            "uniqueItems": true,
+            "minItems": 1
+          },
+          "model_selection": {
+            "$ref": "#/components/schemas/ModelSelection"
+          }
+        },
+        "required": [
+          "mode",
+          "supplement_ids"
+        ],
+        "additionalProperties": false
+      },
+      "MaterialInputSnapshot": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "const": "revision_only"
+          },
+          "pending_revision_ids": {
+            "const": []
+          },
+          "supplement_ids": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ID"
+            },
+            "uniqueItems": true,
+            "minItems": 1
+          },
+          "base_knowledge_version_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ID"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "frozen_at": {
+            "$ref": "#/components/schemas/Time"
+          }
+        },
+        "required": [
+          "mode",
+          "pending_revision_ids",
+          "supplement_ids",
+          "base_knowledge_version_id",
+          "frozen_at"
+        ],
+        "additionalProperties": false
+      },
+      "RunMaterialCandidate": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "kind": {
+            "const": "material"
+          },
+          "title": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "available",
+              "unreadable",
+              "missing_title",
+              "title_conflict"
+            ]
+          },
+          "supplement_ids": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/ID"
+            }
+          },
+          "source_supplement_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ID"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "analysis": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "important_summary": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 10000
+                  },
+                  "relevance_points": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000
+                    }
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "important_summary",
+                  "relevance_points"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "analysis_confirmed_revision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ID"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "modified_by": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "analysis_basis": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "analysis_revision",
+                  "candidate_revision",
+                  "processing_revision",
+                  "processing_confirmation_revision",
+                  "text_revision_id"
+                ],
+                "properties": {
+                  "analysis_revision": {
+                    "$ref": "#/components/schemas/ID"
+                  },
+                  "candidate_revision": {
+                    "$ref": "#/components/schemas/ID"
+                  },
+                  "processing_revision": {
+                    "$ref": "#/components/schemas/ID"
+                  },
+                  "processing_confirmation_revision": {
+                    "$ref": "#/components/schemas/ID"
+                  },
+                  "text_revision_id": {
+                    "$ref": "#/components/schemas/ID"
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "kind",
+          "title",
+          "state",
+          "supplement_ids",
+          "source_supplement_id",
+          "analysis",
+          "analysis_confirmed_revision",
+          "analysis_basis"
         ],
         "additionalProperties": false
       }

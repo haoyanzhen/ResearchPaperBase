@@ -20,9 +20,11 @@ from rpb.adapters.knowledge_build_tables import (
 )
 from rpb.adapters.knowledge_object_stage import require_build_protection
 from rpb.adapters.knowledge_paper_tables import (
+    material_revisions,
     object_build_pins,
     objects,
     paper_revisions,
+    version_material_pins,
     version_object_pins,
     version_paper_pins,
 )
@@ -61,20 +63,28 @@ def prepare_verified(
         capture_stamps=rebuild_requested(run),
     )
     papers, digests = list(inherited.papers), dict(inherited.digests)
+    material_members = list(inherited.materials)
     members = {item["chunk"]["asset_revision"]: item for item in material}
     retained_revisions = {UUID(p["paper_revision_id"]) for p in inherited.papers}
+    retained_revisions.update(UUID(m["asset_revision"]) for m in inherited.materials)
     for revision, item in sorted(members.items()):
         if revision in retained_revisions:
             continue
         candidate, asset = item["candidate"], item["chunk"]["asset_id"]
+        is_material = candidate.get("kind") == "material"
+        table = material_revisions if is_material else paper_revisions
+        asset_column = table.c.asset_id if is_material else table.c.project_paper_id
+        revision_column = (
+            objects.c.material_revision_id if is_material else objects.c.paper_revision_id
+        )
         paper = (
             conn.execute(
-                sa.select(paper_revisions).where(
-                    paper_revisions.c.project_id == project,
-                    paper_revisions.c.id == revision,
-                    paper_revisions.c.project_paper_id == asset,
-                    paper_revisions.c.run_id == identity,
-                    paper_revisions.c.candidate_id == UUID(candidate["id"]),
+                sa.select(table).where(
+                    table.c.project_id == project,
+                    table.c.id == revision,
+                    asset_column == asset,
+                    table.c.run_id == identity,
+                    table.c.candidate_id == UUID(candidate["id"]),
                 )
             )
             .mappings()
@@ -87,7 +97,7 @@ def prepare_verified(
                 sa.select(objects)
                 .where(
                     objects.c.project_id == project,
-                    objects.c.paper_revision_id == revision,
+                    revision_column == revision,
                     objects.c.attempt_id == attempt,
                 )
                 .order_by(objects.c.id)
@@ -95,7 +105,7 @@ def prepare_verified(
         )
         expected = (
             {"text", "file"}
-            if candidate["processing"]["text_source_kind"] == "full_text"
+            if is_material or candidate["processing"]["text_source_kind"] == "full_text"
             else {"text"}
         )
         if {row["kind"] for row in rows} != expected:
@@ -108,24 +118,30 @@ def prepare_verified(
             if len(data) != row["size_bytes"]:
                 raise AccountError("STORAGE_FILE_UNAVAILABLE", 410)
             digests[str(row["id"])] = row["sha256"]
-        papers.append(
+        (material_members if is_material else papers).append(
             {
-                "project_paper_id": str(asset),
-                "paper_revision_id": str(revision),
+                ("asset_id" if is_material else "project_paper_id"): str(asset),
+                ("asset_revision" if is_material else "paper_revision_id"): str(revision),
                 "digest": paper["digest"],
                 "objects": {r["kind"]: str(r["id"]) for r in rows},
             }
         )
     manifest = {
         "papers": papers,
-        "materials": [],
+        "materials": material_members,
         "vector_view_id": vector["view_id"],
         "graph_view_id": graph["view_id"],
         "build_profile": vector["profile"],
         "vector_digest": vector["digest"],
         "graph_digest": graph["digest"],
     }
-    counts = {"papers": len(papers), "texts": len(papers), "chunks": len(vector["chunks"])}
+    counts = {
+        "papers": len(papers),
+        "texts": len(papers) + len(material_members),
+        "chunks": len(vector["chunks"]),
+    }
+    if material_members:
+        counts["materials"] = len(material_members)
     for name, table, view in (
         ("vectors", vector_members, vector),
         ("nodes", graph_nodes, graph),
@@ -318,11 +334,55 @@ def commit_ready(
                         "config": run["model_config"],
                     },
                 )
+        material_members = {}
+        for cid in run["ingestion_confirmation"]["preview"].get("valid_materials", []):
+            from rpb.adapters.knowledge_graph_baseline import metadata_dependency
+            from rpb.adapters.knowledge_material_stage import stage_material_inputs
+
+            staged, inputs = stage_material_inputs(
+                conn, store, actor, project, identity, attempt, UUID(cid)
+            )
+            material_members[staged["asset_id"]] = staged["material_revision_id"]
+            sid = inputs[0]["dependencies"]["source_ids"][0]
+            source = classification(state, proj, sid)
+            meta_deps[sid] = metadata_dependency(state, actor, proj, sid)
+            text_deps[sid] = {
+                "source": source["source"],
+                "classification_revision": source["revision"],
+                "policy_revision": policy,
+            }
+            TermWorker(store.terms, None).check(
+                conn,
+                proj,
+                state,
+                {
+                    "owner_id": str(actor),
+                    "authority_epoch": run["authority_epoch"],
+                    "source_id": sid,
+                    "model_selection": run["config_snapshot"]["model_selection"],
+                    "config": run["model_config"],
+                },
+            )
         if rebuild_requested(run):
             locked_build_run(conn, store, actor, project, identity, attempt)
-        elif not members:
+        elif not members and not material_members:
             raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
-        inherited = retained_inputs(conn, proj, actor, state, base, run)
+        retained_files = None
+        if base and (material_members or run["ingestion_confirmation"].get("retained_materials")):
+            if file_root is None:
+                raise AccountError("STORAGE_FILE_UNAVAILABLE", 410)
+            retained_files = ImmutableFileStore(file_root)
+        inherited = retained_inputs(conn, proj, actor, state, base, run, retained_files)
+        old_materials = {m["asset_id"]: m for m in inherited.materials}
+        all_materials = {m["asset_id"]: m for m in manifest["materials"]}
+        if (
+            len(all_materials) != len(manifest["materials"])
+            or old_materials.keys() & material_members.keys()
+            or any(all_materials.get(a) != m for a, m in old_materials.items())
+            or {a: m["asset_revision"] for a, m in all_materials.items() if a not in old_materials}
+            != material_members
+        ):
+            raise AccountError("STATE_REVISION_CONFLICT", 409)
         if rebuild_requested(run):
             stamps = proof.get("retained_file_stamps", {})
             if (
@@ -353,7 +413,11 @@ def commit_ready(
         ):
             raise AccountError("STATE_REVISION_CONFLICT", 409)
         digests = proof["object_digests"]
-        object_ids = {oid for paper in manifest["papers"] for oid in paper["objects"].values()}
+        object_ids = {
+            oid
+            for paper in manifest["papers"] + manifest["materials"]
+            for oid in paper["objects"].values()
+        }
         if set(digests) != object_ids or any(
             digests.get(oid) != sha for oid, sha in inherited.digests.items()
         ):
@@ -406,6 +470,83 @@ def persist_version(
             published_at=at,
         )
     )
+    for member in manifest.get("materials", []):
+        from rpb.adapters.txt_supplements import uploads
+
+        conn.execute(
+            version_material_pins.insert().values(
+                project_id=project,
+                version_id=version,
+                material_revision_id=UUID(member["asset_revision"]),
+            )
+        )
+        if member in run["ingestion_confirmation"].get("retained_materials", []):
+            continue
+        candidate = next(
+            c
+            for c in run["material_candidates"]
+            if c["analysis_confirmed_revision"] == member["asset_revision"]
+        )
+        pins = {pin["supplement_id"]: pin for pin in run["frozen_supplements"]}
+        for source_id in candidate["supplement_ids"]:
+            if (
+                source_id == candidate["source_supplement_id"]
+                or pins[source_id]["processing"]["status"] != "available"
+            ):
+                continue
+            alternative = conn.scalar(
+                sa.select(uploads.c.supplement)
+                .where(uploads.c.project_id == project, uploads.c.id == UUID(source_id))
+                .with_for_update()
+            )
+            if (
+                not alternative
+                or alternative["assigned_run_id"] != str(identity)
+                or alternative["inclusion_status"] != "processing"
+            ):
+                raise AccountError("STATE_REVISION_CONFLICT", 409)
+            alternative.update(
+                inclusion_status="duplicate", revision=str(uuid4()), updated_at=at.isoformat()
+            )
+            conn.execute(
+                uploads.update()
+                .where(uploads.c.project_id == project, uploads.c.id == UUID(source_id))
+                .values(supplement=alternative)
+            )
+            source = {
+                "asset_id": member["asset_id"],
+                "candidate_id": candidate["id"],
+                "supplement_id": source_id,
+                "input_revision": pins[source_id]["input_revision"],
+                "document_asset_id": pins[source_id]["processing_basis"]["document_asset_id"],
+            }
+            run.setdefault("candidate_sources", []).append(source)
+            from rpb.adapters.txt_supplements import record_candidate_source
+
+            record_candidate_source(conn, project, source)
+        supplement_id = UUID(candidate["source_supplement_id"])
+        item = conn.scalar(
+            sa.select(uploads.c.supplement)
+            .where(uploads.c.project_id == project, uploads.c.id == supplement_id)
+            .with_for_update()
+        )
+        if (
+            not item
+            or item["assigned_run_id"] != str(identity)
+            or item["inclusion_status"] != "processing"
+        ):
+            raise AccountError("STATE_REVISION_CONFLICT", 409)
+        item.update(
+            inclusion_status="published",
+            published_version_id=str(version),
+            revision=str(uuid4()),
+            updated_at=at.isoformat(),
+        )
+        conn.execute(
+            uploads.update()
+            .where(uploads.c.project_id == project, uploads.c.id == supplement_id)
+            .values(supplement=item)
+        )
     for revision in members:
         conn.execute(
             version_paper_pins.insert().values(

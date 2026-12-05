@@ -1,7 +1,7 @@
 # API 附录：异步任务、事件传输与文件
 
-文档版本：v1.12
-更新日期：2026-11-04
+文档版本：v1.13
+更新日期：2026-12-04
 适用项目大版本：v1
 依据文档：[API 主文](04_api_contracts.md)、[P0 操作契约](04-01_p0_operation_contracts.md)、[应用用例](05_application_use_cases.md)、[运行恢复领域附录](02-04_run_recovery_appendix.md)
 
@@ -255,6 +255,7 @@ SSE帧由id、event、data组成：id是本事件可用于续读的不透明游�
 - paper：PDF。
 - material P0 基础白名单：pdf、doc、docx、ppt、pptx、html、htm、md、txt、rst、yaml、yml、json、toml、ipynb、py。代码文件的基础可验收格式明确为 py；其他已实现静态解析的代码扩展名必须逐项出现在 capabilities 白名单，不以“等”或任意扩展名替代支持声明，也不缩减 FR 的后续扩展范围。
 - csv/tsv/xlsx/xls 属于 P1；图像、音频、视频属于 P2。P0 返回 `415 VALIDATION_UNSUPPORTED_FORMAT`，不得靠更改文件名绕过。
+- D-K3-01（2026-12-04 用户决定）：对声明为 TXT 的资料，以整份内容判定同形 CSV/TSV。使用同一个逗号或制表符，按引号、双引号转义和引号内换行解析，忽略空白行及所有字段均为空白的记录；至少两条非空记录、每条列数相同且至少两列时，P0 返回 415。正文局部附表、单条记录或列数不齐不触发此项拒绝。
 - `.doc/.ppt` 属于既有 P0 要求，不能悄悄降为 P1；实现时若缺转换器须记录未满足能力和验证缺口。
 - HTML 不执行脚本；notebook/code 不执行代码；Office 不运行宏。只提取静态文本，不提供通用文件执行服务。
 - 压缩容器检查解压大小、条目数、路径穿越和递归压缩；拒绝口令保护或无法安全读取的输入，保留明确诊断。

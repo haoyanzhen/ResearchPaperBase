@@ -1,3 +1,4 @@
+import { TxtSupplements } from './TxtSupplements';
 import { ReviewRuns } from './ReviewRuns';
 import { ResearchSessions } from './ResearchSessions';
 import { SearchTerms } from './SearchTerms';
@@ -13,7 +14,7 @@ type User = { id: string; revision: string; username: string; email: string; dis
 type Project = { id: string; revision: string; name: string; description: string; research_scope: string; status: string; default_knowledge_version_id: string | null; last_construction_at: string | null; last_activity_at: string | null };
 type ProjectInput = { name: string; description: string; research_scope: string };
 class ApiError extends Error {
-  constructor(public status: number, public code: string, message: string) { super(message); }
+  constructor(public status: number, public code: string, message: string, public reason?: string) { super(message); }
 }
 const messages: Record<string, string> = {
   AUTH_INVALID_CREDENTIALS: '用户名、邮箱或密码不正确。',
@@ -28,7 +29,7 @@ async function envelope<T>(url: string, init?: RequestInit): Promise<{ data: T; 
   const response = await fetch(url, { credentials: 'same-origin', ...init });
   if (response.status === 204) return { data: undefined as T, meta: { next_cursor: null, has_more: false } };
   const value = await response.json();
-  if (!response.ok) throw new ApiError(response.status, value.error?.code ?? 'UNKNOWN', value.error?.message ?? '请求未完成。');
+  if (!response.ok) throw new ApiError(response.status, value.error?.code ?? 'UNKNOWN', value.error?.message ?? '请求未完成。', value.error?.details?.reason);
   return value;
 }
 async function json<T>(url: string, init?: RequestInit): Promise<T> {
@@ -42,7 +43,8 @@ async function post<T>(path: string, body: unknown, key?: string, expectedActor?
     const current = await json<User>('/api/v1/me');
     if (current.id !== expectedActor) throw new ApiError(401, 'AUTH_SESSION_INVALID', '登录账号已变化，请重新确认。');
   }
-  return json<T>(path, { method, headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf.csrf_token, ...(key ? { 'Idempotency-Key': key } : {}), ...(expectedActor ? { 'X-Expected-Actor': expectedActor } : {}) }, body: method === 'DELETE' ? undefined : JSON.stringify(body) });
+  const multipart = body instanceof FormData;
+  return json<T>(path, { method, headers: { ...(multipart ? {} : { 'Content-Type': 'application/json' }), 'X-CSRF-Token': csrf.csrf_token, ...(key ? { 'Idempotency-Key': key } : {}), ...(expectedActor ? { 'X-Expected-Actor': expectedActor } : {}) }, body: method === 'DELETE' ? undefined : multipart ? body : JSON.stringify(body) });
 }
 
 type LifecyclePreview = { action: 'archive' | 'delete'; subject_revision: string; confirmation_token: string; risks: { id: string; message: string }[]; retained_items: { reason: string }[] };
@@ -399,6 +401,7 @@ export function BusinessApp() {
         <p className="knowledge-state">{project.default_knowledge_version_id ? '已有知识版本' : '尚未构建知识版本'}</p>
         <a href={`/workspace?project=${encodeURIComponent(project.id)}`}>项目链接</a>
         <SearchTerms envelope={envelope} key={user.id + project.id} project={project} actor={user.id} api={json} write={post} onAuthFailure={explain} />
+        <TxtSupplements key={"txt-" + user.id + project.id} root={`/api/v1/projects/${project.id}`} actor={user.id} readonly={project.status !== "active"} api={json} envelope={envelope} write={post} onAuthFailure={explain} />
         <ConstructionRuns envelope={envelope} key={"runs-" + user.id + project.id} project={project} actor={user.id} api={json} write={post} onAuthFailure={explain} />
         <ResearchSessions key={"research-" + user.id + project.id} project={project} actor={user.id} api={json} envelope={envelope} write={post} onAuthFailure={explain} />
         <ReviewRuns historyPage={envelope} key={"review-" + user.id + project.id} project={project} actor={user.id} api={json} write={post} failed={explain} />

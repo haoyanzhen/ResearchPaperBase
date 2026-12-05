@@ -61,6 +61,17 @@ def router_for(service: ResearchService) -> APIRouter:
             {"asset_id": asset_id, "version_id": knowledge_version_id},
         )
 
+    @router.get("/materials/{asset_id}")
+    def material_detail(
+        request: Request, project_id: UUID, asset_id: UUID, knowledge_version_id: UUID | None = None
+    ) -> Any:
+        return call(
+            request,
+            project_id,
+            "read_published_material",
+            {"asset_id": asset_id, "version_id": knowledge_version_id},
+        )
+
     @router.get("/graph")
     def graph(
         request: Request,
@@ -82,6 +93,26 @@ def router_for(service: ResearchService) -> APIRouter:
             },
         )
 
+    @router.get("/materials/{asset_id}/file-access")
+    def material_file_access(
+        request: Request,
+        project_id: UUID,
+        asset_id: UUID,
+        knowledge_version_id: UUID,
+        document_asset_id: UUID,
+    ) -> Any:
+        return call(
+            request,
+            project_id,
+            "published_file_access",
+            {
+                "version_id": knowledge_version_id,
+                "asset_id": asset_id,
+                "document_id": document_asset_id,
+                "asset_kind": "material",
+            },
+        )
+
     @router.get("/papers/{asset_id}/file-access")
     def file_access(
         request: Request,
@@ -98,6 +129,7 @@ def router_for(service: ResearchService) -> APIRouter:
                 "version_id": knowledge_version_id,
                 "asset_id": asset_id,
                 "document_id": document_asset_id,
+                "asset_kind": "paper",
             },
         )
 

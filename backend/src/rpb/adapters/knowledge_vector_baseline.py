@@ -47,6 +47,8 @@ def read_baseline_vectors(
     project: UUID,
     version: UUID,
     retained: list[Any],
+    *,
+    retained_materials: tuple[Any, ...] = (),
 ) -> BaselineVectors:
     unavailable = AccountError("STORAGE_FILE_UNAVAILABLE", 410)
     # The permanent publication event pins the exact version/view/profile binding.
@@ -104,6 +106,16 @@ def read_baseline_vectors(
     }
     if set(targets) != {(p["project_paper_id"], p["paper_revision_id"]) for p in retained}:
         raise unavailable
+    material_targets = {
+        (m["asset_id"], m["asset_revision"]): m["objects"]["text"]
+        for m in manifest.get("materials", [])
+    }
+    if (
+        set(material_targets) != {(m["asset_id"], m["asset_revision"]) for m in retained_materials}
+        or targets.keys() & material_targets.keys()
+    ):
+        raise unavailable
+    targets.update(material_targets)
     rows = conn.execute(
         sa.select(chunks, embeddings.c.id.label("embedding_id"))
         .select_from(
@@ -134,7 +146,12 @@ def read_baseline_vectors(
         obj = objects_by_id.get(text_id)
         if (
             obj is None
-            or obj["paper_revision_id"] != chunk["asset_revision"]
+            or obj[
+                "material_revision_id"
+                if chunk["source_kind"] == "material_text"
+                else "paper_revision_id"
+            ]
+            != chunk["asset_revision"]
             or targets.get((str(chunk["asset_id"]), str(chunk["asset_revision"]))) != str(text_id)
             or obj["dependencies"] != chunk["dependencies"]
             or proof["object_digests"].get(str(text_id)) != obj["sha256"]

@@ -1,0 +1,14 @@
+{
+  "checkpoint": {
+    "path": "/Users/qingyue/projects/ResearchPaperBase_codex/tasks/058-project-material-publication.md",
+    "start": 5,
+    "end": 10,
+    "sha256": "abe4d7b718ee4c9a94c9c83ba69108c71bd235ecbb7e855c00c43111a460edd7",
+    "selected_sha256": "62789d5d30d5be86945e860a30bd77c716325d6e94519e9e9fa7f2bbb374fda6",
+    "context": null,
+    "status": "complete",
+    "text": "## 8. 交付检查点\n\n用户授权「可以，进入K3」。首个里程碑是在隔离 Project 上传一份 TXT 资料，经手动 Construction 确认、发布后，从综述回到该版原句并下载同一附件。模型使用沿用资料政策，测试默认模拟。任务覆盖 FR-021 至 FR-026 的资料分支和 FR-033 原版读取。完整格式矩阵独立跟踪。\n\n当前 S2。已定位综述前端材料路径、后端历史论文读取、Construction 发布入口及现行 FR-022。先落实资料归一化，再接候选匹配、处理、发布及读取。工程收口与里程碑验收均开放。\n\n"
+  },
+  "next": "Read referenced authorization/rules needed now; verify snapshot drift separately.",
+  "authority": "This entry is a locator, not approval or validation."
+}
