@@ -18,30 +18,42 @@ from rpb.adapters.run_worker import RunWorker
 from rpb.adapters.txt_supplements import prepare_one
 
 
-@pytest.mark.parametrize("extension", ["txt", "md"])
+@pytest.mark.parametrize("extension", ["txt", "md", "rst"])
 def test_browser_material_publication_review(monkeypatch, request, tmp_path, extension):
     page, run, app, client, headers, root = configured_browser(monkeypatch, request)
     engine = request.getfixturevalue("browser_app")[2]
     publisher = FirstPublicationWorker(app.state.run_store, tmp_path, FakePort, EmptyGraph())
     app.state.research_store.files = ImmutableFileStore(tmp_path)
-    panel = page.get_by_role("region", name="TXT 与 Markdown 补充资料")
+    panel = page.get_by_role("region", name="文本补充资料")
+    file_input = panel.get_by_label("文件", exact=True)
+    media_types = {"txt": "text/plain", "md": "text/markdown", "rst": "text/x-rst"}
+    accepted_types = file_input.get_attribute("accept").split(",")
+    assert f".{extension}" in accepted_types and media_types[extension] in accepted_types
+    external = "https://example.invalid/observation-image"
     sentence = "观测记录表明低温组的读数升高。"
-    external = "https://example.invalid/markdown-image"
-    excerpt = (
-        sentence
-        if extension == "txt"
-        else f"观测记录表明**低温组**的读数升高，见 ![示意图]({external})。"
-    )
-    source_text = excerpt if extension == "txt" else f"{excerpt}\r\n\r\n附注：原件保留。"
+    excerpts = {
+        "txt": sentence,
+        "md": f"观测记录表明**低温组**的读数升高，见 ![示意图]({external})。",
+        "rst": f'观测记录表明 **低温组** 的读数升高，见 <img src="{external}">。',
+    }
+    excerpt = excerpts[extension]
+    source_text = excerpt
+    if extension == "md":
+        source_text += "\r\n\r\n附注：原件保留。"
+    if extension == "rst":
+        source_text += (
+            f"\r\n\r\n.. image:: {external}\r\n\r\n"
+            f'.. raw:: html\r\n\r\n   <img src="{external}">\r\n'
+        )
     raw = b"\xef\xbb\xbf" + source_text.encode()
     external_requests = []
     page.route(external, lambda route: (external_requests.append(route.request.url), route.abort()))
 
     def upload(title, raw, *, confirm=True, suffix=extension):
-        panel.get_by_label("文件", exact=True).set_input_files(
+        file_input.set_input_files(
             {
                 "name": f"observations.{suffix}",
-                "mimeType": "text/markdown" if suffix == "md" else "text/plain",
+                "mimeType": media_types[suffix],
                 "buffer": raw,
             }
         )
@@ -50,11 +62,15 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
         expect(panel.get_by_role("status")).to_contain_text("资料已上传")
         assert prepare_one(engine)
         panel.get_by_role("button", name=title, exact=True).last.click()
-        expect(panel.get_by_role("group", name="资料文件分类")).to_be_visible(timeout=5000)
-        panel.get_by_label("文件分类", exact=True).select_option("public")
-        panel.get_by_label("分类依据").fill("公开的合成观测记录")
-        panel.get_by_role("button", name="保存资料文件分类").click()
+        expect(panel.get_by_label("资料标题")).to_have_value(title)
+        classification = panel.get_by_role("group", name="资料文件分类")
+        expect(classification.get_by_text("使用模型处理该文件前须确认分类")).to_be_visible()
+        classification.get_by_label("文件分类", exact=True).select_option("public")
+        classification.get_by_label("分类依据").fill("公开的合成观测记录")
+        classification.get_by_role("button", name="保存资料文件分类").click()
         expect(panel.get_by_role("status")).to_have_text("资料文件分类已保存。")
+        expect(classification.get_by_text("当前分类已确认")).to_be_visible()
+        expect(classification.get_by_label("文件分类", exact=True)).to_have_value("public")
         if confirm:
             panel.get_by_role("button", name="确认资料", exact=True).click()
             expect(panel.get_by_role("status")).to_have_text("资料已确认。")
@@ -81,7 +97,19 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
         run.get_by_label("项目相关性要点（每行一条）").fill("记录温度影响")
         run.get_by_role("button", name="保存资料分析").click()
         run.get_by_role("button", name="确认有效分析（失败项不纳入）").click()
-        run.get_by_role("button", name="确认资料入库").click()
+        accept_ingestion = run.get_by_role("button", name="确认资料入库")
+        expect(accept_ingestion).to_be_enabled()
+        with page.expect_response(
+            lambda response: (
+                response.request.method == "POST"
+                and "/waiting-items/" in response.url
+                and response.url.endswith("/confirm")
+            )
+        ) as confirmation:
+            accept_ingestion.click()
+        assert confirmation.value.status == 200, confirmation.value.text()
+        confirmed_run = confirmation.value.json()["data"]["run"]
+        assert confirmed_run["status"] == "running", confirmed_run
         expect(run.get_by_role("heading", name="正在构建知识版本")).to_be_visible()
         assert publisher.run_once()
 
@@ -272,10 +300,7 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
     old_file = root + "/files/" + ref["document_asset_id"] + "/download"
     original_file = client.get(old_file, params={"knowledge_version_id": version})
     assert original_file.content == raw
-    assert (
-        original_file.headers["content-type"]
-        == ("text/markdown" if extension == "md" else "text/plain") + "; charset=utf-8"
-    )
+    assert original_file.headers["content-type"] == media_types[extension] + "; charset=utf-8"
     assert original_file.headers["x-content-type-options"] == "nosniff"
     assert original_file.headers["cache-control"] == "no-store"
 
@@ -634,7 +659,8 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
 
     # A deliberate title change selects the former asset explicitly from the removal history.
     revised_bytes = b"Second observation, revised."
-    upload("校订后的后续观测", revised_bytes, confirm=False)
+    revised_format = "md" if extension == "rst" else extension
+    upload("校订后的后续观测", revised_bytes, confirm=False, suffix=revised_format)
     panel.get_by_role("button", name="选择已移除资料").click()
     panel.get_by_label("历史资料").select_option(retained_asset["asset_id"])
     expect(panel.get_by_text("曾移除的资料：后续观测", exact=False)).to_be_visible()
@@ -648,6 +674,7 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
     }
     renamed = next(i for i in latest["items"] if i["id"] == retained_asset["asset_id"])
     assert renamed["title"] == "校订后的后续观测"
+    assert renamed["content_format"] == revised_format
     assert renamed["asset_revision"] != retained_asset["asset_revision"]
     renamed_url = root + "/files/" + renamed["document_refs"][0] + "/download"
     assert (

@@ -21,14 +21,17 @@ export function TxtSupplements({ root, actor, readonly, api, envelope, write, on
   const [items, setItems] = useState<Item[]>([]);
   const [selected, setSelected] = useState<Item | null>(null);
   type Classification = {revision: string; classification: string; confirmation_status: string; source: {content_revision: string}};
-  const [classification, setClassification] = useState<Classification | null>(null);
+  const [fileClassification, setFileClassification] = useState<{ path: string; actor: string; value: Classification } | null>(null);
+  const [opening, setOpening] = useState(false);
   const documentId = selected?.document_refs?.[0];
   const classificationPath = root + '/material-sources/' + documentId + '/classification';
+  const classification = fileClassification?.path === classificationPath && fileClassification.actor === actor
+    ? fileClassification.value : null;
   useEffect(() => {
     let current = true;
-    setClassification(null);
+    setFileClassification(null);
     if (documentId) void api<Classification>(classificationPath, {headers: {'X-Expected-Actor': actor}})
-      .then(value => { if (current) setClassification(value); })
+      .then(value => { if (current) setFileClassification({ path: classificationPath, actor, value }); })
       .catch(reason => { if (current) setMessage(reason.message); });
     return () => { current = false; };
   }, [actor, classificationPath, documentId]);
@@ -72,7 +75,11 @@ export function TxtSupplements({ root, actor, readonly, api, envelope, write, on
   function open(item: Item) {
     setSwitchTo(null);
     setRemoved(null);
-    void run(async () => select(await api<Item>(path + '/' + item.id, { headers })));
+    setOpening(item.id !== selected?.id);
+    void run(async () => {
+      try { select(await api<Item>(path + '/' + item.id, { headers })); }
+      finally { setOpening(false); }
+    });
   }
   async function loadRemoved(cursor?: string) {
     const query = '?reimport_only=true' + (cursor ? '&cursor=' + encodeURIComponent(cursor) : '');
@@ -109,9 +116,9 @@ export function TxtSupplements({ root, actor, readonly, api, envelope, write, on
     await load();
     setMessage('资料已上传。准备完成后，刷新列表并打开资料核对标题。');
   }
-  return <section aria-label="TXT 与 Markdown 补充资料"><h3>TXT 与 Markdown 补充资料</h3>
-    <fieldset disabled={readonly || busy}><legend>上传文本资料</legend>
-      <label>文件<input type="file" accept=".txt,.md,text/plain,text/markdown" ref={fileInput} onChange={e => {
+  return <section aria-label="文本补充资料"><h3>文本补充资料</h3>
+    <fieldset disabled={readonly || busy}><legend>上传 TXT、Markdown 或 reStructuredText</legend>
+      <label>文件<input type="file" accept=".txt,.md,.rst,text/plain,text/markdown,text/x-rst" ref={fileInput} onChange={e => {
         uploadKey.current = null; setFile(e.target.files?.[0] ?? null);
       }} /></label>
       <label>上传标题<input maxLength={500} value={uploadTitle} onChange={e => {
@@ -151,7 +158,7 @@ export function TxtSupplements({ root, actor, readonly, api, envelope, write, on
       {selected.confirmations?.[0]?.risks?.map(risk => <p key={risk.id}>{risk.message}</p>)}
       <button disabled={title !== selected.title || !selected.confirmations?.length} onClick={() => void run(() => save(true))}>{selected.reimport_target ? '确认重新纳入' : '确认资料'}</button>
     </fieldset>}
-    {selected && classification && <form key={classification.revision} onSubmit={event => {
+    {!opening && classification && <form key={classificationPath + ':' + classification.revision} onSubmit={event => {
       event.preventDefault();
       const values = new FormData(event.currentTarget);
       void run(async () => {
@@ -159,7 +166,7 @@ export function TxtSupplements({ root, actor, readonly, api, envelope, write, on
           expected_revision: classification.revision, content_revision: classification.source.content_revision,
           classification: values.get('classification'), basis: values.get('basis'), explicit_confirmation: true,
         }, crypto.randomUUID(), actor);
-        setClassification(result); setMessage('资料文件分类已保存。');
+        setFileClassification({ path: classificationPath, actor, value: result }); setMessage('资料文件分类已保存。');
       });
     }}><fieldset disabled={busy || readonly}><legend>资料文件分类</legend>
       <p>{classification.confirmation_status === 'confirmed' ? '当前分类已确认' : '使用模型处理该文件前须确认分类'}</p>

@@ -1,0 +1,16 @@
+{
+  "head": "faa7c985ddc4bdb5953f96c671573150d26ebb55",
+  "tree": "3e8842712934d3d80e284d4cbe1355bb5726a216",
+  "index_empty": true,
+  "staged_verification": {
+    "report": "/private/tmp/rpb-k3-md-accepted-68sbTo/contract.log",
+    "exit_code": 0,
+    "report_type": "log",
+    "status": "command_succeeded",
+    "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+    "total_bytes": 101,
+    "read_start_byte": 0,
+    "text": "Staged Markdown format expansion and optional reimport field verified against the accepted contract.\n",
+    "truncated": false
+  }
+}

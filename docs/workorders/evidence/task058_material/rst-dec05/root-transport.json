@@ -1,0 +1,10 @@
+{
+  "path": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/design/04-02_transport_task_file_contracts.md",
+  "start": 251,
+  "end": 264,
+  "sha256": "59df1c3ae25eb4077357bd994b348365947d22f8111fa4095786379e47d19b62",
+  "selected_sha256": "e319ef4edc1c37a2ba390b7752aaa0db4d4b5c6d044376c1af8fdd74f6eebc5d",
+  "context": "k3-dec05-rst-final-root",
+  "status": "complete",
+  "text": "### 4.2 基础校验与解析边界\n\n在进入待确认、去重、分析及入库流程前验证大小、扩展名与内容识别、基础可读性。基础接收失败返回 413/415/422 并保留脱敏诊断，不创建已确认资产。接收通过后发现深度解析失败，保留补充请求及可诊断失败状态，不能将其标记为可检索知识。\n\n- paper：PDF。\n- material P0 基础白名单：pdf、doc、docx、ppt、pptx、html、htm、md、txt、rst、yaml、yml、json、toml、ipynb、py。代码文件的基础可验收格式明确为 py；其他已实现静态解析的代码扩展名必须逐项出现在 capabilities 白名单，不以“等”或任意扩展名替代支持声明，也不缩减 FR 的后续扩展范围。\n- csv/tsv/xlsx/xls 属于 P1；图像、音频、视频属于 P2。P0 返回 `415 VALIDATION_UNSUPPORTED_FORMAT`，不得靠更改文件名绕过。\n- D-K3-01（2026-12-04 用户决定）：对声明为 TXT 的资料，以整份内容判定同形 CSV/TSV。使用同一个逗号或制表符，按引号、双引号转义和引号内换行解析，忽略空白行及所有字段均为空白的记录；至少两条非空记录、每条列数相同且至少两列时，P0 返回 415。正文局部附表、单条记录或列数不齐不触发此项拒绝。\n- 当前静态文本资料接收支持 `.txt` 与 `.md`，两者处于同一文本格式组，入库后仍保存各自原格式。同形 CSV/TSV 的整份内容校验同样适用于 `.md`。Markdown 以静态 UTF-8 文本保留语法和定位，不渲染 HTML、执行其中内容或访问链接。暂存和已发布原件用各自格式的扩展名及媒体类型返回，Markdown 使用 `text/markdown`。\n- `.doc/.ppt` 属于既有 P0 要求，不能悄悄降为 P1；实现时若缺转换器须记录未满足能力和验证缺口。\n- HTML 不执行脚本；notebook/code 不执行代码；Office 不运行宏。只提取静态文本，不提供通用文件执行服务。\n- 压缩容器检查解压大小、条目数、路径穿越和递归压缩；拒绝口令保护或无法安全读取的输入，保留明确诊断。\n- PDF-only 按既有规则先本地提取，再用查询锚点补元数据；关键元数据不足时等待用户确认，不直接生成正式资产。\n\n"
+}

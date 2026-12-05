@@ -205,13 +205,20 @@ def test_txt_analysis_preserves_human_content(subject, case):  # noqa: F811
         assert candidate(c, url)["analysis_state"] == "agent_draft"
 
 
-@pytest.mark.parametrize("extension", ["txt", "md"])
+@pytest.mark.parametrize("extension", ["txt", "md", "rst"])
 def test_browser_txt_analysis_draft_and_publication(monkeypatch, request, tmp_path, extension):
     page, panel, app, c, h, root = configured_browser(monkeypatch, request)
     engine = request.getfixturevalue("browser_app")[2]
     model = view(c, "/api/v1/me/model-selection")["selection"]
     publisher = FirstPublicationWorker(app.state.run_store, tmp_path, FakePort, EmptyGraph())
-    text = TEXT if extension == "txt" else f"**观测结论** {TEXT}"
+    if extension == "rst":
+        included = tmp_path / "extra.rst"
+        included.write_text("这段合成正文只存在于独立文件中。")
+        text = f"观测结论\r\n========\r\n\r\n{TEXT}\r\n\r\n.. include:: {included}\r\n"
+    elif extension == "md":
+        text = f"**观测结论** {TEXT}"
+    else:
+        text = TEXT
     url, _, _ = setup_txt(
         c, h, root, app.state.run_store, engine, model, extension=extension, text=text
     )

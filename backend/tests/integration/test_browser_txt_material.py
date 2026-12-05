@@ -12,7 +12,7 @@ def test_browser_txt_rename_conflict(browser_app):  # noqa: F811
     login_ui(page)
     page.get_by_label("项目名称", exact=True).fill("TXT 项目")
     page.get_by_role("button", name="创建 Project", exact=True).click()
-    panel = page.get_by_role("region", name="TXT 与 Markdown 补充资料")
+    panel = page.get_by_role("region", name="文本补充资料")
 
     def upload(title, body):
         panel.get_by_label("文件", exact=True).set_input_files(
@@ -40,7 +40,7 @@ def test_browser_txt_rename_conflict(browser_app):  # noqa: F811
     page.close()
 
 
-@pytest.mark.parametrize("suffix", ["txt", "md"])
+@pytest.mark.parametrize("suffix", ["txt", "md", "rst"])
 def test_browser_material_run_no_readable_text(browser_app, suffix):  # noqa: F811
     from rpb.adapters.auth import AccountStore
     from rpb.adapters.run_worker import RunWorker
@@ -53,7 +53,7 @@ def test_browser_material_run_no_readable_text(browser_app, suffix):  # noqa: F8
     login_ui(page)
     page.get_by_label("项目名称", exact=True).fill("资料构建")
     page.get_by_role("button", name="创建 Project", exact=True).click()
-    panel = page.get_by_role("region", name="TXT 与 Markdown 补充资料")
+    panel = page.get_by_role("region", name="文本补充资料")
     panel.get_by_label("文件", exact=True).set_input_files(
         {"name": f"empty.{suffix}", "mimeType": "text/plain", "buffer": b"   "}
     )

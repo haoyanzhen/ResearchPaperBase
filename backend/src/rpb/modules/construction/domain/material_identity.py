@@ -7,7 +7,7 @@ P0_MATERIAL_SUFFIXES = frozenset(
     "pdf doc docx ppt pptx html htm md txt rst yaml yml json toml ipynb py".split()
 )
 
-STATIC_TEXT_MATERIAL_TYPES = {"txt": "text/plain", "md": "text/markdown"}
+STATIC_TEXT_MATERIAL_TYPES = {"txt": "text/plain", "md": "text/markdown", "rst": "text/x-rst"}
 
 
 def material_suffix(filename: str) -> str:

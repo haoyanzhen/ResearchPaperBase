@@ -1,7 +1,8 @@
-"""Markdown registration and original download use the same Project authority as TXT."""
+"""Markup text registration and original download use the same Project authority as TXT."""
 
 from uuid import uuid4
 
+import pytest
 import sqlalchemy as sa
 from test_project_commands import signed_in
 from test_search_terms import post, subject  # noqa: F401
@@ -9,12 +10,23 @@ from test_search_terms import post, subject  # noqa: F401
 from rpb.adapters.txt_supplements import prepare_one, uploads
 
 
-def test_markdown_registration_has_distinct_idempotency_and_exact_bytes(subject):  # noqa: F811
+@pytest.mark.parametrize(
+    ("extension", "media_type", "raw"),
+    [
+        ("md", "text/markdown", b"\xef\xbb\xbf# Observations\r\n\r\n\xc2\xb5 = 1.\r\n"),
+        ("rst", "text/x-rst", b"\xef\xbb\xbfObservations\r\n============\r\n\r\n\xc2\xb5 = 1.\r\n"),
+    ],
+)
+def test_static_markup_registration_has_distinct_idempotency_and_exact_bytes(
+    subject,  # noqa: F811
+    extension,
+    media_type,
+    raw,
+):
     client, headers, root, _, engine, _ = subject
     path = root + "/construction-workspace/supplements"
-    raw = b"\xef\xbb\xbf# Observations\r\n\r\n\xc2\xb5 = 1.\r\n"
 
-    def upload(suffix, content=raw, key="markdown-exact-upload"):
+    def upload(suffix, content=raw, key="markup-exact-upload"):
         return client.post(
             path + "/upload",
             headers=headers | {"Idempotency-Key": key},
@@ -23,20 +35,21 @@ def test_markdown_registration_has_distinct_idempotency_and_exact_bytes(subject)
         )
 
     for suffix, content, status in (
-        ("MD", b"a,b\r\n1,2\r\n", 415),
-        ("md", b"a\tb\n1\t2", 415),
-        ("md", b"binary\x00", 422),
-        ("md", b"\xff", 422),
-        ("rst", b"Not yet supported", 415),
+        (extension.upper(), b"a,b\r\n1,2\r\n", 415),
+        (extension, b"a\tb\n1\t2", 415),
+        (extension, b"binary\x00", 422),
+        (extension, b"\xff", 422),
+        ("yaml", b"key: value", 415),
     ):
         assert upload(suffix, content, str(uuid4())).status_code == status
     with engine.connect() as conn:
         assert conn.scalar(sa.select(sa.func.count()).select_from(uploads)) == 0
-    result = upload("MD")
+    result = upload(extension.upper())
     assert result.status_code == 202, result.text
     data = result.json()["data"]
-    assert upload("md").json()["data"] == data
+    assert upload(extension).json()["data"] == data
     assert upload("txt").status_code == 409
+    assert upload("rst" if extension == "md" else "md").status_code == 409
     item, task = data["supplement"], data["task"]
     detail = path + "/" + item["id"]
     access = client.get(
@@ -44,10 +57,10 @@ def test_markdown_registration_has_distinct_idempotency_and_exact_bytes(subject)
     )
     assert access.status_code == 200
     access = access.json()["data"]
-    assert access["media_type"] == "text/markdown" and access["filename"].endswith(".md")
+    assert access["media_type"] == media_type and access["filename"].endswith("." + extension)
     download = client.get(access["download_url"])
     assert download.content == raw
-    assert download.headers["Content-Type"] == "text/markdown; charset=utf-8"
+    assert download.headers["Content-Type"] == media_type + "; charset=utf-8"
     assert download.headers["Content-Disposition"] == f'attachment; filename="{access["filename"]}"'
     assert download.headers["X-Content-Type-Options"] == "nosniff"
     assert download.headers["Cache-Control"] == "no-store"
@@ -56,9 +69,9 @@ def test_markdown_registration_has_distinct_idempotency_and_exact_bytes(subject)
     assert prepare_one(engine)
     assert client.get(task["status_url"]).json()["data"]["execution_status"] == "succeeded"
     item = client.get(detail).json()["data"]
-    assert item["content_format"] == "md"
+    assert item["content_format"] == extension
     (metadata,) = item["metadata_candidates"]
-    assert metadata["metadata"]["content_format"] == "md"
+    assert metadata["metadata"]["content_format"] == extension
     assert item["confirmation_status"] == "unconfirmed"
     assert (
         post(
@@ -75,9 +88,7 @@ def test_markdown_registration_has_distinct_idempotency_and_exact_bytes(subject)
         == 200
     )
 
-    conflict = upload("txt", b"another text", "markdown-group-conflict").json()["data"][
-        "supplement"
-    ]
+    conflict = upload("txt", b"another text", "markup-group-conflict").json()["data"]["supplement"]
     assert prepare_one(engine)
     url = path + "/" + conflict["id"]
     conflict = client.get(url).json()["data"]

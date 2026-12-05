@@ -1,8 +1,30 @@
 # K3 项目资料发布与综述回源
 
-版本 v1.26，2026-12-05。
+版本 v1.28，2026-12-05。
 
 ## 8. 交付检查点
+
+### reStructuredText 资料接收、发布与回源（2026-12-05）
+
+S1 · 用户验收 Markdown 并要求先提交再推进 K3。Markdown 已本地提交 `faa7c985`，提交前比对源码快照、相关回归和审查证据，验证暂存树契约，提交后核对树及空暂存区。本轮以该提交为基线，接通 PP-G02、06 A08.4 和 04-02 §4.2 的 `.rst` 静态文本。验收范围包括从上传到浏览器综述回源，再经移除和显式重导核对旧版。
+
+| 需求 | 可观察结果与验证入口 |
+| --- | --- |
+| T-K3.1–2 / FR-021、023 · 受理与准备 | `test_static_markup_registration_has_distinct_idempotency_and_exact_bytes` 的 RST 用例覆盖大小写扩展名、坏编码和二进制 422、同形 CSV/TSV 和未接通格式 415、失败不登记、幂等、同键跨格式冲突、暂存原件字节和越权拒绝。`test_supplement_upload.py` 核对文件和请求流超限、论文类型拒绝及下放格式检查。 |
+| T-K3.3 / FR-022、023 · 正式候选 | 同标题同正文的 RST/TXT 只纳入一个候选并登记来源，同标题异正文拒绝确认。上述 API 用例和 `test_browser_material_publication_review[rst]` 覆盖两条路径。 |
+| T-K3.4 / FR-024、025 · 处理与分析 | `test_browser_txt_analysis_draft_and_publication[rst]` 核对 BOM/CRLF 输入的确定正文、包含指令字面保留、模型草稿可调整和人工确认门槛；`test_browser_material_run_no_readable_text[rst]` 核对空正文失败。 |
+| T-K3.5–6 / FR-026、033 · 版本与引用 | `test_browser_material_publication_review[rst]` 核对真实数据库版本成员、移除与重导、跨格式重导、历史原件、段落偏移和安全下载。外链资源与原始 HTML 保持字面文本，浏览器不请求外链资源。 |
+| FR-023、026 · 文件分类与入库权限 | `text-material-classification.spec.ts` 固定延迟第二份资料详情及分类读取，验证旧分类在切换时消失，保存仍绑定第二份原件及其修订。隔离数据库浏览器用例逐件断言分类结果为公开，核对实际入库确认响应。 |
+
+S2、S4–S5 · 使用 `delivery_context.py entry` 和独立 context `k3-dec05-rst-final-root` 读取 DELIVERY_TOOLS 第 5 节、06 A08.4、04-02 §4.2。沿用固定字节、处理和发布事务，扩展既有格式映射及两个响应枚举。暂存及发布原件采用 `text/x-rst`。以覆盖矩阵复核旧格式回执、排除规则和跨格式重导。隔离复验发现浏览器切换附件后会短暂保留旧分类表单，导致本应公开的合成附件按默认私人保存，在入库确认收到 409。分类表单已绑定原件路径及当前账号，在切换期间隐藏。回归通过延迟详情及分类读取，已在 `faa7c985` 临时副本复现并在修复版通过。[阅读证据](../docs/workorders/evidence/task058_material/rst-dec05/root-reader.json) · [基线复现](../docs/workorders/evidence/task058_material/rst-dec05/browser-baseline.summary.json) · [修复复验](../docs/workorders/evidence/task058_material/rst-dec05/browser-delivery.summary.json)。
+
+S6 · 隔离 PostgreSQL 17.11、pgvector 和 Chromium 38/38，后端定向单测 113/113，前端单测 82/82，Playwright 2/2，构建、Ruff、OpenAPI 结构及定向差异检查均通过。分析与嵌入使用替身；用实际退出码生成 `delivery_summary.py` 摘要。[隔离集成](../docs/workorders/evidence/task058_material/rst-dec05/storage-delivery.summary.json) · [契约差异](../docs/workorders/evidence/task058_material/rst-dec05/contract-directional.summary.json) · [后端单测](../docs/workorders/evidence/task058_material/rst-dec05/unit-rst.summary.json) · [前端单测](../docs/workorders/evidence/task058_material/rst-dec05/frontend-delivery.summary.json) · [源码指纹](../docs/workorders/evidence/task058_material/rst-dec05/source-delivery.json)。
+
+S3、S6 独立复审 · 首轮隔离集成 14/14、上传单测 43/43。分类修复后重新比对 13 个候选文件，生产前端构建、Chromium 重复回归 4/4、三格式真实存储及浏览器复验 6/6 通过，无待修发现。[独立阅读规程](../docs/workorders/evidence/task058_material/rst-dec05/independent-recipe.json) · [独立存储复验](../docs/workorders/evidence/task058_material/rst-dec05/independent-s6-storage.summary.json) · [独立浏览器复验](../docs/workorders/evidence/task058_material/rst-dec05/independent-s6-browser.summary.json)。
+
+S7 · 工程收口。TXT、Markdown、reStructuredText 静态文本组已接通；本轮 reStructuredText 切片待人工验收，工作区保留实现和证据。其余资料格式仍由 PP-G02 跟踪。
+
+2026-12-05 用户明确验收「可以，RST 资料切片验收通过。先做 Git 提交，再继续推进 K3。」本地提交核对 13 个交付指纹、独立复审、有效执行摘要及精确暂存树。[Markdown 提交核验](../docs/workorders/evidence/task058_material/rst-dec05/markdown-commit.json)。
 
 ### Markdown 资料接收、发布与回源（2026-12-05）
 

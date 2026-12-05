@@ -1,0 +1,18 @@
+<testsuites id="" name="" tests="4" failures="0" skipped="0" errors="0" time="4.248259999999999">
+<testsuite name="text-material-classification.spec.ts" timestamp="2026-12-05T14:19:57.355Z" hostname="" tests="1" failures="0" skipped="0" time="0.497" errors="0">
+<testcase name="打开另一份资料时只显示并保存新原件的分类" classname="text-material-classification.spec.ts" time="0.497">
+</testcase>
+</testsuite>
+<testsuite name="text-material-classification.spec.ts" timestamp="2026-12-05T14:19:57.355Z" hostname="" tests="1" failures="0" skipped="0" time="0.493" errors="0">
+<testcase name="打开另一份资料时只显示并保存新原件的分类" classname="text-material-classification.spec.ts" time="0.493">
+</testcase>
+</testsuite>
+<testsuite name="txt-rename.spec.ts" timestamp="2026-12-05T14:19:57.355Z" hostname="" tests="1" failures="0" skipped="0" time="0.592" errors="0">
+<testcase name="同标题冲突保留原稿，保存新标题后使用新凭据确认" classname="txt-rename.spec.ts" time="0.592">
+</testcase>
+</testsuite>
+<testsuite name="txt-rename.spec.ts" timestamp="2026-12-05T14:19:57.355Z" hostname="" tests="1" failures="0" skipped="0" time="0.605" errors="0">
+<testcase name="同标题冲突保留原稿，保存新标题后使用新凭据确认" classname="txt-rename.spec.ts" time="0.605">
+</testcase>
+</testsuite>
+</testsuites>

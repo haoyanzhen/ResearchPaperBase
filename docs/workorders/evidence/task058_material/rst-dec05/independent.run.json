@@ -1,0 +1,12 @@
+{
+  "command": [
+    "/Users/qingyue/projects/ResearchPaperBase_codex/backend/.venv/bin/python",
+    "scripts/run_storage_tests.py",
+    "--postgres-bin",
+    "/tmp/brief-pg-runtime/bin",
+    "--pgvector"
+  ],
+  "pytest_addopts": "-k 'test_rst_literal_document_and_cross_format_duplicate or test_rst_cancel_and_existing_receipt_fingerprints or test_static_markup_registration_has_distinct_idempotency_and_exact_bytes or test_browser_material_run_no_readable_text or test_browser_txt_rename_conflict or test_browser_txt_analysis_draft_and_publication or test_browser_material_publication_review' --junitxml=/private/tmp/rpb-k3-rst-review-B8BX5m/independent.xml",
+  "exit_code": 0,
+  "summary_exit_code": 0
+}

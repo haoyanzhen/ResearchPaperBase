@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Research Paper Base P0 typed contract subset",
-    "version": "1.42",
+    "version": "1.43",
     "description": "Bounded request/success and public error field contracts; endpoint error applicability and runtime invariants remain in p0.coverage.json.",
     "x-updated": "2026-12-05"
   },
@@ -13230,7 +13230,7 @@
             "$ref": "#/components/responses/PublicError410"
           }
         },
-        "x-contract-scope": "Published TXT and Markdown membership at an explicit or current Project knowledge version. Pagination binds the version. Search and additional material filters remain open."
+        "x-contract-scope": "Published TXT, Markdown, and reStructuredText membership at an explicit or current Project knowledge version. Pagination binds the version. Search and additional material filters remain open."
       }
     },
     "/projects/{project_id}/construction-workspace/association-clear-preview": {
@@ -13421,7 +13421,7 @@
         ],
         "responses": {
           "200": {
-            "description": "List accepted association removal revisions. The reimport_only view returns the latest successful removals still eligible for explicit TXT or Markdown re-import.",
+            "description": "List accepted association removal revisions. The reimport_only view returns the latest successful removals still eligible for explicit TXT, Markdown, or reStructuredText re-import.",
             "headers": {
               "Cache-Control": {
                 "schema": {
@@ -25632,7 +25632,8 @@
                 "content_format": {
                   "enum": [
                     "txt",
-                    "md"
+                    "md",
+                    "rst"
                   ]
                 },
                 "document_digest": {
@@ -30991,7 +30992,8 @@
           "content_format": {
             "enum": [
               "txt",
-              "md"
+              "md",
+              "rst"
             ]
           },
           "analysis": {

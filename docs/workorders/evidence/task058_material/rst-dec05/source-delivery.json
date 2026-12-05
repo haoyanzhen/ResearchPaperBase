@@ -1,0 +1,18 @@
+{
+  "head": "faa7c985ddc4bdb5953f96c671573150d26ebb55",
+  "sha256": {
+    "backend/src/rpb/modules/construction/domain/material_identity.py": "42d0ad3590573e8637428af0a7b367e05b6d41b89e8c771a750b09e7a8dc6532",
+    "backend/tests/integration/test_browser_txt_material.py": "17a962b2ad12d41b30e1e4d4302de08359df36b4205553412533db39067e3a28",
+    "backend/tests/integration/test_markdown_material.py": "2098ffaaf5b9c3bedbb022906ea3dd7c9f020a4d633cc0684781724b3277cedd",
+    "backend/tests/integration/test_material_analysis.py": "e8a21dbf93ca25407be885def7a7a0f800746d090a6dff19cd5210830db9cd53",
+    "backend/tests/integration/test_material_review_publication.py": "d322e42d5052f90c25b998ee15ec968ebef4c4b3dd1d7733c7708ca3c85922a4",
+    "backend/tests/unit/test_supplement_upload.py": "85c642368b474cd7c452a36d64585a2acfc1c2539186ece031f944e21a2138e1",
+    "contracts/p0.coverage.json": "ce913af6c0083b9527b6d1cbccb84e461cecadd0fdb5b45f97347514dd19e3e2",
+    "contracts/p0.openapi.json": "885b19123096ec0a316f78e74ecd5bab2aec066dd1a0e39dc10141ef45f0d64a",
+    "docs/design/04-01_p0_operation_contracts.md": "2cb3dc90e3367d3efea8b3a4955a895aa24d8734a8c36fc0784ca8c0e7e88d70",
+    "docs/design/04-02_transport_task_file_contracts.md": "a8fc5891f2c0beabedbdb340eda5352f841b8e40194621532664f39021986f8b",
+    "frontend/e2e/txt-rename.spec.ts": "9154d7bed761c071ecfa51f70a51a118f098ca527dce8ca51e91f5858de0695f",
+    "frontend/src/TxtSupplements.tsx": "9f500113c7f4eee9bb4bdaedbe2c18459e6a0b844d4fb96740ba59498ccbe508",
+    "frontend/e2e/text-material-classification.spec.ts": "876b2e33daef6e1caa43d0c1a8b5a5b71fea785feda700290b6f6c98d325c0ba"
+  }
+}

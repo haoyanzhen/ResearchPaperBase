@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/rst-dec05/delivery-check.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 190,
+  "read_start_byte": 0,
+  "text": "Verified 13 candidate file fingerprints, approval baseline and empty index, document versions and links, four RST integration entry points, negative control and recorded validation results.\n",
+  "truncated": false
+}

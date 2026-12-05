@@ -1,0 +1,28 @@
+{
+  "base": "faa7c985ddc4bdb5953f96c671573150d26ebb55",
+  "files": {
+    "backend/src/rpb/modules/construction/domain/material_identity.py": "42d0ad3590573e8637428af0a7b367e05b6d41b89e8c771a750b09e7a8dc6532",
+    "backend/tests/integration/test_browser_txt_material.py": "17a962b2ad12d41b30e1e4d4302de08359df36b4205553412533db39067e3a28",
+    "backend/tests/integration/test_markdown_material.py": "2098ffaaf5b9c3bedbb022906ea3dd7c9f020a4d633cc0684781724b3277cedd",
+    "backend/tests/integration/test_material_analysis.py": "e8a21dbf93ca25407be885def7a7a0f800746d090a6dff19cd5210830db9cd53",
+    "backend/tests/integration/test_material_review_publication.py": "ec7861a234de5b1341a9d5e72903b539836e0d8b4c690982b0107c66d6a4a0c2",
+    "backend/tests/unit/test_supplement_upload.py": "85c642368b474cd7c452a36d64585a2acfc1c2539186ece031f944e21a2138e1",
+    "contracts/p0.coverage.json": "ce913af6c0083b9527b6d1cbccb84e461cecadd0fdb5b45f97347514dd19e3e2",
+    "contracts/p0.openapi.json": "885b19123096ec0a316f78e74ecd5bab2aec066dd1a0e39dc10141ef45f0d64a",
+    "frontend/e2e/txt-rename.spec.ts": "9154d7bed761c071ecfa51f70a51a118f098ca527dce8ca51e91f5858de0695f",
+    "frontend/src/TxtSupplements.tsx": "e3e787e9b924768ec4ee8d289607fce3484868b7f1966d66282c7d485652ba8a"
+  },
+  "probe": "d28f9cbc7202c4a44e520e006d26c10bc02ae22381511dbba1423e779d78ef16",
+  "frontend_build": {
+    "frontend/dist/index.html": "5f1797c2b1335e43325cd8f674a38a80b1d5faa59d3c6d41fa955e045ecf1b30",
+    "frontend/dist/assets/index-DPrcnsmt.css": "8477cadf41225dc792c9b7a5edaa1f74344f478f80bea99283fb531a4b9f8358",
+    "frontend/dist/assets/index-B1dEOPL3.js": "629c47eb860037a81d349b92f54625be84975e6ff7a20e00fa62c36e83b701ad"
+  },
+  "reviewed_design_worktree": {
+    "docs/design/04-01_p0_operation_contracts.md": "2cb3dc90e3367d3efea8b3a4955a895aa24d8734a8c36fc0784ca8c0e7e88d70",
+    "docs/design/04-02_transport_task_file_contracts.md": "a8fc5891f2c0beabedbdb340eda5352f841b8e40194621532664f39021986f8b"
+  },
+  "unit_test_updated_after_integration_started": [
+    "backend/tests/unit/test_supplement_upload.py"
+  ]
+}

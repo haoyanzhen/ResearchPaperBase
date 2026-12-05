@@ -26,8 +26,8 @@ def receive(parts, *, truncate=False):
     return asyncio.run(upload.read_supplement_upload(request))
 
 
-def fields(content=b"abc"):
-    return [("kind", (None, "material")), ("file", ("notes.txt", content, "text/plain"))]
+def fields(content=b"abc", *, suffix="txt"):
+    return [("kind", (None, "material")), ("file", (f"notes.{suffix}", content, "text/plain"))]
 
 
 def test_multipart_keeps_original_bytes(monkeypatch):
@@ -58,10 +58,11 @@ def test_multipart_rejects_invalid_fields(extra):
 
 
 @pytest.mark.parametrize("limit", ["FILE_BYTES", "BODY_BYTES"])
-def test_limits_count_actual_stream(monkeypatch, limit):
+@pytest.mark.parametrize("suffix", ["txt", "rst"])
+def test_limits_count_actual_stream(monkeypatch, limit, suffix):
     monkeypatch.setattr(upload, limit, 2)
     with pytest.raises(AccountError) as exc:
-        receive(fields())
+        receive(fields(suffix=suffix))
     assert exc.value.status == 413
 
 
@@ -104,6 +105,7 @@ def test_parser_closes_owned_temporary_files(monkeypatch, case):
         ("material", "scan.png"),
         ("material", "extensionless"),
         ("paper", "report.TXT"),
+        ("paper", "report.RST"),
     ],
 )
 def test_reject_out_of_scope_declared_format(kind, filename):
@@ -164,7 +166,7 @@ def test_empty_records_do_not_reach_minimum_table_size(raw):
     assert receive(fields(raw)).content == raw
 
 
-@pytest.mark.parametrize("suffix", ["txt", "md"])
+@pytest.mark.parametrize("suffix", ["txt", "md", "rst"])
 def test_static_text_format_scan_runs_off_event_loop(monkeypatch, suffix):
     import threading
 
@@ -177,8 +179,7 @@ def test_static_text_format_scan_runs_off_event_loop(monkeypatch, suffix):
         original(content)
 
     monkeypatch.setattr(upload, "_check_static_text_format", check)
-    parts = [("kind", (None, "material")), ("file", (f"notes.{suffix}", b"abc", "text/plain"))]
-    assert receive(parts).content == b"abc"
+    assert receive(fields(suffix=suffix)).content == b"abc"
     assert len(checked) == 1 and checked[0] != caller
 
 
