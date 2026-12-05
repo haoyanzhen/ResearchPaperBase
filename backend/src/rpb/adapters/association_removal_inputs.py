@@ -21,14 +21,21 @@ from rpb.adapters.knowledge_build_tables import (
 )
 from rpb.adapters.knowledge_chunk_integrity import verify_chunk_closure
 from rpb.adapters.knowledge_graph_baseline import current_text_dependencies, metadata_dependency
-from rpb.adapters.knowledge_paper_tables import objects, paper_revisions, version_object_pins
+from rpb.adapters.knowledge_paper_tables import (
+    material_revisions,
+    object_lifecycle,
+    objects,
+    paper_revisions,
+    version_material_pins,
+    version_object_pins,
+)
 from rpb.adapters.knowledge_table_links import graph_source_ids, source_context
 from rpb.adapters.knowledge_tables import versions
 from rpb.modules.account_config.application.ports import AccountError
 
 
 def pinned_manifest(conn: Any, project: UUID, base: UUID) -> Any:
-    """Verify membership by immutable IDs without opening the papers."""
+    """Verify membership by immutable IDs without opening the assets."""
     row = (
         conn.execute(
             sa.select(versions).where(
@@ -49,11 +56,30 @@ def pinned_manifest(conn: Any, project: UUID, base: UUID) -> Any:
     members = {
         (UUID(p["project_paper_id"]), UUID(p["paper_revision_id"])) for p in manifest["papers"]
     }
+    materials = manifest.get("materials", [])
+    material_members = {(UUID(m["asset_id"]), UUID(m["asset_revision"])) for m in materials}
+    material_pins = set(
+        conn.execute(
+            sa.select(material_revisions.c.asset_id, material_revisions.c.id)
+            .join(
+                version_material_pins,
+                sa.and_(
+                    version_material_pins.c.project_id == material_revisions.c.project_id,
+                    version_material_pins.c.material_revision_id == material_revisions.c.id,
+                ),
+            )
+            .where(
+                material_revisions.c.project_id == project,
+                version_material_pins.c.version_id == base,
+            )
+        )
+    )
     if (
-        manifest.get("materials") != []
-        or pins != members
+        pins != members
         or len(members) != len(manifest["papers"])
         or len({p for p, r in members}) != len(members)
+        or material_pins != material_members
+        or len({asset for asset, revision in material_members}) != len(materials)
         or content_digest(manifest) != row["manifest_digest"]
         or row["manifest_digest"] != row["ready_proof"]["manifest_digest"]
     ):
@@ -61,9 +87,24 @@ def pinned_manifest(conn: Any, project: UUID, base: UUID) -> Any:
     return row
 
 
+def member_targets(manifest: Any) -> list[dict[str, str]]:
+    return sorted(
+        [
+            {"kind": "paper", "id": p["project_paper_id"], "asset_revision": p["paper_revision_id"]}
+            for p in manifest["papers"]
+        ]
+        + [
+            {"kind": "material", "id": m["asset_id"], "asset_revision": m["asset_revision"]}
+            for m in manifest.get("materials", [])
+        ],
+        key=lambda target: (target["kind"], target["id"]),
+    )
+
+
 @dataclass
 class RemainingEvidence:
     papers: list[Any]
+    materials: list[Any]
     profile: Any
     graph: UUID
     members: dict[UUID, UUID] = field(default_factory=dict)
@@ -81,7 +122,7 @@ def read_remaining(
     actor: UUID,
     state: Any,
     record: Any,
-    removed: set[tuple[str, str]],
+    removed: set[tuple[str, str, str]],
 ) -> RemainingEvidence:
     pid = project["id"]
     manifest, proof = record["manifest"], record["ready_proof"]
@@ -134,13 +175,39 @@ def read_remaining(
         elif witnessed[kind].get(key) != content_digest(dependency):
             raise AccountError("STATE_REVISION_CONFLICT", 409)
 
-    keep = [
+    papers = [
         p
         for p in manifest["papers"]
-        if (p["project_paper_id"], p["paper_revision_id"]) not in removed
+        if ("paper", p["project_paper_id"], p["paper_revision_id"]) not in removed
     ]
-    result = RemainingEvidence(keep, profile, gid)
-    revisions = {UUID(p["paper_revision_id"]): p for p in keep}
+    materials = [
+        m
+        for m in manifest.get("materials", [])
+        if ("material", m["asset_id"], m["asset_revision"]) not in removed
+    ]
+    result = RemainingEvidence(papers, materials, profile, gid)
+    revisions = {
+        UUID(p["paper_revision_id"]): (
+            p,
+            p["project_paper_id"],
+            paper_revisions,
+            objects.c.paper_revision_id,
+        )
+        for p in papers
+    }
+    revisions.update(
+        {
+            UUID(m["asset_revision"]): (
+                m,
+                m["asset_id"],
+                material_revisions,
+                objects.c.material_revision_id,
+            )
+            for m in materials
+        }
+    )
+    if len(revisions) != len(papers) + len(materials):
+        raise fail
     chunk_rows: dict[UUID, list[Any]] = defaultdict(list)
     for chunk in conn.execute(
         sa.select(chunks, embeddings.c.id.label("embedding_id"))
@@ -155,7 +222,7 @@ def read_remaining(
             chunks.c.asset_revision.in_(revisions),
         )
     ).mappings():
-        if str(chunk["asset_id"]) != revisions[chunk["asset_revision"]]["project_paper_id"]:
+        if str(chunk["asset_id"]) != revisions[chunk["asset_revision"]][1]:
             raise fail
         result.members[chunk["id"]] = chunk["embedding_id"]
         chunk_rows[chunk["text_revision_id"]].append(chunk)
@@ -165,50 +232,66 @@ def read_remaining(
         sa.select(chunks).where(chunks.c.project_id == pid, chunks.c.id.in_(graph_ids))
     ).mappings():
         graph_rows[chunk["text_revision_id"]].append(chunk)
-    for rid, member in revisions.items():
+    for rid, (member, _, revision_table, object_revision) in revisions.items():
+        is_material = revision_table is material_revisions
         # Determine current permission before reading metadata or protected files.
-        candidate_id = conn.scalar(
-            sa.select(paper_revisions.c.candidate_id).where(
-                paper_revisions.c.project_id == pid, paper_revisions.c.id == rid
-            )
-        )
-        cid = str(candidate_id)
-        result.metadata_dependencies[cid] = metadata_dependency(state, actor, project, cid)
-        legacy_metadata = None
-        if witnessed is None:
-            legacy_metadata = conn.scalar(
-                sa.select(graph_labels.c.dependencies)
-                .where(
-                    graph_labels.c.project_id == pid,
-                    graph_labels.c.view_id == gid,
-                    graph_labels.c.source["asset_revision"].astext == str(rid),
-                    graph_labels.c.source["field"].astext == "title",
+        if not is_material:
+            cid = str(
+                conn.scalar(
+                    sa.select(paper_revisions.c.candidate_id).where(
+                        paper_revisions.c.project_id == pid, paper_revisions.c.id == rid
+                    )
                 )
-                .limit(1)
             )
-        require_witness("metadata", cid, result.metadata_dependencies[cid], legacy_metadata)
-        content = conn.scalar(
-            sa.select(paper_revisions.c.content).where(
-                paper_revisions.c.project_id == pid, paper_revisions.c.id == rid
-            )
+            result.metadata_dependencies[cid] = metadata_dependency(state, actor, project, cid)
+            legacy_metadata = None
+            if witnessed is None:
+                legacy_metadata = conn.scalar(
+                    sa.select(graph_labels.c.dependencies)
+                    .where(
+                        graph_labels.c.project_id == pid,
+                        graph_labels.c.view_id == gid,
+                        graph_labels.c.source["asset_revision"].astext == str(rid),
+                        graph_labels.c.source["field"].astext == "title",
+                    )
+                    .limit(1)
+                )
+            require_witness("metadata", cid, result.metadata_dependencies[cid], legacy_metadata)
+        revision_content = sa.select(revision_table.c.content).where(
+            revision_table.c.project_id == pid, revision_table.c.id == rid
         )
-        if content_digest(content) != member["digest"]:
-            raise fail
-        source_kind = content["processing"]["text_source_kind"]
-        if set(member["objects"]) != ({"file", "text"} if source_kind == "full_text" else {"text"}):
+        if is_material:
+            source_kind = "material_text"
+        else:
+            content = conn.scalar(revision_content)
+            if content_digest(content) != member["digest"]:
+                raise fail
+            source_kind = content["processing"]["text_source_kind"]
+        expected_objects = (
+            {"file", "text"} if source_kind in {"full_text", "material_text"} else {"text"}
+        )
+        if set(member["objects"]) != expected_objects:
             raise fail
         for kind, oid in member["objects"].items():
             obj = (
                 conn.execute(
                     sa.select(objects)
                     .join(version_object_pins, objects.c.id == version_object_pins.c.object_id)
+                    .join(
+                        object_lifecycle,
+                        sa.and_(
+                            object_lifecycle.c.project_id == objects.c.project_id,
+                            object_lifecycle.c.object_id == objects.c.id,
+                        ),
+                    )
                     .where(
                         version_object_pins.c.project_id == pid,
                         version_object_pins.c.version_id == record["id"],
                         objects.c.id == UUID(oid),
-                        objects.c.paper_revision_id == rid,
+                        object_revision == rid,
                         objects.c.kind == kind,
                         objects.c.project_id == pid,
+                        object_lifecycle.c.state == "ready",
                     )
                 )
                 .mappings()
@@ -225,6 +308,10 @@ def read_remaining(
                 state, actor, project, lineage["source_revisions"]
             )
             for sid, dependency in dependencies.items():
+                if is_material:
+                    metadata = metadata_dependency(state, actor, project, sid)
+                    require_witness("metadata", sid, metadata, None)
+                    result.metadata_dependencies[sid] = metadata
                 # Older versions have no per-source witness. Matching the immutable analysis
                 # commit audit proves its monotonically revised permissions have not changed.
                 legacy = None
@@ -269,6 +356,14 @@ def read_remaining(
                         for c in graph_rows[obj["id"]]
                     }
                 )
+        if is_material:
+            content = conn.scalar(revision_content)
+            if (
+                content_digest(content) != member["digest"]
+                or content["processing"]["text_source_kind"] != source_kind
+                or content["processing"]["status"] != "available"
+            ):
+                raise fail
     if graph_ids != result.fragments.keys():
         raise fail
     return result

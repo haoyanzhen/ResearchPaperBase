@@ -1,5 +1,5 @@
 {
-  "version": "1.41",
+  "version": "1.42",
   "date": "2026-12-05",
   "source_rows": [
     {
@@ -624,6 +624,7 @@
     "Construction.PreviewAnalysisGeneration",
     "Construction.PreviewIngestion",
     "Knowledge.ListPapers",
+    "Knowledge.ListMaterials",
     "Construction.PreviewClearAssociations",
     "Construction.ClearAssociations",
     "Construction.ListPendingRevisions",
@@ -1099,9 +1100,9 @@
     },
     "Construction.ClearAssociations": {
       "status": "request-success-errors-partial",
-      "scope": "Manual removal from published paper-only versions.",
+      "scope": "User-confirmed removal from published paper and TXT material versions.",
       "gaps": [
-        "Other asset kinds are not published in the current slice."
+        "Re-import after removal and complete error binding remain open."
       ]
     },
     "Construction.AppendSearchTerms": {
@@ -1506,16 +1507,16 @@
     },
     "Construction.PreviewClearAssociations": {
       "status": "request-success-errors-partial",
-      "scope": "Manual removal from published paper-only versions.",
+      "scope": "User-confirmed removal from published paper and TXT material versions.",
       "gaps": [
-        "Other asset kinds are not published in the current slice."
+        "Re-import after removal and complete error binding remain open."
       ]
     },
     "Construction.ListPendingRevisions": {
       "status": "request-success-errors-partial",
-      "scope": "Manual removal from published paper-only versions.",
+      "scope": "User-confirmed removal from published paper and TXT material versions.",
       "gaps": [
-        "Other asset kinds are not published in the current slice."
+        "Re-import after removal and complete error binding remain open."
       ]
     },
     "Construction.CleanTemporaryAssets": {
@@ -1588,6 +1589,13 @@
       "gaps": [
         "GAP-ERROR",
         "GAP-RUNTIME"
+      ]
+    },
+    "Knowledge.ListMaterials": {
+      "status": "request-success-errors-partial",
+      "scope": "Version-bound published TXT membership with signed pagination.",
+      "gaps": [
+        "Full material search, filters and other material formats remain open."
       ]
     }
   },
@@ -2492,8 +2500,11 @@
     },
     {
       "source_row_index": 79,
-      "status": "not-typed",
-      "typed_operations": {},
+      "status": "partial",
+      "typed_operations": {
+        "Knowledge.ListPapers": "GET /projects/{project_id}/papers",
+        "Knowledge.ListMaterials": "GET /projects/{project_id}/materials"
+      },
       "remaining": [
         {
           "use_case_or_route": "Knowledge.ListPapers",

@@ -119,8 +119,11 @@ def paper(conn: Any, project: UUID, version: UUID, asset: UUID) -> dict[str, Any
     }
 
 
-def material(conn: Any, project: UUID, version: UUID, asset: UUID) -> dict[str, Any]:
-    record = version_record(conn, project, version)
+def material(
+    conn: Any, project: UUID, version: UUID, asset: UUID, *, record: Any = None
+) -> dict[str, Any]:
+    if record is None:
+        record = version_record(conn, project, version)
     member = next(
         (m for m in record["manifest"].get("materials", []) if m["asset_id"] == str(asset)), None
     )

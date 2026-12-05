@@ -1,8 +1,27 @@
 # K3 项目资料发布与综述回源
 
-版本 v1.18，2026-12-05。
+版本 v1.20，2026-12-05。
 
 ## 8. 交付检查点
+
+### TXT 已发布关联移除（2026-12-05）
+
+用户授权「继续推进K3」。上一聊天验收的 TXT 追加与综述回源已提交 `60659584`。本轮沿 FR-023、FR-026、FR-033、02-02 §3.3 与 04-01 §4.2 推进已发布 TXT 的显式关联移除。验收场景是在混合版本选择一份 TXT，核对范围后确认，成功发布移除版本，再从历史综述读原句和下载原附件。资料重导需要独立的历史排除提示、明确重新纳入与逻辑身份保留。
+
+| 需求 | 执行位置与应验结果 |
+| --- | --- |
+| FR-023 单条、批量、分类与全部移除 | 版本绑定列表及预览公开入口按类型和修订固定目标，已发布内容等移除发布后才从当前版消失。验收从 Chromium 选择 TXT，并经 API 清除剩余资料及全部知识成员。 |
+| FR-023 已知冲突、权限与重复 | 预览说明已列明的冲突构建及其未入库上传清理范围，旧预览遇新冲突须重做。混合场景验证确认后冲突构建取消、暂存资料移除、旧令牌重放返回原 Run。继承纸类移除的越权、篡改、并发和取消回归。 |
+| FR-026 原子发布与保留闭包 | 保留项的修订、正文、原附件、向量和图谱闭包随新版本封存；保留文件缺失时失败，默认指针不动。被移除项不得为本次构建打开，移除全部后发布空版本。 |
+| FR-033 历史综述与资料版本 | 原版引用仍定位原句及原始附件，移除后的版本拒绝读取已移除附件。资料列表游标在默认版本变化后仍继续原版本，指定不同版本须拒绝。 |
+
+定向读取实际执行 `delivery_context.py entry tasks/058-project-material-publication.md`、`read docs/DELIVERY_TOOLS.md --section '5. 启动执行与交接必做步骤'` 以及 FR-026 和 02-02 §3.3 的原文读取。验收基线为 `60659584` 加本轮变更，见[源码指纹](../docs/workorders/evidence/task058_material/removal-dec05/source-final.json)。资料列表本次覆盖版本选择、签名分页和移除所需资料摘要，全文搜索、附加筛选、通用资产投影及其他格式继续跟踪。模型、提供方和嵌入使用可控替身。
+
+S2、S4–S6 完成。用 `delivery_summary.py --exit-code` 汇总[隔离 PostgreSQL 和 Chromium 最终回归](../docs/workorders/evidence/task058_material/removal-dec05/storage-final.summary.json) 38/38、[前端单测](../docs/workorders/evidence/task058_material/removal-dec05/frontend-tests.summary.json) 82/82、[构建](../docs/workorders/evidence/task058_material/removal-dec05/build-final.summary.json)、[API 契约与兼容性](../docs/workorders/evidence/task058_material/removal-dec05/contract-final.summary.json)及[改动静态检查](../docs/workorders/evidence/task058_material/removal-dec05/lint-final.summary.json)。扩大批次的 8 项表格生命周期用例在 `60659584` 上产生同样的失败，相关表格场景仍待核验。[基线对照](../docs/workorders/evidence/task058_material/removal-dec05/table-comparison.summary.json)。
+
+S3 独立审查通过。独立浏览器与隔离数据库验证列明冲突之前的旧预览会被拒绝，刷新并确认后取消冲突追加、清理其暂存资料，且保留资料原修订与附件；独立论文移除回归 10/10。复用原预览、确认、Construction 槽以及封存提交；列表只投影当前分页。两组独立验证的源码指纹前后一致。[浏览器反例](../docs/workorders/evidence/task058_material/removal-dec05/independent-browser.summary.json) · [论文回归](../docs/workorders/evidence/task058_material/removal-dec05/independent-papers.summary.json)。
+
+S7 完成。2026-12-05 用户明确接受「可以，TXT 关联移除验收通过。先做 Git 提交，再继续实现移除后的显式重新导入。」范围为已发布 TXT 的关联移除及历史回源。提交基于 `60659584`，运行时与验收指纹一致，复用原验证和独立审查。显式重导另行交付。
 
 2026-12-05 用户确认“可以，这个里程碑验收通过。进行git提交”。提交前 HEAD 为 94f9a5fa，原暂存区为空；按 K3 路径及共享文档的对应段落构造提交，保留其他工作区修改。复用最终隔离回归 28 项、独立复核和前端构建证据，提交时复核契约及证据引用。
 

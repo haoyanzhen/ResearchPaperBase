@@ -7,7 +7,7 @@ from uuid import UUID, uuid4
 
 import sqlalchemy as sa
 
-from rpb.adapters.association_removal_inputs import pinned_manifest, read_remaining
+from rpb.adapters.association_removal_inputs import member_targets, pinned_manifest, read_remaining
 from rpb.adapters.auth import ACCOUNT_GOVERNANCE_LOCK
 from rpb.adapters.construction_slots import acquire
 from rpb.adapters.first_publication import persist_version
@@ -123,15 +123,17 @@ def _publish(conn: Any, root: Path, project: Any, run: Any) -> None:
     transition(run, "running")
     persist(conn, run)
     record = pinned_manifest(conn, pid, base)
-    baseline = record["manifest"]["papers"]
-    pairs = {(p["project_paper_id"], p["paper_revision_id"]) for p in baseline}
-    removed = {(t["id"], t["asset_revision"]) for t in intent["targets"] if t["kind"] == "paper"}
-    if not removed or len(removed) != len(intent["targets"]) or not removed <= pairs:
+    baseline = {
+        (t["kind"], t["id"], t["asset_revision"]) for t in member_targets(record["manifest"])
+    }
+    removed = {(t["kind"], t["id"], t["asset_revision"]) for t in intent["targets"]}
+    if not removed or len(removed) != len(intent["targets"]) or not removed <= baseline:
         raise AccountError("STATE_CONFIRMATION_STALE", 409)
     files = ImmutableFileStore(root)
     kept_inputs = read_remaining(conn, files, project, actor, load(conn, project), record, removed)
-    papers = kept_inputs.papers
+    papers, materials = kept_inputs.papers, kept_inputs.materials
     revisions = {UUID(p["paper_revision_id"]) for p in papers}
+    revisions.update(UUID(m["asset_revision"]) for m in materials)
     kept = set(kept_inputs.members)
     text_deps = kept_inputs.text_dependencies
     graph_dep = content_digest({"text": text_deps, "metadata": kept_inputs.metadata_dependencies})
@@ -172,12 +174,16 @@ def _publish(conn: Any, root: Path, project: Any, run: Any) -> None:
     graph_digest = seal_graph_view(
         conn, pid, gi, graph_kept, kept_inputs.fragments, build_profile=kept_inputs.profile
     )
-    counts.update(papers=len(papers), texts=len(papers), chunks=len(kept), vectors=len(kept))
+    counts.update(
+        papers=len(papers), texts=len(papers) + len(materials), chunks=len(kept), vectors=len(kept)
+    )
+    if materials:
+        counts["materials"] = len(materials)
     if kept_inputs.profile.get("table_verifier_revision"):
         counts["graph_sources"] = len(graph_kept)
     manifest = {
         "papers": papers,
-        "materials": [],
+        "materials": materials,
         "vector_view_id": str(vi),
         "graph_view_id": str(gi),
         "build_profile": kept_inputs.profile,
@@ -214,6 +220,7 @@ def _publish(conn: Any, root: Path, project: Any, run: Any) -> None:
         proof,
         kept_inputs.text_dependencies,
         kept_inputs.metadata_dependencies,
+        retained_materials=materials,
     )
     for revision in intent["revisions"]:
         revision.update(inclusion_status="published", published_version_id=result, updated_at=now())

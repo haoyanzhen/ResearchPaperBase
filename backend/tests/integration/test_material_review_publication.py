@@ -246,3 +246,215 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path):
     assert client.get(root).json()["data"]["default_knowledge_version_id"] == second_version
     latest_run = client.get(root + "/construction-runs").json()["data"]["items"][0]
     assert latest_run["status"] == "failed"
+
+    from rpb.adapters.knowledge_build_tables import chunks, embeddings, graph_nodes, vector_members
+
+    material_list = root + "/materials"
+    first_page = client.get(material_list, params={"page_size": 1}).json()
+    cursor = first_page["meta"]["next_cursor"]
+    assert cursor and first_page["data"]["knowledge_version_id"] == second_version
+    removed_asset = first_manifest["materials"][0]
+    retained_asset = newest
+    cw = root + "/construction-workspace"
+
+    def removal_command(url, body):
+        headers["X-CSRF-Token"] = client.get("/api/v1/auth/csrf").json()["data"]["csrf_token"]
+        return post(client, headers, url, body, str(uuid4()))
+
+    workspace_revision = client.get(cw).json()["data"]["revision"]
+    preview_url = cw + "/association-clear-preview"
+    confirm_url = cw + "/association-clear-confirm"
+    assert (
+        removal_command(
+            preview_url,
+            {
+                "expected_revision": workspace_revision,
+                "selection": {
+                    "scope": "selected",
+                    "targets": [{"kind": "paper", "id": removed_asset["asset_id"]}],
+                },
+            },
+        ).status_code
+        == 404
+    )
+    paper_clear = removal_command(
+        preview_url,
+        {"expected_revision": workspace_revision, "selection": {"scope": "all", "kind": "paper"}},
+    ).json()["data"]
+    paper_removal = removal_command(
+        confirm_url,
+        {
+            "expected_revision": workspace_revision,
+            "confirmation_token": paper_clear["confirmation_token"],
+            "acknowledged_risk_ids": [risk["id"] for risk in paper_clear["risks"]],
+        },
+    )
+    assert paper_removal.status_code == 202
+    assert publisher.run_once()
+    paper_removal_id = paper_removal.json()["data"]["run"]["id"]
+    assert (
+        client.get(root + "/construction-runs/" + paper_removal_id).json()["data"]["status"]
+        == "failed"
+    )
+    assert client.get(root).json()["data"]["default_knowledge_version_id"] == second_version
+    original_path.write_bytes(raw)
+
+    upload(
+        "本轮待取消资料",
+        b"Unpublished observation.",
+    )
+    supplements = client.get(cw + "/supplements").json()["data"]["items"]
+    unfinished = next(item for item in supplements if item["title"] == "本轮待取消资料")
+    run.get_by_role("button", name="加载可选资料").click()
+    run.get_by_label("本轮待取消资料", exact=True).check()
+    run.get_by_role("button", name="启动资料构建").click()
+    expect(run.get_by_role("heading", name="排队中")).to_be_visible()
+    assert RunWorker(app.state.run_store, object()).run_once()
+    run.get_by_role("button", name="刷新运行与配置").click()
+    latest = client.get(root + "/construction-runs").json()["data"]["items"][0]
+    assert latest["status"] == "waiting_user"
+
+    with page.expect_response(lambda r: r.url.endswith(preview_url)) as preview:
+        run.get_by_role("button", name="加载当前版本全部成员", exact=True).click()
+        run.get_by_label("资料 · 低温观测", exact=True).check()
+        run.get_by_role("button", name="预览移除所选成员").click()
+    assert preview.value.status == 200
+    info = preview.value.json()["data"]
+    assert info["targets"] == [
+        {
+            "kind": "material",
+            "id": removed_asset["asset_id"],
+            "asset_revision": removed_asset["asset_revision"],
+        }
+    ]
+    assert info["will_be_empty"] is False
+    (conflict,) = info["conflicting_runs"]
+    assert conflict["run_id"] == latest["id"]
+    assert unfinished["id"] in conflict["reason"]
+    with page.expect_response(lambda r: r.url.endswith(confirm_url)) as confirmed:
+        run.get_by_role("button", name="确认以上范围并启动移除构建").click()
+    assert confirmed.value.status == 202
+    removal_id = confirmed.value.json()["data"]["run"]["id"]
+    assert client.get(root).json()["data"]["default_knowledge_version_id"] == second_version
+    assert (
+        client.get(root + "/construction-runs/" + latest["id"]).json()["data"]["status"]
+        == "cancelled"
+    )
+    assert client.get(cw + "/supplements/" + unfinished["id"]).status_code == 404
+
+    read = ImmutableFileStore.read
+
+    def forbid_removed_evidence(self, project, attempt, oid, expected):
+        assert str(oid) not in removed_asset["objects"].values()
+        return read(self, project, attempt, oid, expected)
+
+    with monkeypatch.context() as context:
+        context.setattr(ImmutableFileStore, "read", forbid_removed_evidence)
+        assert publisher.run_once()
+    assert (
+        client.get(root + "/construction-runs/" + removal_id).json()["data"]["status"]
+        == "succeeded"
+    )
+    removal_version = client.get(root).json()["data"]["default_knowledge_version_id"]
+    assert removal_version != second_version
+    last_page = client.get(material_list, params={"cursor": cursor}).json()
+    assert last_page["data"]["knowledge_version_id"] == second_version
+    assert {i["id"] for i in first_page["data"]["items"] + last_page["data"]["items"]} == {
+        removed_asset["asset_id"],
+        retained_asset["asset_id"],
+    }
+    assert (
+        client.get(
+            material_list,
+            params={
+                "knowledge_version_id": removal_version,
+                "cursor": cursor,
+            },
+        ).status_code
+        == 400
+    )
+    current_materials = client.get(material_list).json()["data"]
+    assert current_materials["knowledge_version_id"] == removal_version
+    assert [i["id"] for i in current_materials["items"]] == [retained_asset["asset_id"]]
+    assert client.get(old_file, params={"knowledge_version_id": removal_version}).status_code == 409
+    assert client.get(old_file, params={"knowledge_version_id": version}).content == raw
+    assert (
+        client.get(
+            root + "/evidence/" + ref["id"], params={"knowledge_version_id": version}
+        ).json()["data"]["excerpt"]
+        == sentence
+    )
+    assert (
+        client.get(new_file, params={"knowledge_version_id": removal_version}).content
+        == b"Second observation."
+    )
+
+    with engine.connect() as conn:
+        kept = conn.scalar(
+            sa.select(versions.c.manifest).where(versions.c.id == UUID(removal_version))
+        )
+        assert kept["papers"] == second_manifest["papers"]
+        assert kept["materials"] == [retained_asset]
+        kept_revisions = {UUID(r["paper_revision_id"]) for r in kept["papers"]} | {
+            UUID(retained_asset["asset_revision"])
+        }
+        assert (
+            set(
+                conn.scalars(
+                    sa.select(chunks.c.asset_revision)
+                    .select_from(
+                        vector_members.join(
+                            embeddings, vector_members.c.embedding_id == embeddings.c.id
+                        ).join(chunks, chunks.c.id == embeddings.c.chunk_id)
+                    )
+                    .where(vector_members.c.view_id == UUID(kept["vector_view_id"]))
+                )
+            )
+            == kept_revisions
+        )
+        material_nodes = set(
+            conn.scalars(
+                sa.select(graph_nodes.c.identity_key).where(
+                    graph_nodes.c.view_id == UUID(kept["graph_view_id"]),
+                    graph_nodes.c.kind == "material",
+                )
+            )
+        )
+        assert material_nodes == {
+            retained_asset["asset_id"] + ":" + retained_asset["asset_revision"]
+        }
+
+    confirm_body = {
+        "expected_revision": workspace_revision,
+        "confirmation_token": info["confirmation_token"],
+        "acknowledged_risk_ids": [risk["id"] for risk in info["risks"]],
+    }
+    assert removal_command(confirm_url, confirm_body).json()["data"]["run"]["id"] == removal_id
+    assert not publisher.run_once()
+
+    # Clear materials first, then the retained paper to publish an empty view.
+    for kind in ("material", "all"):
+        workspace_revision = client.get(cw).json()["data"]["revision"]
+        info = removal_command(
+            preview_url,
+            {
+                "expected_revision": workspace_revision,
+                "selection": {"scope": "all", "kind": kind},
+            },
+        ).json()["data"]
+        assert info["will_be_empty"] == (kind == "all")
+        accepted = removal_command(
+            confirm_url,
+            {
+                "expected_revision": workspace_revision,
+                "confirmation_token": info["confirmation_token"],
+                "acknowledged_risk_ids": [risk["id"] for risk in info["risks"]],
+            },
+        )
+        assert accepted.status_code == 202
+        assert publisher.run_once()
+        result = client.get(root).json()["data"]["default_knowledge_version_id"]
+        assert result != removal_version
+        assert client.get(material_list).json()["data"]["items"] == []
+        assert bool(client.get(root + "/papers").json()["data"]["items"]) == (kind == "material")
+    assert client.get(old_file, params={"knowledge_version_id": version}).content == raw

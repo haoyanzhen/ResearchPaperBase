@@ -10,7 +10,7 @@ from uuid import UUID, uuid4
 
 import sqlalchemy as sa
 
-from rpb.adapters.association_removal_inputs import pinned_manifest
+from rpb.adapters.association_removal_inputs import member_targets, pinned_manifest
 from rpb.adapters.knowledge_baseline_papers import content_digest
 from rpb.adapters.knowledge_tables import heads
 from rpb.adapters.llm import event_record, require_revision
@@ -24,10 +24,7 @@ def _scope(conn: Any, project: Any, selection: Any) -> Any:
     version = conn.scalar(sa.select(heads.c.version_id).where(heads.c.project_id == project_id))
     if version is None:
         raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
-    members = sorted(
-        pinned_manifest(conn, project_id, version)["manifest"]["papers"],
-        key=lambda p: p["project_paper_id"],
-    )
+    members = member_targets(pinned_manifest(conn, project_id, version)["manifest"])
     invalid = AccountError("VALIDATION_FIELD_INVALID", 422)
     if not isinstance(selection, dict):
         raise invalid
@@ -51,25 +48,24 @@ def _scope(conn: Any, project: Any, selection: Any) -> Any:
             raise invalid from None
         if len(ids) != len(requested):
             raise invalid
-        if not ids <= {("paper", p["project_paper_id"]) for p in members}:
+        if not ids <= {(target["kind"], target["id"]) for target in members}:
             raise AccountError("PERMISSION_RESOURCE_UNAVAILABLE", 404)
     elif (
         selection.get("scope") == "all"
         and set(selection) == {"scope", "kind"}
         and selection["kind"] in ("all", "paper", "material")
     ):
-        ids = {("paper", p["project_paper_id"]) for p in members if selection["kind"] != "material"}
+        ids = {
+            (target["kind"], target["id"])
+            for target in members
+            if selection["kind"] in ("all", target["kind"])
+        }
     else:
         raise invalid
-    targets = [
-        {"kind": "paper", "id": p["project_paper_id"], "asset_revision": p["paper_revision_id"]}
-        for p in members
-        if ("paper", p["project_paper_id"]) in ids
-    ]
+    targets = [target for target in members if (target["kind"], target["id"]) in ids]
     if not targets:
         raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
-    # A frozen retrieval writer inherits every published paper on this baseline.
-    # Other queued retrievals freeze their own baseline after they acquire the slot.
+    # Writers already pinned to this baseline would inherit the removed members.
     conflicts = []
     for run in conn.scalars(
         sa.select(runs.c.payload).where(
@@ -77,22 +73,25 @@ def _scope(conn: Any, project: Any, selection: Any) -> Any:
         )
     ):
         frozen = run.get("input_snapshot") or {}
-        if (
-            frozen.get("base_knowledge_version_id") == str(version)
-            and frozen.get("mode") == "retrieval"
+        supplements = frozen.get("supplement_ids", [])
+        if frozen.get("base_knowledge_version_id") == str(version) and (
+            frozen.get("mode") == "retrieval" or supplements
         ):
+            reason = "当前构建将继承待移除成员"
+            if supplements:
+                reason += "；取消将清除本轮未入库的 TXT 上传：" + "、".join(supplements)
             conflicts.append(
                 {
                     "run_id": run["id"],
                     "revision": run["revision"],
                     "attempt_id": run["attempt_id"],
-                    "reason": "当前构建将继承待移除成员",
+                    "reason": reason,
                 }
             )
     return {
         "targets": targets,
         "base_knowledge_version_id": str(version),
-        "conflicts": conflicts,
+        "conflicts": sorted(conflicts, key=lambda conflict: conflict["run_id"]),
         "will_be_empty": len(targets) == len(members),
     }
 
@@ -224,14 +223,14 @@ def confirm(conn: Any, store: Any, actor: UUID, project: Any, state: Any, data: 
         )
     )
     if previous:
-        requested = {(t["id"], t["asset_revision"]) for t in claims["targets"]}
+        requested = {(t["kind"], t["id"], t["asset_revision"]) for t in claims["targets"]}
         return {
             "run": store.view(previous),
             "task": store.task(previous),
             "pending_revisions": [
                 r
                 for r in previous["removal"]["revisions"]
-                if (r["target_id"], r["base_asset_revision"]) in requested
+                if (r["target_kind"], r["target_id"], r["base_asset_revision"]) in requested
             ],
         }
     if datetime.fromisoformat(claims["expires"]) <= datetime.now(UTC):

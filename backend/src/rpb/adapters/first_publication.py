@@ -427,7 +427,17 @@ def commit_ready(
                 conn, project, UUID(oid), identity, attempt, run["slot_epoch"], run["lease_until"]
             )
         return persist_version(
-            conn, run, project, identity, attempt, base, manifest, proof, text_deps, meta_deps
+            conn,
+            run,
+            project,
+            identity,
+            attempt,
+            base,
+            manifest,
+            proof,
+            text_deps,
+            meta_deps,
+            retained_materials=run["ingestion_confirmation"].get("retained_materials", ()),
         )
 
 
@@ -442,6 +452,8 @@ def persist_version(
     proof: Any,
     text_dependencies: Any,
     metadata_dependencies: Any,
+    *,
+    retained_materials=(),
 ) -> str:
     """Insert the verified snapshot, pins, publication event and default atomically."""
     from rpb.adapters.runs import persist, transition
@@ -480,7 +492,7 @@ def persist_version(
                 material_revision_id=UUID(member["asset_revision"]),
             )
         )
-        if member in run["ingestion_confirmation"].get("retained_materials", []):
+        if member in retained_materials:
             continue
         candidate = next(
             c

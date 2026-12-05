@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Research Paper Base P0 typed contract subset",
-    "version": "1.38",
+    "version": "1.39",
     "description": "Bounded request/success and public error field contracts; endpoint error applicability and runtime invariants remain in p0.coverage.json.",
     "x-updated": "2026-12-05"
   },
@@ -13071,6 +13071,153 @@
             "$ref": "#/components/responses/PublicError410"
           }
         }
+      }
+    },
+    "/projects/{project_id}/materials": {
+      "get": {
+        "operationId": "Knowledge.ListMaterials",
+        "x-use-case": "Knowledge.ListMaterials",
+        "x-fr": [
+          "FR-012"
+        ],
+        "x-phase": "P0",
+        "x-authorization": "project-owner-readable",
+        "x-version-binding": "latest-at-admission",
+        "x-errors": "#/components/schemas/PublicError",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          },
+          {
+            "name": "X-Expected-Actor",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          {
+            "name": "knowledge_version_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Published materials at the selected Project version.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "knowledge_version_id": {
+                          "$ref": "#/components/schemas/ID"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/PublishedMaterialView"
+                          }
+                        }
+                      },
+                      "required": [
+                        "knowledge_version_id",
+                        "items"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PageMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/PublicError400"
+          },
+          "401": {
+            "$ref": "#/components/responses/PublicError401"
+          },
+          "403": {
+            "$ref": "#/components/responses/PublicError403"
+          },
+          "404": {
+            "$ref": "#/components/responses/PublicError404"
+          },
+          "409": {
+            "$ref": "#/components/responses/PublicError409"
+          },
+          "412": {
+            "$ref": "#/components/responses/PublicError412"
+          },
+          "422": {
+            "$ref": "#/components/responses/PublicError422"
+          },
+          "428": {
+            "$ref": "#/components/responses/PublicError428"
+          },
+          "500": {
+            "$ref": "#/components/responses/PublicError500"
+          },
+          "413": {
+            "$ref": "#/components/responses/PublicError413"
+          },
+          "415": {
+            "$ref": "#/components/responses/PublicError415"
+          },
+          "410": {
+            "$ref": "#/components/responses/PublicError410"
+          }
+        },
+        "x-contract-scope": "Published TXT membership at an explicit or current Project knowledge version. Pagination binds the version. Search and additional material filters remain open."
       }
     },
     "/projects/{project_id}/construction-workspace/association-clear-preview": {
@@ -30636,6 +30783,134 @@
           "analysis",
           "analysis_confirmed_revision",
           "analysis_basis"
+        ],
+        "additionalProperties": false
+      },
+      "PublishedMaterialView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "project_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "knowledge_version_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "asset_revision": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "title": {
+            "type": "string"
+          },
+          "content_format": {
+            "const": "txt"
+          },
+          "analysis": {
+            "type": "object",
+            "properties": {
+              "important_summary": {
+                "type": "string"
+              },
+              "relevance_points": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "important_summary",
+              "relevance_points"
+            ],
+            "additionalProperties": false
+          },
+          "document_refs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ID"
+            }
+          },
+          "graph_refs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ID"
+            }
+          },
+          "unavailable_reason": {
+            "type": "null"
+          },
+          "primary_source": {
+            "type": "object",
+            "properties": {
+              "source_kind": {
+                "const": "upload"
+              },
+              "supplement_id": {
+                "$ref": "#/components/schemas/ID"
+              },
+              "url": {
+                "type": "null"
+              },
+              "provider_config_ref": {
+                "type": "null"
+              },
+              "search_term_id": {
+                "type": "null"
+              },
+              "retrieved_at": {
+                "$ref": "#/components/schemas/Time"
+              }
+            },
+            "required": [
+              "source_kind",
+              "supplement_id",
+              "url",
+              "provider_config_ref",
+              "search_term_id",
+              "retrieved_at"
+            ],
+            "additionalProperties": false
+          },
+          "processing": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "const": "available"
+              },
+              "text_source_kind": {
+                "const": "material_text"
+              },
+              "failure_reason": {
+                "type": "null"
+              },
+              "participates_in_knowledge": {
+                "const": true
+              }
+            },
+            "required": [
+              "status",
+              "text_source_kind",
+              "failure_reason",
+              "participates_in_knowledge"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "project_id",
+          "knowledge_version_id",
+          "asset_revision",
+          "title",
+          "content_format",
+          "analysis",
+          "document_refs",
+          "graph_refs",
+          "unavailable_reason",
+          "primary_source",
+          "processing"
         ],
         "additionalProperties": false
       }

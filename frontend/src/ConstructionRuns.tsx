@@ -155,7 +155,20 @@ export function ConstructionRuns({ project, actor, api, envelope, write, onAuthF
       <button disabled={!chosenMaterials.length || (!model && materials.some(i => chosenMaterials.includes(i.id) && i.processing.status === "available"))} onClick={() => void submit({path: base + '/construction-runs', key: crypto.randomUUID(), body: {mode: 'revision_only', supplement_ids: chosenMaterials, ...(model ? {model_selection: model} : {})}})}>启动资料构建</button>
     </fieldset>
     <AssociationRemoval key={project.id + actor} disabled={busy || !active || !!pending || !runs.some(run => run.published_knowledge_version_id)}
-      load={async () => (await all<{ id: string; title: string }>(base + '/papers')).items}
+      load={async kind => {
+        const head = await api<{ default_knowledge_version_id: string }>(base, { headers });
+        const version = head.default_knowledge_version_id;
+        const query = '?knowledge_version_id=' + encodeURIComponent(version);
+        type Member = { id: string; title: string };
+        const [papers, materials] = await Promise.all([
+          all<Member>(base + '/papers' + query),
+          kind === 'all' ? all<Member>(base + '/materials' + query) : { items: [] },
+        ]);
+        return { version, items: [
+          ...papers.items.map(item => ({ ...item, kind: 'paper' as const })),
+          ...materials.items.map(item => ({ ...item, kind: 'material' as const })),
+        ] };
+      }}
       preview={async selection => {
         const path = base + '/construction-workspace';
         const ws = await api<{ revision: string }>(path, { headers });

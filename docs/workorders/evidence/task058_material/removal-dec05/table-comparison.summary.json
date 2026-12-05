@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/removal-dec05/table-comparison.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 652,
+  "read_start_byte": 0,
+  "text": "econd_table_version_and_partial_removal[incremental]  assert None != None\ntest_second_table_version_and_partial_removal[rebuild]  assert None != None\ntest_table_baseline_no_change_reuses_or_rejects[late_file]  KeyError\ntest_table_baseline_no_change_reuses_or_rejects[profile_change]  KeyError\ntest_table_baseline_no_change_reuses_or_rejects[rebuild_equal]  KeyError\ntest_table_baseline_no_change_reuses_or_rejects[zero]  KeyError\nAll 8 table lifecycle failures reproduce on accepted commit 60659584.\n",
+  "truncated": true
+}
