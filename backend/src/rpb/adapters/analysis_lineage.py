@@ -29,6 +29,15 @@ def currently_usable(run: Any, candidate: Any, state: Any, project: Any, actor: 
         if not inherited or inherited.get("kind") != "agent":
             return False
         job = run["analysis_jobs"][inherited["job_id"]]
+        if candidate.get("kind") == "material":
+            from rpb.adapters.material_candidates import confirmed_basis
+
+            basis = confirmed_basis(run, candidate)
+            source = None
+        else:
+            processing = candidate["processing"]
+            basis = processing["basis"]
+            source = processing["selected_source_id"]
         if (
             job["state"] != "succeeded"
             or job["candidate_id"] != candidate["id"]
@@ -38,18 +47,18 @@ def currently_usable(run: Any, candidate: Any, state: Any, project: Any, actor: 
             or job["model_selection"] != inherited["model_selection"]
             or job["config_revision"] != inherited["config_revision"]
             or job.get("material_audit", []) != inherited["material_audit"]
-            or job["processing_basis"] != candidate["processing"]["basis"]
+            or job["processing_basis"] != basis
+            or (job["input"].get("kind") == "material") != (candidate.get("kind") == "material")
         ):
             return False
         source_ids = inherited["source_ids"]
-        processing = candidate["processing"]
         expected = list(
             dict.fromkeys(
                 sid
                 for sid in (
                     source_for(project)["source_id"],
-                    processing["selected_source_id"],
-                    processing["basis"]["document_asset_id"],
+                    source,
+                    basis["document_asset_id"],
                 )
                 if sid is not None
             )

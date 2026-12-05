@@ -1,11 +1,11 @@
 """Project-local Construction material candidates derived from immutable input pins."""
 
+from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID, uuid4, uuid5
 
 import sqlalchemy as sa
 
-from rpb.adapters.llm import require_revision
 from rpb.adapters.txt_supplements import uploads
 from rpb.modules.account_config.application.ports import AccountError
 from rpb.modules.construction.domain.material_identity import normalized_material_title
@@ -57,110 +57,102 @@ def group_inputs(conn: Any, run: Any) -> list[dict[str, Any]]:
     return result
 
 
-def verify_primary_sources(conn: Any, run: Any) -> None:
-    """Check the exact file and decoded text that a human is confirming."""
+def primary_pin(run: Any, candidate: Any) -> Any:
+    if candidate["state"] != "available":
+        raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+    source = next(
+        (
+            p
+            for p in run["frozen_supplements"]
+            if p["supplement_id"] == candidate["source_supplement_id"]
+        ),
+        None,
+    )
+    if not source:
+        raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+    return source
+
+
+def confirmed_basis(run: Any, candidate: Any) -> Any:
+    source = primary_pin(run, candidate)
+    processing = source["processing_basis"]
+    confirmed = (
+        (run.get("processing_confirmation") or {})
+        .get("supplement_revisions", {})
+        .get(source["supplement_id"])
+    )
+    if not processing["text_revision_id"] or confirmed != processing["processing_revision"]:
+        raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+    return processing
+
+
+def read_primary_text(conn: Any, run: Any, pin: Any) -> str:
+    """Reverify the assigned upload and return the exact frozen decoded text."""
     import hashlib
 
     from rpb.adapters.material_text import MaterialTextError, prepare_txt_bytes
 
-    pinned = {p["supplement_id"]: p for p in run["frozen_supplements"]}
-    for candidate in run["material_candidates"]:
-        if candidate["state"] != "available":
-            continue
-        pin = pinned[candidate["source_supplement_id"]]
-        row = (
-            conn.execute(
-                sa.select(
-                    uploads.c.supplement,
-                    uploads.c.content,
-                    uploads.c.prepared["sha256"].astext.label("text_hash"),
-                    uploads.c.prepared["text_revision_id"].astext.label("text_id"),
-                ).where(
-                    uploads.c.project_id == UUID(run["project_id"]),
-                    uploads.c.id == UUID(pin["supplement_id"]),
-                )
+    row = (
+        conn.execute(
+            sa.select(uploads.c.supplement, uploads.c.content, uploads.c.prepared).where(
+                uploads.c.project_id == UUID(run["project_id"]),
+                uploads.c.id == UUID(pin["supplement_id"]),
             )
-            .mappings()
-            .one_or_none()
         )
-        if row is None:
-            raise AccountError("STORAGE_FILE_UNAVAILABLE", 410)
-        item = row["supplement"]
-        if (
-            item["assigned_run_id"] != run["id"]
-            or item["inclusion_status"] != "processing"
-            or item["confirmed_revision"] != pin["confirmed_revision"]
-            or item["processing_basis"] != pin["processing_basis"]
-            or row["text_id"] != pin["processing_basis"]["text_revision_id"]
-            or hashlib.sha256(row["content"]).hexdigest() != pin["document_digest"]
-        ):
-            raise AccountError("STATE_REVISION_CONFLICT", 412)
-        try:
-            text = prepare_txt_bytes(row["content"])
-        except MaterialTextError:
-            raise AccountError("STORAGE_FILE_UNAVAILABLE", 410) from None
-        if hashlib.sha256(text.encode()).hexdigest() != row["text_hash"]:
-            raise AccountError("STORAGE_FILE_UNAVAILABLE", 410)
+        .mappings()
+        .one_or_none()
+    )
+    if row is None or not row["prepared"]:
+        raise AccountError("STORAGE_FILE_UNAVAILABLE", 410)
+    item, prepared = row["supplement"], row["prepared"]
+    if (
+        item["assigned_run_id"] != run["id"]
+        or item["inclusion_status"] != "processing"
+        or item["confirmed_revision"] != pin["confirmed_revision"]
+        or item["processing_basis"] != pin["processing_basis"]
+        or prepared["text_revision_id"] != pin["processing_basis"]["text_revision_id"]
+        or hashlib.sha256(row["content"]).hexdigest() != pin["document_digest"]
+    ):
+        raise AccountError("STATE_REVISION_CONFLICT", 412)
+    try:
+        text = prepare_txt_bytes(row["content"])
+    except MaterialTextError:
+        raise AccountError("STORAGE_FILE_UNAVAILABLE", 410) from None
+    if prepared["text"] != text or hashlib.sha256(text.encode()).hexdigest() != prepared["sha256"]:
+        raise AccountError("STORAGE_FILE_UNAVAILABLE", 410)
+    return text
 
 
-def edit_analysis(run: Any, body: Any, actor: Any) -> Any:
-    if (
-        run["status"] != "waiting_user"
-        or run.get("phase") not in {"analysis", "ingestion_preview"}
-        or run.get("ingestion_confirmation")
-        or set(body) != {"run_id", "candidate_id", "expected_revision", "analysis"}
-    ):
-        raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
-    c = next((c for c in run["material_candidates"] if c["id"] == body["candidate_id"]), None)
-    if not c:
-        raise AccountError("PERMISSION_RESOURCE_UNAVAILABLE", 404)
-    require_revision(c["revision"], body["expected_revision"])
-    if c["state"] != "available":
-        raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
-    a = body["analysis"]
-    if not isinstance(a, dict) or set(a) != {"important_summary", "relevance_points"}:
-        raise AccountError("VALIDATION_FIELD_INVALID", 422)
-    summary, points = a["important_summary"], a["relevance_points"]
-    if (
-        not isinstance(summary, str)
-        or not summary.strip()
-        or "\x00" in summary
-        or len(summary) > 10000
-        or not isinstance(points, list)
-        or len(points) > 100
-        or any(
-            not isinstance(p, str) or not p.strip() or "\x00" in p or len(p) > 2000 for p in points
-        )
-    ):
-        raise AccountError("VALIDATION_FIELD_INVALID", 422)
-    source = next(
-        p for p in run["frozen_supplements"] if p["supplement_id"] == c["source_supplement_id"]
-    )
-    processing = source["processing_basis"]
-    confirmed = run["processing_confirmation"]["supplement_revisions"].get(
-        c["source_supplement_id"]
-    )
-    if not processing["text_revision_id"] or confirmed != processing["processing_revision"]:
-        raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+def verify_primary_sources(conn: Any, run: Any) -> None:
+    for candidate in run["material_candidates"]:
+        if candidate["state"] == "available":
+            read_primary_text(conn, run, primary_pin(run, candidate))
+
+
+def save_analysis(run: Any, c: Any, value: Any, actor: str, source: str, revision: str) -> None:
+    processing = confirmed_basis(run, c)
     basis = dict(
-        analysis_revision=str(uuid4()),
+        analysis_revision=revision,
         candidate_revision=c["revision"],
         processing_revision=processing["processing_revision"],
-        processing_confirmation_revision=confirmed,
+        processing_confirmation_revision=processing["processing_revision"],
         text_revision_id=processing["text_revision_id"],
     )
     c.update(
-        analysis=a,
+        analysis=value,
+        analysis_state=source,
+        analysis_error=None,
         analysis_basis=basis,
         revision=str(uuid4()),
         analysis_confirmed_revision=None,
-        modified_by=str(actor),
+        modified_by=actor,
+        analysis_modified_by=actor,
+        analysis_modified_at=datetime.now(UTC).isoformat().replace("+00:00", "Z"),
     )
     run.pop("analysis_confirmation", None)
     run["phase"] = "analysis"
     run["candidate_revision"] = run["candidate_version"]["revision"] = str(uuid4())
     run["waiting"]["revision"] = str(uuid4())
-    return c
 
 
 def ready(run: Any) -> bool:
@@ -172,3 +164,16 @@ def ready(run: Any) -> bool:
             c["state"] in {"missing_title", "title_conflict"} for c in run["material_candidates"]
         )
     )
+
+
+def analysis_allowed(run: Any, candidate: Any, state: Any, project: Any, actor: Any) -> bool:
+    from rpb.adapters.analysis_lineage import currently_usable
+
+    revision = candidate["analysis_basis"]["analysis_revision"]
+    record = run.get("analysis_lineage", {}).get(revision, {})
+    if record.get("dependencies") or candidate.get("analysis_state") in {
+        "agent_draft",
+        "confirmed",
+    }:
+        return currently_usable(run, candidate, state, project, actor)
+    return True

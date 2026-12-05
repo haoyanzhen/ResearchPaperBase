@@ -1,0 +1,14 @@
+{
+  "backend/src/rpb/adapters/analysis_lineage.py": "23f5f3325de8dec41a1c8823a7c66d32004ab4e7ba06d0d25d7560a39f61b9e2",
+  "backend/src/rpb/adapters/ingestion_confirmation.py": "0302c45480a641648c2addad16375c05b272f9b7f17a0b164d4ea3bed2a67ccb",
+  "backend/src/rpb/adapters/knowledge_evidence.py": "96777c0d90a4ed30243e762b3d1e8b0257c9d03e1a97d595325141400c42cc2b",
+  "backend/src/rpb/adapters/knowledge_material_stage.py": "f060b6f9f268bca3617b7a74f1038eac2e2db37cd34da816b178bb39a16425ce",
+  "backend/src/rpb/adapters/material_candidates.py": "3a8a3210d12497d201a241850f55ce46a8c5df06228716f930e1b3984d2facf2",
+  "backend/src/rpb/adapters/paper_analysis.py": "546d711cfa85b09bdb5c17b41492f61b1615dadcfcc2ea418a97b04cb69eb5ae",
+  "backend/src/rpb/adapters/paper_analysis_provider.py": "f4a1d1abf80967d83fa7de475f28dd8fcfb2a44009bfb3924a5ae59036d80180",
+  "backend/src/rpb/adapters/paper_analysis_worker.py": "45f2fdf574fdbd5339cd1ddd441f167a5d364052b33945ada2a247245f967d9b",
+  "backend/src/rpb/adapters/runs.py": "d0dbab3bfb5b33d076910897e58fa25f9a05f0a2127951c46d5e2def6ba13b38",
+  "backend/src/rpb/modules/construction/domain/analysis.py": "0cafa29d16e45d5bf6a1d146ae9a8ecfe734006d71138823cbd8962caf0837e2",
+  "contracts/p0.openapi.json": "a6381d791e5dadbc8c6a6dc9ca0ebfdebae284346cb42e8aaac6379bc7e8b9d9",
+  "frontend/src/ConstructionRuns.tsx": "aa5a7a37b300996ddf9d6ae93c027e29175d028be5c502f4a4f1aa9f2445f88b"
+}

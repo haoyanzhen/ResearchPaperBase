@@ -140,3 +140,45 @@ def test_pa_provider_declared_small_capacity_rejects_before_dispatch_without_tru
     with pytest.raises(ProviderFailure):
         AnalysisProvider(http).generate(cfg, "custom-model", "secret", inputs, permit)
     assert http.calls == [] and inputs["text"] == "long final text" * 500
+
+
+@pytest.mark.parametrize(
+    ("output", "accepted"),
+    [
+        (
+            {
+                "important_summary": "Verified",
+                "relevance_points": ["Project topic"],
+                "tags": ["TXT"],
+            },
+            True,
+        ),
+        ({"important_summary": "Verified", "relevance_points": []}, True),
+        ({"important_summary": "Verified"}, False),
+        (
+            {"important_summary": "Verified", "relevance_points": [], "title": "Invented title"},
+            False,
+        ),
+        (
+            {"important_summary": "Verified", "relevance_points": [], "business_type": "table"},
+            False,
+        ),
+        ({"important_summary": "Verified", "relevance_points": [], "tags": [3]}, False),
+    ],
+)
+def test_txt_provider_accepts_only_the_lightweight_schema(output, accepted):
+    http = HTTP(response("openai_chat", json.dumps(output)))
+    provider = AnalysisProvider(http)
+    inputs = {"kind": "material", "text": "A confirmed TXT source", "title": "Actual title"}
+    if accepted:
+        assert (
+            provider.generate(config("openai_chat"), "custom-model", "secret", inputs, permit)
+            == output
+        )
+    else:
+        with pytest.raises(ProviderFailure, match="PROVIDER_RESPONSE_INVALID"):
+            provider.generate(config("openai_chat"), "custom-model", "secret", inputs, permit)
+    (call,) = http.calls
+    prompt = call[5]["messages"][0]["content"]
+    assert "important_summary" in prompt and "one_sentence_summary" not in prompt
+    assert json.loads(prompt.split("Input: ", 1)[1]) == inputs

@@ -1,0 +1,24 @@
+{
+  "source_commit": "3f2e1a94",
+  "exit_code": 0,
+  "same_runtime_sources": {
+    "backend/src/rpb/adapters/analysis_lineage.py": true,
+    "backend/src/rpb/adapters/ingestion_confirmation.py": true,
+    "backend/src/rpb/adapters/knowledge_evidence.py": true,
+    "backend/src/rpb/adapters/knowledge_material_stage.py": true,
+    "backend/src/rpb/adapters/material_candidates.py": true,
+    "backend/src/rpb/adapters/paper_analysis.py": true,
+    "backend/src/rpb/adapters/paper_analysis_provider.py": true,
+    "backend/src/rpb/adapters/paper_analysis_worker.py": true,
+    "backend/src/rpb/adapters/runs.py": true,
+    "backend/src/rpb/modules/construction/domain/analysis.py": true,
+    "contracts/p0.openapi.json": true,
+    "frontend/src/ConstructionRuns.tsx": false
+  },
+  "command": "PYTHONPATH=<disposable checkout>/backend/src PYTEST_ADDOPTS=\"-k test_k3_ai_review_independent or test_paper_analysis or test_txt_registration\" backend/.venv/bin/python <disposable checkout>/scripts/run_storage_tests.py --postgres-bin /tmp/brief-pg-runtime/bin --pgvector",
+  "cleanup": {
+    "run_id": "rpb_test_1acb11b2c6b14d1da33659d719d9bcbe",
+    "server_stopped": true,
+    "root_removed": true
+  }
+}

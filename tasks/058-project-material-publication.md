@@ -1,8 +1,25 @@
 # K3 项目资料发布与综述回源
 
-版本 v1.22，2026-12-05。
+版本 v1.24，2026-12-05。
 
 ## 8. 交付检查点
+
+### TXT 的 AI 轻量分析（2026-12-05）
+
+用户接受显式重导并要求先提交后继续 K3。重导本地提交 `3f2e1a94`。提交前核对验收指纹、40 项隔离回归及独立证据，按精确投影检查暂存树的规范和契约，提交后核对工作树与空暂存区。复用此前有效验证。
+
+本轮授权切片为 **T-K3.4 / FR-025**。目标是在已确认的 TXT 原文上生成重要摘要、项目相关性要点与可选标签，人可以拒绝覆盖、修改、重新生成、确认并发布。同一份草稿在授权撤销、生成失败、超时或取消后保持原有有效内容。此切片保留手工分析与既有发布确认；Agent 元数据生成、其它格式和自动运行仍由原任务跟踪。
+
+| 需求 | 验证场景 |
+| --- | --- |
+| FR-024/025 绑定确认原文与权限 | 确认处理前拒绝；模型仅收到冻结 TXT 主文件的解码正文和项目主题，上传与当前来源修订在受理、读、派发及提交时核验；隔离探针验证正文错配、授权撤回及并发。 |
+| FR-025 结构、可选字段与任务状态 | 四模型协议共用现有传输和预算限制；资料返回必需摘要、相关性数组及可选标签。缺字段、额外标题或业务类型、非法标签与不完整输出不得提交；可重试或人工补全。 |
+| FR-017/025 草稿、人工修改与再生成 | 浏览器先查看待确认草稿，编辑后拒绝覆盖并保留人工稿；同一候选忙时不能并发编辑。失败/取消/迟到时保留原分析；替换须绑定候选当前修订和确认范围。 |
+| FR-025/026 人工确认、可见状态及发布 | 草稿阶段没有正式知识成员；确认后仍须独立确认入库。发布详情可查看实际版本上的摘要、要点和标签。旧 TXT 手工分析及论文分析回归须通过。 |
+
+S2、S4–S6 已完成。执行 `delivery_context.py entry`、DELIVERY_TOOLS 第 5 节和 FR-025 的定向读取，记录[最终实现快照](../docs/workorders/evidence/task058_material/ai-analysis-dec05/source-final.json)。用 `delivery_summary.py` 按真实退出码汇总隔离 PostgreSQL 与 Chromium 46/46、后端定向单测 107/107、前端单测 82/82。前端构建、静态检查和契约定向兼容核对通过；已有响应新增的分析字段均为可选。[隔离验证](../docs/workorders/evidence/task058_material/ai-analysis-dec05/storage-final.summary.json) · [后端单测](../docs/workorders/evidence/task058_material/ai-analysis-dec05/unit-final.summary.json) · [前端单测](../docs/workorders/evidence/task058_material/ai-analysis-dec05/frontend-first.summary.json) · [契约兼容](../docs/workorders/evidence/task058_material/ai-analysis-dec05/contract-directional.summary.json)。
+
+S3 独立批 42/42。额外反例验证派发后撤权、确认后到发布前撤权、晚到的取消结果及畸形重新生成，确认无旧稿覆盖或越权发布。补验当前发布资料详情的 TypeScript 检查及源码指纹。S7 已收口，2026-12-05 用户明确接受「可以，TXT AI 轻量分析验收通过。先做 Git 提交，再继续推进 K3。」提交前核对 `3f2e1a94`、源码指纹、46 项隔离回归及独立证据。LLM 和嵌入使用测试替身。之前记录的表格生命周期基线失败本轮未重跑。[独立验证](../docs/workorders/evidence/task058_material/ai-analysis-dec05/independent.summary.json) · [资料详情类型检查](../docs/workorders/evidence/task058_material/ai-analysis-dec05/independent-ui-contract.summary.json)。
 
 ### 已移除 TXT 的显式重新导入（2026-12-05）
 

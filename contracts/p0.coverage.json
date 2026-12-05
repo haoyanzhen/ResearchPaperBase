@@ -1,5 +1,5 @@
 {
-  "version": "1.43",
+  "version": "1.44",
   "date": "2026-12-05",
   "source_rows": [
     {
@@ -716,7 +716,7 @@
   ],
   "normative_fingerprints": {
     "04_api_contracts.md": "b89bb1c68f89a2191b643091ed0d1d8b7564892da530f3c447a3200ca1f98824",
-    "04-01_p0_operation_contracts.md": "2e506bf77205039cc805eaa094ba3c7cf08ab41ce5dccc3c6e74f24c3108de23",
+    "04-01_p0_operation_contracts.md": "90a5168d2c15e2615ff2eed97fa900cebe1c468cc27a28da8e1a24e74e0f0c2f",
     "04-02_transport_task_file_contracts.md": "fb4327290444529f326beb9bc413c0bf298c6dcf7816dc9ffe1274a48d339674"
   },
   "operation_coverage": {
@@ -1132,7 +1132,8 @@
       "status": "request-success-errors-partial",
       "gaps": [
         "GAP-RUNTIME"
-      ]
+      ],
+      "scope": "Version and permission-bound generation for confirmed paper text and TXT material text. Material drafts require human confirmation."
     },
     "Construction.ConfirmStep": {
       "status": "request-success-errors-partial",
@@ -1490,7 +1491,8 @@
       "status": "request-success-errors-partial",
       "gaps": [
         "GAP-RUNTIME"
-      ]
+      ],
+      "scope": "Version and permission-bound generation for confirmed paper text and TXT material text. Material drafts require human confirmation."
     },
     "Construction.PreviewIngestion": {
       "status": "request-success-errors-partial",

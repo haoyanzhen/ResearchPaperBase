@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/ai-analysis-dec05/frontend-first.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 726,
+  "read_start_byte": 0,
+  "text": "ects/ResearchPaperBase_codex/frontend\n\n\n Test Files  10 passed (10)\n      Tests  82 passed (82)\n   Start at  21:25:36\n   Duration  5.13s (environment 47%, tests 41%, setup 8%, transform 3%, import 1%)\n\nEnvironment  jsdom was created 10 times · 7.84s total, 47% of tracked time\n             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)\n             learn more: https://vitest.dev/guide/improving-performance#test-environments\n\n",
+  "truncated": true
+}

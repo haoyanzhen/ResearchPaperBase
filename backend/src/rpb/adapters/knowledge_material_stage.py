@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import insert
 from rpb.adapters.knowledge_baseline_papers import content_digest
 from rpb.adapters.knowledge_paper_stage import locked_build_run
 from rpb.adapters.knowledge_paper_tables import material_revisions
+from rpb.adapters.material_candidates import analysis_allowed
 from rpb.adapters.material_text import MaterialTextError, prepare_txt_bytes
 from rpb.adapters.search_terms import allowed, classification, load
 from rpb.adapters.txt_supplements import uploads
@@ -52,6 +53,7 @@ def stage_material_inputs(
     state = load(conn, project)
     if (
         not allowed(state, actor, project, document)
+        or not analysis_allowed(run, candidate, state, project, actor)
         or classification(state, project, document)["source"]["content_revision"]
         != pin["input_revision"]
     ):
@@ -108,6 +110,9 @@ def stage_material_inputs(
         "analysis_basis": candidate["analysis_basis"],
         **({"reimport": reimport} if reimport else {}),
     }
+    lineage = run.get("analysis_lineage", {}).get(candidate["analysis_confirmed_revision"])
+    if lineage and lineage.get("dependencies"):
+        content["analysis_lineage"] = lineage
     values = dict(
         id=revision,
         project_id=project_id,

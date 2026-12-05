@@ -1,0 +1,254 @@
+"""FR-025: real TXT inputs, durable analysis, and explicit human adoption."""
+
+from copy import deepcopy
+from uuid import UUID, uuid4
+
+import pytest
+import sqlalchemy as sa
+from playwright.sync_api import expect
+from test_browser_business import browser_app as browser_app
+from test_browser_runs import configured_browser
+from test_construction_runs import setup
+from test_incremental_vector_view import EmptyGraph
+from test_ingestion_preview import FakePort
+from test_paper_analysis import generate, manual
+from test_paper_processing import confirm
+from test_paper_screening import classify
+from test_search_terms import post, subject  # noqa: F401
+
+from rpb.adapters.first_publication_worker import FirstPublicationWorker
+from rpb.adapters.paper_analysis_worker import AnalysisWorker
+from rpb.adapters.run_tables import runs
+from rpb.adapters.run_worker import RunWorker
+from rpb.adapters.txt_supplements import prepare_one, uploads
+
+TEXT = "材料记录确认试样在低温下保持稳定。"
+DRAFT = {
+    "important_summary": "试样在低温下保持稳定",
+    "relevance_points": ["低温实验"],
+    "tags": ["观测"],
+}
+MANUAL = {"important_summary": "人工独立复核", "relevance_points": ["试样"], "tags": ["人工"]}
+
+
+class Model:
+    def __init__(self, result=None, hook=None):
+        self.result = DRAFT if result is None else result
+        self.hook = hook
+        self.calls = []
+
+    def generate(self, config, model, secret, inputs, authorize):
+        with authorize():
+            self.calls.append(deepcopy(inputs))
+        if self.hook:
+            self.hook()
+        return deepcopy(self.result)
+
+
+def setup_txt(c, h, root, store, engine, model):
+    h["X-CSRF-Token"] = c.get("/api/v1/auth/csrf").json()["data"]["csrf_token"]
+    cw = root + "/construction-workspace"
+    supplement = c.post(
+        cw + "/supplements/upload",
+        headers=h | {"Idempotency-Key": str(uuid4())},
+        data={"kind": "material", "title": "低温资料"},
+        files={"file": ("notes.txt", b"\xef\xbb\xbf" + TEXT.encode())},
+    ).json()["data"]["supplement"]
+    source = supplement["document_refs"][0]
+    classify(c, h, root, source)
+    topic = c.get(cw).json()["data"]["topic_source"]["source_id"]
+    classify(c, h, root, topic)
+    assert prepare_one(engine)
+    url = cw + "/supplements/" + supplement["id"]
+    item = c.get(url).json()["data"]
+    assert (
+        post(
+            c,
+            h,
+            url + "/confirm",
+            {
+                "expected_revision": item["revision"],
+                "confirmation_token": item["confirmations"][0]["confirmation_token"],
+                "acknowledged_risk_ids": [],
+            },
+            str(uuid4()),
+        ).status_code
+        == 200
+    )
+    url = root + "/construction-runs"
+    queued = post(
+        c,
+        h,
+        url,
+        {
+            "mode": "revision_only",
+            "supplement_ids": [item["id"]],
+            "model_selection": model,
+        },
+        str(uuid4()),
+    )
+    assert queued.status_code == 202, queued.text
+    run = queued.json()["data"]["run"]
+    assert RunWorker(store, object()).run_once()
+    return url + "/" + run["id"], source, item["id"]
+
+
+def view(c, url):
+    return c.get(url).json()["data"]
+
+
+def candidate(c, url):
+    (item,) = view(c, url)["material_candidates"]
+    return item
+
+
+def preview(c, h, url, item):
+    result = post(
+        c,
+        h,
+        url + "/candidates/" + item["id"] + "/analysis/action-preview",
+        {
+            "expected_revision": item["revision"],
+            "action": "generate",
+        },
+        str(uuid4()),
+    )
+    assert result.status_code == 200, result.text
+    return result.json()["data"]
+
+
+def make_private(c, h, root, source):
+    path = root + "/material-sources/" + source + "/classification"
+    current = view(c, path)
+    response = post(
+        c,
+        h,
+        path + "/correct",
+        {
+            "expected_revision": current["revision"],
+            "content_revision": current["source"]["content_revision"],
+            "classification": "private",
+            "basis": "本次复核撤回公开分类",
+            "explicit_confirmation": True,
+        },
+        str(uuid4()),
+    )
+    assert response.status_code == 200, response.text
+
+
+@pytest.mark.parametrize("case", ["malformed", "cancelled", "revoked", "tampered", "late_policy"])
+def test_txt_analysis_preserves_human_content(subject, case):  # noqa: F811
+    c, h, root, app, engine, _ = subject
+    config, _ = setup(subject)
+    url, source, supplement = setup_txt(
+        c, h, root, app.state.run_store, engine, config["model_selection"]
+    )
+    before = candidate(c, url)
+    assert generate(c, h, url, before).status_code == 409
+    assert confirm(c, h, url)[0].status_code == 200
+    assert manual(c, h, url, MANUAL, candidate(c, url)).status_code == 200
+    saved = candidate(c, url)
+    assert saved["analysis_state"] == "manual_edit"
+    assert generate(c, h, url, saved).status_code == 409
+    proof = preview(c, h, url, saved)
+    assert [risk["id"] for risk in proof["risks"]] == ["replace_analysis"]
+    accepted = generate(c, h, url, saved, proof)
+    assert accepted.status_code == 202, accepted.text
+    assert manual(c, h, url, DRAFT, saved).status_code == 409
+    wait = view(c, url)["waiting_items"][0]
+    assert wait["confirmation"] is None
+
+    def after_dispatch():
+        if case == "cancelled":
+            active = view(c, url)
+            result = post(
+                c,
+                h,
+                url + "/cancel",
+                {
+                    "expected_revision": active["revision"],
+                    "attempt_id": active["task"]["attempt_id"],
+                },
+                str(uuid4()),
+            )
+            assert result.status_code == 200
+        if case == "late_policy":
+            make_private(c, h, root, source)
+
+    if case == "revoked":
+        make_private(c, h, root, source)
+    if case == "tampered":
+        with engine.begin() as conn:
+            conn.execute(
+                uploads.update().where(uploads.c.id == UUID(supplement)).values(content=b"other")
+            )
+
+    model = Model(
+        {"important_summary": "缺少相关性要点"} if case == "malformed" else DRAFT, after_dispatch
+    )
+    worker = AnalysisWorker(app.state.run_store, model)
+    worker.run_once()
+    assert not worker.run_once()
+    result = candidate(c, url)
+    assert result["analysis"] == MANUAL
+    assert result["analysis_basis"] == saved["analysis_basis"]
+    assert view(c, root)["default_knowledge_version_id"] is None
+    task = view(c, accepted.json()["data"]["status_url"])
+    assert task["execution_status"] == ("cancelled" if case == "cancelled" else "failed")
+    assert len(model.calls) == (0 if case in {"revoked", "tampered"} else 1)
+    if case == "malformed":
+        assert task["error"]["code"] == "PROVIDER_FAILED"
+        assert result["analysis_error"] == "PROVIDER_RESPONSE_INVALID"
+        retry = generate(c, h, url, result, preview(c, h, url, result))
+        assert retry.status_code == 202
+        assert AnalysisWorker(app.state.run_store, Model()).run_once()
+        assert candidate(c, url)["analysis_state"] == "agent_draft"
+
+
+def test_browser_txt_analysis_draft_and_publication(monkeypatch, request, tmp_path):
+    page, panel, app, c, h, root = configured_browser(monkeypatch, request)
+    engine = request.getfixturevalue("browser_app")[2]
+    model = view(c, "/api/v1/me/model-selection")["selection"]
+    publisher = FirstPublicationWorker(app.state.run_store, tmp_path, FakePort, EmptyGraph())
+    url, _, _ = setup_txt(c, h, root, app.state.run_store, engine, model)
+    panel.get_by_role("button", name="刷新运行与配置").click()
+    panel.get_by_role("button", name="检索结果待确认", exact=False).click()
+    panel.get_by_role("button", name="确认处理结果").click()
+    panel.get_by_role("button", name="生成资料分析", exact=True).click()
+    panel.get_by_role("button", name="确认生成分析").click()
+    expect(panel.get_by_text("分析任务：queued")).to_be_visible()
+    provider = Model()
+    assert AnalysisWorker(app.state.run_store, provider).run_once()
+    assert provider.calls[0]["text"] == TEXT
+    assert provider.calls[0]["text_source_kind"] == "material_text"
+    assert view(c, root)["default_knowledge_version_id"] is None
+    panel.get_by_role("button", name="刷新本次结果").click()
+    expect(panel.get_by_text("AI 草稿，待人工确认")).to_be_visible()
+    expect(panel.get_by_label("重要信息摘要")).to_have_value(DRAFT["important_summary"])
+    expect(panel.get_by_label("可选标签（每行一条）")).to_have_value("观测")
+    panel.get_by_label("重要信息摘要").fill("人工核对的低温摘要")
+    panel.get_by_role("button", name="保存资料分析").click()
+    expect(panel.get_by_text("已人工修改", exact=True)).to_be_visible()
+    panel.get_by_role("button", name="重新生成资料分析", exact=True).click()
+    expect(panel.get_by_text("将替换当前已保存或已确认的资料分析")).to_be_visible()
+    panel.get_by_role("button", name="取消分析确认").click()
+    expect(panel.get_by_label("重要信息摘要")).to_have_value("人工核对的低温摘要")
+    panel.get_by_role("button", name="确认有效分析（失败项不纳入）").click()
+    panel.get_by_role("button", name="确认资料入库").click()
+    expect(panel.get_by_role("heading", name="正在构建知识版本")).to_be_visible()
+    assert publisher.run_once()
+    panel.get_by_role("button", name="刷新本次结果").click()
+    panel.get_by_role("button", name="查看已发布版本").click()
+    published = panel.get_by_role("region", name="已发布版本")
+    published.get_by_text("低温资料", exact=True).click()
+    expect(published.get_by_text("人工核对的低温摘要", exact=True)).to_be_visible()
+    expect(published.get_by_text("低温实验", exact=True)).to_be_visible()
+    expect(published.get_by_text("标签 观测", exact=True)).to_be_visible()
+    (asset,) = view(c, root + "/materials")["items"]
+    assert asset["analysis"] == DRAFT | {"important_summary": "人工核对的低温摘要"}
+    assert view(c, url)["status"] == "succeeded"
+    with engine.connect() as conn:
+        persisted = conn.scalar(
+            sa.select(runs.c.payload).where(runs.c.id == UUID(url.rsplit("/", 1)[1]))
+        )
+    assert all("text" not in job["input"] for job in persisted["analysis_jobs"].values())

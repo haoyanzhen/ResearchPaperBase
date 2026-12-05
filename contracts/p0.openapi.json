@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Research Paper Base P0 typed contract subset",
-    "version": "1.40",
+    "version": "1.41",
     "description": "Bounded request/success and public error field contracts; endpoint error applicability and runtime invariants remain in p0.coverage.json.",
     "x-updated": "2026-12-05"
   },
@@ -12236,6 +12236,19 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 2000
+                            }
+                          },
+                          "tags": {
+                            "type": "array",
+                            "maxItems": 100,
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S",
+                              "not": {
+                                "pattern": "\u0000"
+                              }
                             }
                           }
                         },
@@ -30722,6 +30735,19 @@
                       "minLength": 1,
                       "maxLength": 2000
                     }
+                  },
+                  "tags": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000,
+                      "pattern": "\\S",
+                      "not": {
+                        "pattern": "\u0000"
+                      }
+                    }
                   }
                 },
                 "additionalProperties": false,
@@ -30782,6 +30808,146 @@
                 "additionalProperties": false
               }
             ]
+          },
+          "analysis_state": {
+            "enum": [
+              "agent_draft",
+              "manual_edit",
+              "confirmed"
+            ]
+          },
+          "analysis_error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "analysis_modified_by": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "analysis_modified_at": {
+            "$ref": "#/components/schemas/Time"
+          },
+          "analysis_history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "analysis": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "important_summary": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 10000
+                        },
+                        "relevance_points": {
+                          "type": "array",
+                          "maxItems": 100,
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000
+                          }
+                        },
+                        "tags": {
+                          "type": "array",
+                          "maxItems": 100,
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000,
+                            "pattern": "\\S",
+                            "not": {
+                              "pattern": "\u0000"
+                            }
+                          }
+                        }
+                      },
+                      "additionalProperties": false,
+                      "required": [
+                        "important_summary",
+                        "relevance_points"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "basis": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "analysis_revision",
+                        "candidate_revision",
+                        "processing_revision",
+                        "processing_confirmation_revision",
+                        "text_revision_id"
+                      ],
+                      "properties": {
+                        "analysis_revision": {
+                          "$ref": "#/components/schemas/ID"
+                        },
+                        "candidate_revision": {
+                          "$ref": "#/components/schemas/ID"
+                        },
+                        "processing_revision": {
+                          "$ref": "#/components/schemas/ID"
+                        },
+                        "processing_confirmation_revision": {
+                          "$ref": "#/components/schemas/ID"
+                        },
+                        "text_revision_id": {
+                          "$ref": "#/components/schemas/ID"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "state": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "actor_id": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ID"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "at": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Time"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "analysis",
+                "basis",
+                "state",
+                "actor_id",
+                "at"
+              ]
+            }
           }
         },
         "required": [
@@ -30829,6 +30995,19 @@
                 "type": "array",
                 "items": {
                   "type": "string"
+                }
+              },
+              "tags": {
+                "type": "array",
+                "maxItems": 100,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000,
+                  "pattern": "\\S",
+                  "not": {
+                    "pattern": "\u0000"
+                  }
                 }
               }
             },

@@ -7,7 +7,8 @@ type Term = { id: string; revision: string; confirmed_revision: string | null; q
 type Model = { source: string; config_id: string; model_id: string };
 type SourceResult = { term_id: string; config_id: string; status: string; count: number; error: string | null; limited?: boolean };
 type Processing = { cleanup?: { output_tokens: number; output_defaulted: boolean; raw_text_preview: string }; source_attempts: { source_id: string; state: string }[]; status: string; text_source_kind: string | null; failure_reason: string | null; selected_source_id: string | null; source_ids: string[]; text_preview: string | null; text_length_chars?: number; diagnostics: { source_id: string | null; reason: string }[]; basis: { confirmed_revision: string | null; document_asset_id: string | null }; material_classification?: Classification };
-type MaterialCandidate = {id:string; revision:string; title:string; state:string; supplement_ids:string[]; source_supplement_id:string|null; analysis:{important_summary:string; relevance_points:string[]} | null; analysis_confirmed_revision:string|null};
+type MaterialAnalysis = {important_summary:string; relevance_points:string[]; tags?:string[]};
+type MaterialCandidate = {id:string; revision:string; title:string; state:string; supplement_ids:string[]; source_supplement_id:string|null; analysis:MaterialAnalysis | null; analysis_confirmed_revision:string|null; analysis_state?:string; analysis_error?:string|null};
 type MaterialInput = { processing_basis:{document_asset_id:string}; supplement_id: string; title: string; processing: { status: string; failure_reason: string | null } };
 type MaterialOption = {processing: {status: string}; id: string; title: string; confirmation_status: string; inclusion_status: string};
 type Run = { material_candidates?:MaterialCandidate[]; material_inputs?: MaterialInput[]; temporary_cleanup?: { state: 'queued' | 'failed' | 'completed'; attempts: number; reclaimed_objects: number; retained_objects: number; error: string | null }; completion?: {outcome: "published" | "no_change"; verified_knowledge_version_id: string | null; checked_at: string; checked_scope: {selected_terms:{content:{query:string}}[];retrieval_range:{published_from:string|null;published_until:string|null};result_limit_per_source:number}} | null; baseline_match_preview?: {base_knowledge_version_id: string; candidate_count: number; matched_paper_count: number; excluded_paper_count?: number}; published_knowledge_version_id?: string; rerun_of?: string; base_knowledge_version_id?: string | null; analysis_tasks?: { task_id: string; execution_status: string; error: { code: string } | null }[]; candidate_revision: string; scoring_tasks: { task_id: string; execution_status: string; error: { code: string } | null }[]; phase: string; waiting_items: { allowed_actions?: string[]; id: string; revision: string; confirmation: { blocked_reasons?:string[]; subject_revision: string; candidate_revision: string; confirmation_token: string } | null }[]; id: string; revision: string; status: string; created_at: string; input_snapshot: { graph_mode?: string; selected_terms: { term_id: string; content: { query: string } }[]; retrieval_range: { published_from: string | null; published_until: string | null }; result_limit_per_source: number; frozen_at: string } | null; config_snapshot: { pdf_cleanup?: { context_window_tokens: number; output_tokens: number; output_defaulted: boolean }; model_selection: Model; parameters: Record<string, unknown> } | null; task: { attempt_id: string }; steps: { kind?: string; result_summary: { table_structure_review?: TableReview; analysis?: { completed: number; failed: number; pending: number; manual: number; confirmed: boolean; busy: boolean }; candidate_count: number; processing?: { available: number; degraded: number; failed: number; pending: number; excluded: number; confirmed: boolean } | null; screening: { valid_count: number; invalid_count: number; pending_count: number; failed_count: number } | null; deduplication: { unique_count: number; duplicate_count: number; unresolved_count: number } | null; sources: SourceResult[]; resolution: { executable: { term_id: string; rejected: { config_id?: string; reason_code: string }[] }[]; failed: { term_id: string; resolution: { rejected: { reason_code: string }[] } }[] } | null }; error: { code: string } | null }[] };
@@ -38,7 +39,7 @@ export function ConstructionRuns({ project, actor, api, envelope, write, onAuthF
   const [runs, setRuns] = useState<Run[]>([]);
   const [current, setCurrent] = useState<Run | null>(null);
   const [candidates, setCandidates] = useState<Candidate[]>([]);
-  const [published, setPublished] = useState<{version: string; papers: {title: string; analysis?: {one_sentence_summary?: string}}[]} | null>(null);
+  const [published, setPublished] = useState<{version: string; papers: {title: string; analysis?: {one_sentence_summary?: string}}[]; materials: {id:string; title:string; analysis:MaterialAnalysis}[]} | null>(null);
   const [ingestionPreview, setIngestionPreview] = useState<IngestionPreview | null>(null);
   const [from, setFrom] = useState(''); const [until, setUntil] = useState(''); const [limit, setLimit] = useState(100);
   const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
@@ -104,7 +105,7 @@ export function ConstructionRuns({ project, actor, api, envelope, write, onAuthF
     } catch (e) { if (mounted.current) failed(e); }
     finally { if (mounted.current) setBusy(false); }
   }
-  async function prepareAnalysis(candidate: Candidate) {
+  async function prepareAnalysis(candidate: Pick<Candidate, "id" | "revision">) {
     if (!current) return;
     const path = base + '/construction-runs/' + current.id + '/candidates/' + candidate.id + '/analysis';
     const body = { expected_revision: candidate.revision };
@@ -190,8 +191,30 @@ export function ConstructionRuns({ project, actor, api, envelope, write, onAuthF
       {current.phase === 'ingestion_preview' && current.waiting_items.flatMap(w => w.confirmation?.blocked_reasons ?? []).map(reason => <p key={reason}>{reason}</p>)}
       {ingestionPreview && current.phase === 'ingestion_preview' && current.waiting_items.map(w => w.allowed_actions?.includes('confirm_ingestion_preview') && w.confirmation && <button key={w.id} disabled={busy || !active || !!pending} onClick={() => void submit({ path: base + '/construction-runs/' + current.id + '/waiting-items/' + w.id + '/confirm', key: crypto.randomUUID(), body: { expected_revision: w.revision, subject_revision: w.confirmation!.subject_revision, candidate_revision: w.confirmation!.candidate_revision, confirmation_token: w.confirmation!.confirmation_token, acknowledged_risk_ids: ingestionPreview.risks.map(r => r.id) } })}>{rebuild ? '确认按当前配置核验并构建版本' : ingestionPreview.valid_materials.length ? '确认资料入库' : ingestionPreview.valid_papers.length === 0 ? '确认核验既有版本' : ingestionPreview.risks.length ? '接受上述风险并确认入库' : '确认入库'}</button>)}
       {current.completion?.outcome === "no_change" && <section aria-label="核验结果"><p>已核验既有知识版本 {current.completion.verified_knowledge_version_id}。</p><p>核验时间：{new Date(current.completion.checked_at).toLocaleString()}。检索词：{current.completion.checked_scope.selected_terms.map(t => t.content.query).join("、")}。</p><p>发表日期范围：{current.completion.checked_scope.retrieval_range.published_from ?? "不限起点"} 至 {current.completion.checked_scope.retrieval_range.published_until ?? "不限终点"}，每个来源最多 {current.completion.checked_scope.result_limit_per_source} 条。</p></section>}
-      {current.published_knowledge_version_id && <button onClick={async () => { const version=current.published_knowledge_version_id!; try { const result=await all<{title:string;analysis?:{one_sentence_summary?:string}}>(base + '/papers?knowledge_version_id=' + version); setPublished({version, papers:result.items}); } catch(e) { failed(e); } }}>查看已发布版本</button>}
-      {published && published.version === current.published_knowledge_version_id && <section aria-label="已发布版本"><h4>知识版本 {published.version}</h4>{published.papers.length === 0 && <p>此版本没有论文证据。</p>}{published.papers.map((p,i)=><p key={i}>{p.title} {p.analysis?.one_sentence_summary}</p>)}</section>}
+      {current.published_knowledge_version_id && <button onClick={async () => {
+        const version = current.published_knowledge_version_id!;
+        try {
+          const query = '?knowledge_version_id=' + encodeURIComponent(version);
+          const [papers, materials] = await Promise.all([
+            all<{title: string; analysis?: {one_sentence_summary?: string}}>(base + '/papers' + query),
+            all<{id: string; title: string; analysis: MaterialAnalysis}>(base + '/materials' + query),
+          ]);
+          if (mounted.current) setPublished({version, papers: papers.items, materials: materials.items});
+        } catch(e) { if (mounted.current) failed(e); }
+      }}>查看已发布版本</button>}
+      {published && published.version === current.published_knowledge_version_id && <section aria-label="已发布版本">
+        <h4>知识版本 {published.version}</h4>
+        {published.papers.length === 0 && <p>此版本没有论文证据。</p>}
+        {published.papers.map((p,i) => <p key={i}>{p.title} {p.analysis?.one_sentence_summary}</p>)}
+        {published.materials.map(item => <details key={item.id}>
+          <summary>{item.title}</summary>
+          <p>{item.analysis.important_summary}</p>
+          {!!item.analysis.relevance_points.length && <ul aria-label="项目相关性要点">
+            {item.analysis.relevance_points.map((point, index) => <li key={index}>{point}</li>)}
+          </ul>}
+          {!!item.analysis.tags?.length && <p>标签 {item.analysis.tags.join('、')}</p>}
+        </details>)}
+      </section>}
       {current.material_candidates?.map(candidate => {
         const primary = current.material_inputs?.find(input => input.supplement_id === candidate.source_supplement_id);
         return <section key={candidate.id} aria-label={'资料候选 ' + candidate.title}>
@@ -200,13 +223,21 @@ export function ConstructionRuns({ project, actor, api, envelope, write, onAuthF
           {candidate.state !== 'available' && <p>{candidate.state === 'title_conflict' ? '同标题资料正文不同，请修正标题。' : candidate.state === 'missing_title' ? '格式化后的标题为空。' : '没有可用正文。'}</p>}
           {current.status === 'waiting_user' && ['analysis','ingestion_preview'].includes(current.phase) && candidate.state === 'available' && <form key={candidate.revision} onSubmit={event => {
             event.preventDefault(); const fields = new FormData(event.currentTarget);
+            const list = (key: string) => String(fields.get(key)).split('\n').map(value => value.trim()).filter(Boolean);
+            const tags = list('tags');
             void submit({path: base + '/construction-runs/' + current.id + '/candidates/' + candidate.id, key:crypto.randomUUID(),method:'PATCH',body:{
-              expected_revision:candidate.revision,analysis:{important_summary:String(fields.get('summary')), relevance_points:String(fields.get('points')).split('\n').map(s => s.trim()).filter(Boolean)}
+              expected_revision:candidate.revision,analysis:{important_summary:String(fields.get('summary')), relevance_points:list('points'), ...(tags.length ? {tags} : {})}
             }});
-          }}><fieldset disabled={busy || !active || !!pending}><legend>资料分析</legend>
+          }}><fieldset disabled={busy || !active || !!pending || analyzing}><legend>资料分析</legend>
             <label>重要信息摘要<textarea name="summary" required maxLength={10000} defaultValue={candidate.analysis?.important_summary ?? ''}/></label>
             <label>项目相关性要点（每行一条）<textarea name="points" defaultValue={candidate.analysis?.relevance_points.join('\n') ?? ''}/></label>
-            <button>保存资料分析</button></fieldset></form>}
+            <label>可选标签（每行一条）<textarea name="tags" defaultValue={candidate.analysis?.tags?.join('\n') ?? ''}/></label>
+            <button>保存资料分析</button>
+            <button type="button" onClick={() => void prepareAnalysis(candidate)}>{candidate.analysis ? '重新生成资料分析' : '生成资料分析'}</button>
+          </fieldset></form>}
+          {candidate.analysis_state === 'agent_draft' && <p>AI 草稿，待人工确认</p>}
+          {candidate.analysis_state === 'manual_edit' && <p>已人工修改</p>}
+          {candidate.analysis_error && <p role="status">生成未完成，可重试或人工补全 · {candidate.analysis_error}</p>}
           {candidate.analysis_confirmed_revision && <p>已确认分析：{candidate.analysis?.important_summary}</p>}
         </section>;
       })}
@@ -236,7 +267,7 @@ export function ConstructionRuns({ project, actor, api, envelope, write, onAuthF
       {current.analysis_tasks?.map(t => <p key={t.task_id}>分析任务：{t.execution_status}{t.error && ` · ${t.error.code}`}</p>)}
       {scoring && <p role="status">{analyzing ? '分析任务处理中，可刷新查看进度；此时不能修改候选。' : '评分任务处理中，可刷新查看进度；此时不能修改候选。'}</p>}
       {current.scoring_tasks.map(t => <p key={t.task_id}>评分任务：{t.execution_status}{t.error && ` · ${t.error.code}`}</p>)}
-      {scorePreview && <section aria-label="评分确认"><h4>{scorePreview.path.endsWith('/generate') ? '分析生成范围确认' : '评分范围确认'}</h4><p>{scorePreview.path.endsWith('/generate') ? '使用本轮模型及已确认最终文本生成五字段分析；失败保留原稿。' : '使用本轮模型和各来源原始内容评分，默认有效阈值为7/10。失败保留原判断。'}</p>{scorePreview.proof.risks.map(r => <p key={r.id}>{r.message}</p>)}<ul>{scorePreview.proof.affected_items.map(i => <li key={i.object.id}>{i.object.id}：{i.reason}</li>)}</ul><button disabled={busy || !active || scoring} onClick={() => void submit({ path: scorePreview.path, key: crypto.randomUUID(), body: { ...scorePreview.body, confirmation_token: scorePreview.proof.confirmation_token, acknowledged_risk_ids: scorePreview.proof.risks.map(r => r.id) } })}>{scorePreview.path.endsWith('/generate') ? '确认生成分析' : '确认评分'}</button><button disabled={busy} onClick={() => setScorePreview(null)}>{scorePreview.path.endsWith('/generate') ? '取消分析确认' : '取消评分确认'}</button></section>}
+      {scorePreview && <section aria-label="评分确认"><h4>{scorePreview.path.endsWith('/generate') ? '分析生成范围确认' : '评分范围确认'}</h4><p>{scorePreview.path.endsWith('/generate') ? (current.material_inputs ? '使用本轮模型和已确认正文生成重要摘要、相关性要点和可选标签。失败保留原稿。' : '使用本轮模型及已确认最终文本生成五字段分析；失败保留原稿。') : '使用本轮模型和各来源原始内容评分，默认有效阈值为7/10。失败保留原判断。'}</p>{scorePreview.proof.risks.map(r => <p key={r.id}>{r.message}</p>)}<ul>{scorePreview.proof.affected_items.map(i => <li key={i.object.id}>{i.object.id}：{i.reason}</li>)}</ul><button disabled={busy || !active || scoring} onClick={() => void submit({ path: scorePreview.path, key: crypto.randomUUID(), body: { ...scorePreview.body, confirmation_token: scorePreview.proof.confirmation_token, acknowledged_risk_ids: scorePreview.proof.risks.map(r => r.id) } })}>{scorePreview.path.endsWith('/generate') ? '确认生成分析' : '确认评分'}</button><button disabled={busy} onClick={() => setScorePreview(null)}>{scorePreview.path.endsWith('/generate') ? '取消分析确认' : '取消评分确认'}</button></section>}
       <details><summary>本轮输入与模型</summary>
         {current.config_snapshot?.pdf_cleanup && <p>引擎：LLM文本整理 · 冻结上下文容量 {current.config_snapshot.pdf_cleanup.context_window_tokens} tokens · 输出上限 {current.config_snapshot.pdf_cleanup.output_tokens} tokens（{current.config_snapshot.pdf_cleanup.output_defaulted ? '整理引擎默认' : '用户显式设置'}）</p>}
         {current.material_inputs ? <p>资料输入已于 {current.input_snapshot?.frozen_at} 冻结。</p> : removing ? <p>仅移除已确认的知识成员。成功发布后生效，历史版本仍可读取。</p> : current.input_snapshot ? <><p>冻结于 {current.input_snapshot.frozen_at}；每源上限 {current.input_snapshot.result_limit_per_source}</p><p>时间范围：{current.input_snapshot.retrieval_range.published_from ?? '不限'} 至 {current.input_snapshot.retrieval_range.published_until ?? '不限'}（不含结束时刻）</p><ul>{current.input_snapshot.selected_terms.map(t => <li key={t.term_id}>{t.content.query}</li>)}</ul></> : <p>尚未取得构建资格，输入未冻结。</p>}

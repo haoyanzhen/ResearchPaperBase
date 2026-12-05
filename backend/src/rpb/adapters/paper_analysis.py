@@ -10,13 +10,14 @@ from uuid import UUID, uuid4
 
 import sqlalchemy as sa
 
+from rpb.adapters import material_candidates
 from rpb.adapters import paper_processing as processing
 from rpb.adapters import paper_screening as screening
 from rpb.adapters.llm import event_record, require_revision
 from rpb.adapters.processing_tables import objects
-from rpb.adapters.search_terms import allowed, now, source_for, stable
+from rpb.adapters.search_terms import allowed, classification, now, source_for, stable
 from rpb.modules.account_config.application.ports import AccountError
-from rpb.modules.construction.domain.analysis import paper_analysis
+from rpb.modules.construction.domain.analysis import material_analysis, paper_analysis
 
 
 def busy(run: Any) -> bool:
@@ -24,7 +25,8 @@ def busy(run: Any) -> bool:
 
 
 def candidate(run: Any, identity: str) -> Any:
-    c = next((c for c in run["candidates"] if c["id"] == identity), None)
+    candidates = run.get("material_candidates", run["candidates"])
+    c = next((c for c in candidates if c["id"] == identity), None)
     if c is None:
         raise AccountError("PERMISSION_RESOURCE_UNAVAILABLE", 404)
     return c
@@ -32,7 +34,7 @@ def candidate(run: Any, identity: str) -> Any:
 
 def writable(run: Any, body: Any) -> Any:
     screening.require_unlocked(run)
-    if not screening.baseline_ready(run):
+    if not run.get("frozen_supplements") and not screening.baseline_ready(run):
         raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
     if busy(run) or screening.busy(run) or processing.busy(run):
         raise AccountError("LOCK_CONTENT_BUSY", 409)
@@ -40,6 +42,11 @@ def writable(run: Any, body: Any) -> Any:
         raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
     c = candidate(run, body["candidate_id"])
     require_revision(c["revision"], body["expected_revision"])
+    if c.get("kind") == "material":
+        material_candidates.confirmed_basis(run, c)
+        if not (run.get("config_snapshot") or {}).get("model_selection") and "analysis" not in body:
+            raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+        return c
     basis = c.get("processing", {}).get("basis", {})
     if (
         c not in processing.eligible(run)
@@ -54,7 +61,19 @@ def writable(run: Any, body: Any) -> Any:
 
 
 def protected(c: Any) -> bool:
-    return c.get("analysis_state") in {"manual_edit", "confirmed"}
+    return c.get("analysis_state") in {"manual_edit", "confirmed"} or (
+        c.get("kind") == "material"
+        and (
+            bool(c.get("analysis_confirmed_revision"))
+            or (bool(c.get("analysis")) and not c.get("analysis_state"))
+        )
+    )
+
+
+def processing_basis(run: Any, c: Any) -> Any:
+    if c.get("kind") == "material":
+        return material_candidates.confirmed_basis(run, c)
+    return c["processing"]["basis"]
 
 
 def proof(run: Any, c: Any, expires: str) -> str:
@@ -67,7 +86,7 @@ def proof(run: Any, c: Any, expires: str) -> str:
             c["id"],
             c["revision"],
             run["candidate_revision"],
-            c["processing"]["basis"],
+            processing_basis(run, c),
             expires,
         ],
         sort_keys=True,
@@ -94,7 +113,14 @@ def preview(run: Any, body: Any) -> Any:
         knowledge_version_id=None,
         expires_at=expires,
         confirmation_token=expires + "." + signature,
-        risks=[{"id": "replace_analysis", "message": "将替换当前已保存或已确认的论文分析"}]
+        risks=[
+            {
+                "id": "replace_analysis",
+                "message": "将替换当前已保存或已确认的资料分析"
+                if c.get("kind") == "material"
+                else "将替换当前已保存或已确认的论文分析",
+            }
+        ]
         if protected(c)
         else [],
         affected_items=[
@@ -111,7 +137,7 @@ def preview(run: Any, body: Any) -> Any:
                     ),
                 },
                 "operation": "replace",
-                "content_state": c["analysis_state"],
+                "content_state": c.get("analysis_state") or "manual_edit",
                 "content_scope": ["analysis"],
                 "reason": "成功生成后替换当前分析并重新确认",
             }
@@ -148,32 +174,47 @@ def accept(conn: Any, run: Any, body: Any, state: Any, project: Any) -> Any:
             raise AccountError("STATE_CONFIRMATION_STALE", 409) from None
     elif body["acknowledged_risk_ids"] != []:
         raise AccountError("VALIDATION_FIELD_INVALID", 422)
-    p = c["processing"]
+    basis = processing_basis(run, c)
+    is_material = c.get("kind") == "material"
+    p = c.get("processing", {})
     topic = source_for(project)["source_id"]
     source_ids = list(
-        dict.fromkeys([topic, p["selected_source_id"], p["basis"]["document_asset_id"]])
+        dict.fromkeys([topic, p.get("selected_source_id"), basis["document_asset_id"]])
     )
     source_ids = [sid for sid in source_ids if sid is not None]
     if any(not allowed(state, run["owner_id"], project, sid) for sid in source_ids):
         raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
-    row = (
-        conn.execute(
-            sa.select(objects).where(
-                objects.c.id == UUID(p["basis"]["text_revision_id"]),
-                objects.c.run_id == UUID(run["id"]),
-                objects.c.project_id == UUID(run["project_id"]),
-                objects.c.candidate_id == UUID(c["id"]),
+    inputs = {"topic": copy.deepcopy(state["sources"][topic]["content"])}
+    if is_material:
+        pin = material_candidates.primary_pin(run, c)
+        document = basis["document_asset_id"]
+        if (
+            classification(state, project, document)["source"]["content_revision"]
+            != pin["input_revision"]
+        ):
+            raise AccountError("STATE_REVISION_CONFLICT", 412)
+        material_candidates.read_primary_text(conn, run, pin)
+        inputs.update(kind="material", title=c["title"], text_source_kind="material_text")
+    else:
+        row = (
+            conn.execute(
+                sa.select(objects).where(
+                    objects.c.id == UUID(basis["text_revision_id"]),
+                    objects.c.run_id == UUID(run["id"]),
+                    objects.c.project_id == UUID(run["project_id"]),
+                    objects.c.candidate_id == UUID(c["id"]),
+                )
             )
+            .mappings()
+            .first()
         )
-        .mappings()
-        .first()
-    )
-    if (
-        row is None
-        or not row["text"]
-        or hashlib.sha256(row["text"].encode()).hexdigest() != p["text_digest"]
-    ):
-        raise AccountError("STORAGE_FILE_UNAVAILABLE", 410)
+        if (
+            row is None
+            or not row["text"]
+            or hashlib.sha256(row["text"].encode()).hexdigest() != p["text_digest"]
+        ):
+            raise AccountError("STORAGE_FILE_UNAVAILABLE", 410)
+        inputs.update(text=row["text"], text_source_kind=p["text_source_kind"])
     identity, revision = str(uuid4()), str(uuid4())
     job = dict(
         id=identity,
@@ -184,17 +225,13 @@ def accept(conn: Any, run: Any, body: Any, state: Any, project: Any) -> Any:
         authority_epoch=run["authority_epoch"],
         candidate_id=c["id"],
         candidate_revision=c["revision"],
-        processing_basis=copy.deepcopy(p["basis"]),
+        processing_basis=copy.deepcopy(basis),
         source_ids=source_ids,
         source_revisions={
             sid: state["sources"][sid]["classification"]["source"]["content_revision"]
             for sid in source_ids
         },
-        input={
-            "topic": copy.deepcopy(state["sources"][topic]["content"]),
-            "text": row["text"],
-            "text_source_kind": p["text_source_kind"],
-        },
+        input=inputs,
         model_selection=copy.deepcopy(run["config_snapshot"]["model_selection"]),
         config=copy.deepcopy(run["model_config"]),
         config_revision=run["config_snapshot"]["config_revision"],
@@ -225,7 +262,8 @@ def valid(c: Any) -> bool:
 def save_content(
     run: Any, c: Any, value: Any, actor: str, source: str, lineage: Any = None
 ) -> None:
-    value = paper_analysis(value)
+    is_material = c.get("kind") == "material"
+    value = (material_analysis if is_material else paper_analysis)(value)
     if c.get("analysis"):
         c.setdefault("analysis_history", []).append(
             {
@@ -236,7 +274,7 @@ def save_content(
                 "at": c.get("analysis_modified_at"),
             }
         )
-    basis = c["processing"]["basis"]
+    basis = processing_basis(run, c)
     previous_revision = (c.get("analysis_basis") or {}).get("analysis_revision")
     lineage_records = run.setdefault("analysis_lineage", {})
     previous_lineage = copy.deepcopy(
@@ -244,9 +282,16 @@ def save_content(
     )
     revision = str(uuid4())
     lineage_records[revision] = {
-        "parent_analysis_revision": previous_revision if source == "manual_edit" else None,
+        "parent_analysis_revision": (
+            previous_revision
+            if source == "manual_edit" and (not is_material or previous_lineage is not None)
+            else None
+        ),
         "dependencies": copy.deepcopy(lineage) if lineage is not None else previous_lineage,
     }
+    if is_material:
+        material_candidates.save_analysis(run, c, value, actor, source, revision)
+        return
     c.update(
         analysis=value,
         analysis_state=source,
@@ -274,7 +319,8 @@ def edit(run: Any, body: Any, actor: Any) -> Any:
         raise AccountError("VALIDATION_FIELD_INVALID", 422)
     c = writable(run, body)
     try:
-        value = paper_analysis(body["analysis"])
+        validate = material_analysis if c.get("kind") == "material" else paper_analysis
+        value = validate(body["analysis"])
     except ValueError, UnicodeError:
         raise AccountError("VALIDATION_FIELD_INVALID", 422) from None
     save_content(run, c, value, str(actor), "manual_edit")
@@ -309,7 +355,7 @@ def latest_errors(run: Any) -> dict[str, str]:
     latest = {}
     for job in sorted(run.get("analysis_jobs", {}).values(), key=lambda j: j["created_at"]):
         latest[job["candidate_id"]] = job
-    revisions = {c["id"]: c["revision"] for c in run["candidates"]}
+    revisions = {c["id"]: c["revision"] for c in run.get("material_candidates", run["candidates"])}
     return {
         identity: job["error"]
         for identity, job in latest.items()
@@ -320,6 +366,17 @@ def latest_errors(run: Any) -> dict[str, str]:
 
 
 def summary(run: Any) -> Any:
+    if "material_candidates" in run:
+        candidates = [c for c in run["material_candidates"] if c["state"] == "available"]
+        errors = latest_errors(run)
+        return dict(
+            completed=sum(bool(c["analysis"]) for c in candidates),
+            failed=sum(c["id"] in errors for c in candidates),
+            pending=sum(not c["analysis"] for c in candidates),
+            manual=sum(protected(c) and c.get("analysis_state") != "confirmed" for c in candidates),
+            confirmed=bool(run.get("analysis_confirmation")),
+            busy=busy(run),
+        )
     candidates = processing.eligible(run)
     errors = latest_errors(run)
     return dict(

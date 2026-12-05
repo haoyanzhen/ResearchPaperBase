@@ -135,7 +135,7 @@ def accept_locked(
     state = load(conn, project)
     material_ids = set(preview.get("valid_materials", []))
     if material_ids:
-        from rpb.adapters.material_candidates import verify_primary_sources
+        from rpb.adapters.material_candidates import analysis_allowed, verify_primary_sources
         from rpb.adapters.search_terms import allowed, classification
 
         verify_primary_sources(conn, run)
@@ -147,6 +147,7 @@ def accept_locked(
             document = pin["processing_basis"]["document_asset_id"]
             if (
                 not allowed(state, actor, project, document)
+                or not analysis_allowed(run, candidate, state, project, actor)
                 or classification(state, project, document)["source"]["content_revision"]
                 != pin["input_revision"]
             ):

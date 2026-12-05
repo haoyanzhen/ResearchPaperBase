@@ -894,9 +894,15 @@ class RunStore:
                         material_candidates.verify_primary_sources(conn, run)
                         for candidate in run["material_candidates"]:
                             if candidate["state"] == "available":
+                                if not material_candidates.analysis_allowed(
+                                    run, candidate, state, project, actor
+                                ):
+                                    raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
                                 candidate["analysis_confirmed_revision"] = candidate[
                                     "analysis_basis"
                                 ]["analysis_revision"]
+                                if candidate.get("analysis_state") == "agent_draft":
+                                    candidate["analysis_state"] = "confirmed"
                         run["analysis_confirmation"] = {
                             "actor_id": str(actor),
                             "at": now(),
@@ -980,10 +986,8 @@ class RunStore:
                     persist(conn, run)
                 else:
                     value = copy.deepcopy(
-                        material_candidates.edit_analysis(run, body, actor)
-                        if run.get("material_candidates")
-                        else analysis.edit(run, body, actor)
-                        if "analysis" in body
+                        analysis.edit(run, body, actor)
+                        if "analysis" in body or run.get("material_candidates")
                         else screening.edit(run, body, actor)
                     )
                     transition(run, "waiting_user")

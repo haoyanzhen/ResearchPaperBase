@@ -9,6 +9,7 @@ from uuid import UUID, uuid4
 
 import sqlalchemy as sa
 
+from rpb.adapters import material_candidates
 from rpb.adapters import paper_analysis as analysis
 from rpb.adapters import paper_screening as screening
 from rpb.adapters.llm_provider import ProviderFailure
@@ -17,7 +18,8 @@ from rpb.adapters.run_tables import runs
 from rpb.adapters.runs import RunStore, persist, transition
 from rpb.adapters.search_term_worker import TermWorker
 from rpb.adapters.search_terms import load, material_basis, now
-from rpb.modules.construction.domain.analysis import paper_analysis
+from rpb.modules.account_config.application.ports import AccountError
+from rpb.modules.construction.domain.analysis import material_analysis, paper_analysis
 
 
 class AnalysisWorker:
@@ -25,18 +27,26 @@ class AnalysisWorker:
         self.store, self.provider = store, provider
         self.guard = TermWorker(store.terms, None)
 
-    def check(self, conn: Any, project: Any, run: Any, job: Any, boundary: str) -> str:
-        if screening.content_locked(run) or not screening.baseline_ready(run):
+    def check(
+        self, conn: Any, project: Any, run: Any, job: Any, boundary: str
+    ) -> tuple[str, str | None]:
+        is_material = job["input"].get("kind") == "material"
+        if screening.content_locked(run) or (not is_material and not screening.baseline_ready(run)):
             raise ProviderFailure("STATE_REVISION_CONFLICT")
         if run["status"] != "waiting_user" or run.get("phase") not in {
             "analysis",
             "ingestion_preview",
         }:
             raise ProviderFailure("STATE_REVISION_CONFLICT")
-        c = analysis.candidate(run, job["candidate_id"])
+        try:
+            c = analysis.candidate(run, job["candidate_id"])
+            basis = analysis.processing_basis(run, c)
+        except AccountError, KeyError:
+            raise ProviderFailure("STATE_REVISION_CONFLICT") from None
         if (
             c["revision"] != job["candidate_revision"]
-            or c.get("processing", {}).get("basis") != job["processing_basis"]
+            or basis != job["processing_basis"]
+            or is_material != (c.get("kind") == "material")
             or c.get("processing_stale")
             or not run.get("processing_confirmation")
         ):
@@ -56,7 +66,15 @@ class AnalysisWorker:
             audit = material_basis(state, job["owner_id"], project, sid, boundary)
             job.setdefault("material_audit", []).append(audit)
             _, secret = self.guard.check(conn, project, state, {**job, "source_id": sid})
-        return secret
+        text = None
+        if is_material:
+            try:
+                text = material_candidates.read_primary_text(
+                    conn, run, material_candidates.primary_pin(run, c)
+                )
+            except AccountError as exc:
+                raise ProviderFailure(exc.code) from None
+        return secret, text if boundary == "read" else None
 
     @contextmanager
     def dispatch(self, run_id: str, job_id: str, attempt: str, secret: str) -> Any:
@@ -85,7 +103,7 @@ class AnalysisWorker:
                 .one()
             )
             try:
-                if self.check(conn, project, run, job, "dispatch") != secret:
+                if self.check(conn, project, run, job, "dispatch")[0] != secret:
                     raise ProviderFailure("CONFIG_SECRET_UNAVAILABLE")
                 yield
             except Exception as exc:
@@ -117,7 +135,7 @@ class AnalysisWorker:
                     if job["state"] != "queued" or selected:
                         continue
                     try:
-                        secret = self.check(conn, project, run, job, "read")
+                        secret, text = self.check(conn, project, run, job, "read")
                     except ProviderFailure as exc:
                         self.guard.finish(job, "failed", exc.code)
                         changed = True
@@ -136,21 +154,26 @@ class AnalysisWorker:
                     job["events"].append(
                         event_record("running", UUID(job["revision"]), datetime.now(UTC))
                     )
-                    selected = (run["id"], copy.deepcopy(job), secret)
+                    selected = (run["id"], copy.deepcopy(job), secret, text)
                     changed = True
                 if changed:
                     persist(conn, run)
         if selected is None:
             return False
-        run_id, job, secret = selected
+        run_id, job, secret, text = selected
         result, error = None, None
         try:
-            result = paper_analysis(
+            inputs = job["input"]
+            validate = paper_analysis
+            if inputs.get("kind") == "material":
+                validate = material_analysis
+                inputs = {**inputs, "text": text}
+            result = validate(
                 self.provider.generate(
                     job["config"],
                     job["model_selection"]["model_id"],
                     secret,
-                    job["input"],
+                    inputs,
                     lambda: self.dispatch(run_id, job["id"], job["attempt_id"], secret),
                 )
             )

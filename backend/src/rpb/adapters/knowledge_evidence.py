@@ -165,7 +165,7 @@ def material(
         )
     )
     return {
-        **row["content"],
+        **{k: v for k, v in row["content"].items() if k != "analysis_lineage"},
         "id": str(asset),
         "project_id": str(project),
         "knowledge_version_id": str(version),
