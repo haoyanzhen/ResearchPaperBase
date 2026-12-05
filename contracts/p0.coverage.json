@@ -1,5 +1,5 @@
 {
-  "version": "1.42",
+  "version": "1.43",
   "date": "2026-12-05",
   "source_rows": [
     {
@@ -716,7 +716,7 @@
   ],
   "normative_fingerprints": {
     "04_api_contracts.md": "b89bb1c68f89a2191b643091ed0d1d8b7564892da530f3c447a3200ca1f98824",
-    "04-01_p0_operation_contracts.md": "1d75075ddac3eea5bbd91b824961e8e0858998614929ff5b77445ee63eadb3e9",
+    "04-01_p0_operation_contracts.md": "2e506bf77205039cc805eaa094ba3c7cf08ab41ce5dccc3c6e74f24c3108de23",
     "04-02_transport_task_file_contracts.md": "fb4327290444529f326beb9bc413c0bf298c6dcf7816dc9ffe1274a48d339674"
   },
   "operation_coverage": {
@@ -1096,13 +1096,14 @@
         "GAP-ERROR",
         "GAP-RUNTIME",
         "GAP-REMAINING"
-      ]
+      ],
+      "scope": "TXT re-import uses the existing confirmation command and explicitly acknowledges REIMPORT_REMOVED_MATERIAL."
     },
     "Construction.ClearAssociations": {
       "status": "request-success-errors-partial",
       "scope": "User-confirmed removal from published paper and TXT material versions.",
       "gaps": [
-        "Re-import after removal and complete error binding remain open."
+        "Complete error binding and material formats beyond TXT remain open."
       ]
     },
     "Construction.AppendSearchTerms": {
@@ -1509,14 +1510,14 @@
       "status": "request-success-errors-partial",
       "scope": "User-confirmed removal from published paper and TXT material versions.",
       "gaps": [
-        "Re-import after removal and complete error binding remain open."
+        "Complete error binding and material formats beyond TXT remain open."
       ]
     },
     "Construction.ListPendingRevisions": {
       "status": "request-success-errors-partial",
-      "scope": "User-confirmed removal from published paper and TXT material versions.",
+      "scope": "User-confirmed removal from published paper and TXT material versions. Optional view provides current explicit TXT re-import targets.",
       "gaps": [
-        "Re-import after removal and complete error binding remain open."
+        "Complete error binding and material formats beyond TXT remain open."
       ]
     },
     "Construction.CleanTemporaryAssets": {

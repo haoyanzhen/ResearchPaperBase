@@ -5,19 +5,23 @@ import hmac
 import json
 from datetime import UTC, datetime, timedelta
 from typing import Any
-from uuid import NAMESPACE_URL, uuid4, uuid5
+from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
 import sqlalchemy as sa
 
 from rpb.adapters.llm import require_revision
+from rpb.adapters.material_reimport import active_materials, reimport_target, removed_materials
 from rpb.adapters.txt_supplements import uploads
 from rpb.modules.account_config.application.ports import AccountError
+from rpb.modules.construction.domain.material_identity import normalized_material_title
+
+REIMPORT_RISK = "REIMPORT_REMOVED_MATERIAL"
 
 
-def require_consistent_title(conn: Any, project_id: Any, identity: Any, title: str) -> None:
+def require_consistent_title(
+    conn: Any, project_id: Any, identity: Any, title: str, active: list[Any]
+) -> None:
     # The caller holds the project row lock through confirmation and commit.
-    from rpb.modules.construction.domain.material_identity import normalized_material_title
-
     key = normalized_material_title(title)
     if not key:
         return
@@ -30,6 +34,10 @@ def require_consistent_title(conn: Any, project_id: Any, identity: Any, title: s
         uploads.c.project_id == project_id,
         uploads.c.id != identity,
         uploads.c.supplement["confirmation_status"].astext == "confirmed",
+        sa.or_(
+            uploads.c.supplement["inclusion_status"].astext.not_in(("published", "duplicate")),
+            uploads.c.id.in_([UUID(row.supplement_id) for row in active if row.supplement_id]),
+        ),
         uploads.c.prepared["sha256"].astext != current_digest,
     )
     if any(normalized_material_title(other) == key for other in conn.scalars(conflicts)):
@@ -54,7 +62,7 @@ def eligible(item: Any) -> bool:
     )
 
 
-def signed(row: Any, actor: Any, project: Any, expires: int) -> str:
+def signed(row: Any, actor: Any, project: Any, expires: int, target: Any = None) -> str:
     item = row["supplement"]
     basis = [
         "confirm_supplement",
@@ -66,15 +74,25 @@ def signed(row: Any, actor: Any, project: Any, expires: int) -> str:
         item["input_revision"],
         expires,
     ]
+    if target:
+        basis.append(target)
     signature = hmac.new(row["signing_key"].encode(), json.dumps(basis).encode(), "sha256")
     return f"{expires}.{signature.hexdigest()}"
 
 
-def detail(row: Any, actor: Any, project: Any) -> dict[str, Any]:
+def detail(conn: Any, row: Any, actor: Any, project: Any) -> dict[str, Any]:
     item = dict(row["supplement"], confirmations=[])
     if project["status"] == "active" and eligible(item):
+        active = active_materials(conn, project["id"])
+        try:
+            target = reimport_target(item, removed_materials(conn, project["id"], active))
+        except AccountError:
+            item["reimport_selection_required"] = True
+            return item
         expires = int(datetime.now(UTC).timestamp()) + 900
-        token = signed(row, actor, project, expires)
+        token = signed(row, actor, project, expires, target)
+        if target:
+            item["reimport_target"] = target
         item["confirmations"] = [
             dict(
                 confirmation_id=str(uuid5(NAMESPACE_URL, token)),
@@ -84,7 +102,16 @@ def detail(row: Any, actor: Any, project: Any) -> dict[str, Any]:
                 impact_revision=item["revision"],
                 knowledge_version_id=None,
                 candidate_revision=None,
-                risks=[],
+                risks=[
+                    {
+                        "id": REIMPORT_RISK,
+                        "message": (
+                            "该资料曾从项目移除。请确认以本次上传重新纳入，发布后才会生成新修订。"
+                        ),
+                    }
+                ]
+                if target
+                else [],
                 affected_items=[],
                 retained_items=[],
                 blocked_reasons=[],
@@ -118,7 +145,7 @@ def act(
     if row is None:
         raise AccountError("PERMISSION_RESOURCE_UNAVAILABLE", 404)
     if operation == "read_supplement":
-        return detail(row, actor, project)
+        return detail(conn, row, actor, project)
     item = row["supplement"]
     decisions = row["decisions"]
     if operation == "confirm_supplement":
@@ -139,24 +166,35 @@ def act(
         raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
     stamp = datetime.now(UTC).isoformat()
     if operation == "confirm_supplement":
-        if (
-            set(body) != {"expected_revision", "confirmation_token", "acknowledged_risk_ids"}
-            or body["acknowledged_risk_ids"] != []
-        ):
+        if set(body) != {
+            "expected_revision",
+            "confirmation_token",
+            "acknowledged_risk_ids",
+        } or not isinstance(body["acknowledged_risk_ids"], list):
             raise AccountError("VALIDATION_FIELD_INVALID", 422)
         if not eligible(item):
             raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+        active = active_materials(conn, project["id"])
+        target = reimport_target(item, removed_materials(conn, project["id"], active))
         token = body["confirmation_token"]
         try:
             expires = int(token.split(".", 1)[0])
             valid = expires > datetime.now(UTC).timestamp() and hmac.compare_digest(
-                token, signed(row, actor, project, expires)
+                token, signed(row, actor, project, expires, target)
             )
         except ValueError, AttributeError, TypeError:
             valid = False
         if not valid:
             raise AccountError("STATE_CONFIRMATION_STALE", 409)
-        require_consistent_title(conn, project["id"], identity, item["title"])
+        if body["acknowledged_risk_ids"] != ([REIMPORT_RISK] if target else []):
+            raise (
+                AccountError("STATE_CONFIRMATION_STALE", 409)
+                if target
+                else AccountError("VALIDATION_FIELD_INVALID", 422)
+            )
+        require_consistent_title(conn, project["id"], identity, item["title"], active)
+        if target:
+            item["confirmed_reimport"] = target
         item.update(
             confirmation_status="confirmed",
             confirmed_revision=item["revision"],
@@ -173,7 +211,14 @@ def act(
         decisions[receipt_key] = dict(fingerprint=digest, result=result)
     else:
         if (
-            set(body) - {"expected_revision", "title", "source_note", "selected_candidate_id"}
+            set(body)
+            - {
+                "expected_revision",
+                "title",
+                "source_note",
+                "selected_candidate_id",
+                "reimport_asset_id",
+            }
             or len(body) == 1
         ):
             raise AccountError("VALIDATION_FIELD_INVALID", 422)
@@ -200,6 +245,21 @@ def act(
             if candidate["metadata"]["title"]:
                 item["title"] = candidate["metadata"]["title"]
         item.update({k: body[k] for k in ("title", "source_note") if k in body})
+        if "reimport_asset_id" in body:
+            try:
+                target_id = (
+                    str(UUID(body["reimport_asset_id"]))
+                    if body["reimport_asset_id"] is not None
+                    else None
+                )
+            except ValueError, TypeError, AttributeError:
+                raise AccountError("VALIDATION_FIELD_INVALID", 422) from None
+            if target_id:
+                active = active_materials(conn, project["id"])
+                if target_id not in removed_materials(conn, project["id"], active):
+                    raise AccountError("STATE_CONFIRMATION_STALE", 409)
+            item["reimport_asset_id"] = target_id
+        item.pop("confirmed_reimport", None)
         item.update(
             confirmation_status="unconfirmed",
             confirmed_revision=None,
@@ -215,6 +275,6 @@ def act(
             item["preparation_notices"] = [
                 n for n in item["preparation_notices"] if n["reason"] != "missing_title"
             ]
-        result = detail(dict(row, supplement=item), actor, project)
+        result = detail(conn, dict(row, supplement=item), actor, project)
     conn.execute(uploads.update().where(*match).values(supplement=item, decisions=decisions))
     return result

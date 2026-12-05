@@ -26,7 +26,7 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path):
     sentence = "观测记录表明低温组的读数升高。"
     raw = b"\xef\xbb\xbf" + sentence.encode()
 
-    def upload(title, raw):
+    def upload(title, raw, *, confirm=True):
         panel.get_by_label("文件", exact=True).set_input_files(
             {"name": "observations.txt", "mimeType": "text/plain", "buffer": raw}
         )
@@ -34,25 +34,31 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path):
         panel.get_by_role("button", name="上传资料").click()
         expect(panel.get_by_role("status")).to_contain_text("资料已上传")
         assert prepare_one(engine)
-        panel.get_by_role("button", name=title, exact=True).click()
+        panel.get_by_role("button", name=title, exact=True).last.click()
         expect(panel.get_by_role("group", name="资料文件分类")).to_be_visible(timeout=5000)
         panel.get_by_label("文件分类", exact=True).select_option("public")
         panel.get_by_label("分类依据").fill("公开的合成观测记录")
         panel.get_by_role("button", name="保存资料文件分类").click()
         expect(panel.get_by_role("status")).to_have_text("资料文件分类已保存。")
-        panel.get_by_role("button", name="确认资料", exact=True).click()
-        expect(panel.get_by_role("status")).to_have_text("资料已确认。")
+        if confirm:
+            panel.get_by_role("button", name="确认资料", exact=True).click()
+            expect(panel.get_by_role("status")).to_have_text("资料已确认。")
 
     def publish_input(title, raw, summary, duplicate=False):
         upload(title, raw)
         if duplicate:
             upload(title + ".TXT", raw)
+        publish_confirmed(title, summary, title + ".TXT" if duplicate else None)
+
+    def publish_confirmed(title, summary, alternative=None, after_queue=None):
         run.get_by_role("button", name="加载可选资料").click()
         run.get_by_label(title, exact=True).check()
-        if duplicate:
-            run.get_by_label(title + ".TXT", exact=True).check()
+        if alternative:
+            run.get_by_label(alternative, exact=True).check()
         run.get_by_role("button", name="启动资料构建").click()
         expect(run.get_by_role("heading", name="排队中")).to_be_visible()
+        if after_queue:
+            after_queue()
         assert RunWorker(app.state.run_store, object()).run_once()
         run.get_by_role("button", name="刷新运行与配置").click()
         run.get_by_role("button", name="确认处理结果").click()
@@ -239,6 +245,7 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path):
     assert client.get(new_file, params={"knowledge_version_id": version}).status_code == 409
     old_file = root + "/files/" + ref["document_asset_id"] + "/download"
     assert client.get(old_file, params={"knowledge_version_id": version}).content == raw
+
     original_path.unlink()
     gone = client.get(root + "/evidence/" + ref["id"], params={"knowledge_version_id": version})
     assert gone.status_code == 410
@@ -458,3 +465,165 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path):
         assert client.get(material_list).json()["data"]["items"] == []
         assert bool(client.get(root + "/papers").json()["data"]["items"]) == (kind == "material")
     assert client.get(old_file, params={"knowledge_version_id": version}).content == raw
+
+    options_url = cw + "/pending-revisions"
+    option_result = client.get(options_url, params={"reimport_only": True, "page_size": 1}).json()
+    option_cursor = option_result["meta"]["next_cursor"]
+    assert option_cursor
+    assert (
+        client.get(
+            options_url.replace(ref["project_id"], str(uuid4())), params={"reimport_only": True}
+        ).status_code
+        == 404
+    )
+    rest = client.get(options_url, params={"reimport_only": True, "cursor": option_cursor}).json()
+    reimport_options = option_result["data"]["items"] + rest["data"]["items"]
+    assert {item["reimport_target"]["asset_id"] for item in reimport_options} == {
+        removed_asset["asset_id"],
+        retained_asset["asset_id"],
+    }
+    assert client.get(options_url, params={"cursor": option_cursor}).status_code == 400
+
+    # A new upload with a matching historical title requires fresh positive consent.
+    corrected = "低温组的读数经过校正后没有变化。".encode()
+    upload("低温观测", corrected, confirm=False)
+    expect(panel.get_by_text("曾移除的资料：低温观测", exact=False)).to_be_visible()
+    option = next(
+        item
+        for item in client.get(cw + "/supplements").json()["data"]["items"]
+        if item["title"] == "低温观测" and item["inclusion_status"] == "pending"
+    )
+    item_url = cw + "/supplements/" + option["id"]
+    item = client.get(item_url).json()["data"]
+    proof = item["confirmations"][0]
+    assert "confirmed_reimport" not in item
+    assert (
+        removal_command(
+            item_url + "/confirm",
+            {
+                "expected_revision": item["revision"],
+                "confirmation_token": proof["confirmation_token"],
+                "acknowledged_risk_ids": [],
+            },
+        ).status_code
+        == 409
+    )
+    assert (
+        removal_command(
+            root + "/construction-runs",
+            {
+                "mode": "revision_only",
+                "supplement_ids": [item["id"]],
+                "model_selection": config,
+            },
+        ).status_code
+        == 409
+    )
+    panel.get_by_role("button", name="确认重新纳入", exact=True).click()
+    expect(panel.get_by_role("status")).to_contain_text("已确认重新纳入")
+    assert client.get(material_list).json()["data"]["items"] == []
+
+    # A second accepted request for this identity cannot revive it after the first publishes.
+    upload("竞争重导", b"Another proposed correction.", confirm=False)
+    panel.get_by_role("button", name="选择已移除资料").click()
+    panel.get_by_label("历史资料").select_option(removed_asset["asset_id"])
+    panel.get_by_role("button", name="确认重新纳入").click()
+    expect(panel.get_by_role("status")).to_contain_text("已确认重新纳入")
+    duplicate_reimport = next(
+        row
+        for row in client.get(cw + "/supplements").json()["data"]["items"]
+        if row["title"] == "竞争重导"
+    )
+    ambiguous = removal_command(
+        root + "/construction-runs",
+        {
+            "mode": "revision_only",
+            "supplement_ids": [item["id"], duplicate_reimport["id"]],
+            "model_selection": config,
+        },
+    )
+    assert ambiguous.status_code == 409
+    assert (
+        client.get(cw + "/supplements/" + item["id"]).json()["data"]["inclusion_status"]
+        == "pending"
+    )
+
+    queued = []
+
+    def queue_competing_reimport():
+        response = removal_command(
+            root + "/construction-runs",
+            {
+                "mode": "revision_only",
+                "supplement_ids": [duplicate_reimport["id"]],
+                "model_selection": config,
+            },
+        )
+        assert response.status_code == 202
+        queued.append(response.json()["data"]["run"]["id"])
+
+    publish_confirmed("低温观测", "重新分析：无组间差异", after_queue=queue_competing_reimport)
+    head = client.get(root).json()["data"]["default_knowledge_version_id"]
+    assert head != result
+    (new_revision,) = client.get(material_list).json()["data"]["items"]
+    assert new_revision["id"] == removed_asset["asset_id"]
+    assert new_revision["asset_revision"] != removed_asset["asset_revision"]
+    assert new_revision["analysis"]["important_summary"] == "重新分析：无组间差异"
+    assert new_revision["document_refs"][0] != ref["document_asset_id"]
+    new_url = root + "/files/" + new_revision["document_refs"][0] + "/download"
+    assert client.get(new_url, params={"knowledge_version_id": head}).content == corrected
+    assert client.get(new_url, params={"knowledge_version_id": version}).status_code == 409
+    assert client.get(old_file, params={"knowledge_version_id": version}).content == raw
+    assert client.get(old_file, params={"knowledge_version_id": head}).status_code == 409
+    restored = client.get(root + "/evidence/" + ref["id"], params={"knowledge_version_id": version})
+    assert restored.json()["data"]["excerpt"] == sentence
+    assert RunWorker(app.state.run_store, object()).run_once()
+    stale = client.get(root + "/construction-runs/" + queued[0]).json()["data"]
+    assert stale["status"] == "failed"
+    assert client.get(root).json()["data"]["default_knowledge_version_id"] == head
+    assert (
+        removal_command(
+            root + "/construction-runs",
+            {
+                "mode": "revision_only",
+                "supplement_ids": [duplicate_reimport["id"]],
+                "model_selection": config,
+            },
+        ).status_code
+        == 409
+    )
+    panel.get_by_role("button", name="竞争重导", exact=True).click()
+    expect(panel.get_by_text("已确认重新纳入：低温观测")).to_be_visible()
+    panel.get_by_role("button", name="清除历史资料选择").click()
+    expect(panel.get_by_role("button", name="确认资料", exact=True)).to_be_enabled()
+    cleared = client.get(cw + "/supplements/" + duplicate_reimport["id"]).json()["data"]
+    assert cleared["confirmation_status"] == "unconfirmed" and "confirmed_reimport" not in cleared
+
+    # A deliberate title change selects the former asset explicitly from the removal history.
+    revised_bytes = b"Second observation, revised."
+    upload("校订后的后续观测", revised_bytes, confirm=False)
+    panel.get_by_role("button", name="选择已移除资料").click()
+    panel.get_by_label("历史资料").select_option(retained_asset["asset_id"])
+    expect(panel.get_by_text("曾移除的资料：后续观测", exact=False)).to_be_visible()
+    panel.get_by_role("button", name="确认重新纳入").click()
+    expect(panel.get_by_role("status")).to_contain_text("已确认重新纳入")
+    publish_confirmed("校订后的后续观测", "后续观测的修订分析")
+    latest = client.get(material_list).json()["data"]
+    assert {i["id"] for i in latest["items"]} == {
+        removed_asset["asset_id"],
+        retained_asset["asset_id"],
+    }
+    renamed = next(i for i in latest["items"] if i["id"] == retained_asset["asset_id"])
+    assert renamed["title"] == "校订后的后续观测"
+    assert renamed["asset_revision"] != retained_asset["asset_revision"]
+    renamed_url = root + "/files/" + renamed["document_refs"][0] + "/download"
+    assert (
+        client.get(
+            renamed_url, params={"knowledge_version_id": latest["knowledge_version_id"]}
+        ).content
+        == revised_bytes
+    )
+    assert (
+        client.get(new_file, params={"knowledge_version_id": second_version}).content
+        == b"Second observation."
+    )

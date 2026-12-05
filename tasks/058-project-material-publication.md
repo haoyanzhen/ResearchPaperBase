@@ -1,8 +1,25 @@
 # K3 项目资料发布与综述回源
 
-版本 v1.20，2026-12-05。
+版本 v1.22，2026-12-05。
 
 ## 8. 交付检查点
+
+### 已移除 TXT 的显式重新导入（2026-12-05）
+
+用户明确验收 TXT 关联移除并要求先提交、再实施显式重导。移除于 `22a52ce8` 本地提交。提交前核对暂存区为空、11 个运行时代码及契约文件和验收指纹一致、38 项隔离验证及独立审查有效；运行暂存树的契约与兼容性检查，提交后校验树和暂存区。混合状态文档只提交该里程碑对应段，其他工作区改动保留。旧业务验证按相同指纹复用。
+
+重导以 `22a52ce8` 为基线，沿 FR-023、FR-026、FR-033 和 02-02 §3.3。独立里程碑场景为成功移除后重新上传、提示旧资料、明确确认重导并重新确认处理及分析，发布同一资料身份的新修订，最后按旧版回查原句与附件。对同格式组同归一标题提示已移除资料，改标题时可从成功移除记录显式选择。使用原补充确认投影和移除记录分页。
+
+| 需求 | 可观察结果与证据 |
+| --- | --- |
+| FR-023 只重导已成功移除的同项目资料 | Chromium 从历史移除列表选择已移除项，按标题自动提示或显式绑定旧身份；分页过滤使用独立游标。无确认、跨项目、伪造目标和旧令牌拒绝。 |
+| FR-023 明示同意及争用 | 令牌固定本次上传修订与原移除记录。否决同批互相冲突的重导；排队后先发布的构建获胜，另一 Run 失败，界面可清除已失效的历史选择后重新核对。独立探针覆盖再次移除以后仍拒绝旧排队确认。 |
+| FR-026 重建正式内容 | 纯补充构建重新确认处理、分析与入库。新版本复用资料 ID，新建修订、正文、附件与索引；显式改标题仍可保留逻辑身份。 |
+| FR-033 历史综述与文件闭包 | 移除时的空版不含该资料；新稿原件只能从新版本下载，旧引文和旧附件按历史版本读取并逐字节相符。 |
+
+定向读取已执行 `delivery_context.py entry`、DELIVERY_TOOLS 第 5 节和 02-02 §3.3，保存原文指纹及[最终实现快照](../docs/workorders/evidence/task058_material/reimport-dec05/source-final.json)。隔离 PostgreSQL 和 Chromium 40/40，后端定向单测 84/84，前端单测 82/82，构建和静态检查通过。契约检查器标记已有端点及 schema 变化，经定向复核只新增可选筛选参数和对应的可选投影，默认请求和响应继续沿用旧形状。[隔离联验](../docs/workorders/evidence/task058_material/reimport-dec05/storage-final.summary.json) · [后端单测](../docs/workorders/evidence/task058_material/reimport-dec05/unit-final.summary.json) · [前端单测](../docs/workorders/evidence/task058_material/reimport-dec05/frontend-final.summary.json) · [构建](../docs/workorders/evidence/task058_material/reimport-dec05/build-final.summary.json) · [契约定向复核](../docs/workorders/evidence/task058_material/reimport-dec05/contract-directional.summary.json)。
+
+S3 独立复审通过。独立隔离 PostgreSQL 批次 11/11，包含显式选择、过期确认、跨项目目标、两次移除之间竞争和历史附件证据；前端侧修复失效选择可清除以及草稿标题独立保存。S4–S7 覆盖复核、简化、最终验证、工程交接完成，2026-12-05 用户确认「可以，TXT 显式重导验收通过。先做 Git 提交，再继续推进 K3。」提交核对基线 `22a52ce8`、最终源码指纹与独立证据。模型和嵌入使用测试替身，旧切片已接受范围仍对应其独立提交。[独立验证](../docs/workorders/evidence/task058_material/reimport-dec05/independent.summary.json)。
 
 ### TXT 已发布关联移除（2026-12-05）
 

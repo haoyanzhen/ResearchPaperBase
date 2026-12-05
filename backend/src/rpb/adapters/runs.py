@@ -569,7 +569,23 @@ class RunStore:
                     .where(runs.c.project_id == project["id"], runs.c.payload.has_key("removal"))
                     .order_by(runs.c.created_at.desc(), runs.c.id.desc())
                 )
-                return paginate([item for revisions in removals for item in revisions])
+                items = [item for revisions in removals for item in revisions]
+                if data.get("reimport_only"):
+                    from rpb.adapters.material_reimport import active_materials, removed_materials
+
+                    retired = removed_materials(
+                        conn, project["id"], active_materials(conn, project["id"])
+                    )
+                    eligible = {target["removal_id"]: target for target in retired.values()}
+                    return paginate(
+                        [
+                            item | {"reimport_target": eligible[item["id"]]}
+                            for item in items
+                            if item["id"] in eligible
+                        ],
+                        "reimport",
+                    )
+                return paginate(items)
             if operation == "list_runs":
                 rows = conn.execute(
                     sa.select(runs)

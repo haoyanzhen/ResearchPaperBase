@@ -79,6 +79,7 @@ def stage_material_inputs(
         upload["assigned_run_id"] != str(run_id)
         or upload["inclusion_status"] != "processing"
         or upload["confirmed_revision"] != pin["confirmed_revision"]
+        or upload.get("confirmed_reimport") != pin.get("reimport")
         or upload["processing_basis"] != basis
         or not prepared
         or prepared["text_revision_id"] != basis["text_revision_id"]
@@ -87,7 +88,12 @@ def stage_material_inputs(
         or hashlib.sha256(raw).hexdigest() != pin["document_digest"]
     ):
         raise AccountError("STORAGE_FILE_UNAVAILABLE", 410)
-    asset = uuid5(project_id, "material:" + str(candidate_id))
+    reimport = pin.get("reimport")
+    asset = (
+        UUID(reimport["asset_id"])
+        if reimport
+        else uuid5(project_id, "material:" + str(candidate_id))
+    )
     revision = UUID(candidate["analysis_confirmed_revision"])
     content = {
         "title": pin["title"],
@@ -100,6 +106,7 @@ def stage_material_inputs(
         },
         "source": upload["source"],
         "analysis_basis": candidate["analysis_basis"],
+        **({"reimport": reimport} if reimport else {}),
     }
     values = dict(
         id=revision,

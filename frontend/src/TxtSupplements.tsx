@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 
+type ReimportTarget = { asset_id: string; asset_revision: string; removed_in_version_id: string; title: string };
 type Item = {
   id: string; revision: string; title: string | null; confirmation_status: string;
-  document_refs?: string[]; inclusion_status: string; confirmations: { confirmation_token: string }[];
+  document_refs?: string[]; inclusion_status: string;
+  confirmations: { confirmation_token: string; risks?: { id: string; message: string }[] }[];
+  reimport_target?: ReimportTarget; confirmed_reimport?: ReimportTarget;
+  reimport_asset_id?: string | null; reimport_selection_required?: boolean;
 };
 type Props = {
   root: string; actor: string; readonly: boolean;
@@ -38,6 +42,7 @@ export function TxtSupplements({ root, actor, readonly, api, envelope, write, on
   const [cursor, setCursor] = useState<string | null>(null);
   const generation = useRef(0);
   const [switchTo, setSwitchTo] = useState<Item | null>(null);
+  const [removed, setRemoved] = useState<{ items: ReimportTarget[]; cursor: string | null } | null>(null);
   const headers = { 'X-Expected-Actor': actor };
   function select(item: Item) { setSelected(item); setTitle(item.title ?? ''); }
   async function run(action: () => Promise<void>) {
@@ -66,18 +71,31 @@ export function TxtSupplements({ root, actor, readonly, api, envelope, write, on
   }, [path, actor]);
   function open(item: Item) {
     setSwitchTo(null);
+    setRemoved(null);
     void run(async () => select(await api<Item>(path + '/' + item.id, { headers })));
   }
-  async function save(confirm: boolean) {
+  async function loadRemoved(cursor?: string) {
+    const query = '?reimport_only=true' + (cursor ? '&cursor=' + encodeURIComponent(cursor) : '');
+    const page = await envelope<{ items: { reimport_target: ReimportTarget }[] }>(
+      root + '/construction-workspace/pending-revisions' + query, { headers },
+    );
+    setRemoved(old => ({
+      items: [...(cursor ? old?.items ?? [] : []), ...page.data.items.map(item => item.reimport_target)],
+      cursor: page.meta.next_cursor,
+    }));
+  }
+  async function save(confirm: boolean, target?: string | null) {
     if (!selected) return;
     const url = path + '/' + selected.id;
+    const proof = selected.confirmations[0];
     const body = confirm ? {
-      expected_revision: selected.revision, acknowledged_risk_ids: [],
-      confirmation_token: selected.confirmations[0].confirmation_token,
-    } : { expected_revision: selected.revision, title };
+      expected_revision: selected.revision, acknowledged_risk_ids: (proof.risks ?? []).map(risk => risk.id),
+      confirmation_token: proof.confirmation_token,
+    } : { expected_revision: selected.revision, ...(target === undefined ? { title } : { reimport_asset_id: target }) };
     const item = await write<Item>(url + (confirm ? '/confirm' : ''), body, crypto.randomUUID(), actor, confirm ? 'POST' : 'PATCH');
     setSwitchTo(null); select(item); setItems(old => old.map(i => i.id === item.id ? item : i));
-    setMessage(confirm ? '资料已确认。' : '标题已保存，请核对后确认资料。');
+    setMessage(confirm ? (item.confirmed_reimport ? '已确认重新纳入，请选择本次上传并启动资料构建。' : '资料已确认。') :
+      target !== undefined ? '已保存历史资料选择，请核对后确认。' : '标题已保存，请核对后确认资料。');
   }
   async function upload() {
     if (!file) return;
@@ -102,7 +120,7 @@ export function TxtSupplements({ root, actor, readonly, api, envelope, write, on
       <button disabled={!file} onClick={() => void run(upload)}>上传资料</button>
     </fieldset>
     <button disabled={busy} onClick={() => void run(() => load())}>刷新资料列表</button>
-    <ul>{items.map(i => <li key={i.id}><button disabled={busy} onClick={() => selected && title !== (selected.title ?? '') ? setSwitchTo(i) : open(i)}>{i.title || '未命名资料'}</button>{i.inclusion_status === 'duplicate' && <span>重复，已记录来源</span>}</li>)}</ul>
+    <ul>{items.map(i => <li key={i.id}><button disabled={busy} onClick={() => selected && title !== (selected.title ?? '') ? setSwitchTo(i) : open(i)}>{i.title || '未命名资料'}</button>{i.inclusion_status === 'duplicate' && <span>重复，已记录来源</span>}{i.inclusion_status === 'published' && <span>已入库</span>}</li>)}</ul>
     {switchTo && <div role="group" aria-label="未保存的标题">
       <p>当前标题尚未保存。</p>
       <button onClick={() => setSwitchTo(null)}>继续编辑</button>
@@ -112,7 +130,26 @@ export function TxtSupplements({ root, actor, readonly, api, envelope, write, on
     {selected && <fieldset disabled={readonly || busy || selected.inclusion_status !== 'pending'}>
       <legend>核对资料</legend><label>资料标题<input value={title} maxLength={500} onChange={e => setTitle(e.target.value)} /></label>
       <button disabled={!title.trim() || title === selected.title} onClick={() => void run(() => save(false))}>保存标题</button>
-      <button disabled={title !== selected.title || !selected.confirmations?.length} onClick={() => void run(() => save(true))}>确认资料</button>
+      <button disabled={title !== selected.title} onClick={() => void run(() => loadRemoved())}>选择已移除资料</button>
+      {(selected.reimport_asset_id || selected.confirmed_reimport) &&
+        <button disabled={title !== selected.title} onClick={() => void run(() => save(false, null))}>清除历史资料选择</button>}
+      {selected.reimport_selection_required && <p>请重新选择要纳入的历史资料。</p>}
+      {removed && <>
+        <label>历史资料<select value={selected.reimport_asset_id ?? ''} disabled={!title.trim() || title !== selected.title} onChange={event => {
+          const target = event.target.value || null; void run(() => save(false, target));
+        }}>
+          <option value="">按当前标题匹配</option>
+          {selected.reimport_asset_id && !removed.items.some(item => item.asset_id === selected.reimport_asset_id) &&
+            <option value={selected.reimport_asset_id} disabled>当前选择不在已加载的可纳入资料中</option>}
+          {removed.items.map(item => <option key={item.asset_id} value={item.asset_id}>{item.title} · {item.asset_revision}</option>)}
+        </select></label>
+        {!removed.items.length && <p>当前没有可重新纳入的历史资料。</p>}
+        {removed.cursor && <button onClick={() => void run(() => loadRemoved(removed.cursor!))}>更多历史资料</button>}
+      </>}
+      {selected.reimport_target && <p>曾移除的资料：{selected.reimport_target.title} · 修订 {selected.reimport_target.asset_revision}</p>}
+      {selected.confirmed_reimport && <p>已确认重新纳入：{selected.confirmed_reimport.title}</p>}
+      {selected.confirmations?.[0]?.risks?.map(risk => <p key={risk.id}>{risk.message}</p>)}
+      <button disabled={title !== selected.title || !selected.confirmations?.length} onClick={() => void run(() => save(true))}>{selected.reimport_target ? '确认重新纳入' : '确认资料'}</button>
     </fieldset>}
     {selected && classification && <form key={classification.revision} onSubmit={event => {
       event.preventDefault();

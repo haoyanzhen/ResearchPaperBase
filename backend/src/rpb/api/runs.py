@@ -40,12 +40,19 @@ def router_for(service: TermService) -> APIRouter:
 
     @project_router.get("/construction-workspace/pending-revisions")
     def pending_removals(
-        request: Request, project_id: UUID, page_size: int = 20, cursor: str | None = None
+        request: Request,
+        project_id: UUID,
+        page_size: int = 20,
+        cursor: str | None = None,
+        reimport_only: bool = False,
     ) -> Any:
-        if set(request.query_params) - {"page_size", "cursor"}:
+        if set(request.query_params) - {"page_size", "cursor", "reimport_only"}:
             raise AccountError("VALIDATION_BAD_REQUEST", 400)
         return call(
-            request, project_id, "pending_removals", {"page_size": page_size, "cursor": cursor}
+            request,
+            project_id,
+            "pending_removals",
+            {"page_size": page_size, "cursor": cursor, "reimport_only": reimport_only},
         )
 
     @project_router.post("/construction-workspace/association-clear-preview")

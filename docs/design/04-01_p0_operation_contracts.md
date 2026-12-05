@@ -1,6 +1,6 @@
 # API 附录：P0 操作与数据契约
 
-文档版本：v1.59
+文档版本：v1.60
 更新日期：2026-12-05
 依据：[需求基线](01_functional_requirements.md)、[领域核心](02_domain_core.md)、[API 主文](04_api_contracts.md)
 适用范围：P0 设计契约；不是实现或验收通过声明。
@@ -273,6 +273,10 @@ SupplementView 与 CandidateView 另返回只读 `document_refs:ID[]`，列出�
 输入冻结后新上传默认待下一轮；同 Run 返回检索只允许手动 retrieval Run 的筛选等待点追加已确认词，不允许其他阶段或 revision_only。保留原词、原解析来源集合、时间范围、每源总预算、模型、配置和知识基线；新词来源策略不得引入新来源，按剩余额度执行，额度已耗尽拒绝。只合并新增候选并重新去重/筛选，原人工决定及无关结果保留；受影响确认失效，旧执行资格撤销，迟到结果不得写入新输入修订。发布只由 Construction 内部执行。
 
 `AssociationSelection` 为封闭联合：`{scope:selected,targets:{kind:paper|material,id:ID}[]}` 或 `{scope:all,kind:paper|material|all}`；selected 非空去重，all 在预览时解析为准确集合，不能随排队扩大。`AssociationRemovalPreview=ConfirmationPreview+{targets:{kind,id,asset_revision:Revision}[],base_knowledge_version_id:ID,conflicting_runs:{run_id:ID,revision:Revision,reason:string}[],will_be_empty:boolean}`。基线无版本或无目标拒绝空操作；预览展示旧引用保留、未来范围减少及空库后果。确认 token 绑定全部字段；确认时/取得写槽时重新检查，基线、目标修订或冲突范围变化要求刷新预览，不能静默扩大取消范围。撤销列明冲突构建写资格后才能让槽；无关任务不终止。幂等重放返回同一移除 Run；自动发布只使用已持久化的风险确认，不再要求第二次手动入库确认。失败/取消默认版本不变；有意全移除产生 published 空版及一致空索引/图谱，不记为 no_change。
+
+已发布 TXT 显式重新导入沿补充详情、修正和确认入口。补充详情按归一化标题提示唯一的已移除资料；多项匹配须由用户选择。用户也可在 `SupplementPatch.reimport_asset_id` 指定当前 Project 的已移除资料，允许本次用新标题；传 null 恢复标题匹配。可选目标通过 `CW/pending-revisions` 的 `reimport_only=true` 筛选分页获取，只返回仍未重新发布的最新成功移除记录，并附 `reimport_target={removal_id,asset_id,asset_revision,removed_in_version_id,title}`。省略筛选时保持原移除记录列表。
+
+重导确认令牌同时绑定当前上传修订和 `reimport_target`，仅在用户确认 `REIMPORT_REMOVED_MATERIAL` 后保存该目标。当前版本中的原资料、其它 Project 目标、已改变的移除记录不得作为重导依据。受理和取槽时重验相同目标及确认修订；成功发布沿用资料资产 ID，新建内容修订和原件，历史版本继续读取原修订。确认上传、处理和分析均要重新完成。
 
 入库确认受理后锁定本批所有 paper/material 候选内容，PATCH、去重修正、重新评分、分析生成及来源替换均拒绝；发布后资产只读。入库前编辑需无冲突处理任务、修订匹配并失效受影响处理/确认。若当前版本已含目标，显式重新导入提示先移除；移除发布后才允许新导入，重新确认内容，不复用旧人工确认。自动检索命中不得复活人工排除；旧版本/证据引用不变。
 

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Research Paper Base P0 typed contract subset",
-    "version": "1.39",
+    "version": "1.40",
     "description": "Bounded request/success and public error field contracts; endpoint error applicability and runtime invariants remain in p0.coverage.json.",
     "x-updated": "2026-12-05"
   },
@@ -13395,11 +13395,20 @@
               "type": "string",
               "maxLength": 2048
             }
+          },
+          {
+            "name": "reimport_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "List accepted association removal revisions for this Project.",
+            "description": "List accepted association removal revisions. The reimport_only view returns the latest successful removals still eligible for explicit TXT re-import.",
             "headers": {
               "Cache-Control": {
                 "schema": {
@@ -28859,6 +28868,9 @@
           },
           "confirmations": {
             "const": []
+          },
+          "reimport_target": {
+            "$ref": "#/components/schemas/MaterialReimportTarget"
           }
         },
         "required": [
@@ -30911,6 +30923,34 @@
           "unavailable_reason",
           "primary_source",
           "processing"
+        ],
+        "additionalProperties": false
+      },
+      "MaterialReimportTarget": {
+        "type": "object",
+        "properties": {
+          "removal_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "asset_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "asset_revision": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "removed_in_version_id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "removal_id",
+          "asset_id",
+          "asset_revision",
+          "removed_in_version_id",
+          "title"
         ],
         "additionalProperties": false
       }

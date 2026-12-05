@@ -1,0 +1,20 @@
+{
+  "source_commit": "22a52ce8",
+  "probe_sha256": "28af9bf0d12cc96598f0633432b5fc96bdb2bb876ec1e9c8e95b3dc01b96259e",
+  "exit_code": 0,
+  "command": "PYTHONPATH=<disposable checkout>/backend/src PYTEST_ADDOPTS=\"-k test_reimport_independent_rechecks_target_at_slot or txt_registration --junitxml=<report>\" backend/.venv/bin/python <disposable checkout>/scripts/run_storage_tests.py --postgres-bin /tmp/brief-pg-runtime/bin --pgvector",
+  "same_runtime_sources": {
+    "backend/src/rpb/adapters/material_reimport.py": true,
+    "backend/src/rpb/adapters/knowledge_material_stage.py": true,
+    "backend/src/rpb/adapters/runs.py": true,
+    "backend/src/rpb/adapters/txt_supplement_confirmation.py": true,
+    "backend/src/rpb/adapters/txt_supplements.py": true,
+    "backend/src/rpb/api/runs.py": true,
+    "contracts/p0.openapi.json": true
+  },
+  "cleanup": {
+    "run_id": "rpb_test_dfedd6ca5a7641ebba8c2553a6f805b9",
+    "server_stopped": true,
+    "root_removed": true
+  }
+}

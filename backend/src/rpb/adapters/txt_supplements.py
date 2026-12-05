@@ -506,39 +506,19 @@ def selected_rows(
         row["supplement"]["confirmed_revision"] for row in ordered
     ]:
         raise AccountError("STATE_REVISION_CONFLICT", 412)
-    from rpb.adapters.knowledge_paper_tables import material_revisions, version_material_pins
-    from rpb.adapters.knowledge_tables import heads
+    from rpb.adapters.material_reimport import active_materials, reimport_target, removed_materials
     from rpb.modules.construction.domain.material_identity import normalized_material_title
 
-    baseline = conn.execute(
-        sa.select(
-            material_revisions.c.asset_id,
-            material_revisions.c.content["title"].astext,
-            material_revisions.c.content["content_format"].astext,
-        )
-        .join(
-            version_material_pins,
-            sa.and_(
-                version_material_pins.c.project_id == project,
-                version_material_pins.c.material_revision_id == material_revisions.c.id,
-            ),
-        )
-        .join(
-            heads,
-            sa.and_(
-                heads.c.project_id == project,
-                heads.c.version_id == version_material_pins.c.version_id,
-            ),
-        )
-        .where(material_revisions.c.project_id == project)
-    )
-    titles = {(fmt, normalized_material_title(title)): str(asset) for asset, title, fmt in baseline}
+    active = active_materials(conn, project)
+    titles = {(r.format, normalized_material_title(r.title)): str(r.asset_id) for r in active}
     matches = []
     for row in ordered:
         item = row["supplement"]
         key = normalized_material_title(item["title"])
         asset = titles.get((item["content_format"], key))
         if key and asset:
+            if item.get("confirmed_reimport"):
+                raise AccountError("STATE_CONFIRMATION_STALE", 409)
             matches.append(
                 dict(
                     asset_id=asset,
@@ -549,6 +529,20 @@ def selected_rows(
             )
     if matches:
         raise PublishedMaterialMatch(project, matches)
+    retired = removed_materials(conn, project, active)
+    target_keys = {}
+    group_targets = {}
+    for row in ordered:
+        item = row["supplement"]
+        target = reimport_target(item, retired)
+        if target != item.get("confirmed_reimport"):
+            raise AccountError("STATE_CONFIRMATION_STALE", 409)
+        key = (item["content_format"], normalized_material_title(item["title"]))
+        asset = target["asset_id"] if target else None
+        if group_targets.setdefault(key, asset) != asset or (
+            asset and target_keys.setdefault(asset, key) != key
+        ):
+            raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
     return ordered
 
 
@@ -573,6 +567,11 @@ def freeze_selected(conn: Any, run: Any, selected: list[str]) -> list[dict[str, 
                 processing=item["processing"],
                 processing_basis=basis,
                 document_digest=row["digest"],
+                **(
+                    {"reimport": item["confirmed_reimport"]}
+                    if item.get("confirmed_reimport")
+                    else {}
+                ),
             )
         )
     for row in rows:

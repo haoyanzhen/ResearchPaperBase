@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/reimport-dec05/build-final.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 410,
+  "read_start_byte": 0,
+  "text": "\n> rpb-workspace@1.0.0 build\n> tsc --noEmit && vite build\n\nvite v8.3.5 building client environment for production...\ntransforming...\n✓ 38 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.36 kB │ gzip:   0.26 kB\ndist/assets/index-DPrcnsmt.css    5.84 kB │ gzip:   1.92 kB\ndist/assets/index-DPqTrxM3.js   439.44 kB │ gzip: 127.13 kB\n\n✓ built in 115ms\n",
+  "truncated": false
+}

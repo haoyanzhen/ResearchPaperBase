@@ -1,0 +1,9 @@
+{
+  "backend/src/rpb/adapters/material_reimport.py": "1eb67484cc53764bdf3a986d7385173bd0ad8bce891f23bb405c9a24193fb5ae",
+  "backend/src/rpb/adapters/knowledge_material_stage.py": "2db3ed799ecea0cb70c936c746b96787fd4a1744fc427fbf269c4158ed54f768",
+  "backend/src/rpb/adapters/runs.py": "9c55e37b89f5ff2dd230e2d04db36aa1d86b3c80888d8ee3ee7d0c97edbd579a",
+  "backend/src/rpb/adapters/txt_supplement_confirmation.py": "88e097ab93e474e7ee0a263ec3155c01f3b9f44bb04832f5feb29b1be786da35",
+  "backend/src/rpb/adapters/txt_supplements.py": "ed6e0cfb2c65bbf9cc346ddb07d3353070cbd0f5c1d16268f2ee29075cee6d44",
+  "backend/src/rpb/api/runs.py": "171c68785ec1361c1522edc10f4416f94d8dfa437b9376a594af401f7bb4e70a",
+  "contracts/p0.openapi.json": "cbf0e4299932e5bef4929fa4441ed1147b63f0f6279e4f3b57523fc6897a2bab"
+}
