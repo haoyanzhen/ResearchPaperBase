@@ -16,6 +16,7 @@ MATERIAL_MEDIA_TYPES = (
     | YAML_MATERIAL_TYPES
     | {
         "json": "application/json",
+        "pdf": "application/pdf",
         "toml": "application/toml",
         "ipynb": "application/x-ipynb+json",
         "py": "application/octet-stream",

@@ -294,7 +294,7 @@ def _read(
             vector_group,
             table_manifest_digests=manifests or None,
         )
-        if obj["source_kind"] == "full_text" and all(
+        if (obj["source_kind"] == "full_text" or tid in material_documents) and all(
             loc["page"] is not None for loc in obj["locators"]
         ):
             citation_documents[str(tid)] = CitationDocument.from_locators(

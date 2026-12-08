@@ -102,13 +102,14 @@ def seatbelt_extract(script: str, raw: bytes) -> dict[str, Any]:
             return {"reason": "safety_limit", "text": None, "segments": []}
 
 
-def parse_pdf(raw: bytes, *, engine: str = "pypdf", runner: str = "auto") -> dict[str, Any]:
+def parse_pdf(raw: bytes, *, engine: str = "pypdf", runner: str | None = None) -> dict[str, Any]:
     script = extraction_script(engine)
     if len(raw) > FILE_LIMIT:
         return {"reason": "safety_limit", "text": None, "segments": []}
     if not raw.startswith(b"%PDF-"):
         return {"reason": "corrupt_content", "text": None, "segments": []}
-    result = isolated(script, raw, runner=runner)
+    configured_runner = runner if runner is not None else os.environ.get("RPB_PDF_RUNNER", "auto")
+    result = isolated(script, raw, runner=configured_runner)
     rejected: dict[str, Any] = {"reason": "safety_limit", "text": None, "segments": []}
     if not isinstance(result, dict):
         return rejected

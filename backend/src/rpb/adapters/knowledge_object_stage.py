@@ -27,6 +27,7 @@ def validated_locators(segments: Any, text: str, source_kind: str) -> list[dict[
     ):
         raise AccountError("STORAGE_FILE_UNAVAILABLE", 410)
     offset, last_page = 0, 0
+    has_unpaged = False
     for segment in segments:
         if not isinstance(segment, dict) or set(segment) != {"start_offset", "end_offset", "page"}:
             raise AccountError("STORAGE_FILE_UNAVAILABLE", 410)
@@ -37,13 +38,15 @@ def validated_locators(segments: Any, text: str, source_kind: str) -> list[dict[
             or start != offset
             or not start < end <= len(text)
             or (page is not None and (type(page) is not int or page <= 0 or page < last_page))
-            or (source_kind != "full_text" and page is not None)
+            or (source_kind == "abstract_fallback" and page is not None)
         ):
             raise AccountError("STORAGE_FILE_UNAVAILABLE", 410)
         offset = end
         if page is not None:
             last_page = page
-    if offset != len(text):
+        else:
+            has_unpaged = True
+    if offset != len(text) or (source_kind == "material_text" and last_page and has_unpaged):
         raise AccountError("STORAGE_FILE_UNAVAILABLE", 410)
     return copy.deepcopy(segments)
 

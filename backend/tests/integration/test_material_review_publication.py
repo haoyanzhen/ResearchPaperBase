@@ -3,26 +3,33 @@
 import json
 from html import escape
 from pathlib import Path
+from uuid import UUID, uuid4
 
 import pytest
+import sqlalchemy as sa
+from jsonschema import Draft202012Validator, FormatChecker
 from playwright.sync_api import expect
+from test_account_auth import SPEC
 from test_browser_business import browser_app as browser_app
 from test_browser_runs import configured_browser
 from test_incremental_vector_view import EmptyGraph
 from test_ingestion_preview import FakePort
 from test_notebook_material import notebook_file, notebook_markdown
+from test_pdf_material import material_pdf_file
 from test_research_worker import QueryPort, Reply
 
 from rpb.adapters import review_generation as g
 from rpb.adapters.first_publication_worker import FirstPublicationWorker
 from rpb.adapters.immutable_files import ImmutableFileStore
+from rpb.adapters.knowledge_paper_tables import objects
 from rpb.adapters.review_worker import ReviewWorker
 from rpb.adapters.run_worker import RunWorker
 from rpb.adapters.txt_supplements import prepare_one
 
 
 @pytest.mark.parametrize(
-    "extension", ["txt", "md", "rst", "html", "htm", "json", "yaml", "yml", "toml", "ipynb", "py"]
+    "extension",
+    ["txt", "md", "rst", "html", "htm", "json", "yaml", "yml", "toml", "ipynb", "py", "pdf"],
 )
 def test_browser_material_publication_review(monkeypatch, request, tmp_path, extension):
     page, run, app, client, headers, root = configured_browser(monkeypatch, request)
@@ -43,6 +50,7 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
         "toml": "application/toml",
         "ipynb": "application/x-ipynb+json",
         "py": "application/octet-stream",
+        "pdf": "application/pdf",
     }
     accepted_types = file_input.get_attribute("accept").split(",")
     assert f".{extension}" in accepted_types
@@ -59,6 +67,7 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
         "toml": "toml",
         "ipynb": "ipynb",
         "py": "py",
+        "pdf": "pdf",
     }.get(extension, "txt")
     external = "https://example.invalid/observation-image"
     sentence = "观测记录表明低温组的读数升高。"
@@ -74,6 +83,7 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
         ),
         "ipynb": f"观测记录见 ![示意]({external})，低温组的读数升高。",
         "py": f"# coding: gb18030\r\n# {sentence}",
+        "pdf": "The sample stayed stable at low temperatures.",
     }
     if yaml_document:
         excerpts[extension] = f"# 原件\r\n观测: {sentence}"
@@ -83,6 +93,8 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
         else excerpts[extension]
     )
     source_text = excerpt
+    if extension == "pdf":
+        source_text += "\nA later page records the calibration settings.\n"
     if yaml_document:
         source_text += f"\r\nsource: {external}"
     if extension == "md":
@@ -112,11 +124,18 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
         source_text = excerpt
     else:
         original = source_text
-    raw = original.encode("gb18030") if extension == "py" else b"\xef\xbb\xbf" + original.encode()
+    if extension == "pdf":
+        raw = material_pdf_file(None, excerpt, "A later page records the calibration settings.")
+    else:
+        raw = (
+            original.encode("gb18030") if extension == "py" else b"\xef\xbb\xbf" + original.encode()
+        )
     external_requests = []
     page.route(external, lambda route: (external_requests.append(route.request.url), route.abort()))
 
     def observation(text):
+        if extension == "pdf":
+            return material_pdf_file(text.encode("ascii", "backslashreplace").decode("ascii"))
         if extension == "json":
             return json.dumps({"观测": text}, ensure_ascii=False).encode()
         if yaml_document:
@@ -288,6 +307,32 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
     locator = ref["locator"]
     assert source_text[locator["start_offset"] : locator["end_offset"]] == excerpt
     expect(refs.get_by_text(excerpt, exact=True)).to_be_visible()
+    if extension == "pdf":
+        from rpb.adapters import knowledge_object_stage
+
+        assert ref["source_pages"] == [2]
+        Draft202012Validator(
+            {
+                "$ref": "#/components/schemas/ResolvedPublishedEvidence",
+                "components": SPEC["components"],
+            },
+            format_checker=FormatChecker(),
+        ).validate(ref)
+        expect(refs.get_by_text("PDF 原页 2", exact=True)).to_be_visible()
+        row = objects.c.id == UUID(ref["target"]["text_revision_id"])
+        with engine.connect() as conn:
+            ranges = conn.scalar(sa.select(objects.c.locators).where(row))
+        wrong = [ranges[0] | {"page": 1}, *ranges[1:]]
+        with pytest.raises(sa.exc.ProgrammingError, match="immutable knowledge artifact"):
+            with engine.begin() as conn:
+                conn.execute(objects.update().where(row).values(locators=wrong))
+        old_evidence = root + "/evidence/" + ref["id"]
+        with monkeypatch.context() as locally:
+            locally.setattr(knowledge_object_stage, "validated_locators", lambda *_: wrong)
+            assert (
+                client.get(old_evidence, params={"knowledge_version_id": version}).status_code
+                == 410
+            )
     expect(refs.locator("blockquote img")).to_have_count(0)
     refs.get_by_role("button", name="读取章节引用原版文件").click()
     with page.expect_download() as download:
@@ -295,19 +340,11 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
     assert Path(download.value.path()).read_bytes() == raw
     assert download.value.suggested_filename.endswith("." + extension)
     assert not external_requests
-    from uuid import UUID
-
-    import sqlalchemy as sa
-
-    from rpb.adapters.knowledge_paper_tables import objects
-
     with engine.connect() as conn:
         attempt = conn.scalar(
             sa.select(objects.c.attempt_id).where(objects.c.id == UUID(ref["document_asset_id"]))
         )
     original_path = tmp_path / ref["project_id"] / str(attempt) / ref["document_asset_id"]
-    from uuid import uuid4
-
     from test_incremental_vector_view import second_preview
     from test_paper_screening import classify
     from test_search_terms import post
@@ -385,6 +422,7 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
     ]["items"][0]
     assert published["content_format"] == extension
     assert "notebook_spans" not in published
+    assert "pdf_page_map_digest" not in published
     assert second_version != mixed
     assert len(second_manifest["papers"]) == 1
     assert len(second_manifest["materials"]) == 2

@@ -1,0 +1,25 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task063_pdf_material/graph-pdf-repro-real.xml",
+  "exit_code": 1,
+  "status": "failed",
+  "counts": {
+    "tests": 1,
+    "passed": 0,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "issues": [
+    {
+      "test": "tests.integration.test_material_analysis::test_pdf_material_graph_text_evidence_requires_original_file",
+      "message": "KeyError: 'source_pages'\ntests/integration/test_material_analysis.py:295: in test_pdf_material_graph_text_evidence_requires_original_file\n    assert ref[\"source_pages\"] == [2]\n           ^^^^^^^^^^^^^^^^^^^\nE   KeyError: 'source_pages'",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    }
+  ],
+  "omitted": 0,
+  "notice": "Only this report/exit code; verify run identity, baseline and required coverage separately.",
+  "consistent": true
+}

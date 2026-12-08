@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task063_pdf_material/close-preflight.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 526,
+  "read_start_byte": 0,
+  "text": "mypy diagnostic delta: 0 added, 0 removed, 23 baseline diagnostics\nbackend-final {'tests': 1681, 'passed': 1681, 'failures': 0, 'errors': 0, 'skipped': 0}\npdf-acceptance-final {'tests': 16, 'passed': 16, 'failures': 0, 'errors': 0, 'skipped': 0}\nstorage-material-final {'tests': 49, 'passed': 49, 'failures': 0, 'errors': 0, 'skipped': 0}\nstorage-publication-final {'tests': 193, 'passed': 193, 'failures': 0, 'errors': 0, 'skipped': 0}\ntask links, version headers, exact delta, review digests and isolation receipts verified\n",
+  "truncated": false
+}

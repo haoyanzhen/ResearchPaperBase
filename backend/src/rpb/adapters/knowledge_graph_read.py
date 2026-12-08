@@ -21,8 +21,9 @@ from rpb.adapters.knowledge_build_tables import (
     graph_views,
     publication_events,
 )
-from rpb.adapters.knowledge_evidence import material, paper, version_record
+from rpb.adapters.knowledge_evidence import material, paper, pdf_source_pages, version_record
 from rpb.adapters.knowledge_graph_seal import verify_graph_view
+from rpb.adapters.knowledge_paper_tables import objects
 from rpb.adapters.knowledge_query_graph import read_graph
 from rpb.adapters.knowledge_query_scope import QueryScope
 from rpb.adapters.knowledge_table_links import graph_source_ids, source_context
@@ -248,7 +249,11 @@ def resolve_support(conn: Any, files: Any, project: UUID, version: UUID, identit
     is_material = any(
         m["asset_id"] == str(asset_id) for m in record["manifest"].get("materials", [])
     )
-    asset = (material if is_material else paper)(conn, project, version, asset_id)
+    asset = (
+        material(conn, project, version, asset_id, record=record, include_pdf_map_digest=text)
+        if is_material
+        else paper(conn, project, version, asset_id)
+    )
     reference = {
         "id": str(identity),
         "project_id": str(project),
@@ -289,9 +294,26 @@ def resolve_support(conn: Any, files: Any, project: UUID, version: UUID, identit
         else "directed"
     )
     if text:
-        reference["excerpt"] = texts[support["text_revision_id"]][
-            support["start_offset"] : support["end_offset"]
-        ]
+        text_id = support["text_revision_id"]
+        original = texts[text_id]
+        start, end = support["start_offset"], support["end_offset"]
+        reference["excerpt"] = original[start:end]
+        if is_material and asset["content_format"] == "pdf":
+            from rpb.adapters.knowledge_files import read_file
+
+            document = reference["document_asset_id"]
+            if document is None:
+                raise AccountError("STORAGE_FILE_UNAVAILABLE", 410)
+            read_file(conn, files, project, version, UUID(document), asset_id, "material")
+            locators = conn.scalar(
+                sa.select(objects.c.locators).where(
+                    objects.c.project_id == project,
+                    objects.c.id == text_id,
+                    objects.c.material_revision_id == UUID(asset["asset_revision"]),
+                    objects.c.kind == "text",
+                )
+            )
+            reference["source_pages"] = pdf_source_pages(asset, locators, original, start, end)
     locations = endpoint_evidence(edge, {r["id"]: r for r in labels})
     if locations:
         reference["endpoint_mentions"] = locations

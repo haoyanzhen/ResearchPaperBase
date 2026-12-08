@@ -7,7 +7,9 @@ from uuid import UUID, uuid4
 
 import pytest
 import sqlalchemy as sa
+from jsonschema import Draft202012Validator, FormatChecker
 from playwright.sync_api import expect
+from test_account_auth import SPEC
 from test_browser_business import browser_app as browser_app
 from test_browser_runs import configured_browser
 from test_construction_runs import setup
@@ -16,6 +18,7 @@ from test_ingestion_preview import FakePort
 from test_paper_analysis import generate, manual
 from test_paper_processing import confirm
 from test_paper_screening import classify
+from test_pdf_material import material_pdf_file
 from test_search_terms import post, subject  # noqa: F401
 
 from rpb.adapters.first_publication_worker import FirstPublicationWorker
@@ -50,11 +53,12 @@ class Model:
 def setup_txt(c, h, root, store, engine, model, *, extension="txt", text=TEXT):
     h["X-CSRF-Token"] = c.get("/api/v1/auth/csrf").json()["data"]["csrf_token"]
     cw = root + "/construction-workspace"
+    raw = material_pdf_file(None, text) if extension == "pdf" else b"\xef\xbb\xbf" + text.encode()
     supplement = c.post(
         cw + "/supplements/upload",
         headers=h | {"Idempotency-Key": str(uuid4())},
         data={"kind": "material", "title": "低温资料"},
-        files={"file": (f"notes.{extension}", b"\xef\xbb\xbf" + text.encode())},
+        files={"file": (f"notes.{extension}", raw)},
     ).json()["data"]["supplement"]
     source = supplement["document_refs"][0]
     classify(c, h, root, source)
@@ -138,12 +142,30 @@ def make_private(c, h, root, source):
     assert response.status_code == 200, response.text
 
 
-@pytest.mark.parametrize("case", ["malformed", "cancelled", "revoked", "tampered", "late_policy"])
-def test_txt_analysis_preserves_human_content(subject, case):  # noqa: F811
+@pytest.mark.parametrize(
+    ("extension", "case"),
+    [
+        ("txt", "malformed"),
+        ("txt", "cancelled"),
+        ("txt", "revoked"),
+        ("txt", "tampered"),
+        ("txt", "late_policy"),
+        ("pdf", "cancelled"),
+        ("pdf", "late_policy"),
+    ],
+)
+def test_material_analysis_preserves_human_content(subject, extension, case):  # noqa: F811
     c, h, root, app, engine, _ = subject
     config, _ = setup(subject)
     url, source, supplement = setup_txt(
-        c, h, root, app.state.run_store, engine, config["model_selection"]
+        c,
+        h,
+        root,
+        app.state.run_store,
+        engine,
+        config["model_selection"],
+        extension=extension,
+        text="Calibration record." if extension == "pdf" else TEXT,
     )
     before = candidate(c, url)
     assert generate(c, h, url, before).status_code == 409
@@ -207,8 +229,111 @@ def test_txt_analysis_preserves_human_content(subject, case):  # noqa: F811
         assert candidate(c, url)["analysis_state"] == "agent_draft"
 
 
+@pytest.mark.parametrize("stage", ["analysis", "publication"])
+def test_pdf_material_rejects_changed_prepared_pages(subject, tmp_path, stage):  # noqa: F811
+    c, h, root, app, engine, _ = subject
+    config, _ = setup(subject)
+    store = app.state.run_store
+    url, _, supplement = setup_txt(
+        c,
+        h,
+        root,
+        store,
+        engine,
+        config["model_selection"],
+        extension="pdf",
+        text="Calibration record.",
+    )
+    assert confirm(c, h, url)[0].status_code == 200
+    if stage == "analysis":
+        accepted = generate(c, h, url, candidate(c, url))
+        assert accepted.status_code == 202, accepted.text
+    else:
+        store.first_publication_enabled = True
+        assert manual(c, h, url, MANUAL, candidate(c, url)).status_code == 200
+        for _ in range(2):
+            response, *_ = confirm(c, h, url)
+            assert response.status_code == 200, response.text
+
+    with engine.begin() as conn:
+        match = uploads.c.id == UUID(supplement)
+        prepared = conn.scalar(sa.select(uploads.c.prepared).where(match))
+        prepared["pdf_locations"][0]["page"] = 1
+        conn.execute(uploads.update().where(match).values(prepared=prepared))
+
+    if stage == "analysis":
+        model = Model()
+        assert not AnalysisWorker(store, model).run_once()
+        assert model.calls == []
+        assert view(c, accepted.json()["data"]["status_url"])["execution_status"] == "failed"
+        assert candidate(c, url)["analysis"] is None
+    else:
+        assert FirstPublicationWorker(store, tmp_path, FakePort, EmptyGraph()).run_once()
+        assert view(c, url)["status"] == "failed"
+        assert candidate(c, url)["analysis"] == MANUAL
+    assert view(c, root)["default_knowledge_version_id"] is None
+
+
+def test_pdf_material_graph_text_evidence_requires_original_file(subject, tmp_path):  # noqa: F811
+    from rpb.adapters.immutable_files import ImmutableFileStore
+    from rpb.adapters.knowledge_build_tables import graph_supports
+    from rpb.adapters.knowledge_paper_tables import objects
+
+    c, h, root, app, engine, _ = subject
+    config, _ = setup(subject)
+    store = app.state.run_store
+    store.first_publication_enabled = True
+    app.state.research_store.files = ImmutableFileStore(tmp_path)
+    url, _, _ = setup_txt(
+        c,
+        h,
+        root,
+        store,
+        engine,
+        config["model_selection"],
+        extension="pdf",
+        text="Calibration record.",
+    )
+    assert confirm(c, h, url)[0].status_code == 200
+    assert manual(c, h, url, MANUAL, candidate(c, url)).status_code == 200
+    for _ in range(2):
+        result, *_ = confirm(c, h, url)
+        assert result.status_code == 200, result.text
+
+    assert FirstPublicationWorker(store, tmp_path, FakePort, EmptyGraph()).run_once()
+    version = view(c, root)["default_knowledge_version_id"]
+    assert version
+    with engine.connect() as conn:
+        support = conn.execute(
+            sa.select(graph_supports.c.id).where(graph_supports.c.kind == "text")
+        ).scalar_one()
+    evidence_url = root + "/evidence/" + str(support)
+    located = c.get(evidence_url, params={"knowledge_version_id": version})
+    assert located.status_code == 200, located.text
+    ref = located.json()["data"]
+    assert ref["asset_kind"] == "material" and ref["excerpt"] == "Calibration record.\n"
+    assert ref["source_pages"] == [2]
+    Draft202012Validator(
+        {
+            "$ref": "#/components/schemas/ResolvedPublishedEvidence",
+            "components": SPEC["components"],
+        },
+        format_checker=FormatChecker(),
+    ).validate(ref)
+    with engine.connect() as conn:
+        file = (
+            conn.execute(sa.select(objects).where(objects.c.id == UUID(ref["document_asset_id"])))
+            .mappings()
+            .one()
+        )
+    (tmp_path / ref["project_id"] / str(file["attempt_id"]) / str(file["id"])).unlink()
+    missing = c.get(evidence_url, params={"knowledge_version_id": version})
+    assert missing.status_code == 410
+
+
 @pytest.mark.parametrize(
-    "extension", ["txt", "md", "rst", "html", "htm", "json", "yaml", "yml", "toml", "ipynb", "py"]
+    "extension",
+    ["txt", "md", "rst", "html", "htm", "json", "yaml", "yml", "toml", "ipynb", "py", "pdf"],
 )
 def test_browser_txt_analysis_draft_and_publication(monkeypatch, request, tmp_path, extension):
     page, panel, app, c, h, root = configured_browser(monkeypatch, request)
@@ -262,6 +387,8 @@ def test_browser_txt_analysis_draft_and_publication(monkeypatch, request, tmp_pa
     elif extension == "py":
         sentinel = tmp_path / "uploaded-source-must-not-run"
         text = f"# {TEXT}\r\nfrom pathlib import Path\r\nPath({str(sentinel)!r}).touch()\r\n"
+    elif extension == "pdf":
+        text = "Calibration remained stable in the cold chamber."
     else:
         text = TEXT
     url, _, _ = setup_txt(
@@ -281,6 +408,8 @@ def test_browser_txt_analysis_draft_and_publication(monkeypatch, request, tmp_pa
             f"[单元格 1 · Markdown]\n{TEXT}\n\n[单元格 2 · 代码]\nprint('source only')\n\n"
             "[单元格 2 · 已保存输出 1（本次未执行）]\n保存的读数 42"
         )
+    if extension == "pdf":
+        expected = text + "\n"
     assert provider.calls[0]["text"] == expected
     if extension == "py":
         assert not sentinel.exists()

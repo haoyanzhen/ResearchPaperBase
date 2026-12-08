@@ -1,0 +1,50 @@
+## codex...remote/codex [ahead 26]
+ M backend/src/rpb/adapters/ingestion_confirmation.py
+ M backend/src/rpb/adapters/knowledge_publication_baseline.py
+ M backend/src/rpb/adapters/knowledge_table_diagnostics.py
+ M backend/src/rpb/adapters/knowledge_table_pipeline.py
+ M backend/src/rpb/adapters/paper_analysis_worker.py
+ M backend/src/rpb/api/published_papers.py
+ M backend/src/rpb/bootstrap/business.py
+ M backend/src/rpb/modules/knowledge/domain/table_review.py
+ M backend/tests/integration/test_baseline_deduplication.py
+ M backend/tests/integration/test_incremental_publication.py
+ M backend/tests/integration/test_ingestion_preview.py
+ M backend/tests/integration/test_knowledge_navigation.py
+ M backend/tests/unit/test_ingestion_lock_guards.py
+ M backend/tests/unit/test_knowledge_table_diagnostics.py
+ M backend/tests/unit/test_table_review.py
+ M docs/PROJECT_STATUS.md
+ M docs/design/01_functional_requirements.md
+ M docs/design/02_domain_core.md
+ M docs/design/04-01_p0_operation_contracts.md
+ M docs/design/06_agent_knowledge_services.md
+ M docs/design/07_data_persistence.md
+ M docs/design/09_quality_observability.md
+ M docs/design/README.md
+ M tasks/030-next-system-configuration-plan.md
+ M tasks/042-paper-deduplication-gate.md
+ M tasks/044-paper-scoring-input-gate.md
+ M tasks/046-paper-processing-gate.md
+ M tasks/048-paper-analysis.md
+ M tasks/049-ingestion-publication.md
+ M tasks/050-project-knowledge-head.md
+ M tasks/051-research-version-binding.md
+ M tasks/057-review-browser-workflow.md
+ M tasks/058-project-material-publication.md
+ M tasks/062-construction-format-retrieval-publication.md
+ M tasks/example.md
+?? backend/src/rpb/adapters/published_assets.py
+?? backend/src/rpb/modules/knowledge/application/
+?? backend/tests/integration/offline_reviewed_corpus_construction.py
+?? tasks/041-token-efficiency.md
+?? tasks/043-delivery-tool-adoption.md
+?? tasks/045-commit-verification.md
+?? tasks/052-remaining-work-hierarchy.md
+?? tasks/053-research-history-boundary.md
+?? tasks/054-research-turns.md
+?? tasks/055-research-evaluation-preparation.md
+?? tasks/056-research-real-evaluation.md
+?? tasks/059-published-asset-architecture.md
+?? tasks/060-construction-freeze-guards.md
+?? tasks/061-table-build-identity.md

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.425" timestamp="2026-12-08T23:04:15.506363+08:00" hostname="qy.local"><testcase classname="tests.integration.test_material_analysis" name="test_pdf_material_graph_text_evidence_requires_original_file" time="1.765"><failure message="KeyError: 'source_pages'">tests/integration/test_material_analysis.py:295: in test_pdf_material_graph_text_evidence_requires_original_file
+    assert ref["source_pages"] == [2]
+           ^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'source_pages'</failure></testcase></testsuite></testsuites>

@@ -167,6 +167,10 @@ def validate_material_upload(kind: str, filename: str, content: bytes) -> None:
     suffix = material_suffix(filename)
     if kind != "material" or suffix not in MATERIAL_MEDIA_TYPES:
         raise AccountError("VALIDATION_UNSUPPORTED_FORMAT", 415)
+    if suffix == "pdf":
+        if not content.startswith(b"%PDF-"):
+            raise AccountError("VALIDATION_UNSUPPORTED_FORMAT", 415)
+        return
     validator = _STRUCTURED_TEXT_VALIDATORS.get(suffix)
     try:
         if suffix == "py":

@@ -14606,7 +14606,7 @@
             "description": "Error envelope and status mapping: 04 section 5. Safe details/recovery vocabulary not yet fully typed; see GAP-ERROR."
           }
         },
-        "x-contract-scope": "P0 published paper slice; non-paper materials and extended graph capabilities remain open."
+        "x-contract-scope": "P0 published paper and material text; asset-level material graph evidence remains open."
       }
     },
     "/projects/{project_id}/papers/{asset_id}/file-access": {
@@ -25639,7 +25639,10 @@
                     "json",
                     "toml",
                     "ipynb",
-                    "py"
+                    "py",
+                    "yaml",
+                    "yml",
+                    "pdf"
                   ]
                 },
                 "document_digest": {
@@ -30494,6 +30497,155 @@
               "endpoint_mentions"
             ],
             "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/ID"
+              },
+              "project_id": {
+                "$ref": "#/components/schemas/ID"
+              },
+              "knowledge_version_id": {
+                "$ref": "#/components/schemas/ID"
+              },
+              "asset_kind": {
+                "const": "material"
+              },
+              "asset_id": {
+                "$ref": "#/components/schemas/ID"
+              },
+              "asset_revision": {
+                "$ref": "#/components/schemas/Revision"
+              },
+              "document_asset_id": {
+                "$ref": "#/components/schemas/ID"
+              },
+              "locator": {
+                "$ref": "#/components/schemas/ResearchEvidenceLocator"
+              },
+              "graph_node_ids": {
+                "type": "array",
+                "maxItems": 0
+              },
+              "text_source_kind": {
+                "const": "material_text"
+              },
+              "target": {
+                "$ref": "#/components/schemas/ResearchEvidenceTarget"
+              },
+              "origin_evidence_id": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ID"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "resolution": {
+                "type": "object",
+                "properties": {
+                  "checked_at": {
+                    "$ref": "#/components/schemas/Time"
+                  },
+                  "integrity": {
+                    "const": "verified"
+                  },
+                  "risk_notices": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "retraction",
+                            "correction",
+                            "parse_error",
+                            "source_unavailable"
+                          ]
+                        },
+                        "summary": {
+                          "type": "string"
+                        },
+                        "source_url": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "observed_at": {
+                          "$ref": "#/components/schemas/Time"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "summary",
+                        "source_url",
+                        "observed_at"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "checked_at",
+                  "integrity",
+                  "risk_notices"
+                ],
+                "additionalProperties": false
+              },
+              "excerpt": {
+                "type": "string",
+                "description": "Verified original text at the resolved answer citation offsets."
+              },
+              "direction": {
+                "enum": [
+                  "directed",
+                  "undirected"
+                ]
+              },
+              "endpoint_mentions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/GraphEndpointMention"
+                }
+              },
+              "source_pages": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2000
+                },
+                "minItems": 1,
+                "maxItems": 2000,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "id",
+              "project_id",
+              "knowledge_version_id",
+              "asset_kind",
+              "asset_id",
+              "asset_revision",
+              "document_asset_id",
+              "locator",
+              "graph_node_ids",
+              "text_source_kind",
+              "target",
+              "origin_evidence_id",
+              "resolution",
+              "excerpt"
+            ],
+            "additionalProperties": false
           }
         ]
       },
@@ -31005,7 +31157,10 @@
               "json",
               "toml",
               "ipynb",
-              "py"
+              "py",
+              "yaml",
+              "yml",
+              "pdf"
             ]
           },
           "analysis": {

@@ -94,6 +94,7 @@ def read_primary_text(conn: Any, run: Any, pin: Any) -> str:
     """Reverify the assigned upload and return the exact frozen decoded text."""
     import hashlib
 
+    from rpb.adapters.material_pdf import verified_pdf_material
     from rpb.adapters.material_text import MaterialTextError, prepare_material_text
 
     row = (
@@ -119,6 +120,8 @@ def read_primary_text(conn: Any, run: Any, pin: Any) -> str:
         or hashlib.sha256(row["content"]).hexdigest() != pin["document_digest"]
     ):
         raise AccountError("STATE_REVISION_CONFLICT", 412)
+    if pin["content_format"] == "pdf":
+        return verified_pdf_material(prepared, pin["processing_basis"], pin["document_digest"])[0]
     try:
         text = prepare_material_text(row["content"], pin["content_format"])
     except MaterialTextError:

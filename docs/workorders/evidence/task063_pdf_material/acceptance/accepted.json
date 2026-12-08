@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-08",
+  "user_message": "ok，PDF验收通过，可以提交。继续用这四份样本把 DOC/DOCX、PPT/PPTX 的知识库入库、发布和按版回源跑通。把所有类型都跑通再通知我",
+  "scope": "PP-G02a · 非论文 PDF 资料发布和按版回源",
+  "parent": "eb92dc8e4fd68fe215d93b5a9c08495f81d0b417",
+  "accepted_manifest_sha256": "cf678cbfc8dd527c78c5ed995ec28c7f247cfcbd2b1b4ed7fe9a687707c71d0e",
+  "new_business_tests_run": false,
+  "comparison": "Accepted business, contract and verification resources matched the snapshot, except mixed records projected onto HEAD."
+}

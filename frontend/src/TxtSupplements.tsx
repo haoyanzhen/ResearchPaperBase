@@ -118,8 +118,8 @@ export function TxtSupplements({ root, actor, readonly, api, envelope, write, on
     setMessage('资料已上传。准备完成后，刷新列表并打开资料核对标题。');
   }
   return <section aria-label="文本补充资料"><h3>文本补充资料</h3>
-    <fieldset disabled={readonly || busy}><legend>上传 TXT、Markdown、reStructuredText、HTML、JSON、YAML、TOML、Jupyter Notebook 或 Python 源文件</legend>
-      <label>文件<input type="file" accept=".txt,.md,.rst,.html,.htm,.json,.yaml,.yml,.toml,.ipynb,.py,text/plain,text/markdown,text/x-rst,text/html,application/json,application/yaml,application/toml,application/x-ipynb+json" ref={fileInput} onChange={e => {
+    <fieldset disabled={readonly || busy}><legend>上传 PDF、TXT、Markdown、reStructuredText、HTML、JSON、YAML、TOML、Jupyter Notebook 或 Python 源文件</legend>
+      <label>文件<input type="file" accept=".pdf,.txt,.md,.rst,.html,.htm,.json,.yaml,.yml,.toml,.ipynb,.py,application/pdf,text/plain,text/markdown,text/x-rst,text/html,application/json,application/yaml,application/toml,application/x-ipynb+json" ref={fileInput} onChange={e => {
         uploadKey.current = null; setFile(e.target.files?.[0] ?? null);
       }} /></label>
       <label>上传标题<input maxLength={500} value={uploadTitle} onChange={e => {
@@ -137,7 +137,7 @@ export function TxtSupplements({ root, actor, readonly, api, envelope, write, on
     {cursor && <button disabled={busy} onClick={() => void run(() => load(cursor))}>更多资料</button>}
     {selected && <fieldset disabled={readonly || busy || selected.inclusion_status !== 'pending'}>
       <legend>核对资料</legend><label>资料标题<input value={title} maxLength={500} onChange={e => setTitle(e.target.value)} /></label>
-      {selected.preparation_notices?.filter(notice => notice.reason === 'notebook_non_text_omitted')
+      {selected.preparation_notices?.filter(notice => notice.reason !== 'missing_title')
         .map(notice => <p key={notice.reason}>{notice.message}</p>)}
       <button disabled={!title.trim() || title === selected.title} onClick={() => void run(() => save(false))}>保存标题</button>
       <button disabled={title !== selected.title} onClick={() => void run(() => loadRemoved())}>选择已移除资料</button>
