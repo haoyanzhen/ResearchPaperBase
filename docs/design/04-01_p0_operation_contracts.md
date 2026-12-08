@@ -1,7 +1,7 @@
 # API 附录：P0 操作与数据契约
 
-文档版本：v1.64
-更新日期：2026-12-05
+文档版本：v1.66
+更新日期：2026-12-08
 依据：[需求基线](01_functional_requirements.md)、[领域核心](02_domain_core.md)、[API 主文](04_api_contracts.md)
 适用范围：P0 设计契约；不是实现或验收通过声明。
 
@@ -274,11 +274,11 @@ SupplementView 与 CandidateView 另返回只读 `document_refs:ID[]`，列出�
 
 `AssociationSelection` 为封闭联合：`{scope:selected,targets:{kind:paper|material,id:ID}[]}` 或 `{scope:all,kind:paper|material|all}`；selected 非空去重，all 在预览时解析为准确集合，不能随排队扩大。`AssociationRemovalPreview=ConfirmationPreview+{targets:{kind,id,asset_revision:Revision}[],base_knowledge_version_id:ID,conflicting_runs:{run_id:ID,revision:Revision,reason:string}[],will_be_empty:boolean}`。基线无版本或无目标拒绝空操作；预览展示旧引用保留、未来范围减少及空库后果。确认 token 绑定全部字段；确认时/取得写槽时重新检查，基线、目标修订或冲突范围变化要求刷新预览，不能静默扩大取消范围。撤销列明冲突构建写资格后才能让槽；无关任务不终止。幂等重放返回同一移除 Run；自动发布只使用已持久化的风险确认，不再要求第二次手动入库确认。失败/取消默认版本不变；有意全移除产生 published 空版及一致空索引/图谱，不记为 no_change。
 
-已发布 TXT、Markdown、reStructuredText 和 HTML 资料显式重新导入沿补充详情、修正和确认入口。补充详情按归一化标题和格式组提示唯一的已移除资料；多项匹配须由用户选择。用户也可在 `SupplementPatch.reimport_asset_id` 指定当前 Project 的已移除资料，允许本次用新标题；传 null 恢复标题匹配。可选目标通过 `CW/pending-revisions` 的 `reimport_only=true` 筛选分页获取，只返回仍未重新发布的最新成功移除记录，并附 `reimport_target={removal_id,asset_id,asset_revision,removed_in_version_id,title}`。省略筛选时保持原移除记录列表。
+已发布 TXT、Markdown、reStructuredText、HTML、JSON 和 TOML 资料显式重新导入沿补充详情、修正和确认入口。补充详情按归一化标题和格式组提示唯一的已移除资料；多项匹配须由用户选择。用户也可在 `SupplementPatch.reimport_asset_id` 指定当前 Project 的已移除资料，允许本次用新标题；传 null 恢复标题匹配。可选目标通过 `CW/pending-revisions` 的 `reimport_only=true` 筛选分页获取，只返回仍未重新发布的最新成功移除记录，并附 `reimport_target={removal_id,asset_id,asset_revision,removed_in_version_id,title}`。省略筛选时保持原移除记录列表。
 
 重导确认令牌同时绑定当前上传修订和 `reimport_target`，仅在用户确认 `REIMPORT_REMOVED_MATERIAL` 后保存该目标。当前版本中的原资料、其它 Project 目标、已改变的移除记录不得作为重导依据。受理和取槽时重验相同目标及确认修订；Run 的冻结资料项可返回只读重导依据 `reimport:MaterialReimportTarget`。成功发布沿用资料资产 ID，新建内容修订和原件，历史版本继续读取原修订。确认上传、处理和分析均要重新完成。
 
-已确认 TXT、Markdown、reStructuredText 和 HTML 主资料同论文共用候选分析预览、异步生成、人工修正与确认。资料生成只读本 Run 绑定的 Project 主题与主原件正文，按当前权限核验；越权、过期、超出模型容量或格式不合规均不提交草稿。草稿可编辑但须人工确认才能入库。重新生成已保存或已确认的分析须显式接受覆盖，已有稿件在失败、取消或结果失效时保留。
+已确认 TXT、Markdown、reStructuredText、HTML、JSON 和 TOML 主资料同论文共用候选分析预览、异步生成、人工修正与确认。资料生成只读本 Run 绑定的 Project 主题与主原件正文，按当前权限核验；越权、过期、超出模型容量或格式不合规均不提交草稿。草稿可编辑但须人工确认才能入库。重新生成已保存或已确认的分析须显式接受覆盖，已有稿件在失败、取消或结果失效时保留。
 
 入库确认受理后锁定本批所有 paper/material 候选内容，PATCH、去重修正、重新评分、分析生成及来源替换均拒绝；发布后资产只读。入库前编辑需无冲突处理任务、修订匹配并失效受影响处理/确认。若当前版本已含目标，显式重新导入提示先移除；移除发布后才允许新导入，重新确认内容，不复用旧人工确认。自动检索命中不得复活人工排除；旧版本/证据引用不变。
 

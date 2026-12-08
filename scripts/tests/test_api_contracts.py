@@ -48,8 +48,18 @@ class ContractTests(unittest.TestCase):
         self.assertFalse(validator.is_valid([]))
         self.assertFalse(validator.is_valid(['pdf', 'pdf']))
 
+    def test_toml_format_is_available_on_frozen_inputs_and_published_materials(self):
+        run_inputs = SCHEMAS['RetrievalRunView']['properties']['material_inputs']['items']['properties']
+        published = SCHEMAS['PublishedMaterialView']['properties']
+        for view in (run_inputs, published):
+            validator = Draft202012Validator(view['content_format'])
+            self.assertTrue(validator.is_valid('toml'))
+            self.assertTrue(validator.is_valid('json'))
+            self.assertFalse(validator.is_valid('csv'))
+
     def test_request_only_does_not_claim_success_schema(self):
-        op = SPEC_DATA['paths']['/projects/{project_id}/research-sessions/{session_id}/messages']['post']
+        op = SPEC_DATA['paths']['/projects/{project_id}/construction-workspace/supplements/{supplement_id}/confirm']['post']
+        self.assertIn(op['operationId'], json.loads(COVERAGE.read_text())['request_only_operations'])
         self.assertEqual(op['x-coverage'], 'request-only')
         self.assertEqual(list(op['responses']), ['default'])
         self.assertFalse(valid('ConstructionAnalysisRequest', {'expected_revision':'r1','acknowledged_risk_ids':[], 'model_selection':{}}))

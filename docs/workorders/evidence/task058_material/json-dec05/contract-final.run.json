@@ -1,0 +1,6 @@
+{
+  "command": "contracts/.venv/bin/python /Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/json-dec05/contract-directional.py",
+  "exit_code": 0,
+  "log": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/json-dec05/contract-final.log",
+  "summary_command": "/opt/homebrew/opt/python@3.14/bin/python3.14 scripts/delivery_summary.py /Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/json-dec05/contract-final.log --exit-code 0 --log"
+}

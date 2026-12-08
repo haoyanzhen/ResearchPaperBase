@@ -1,0 +1,20 @@
+{
+  "command": [
+    "python3",
+    "-c",
+    "\nimport hashlib, json, subprocess, sys\nfrom pathlib import Path\nsys.path.insert(0, \"scripts\")\nfrom delivery_snapshot import verify_snapshot\nbase = Path(\"docs/workorders/evidence/task058_material\")\ntoml = json.loads((base / \"toml-dec08/source-delivery.json\").read_text())\njson_old = json.loads((base / \"json-dec05/source-delivery.json\").read_text())\nassert subprocess.check_output([\"git\", \"rev-parse\", \"HEAD\"], text=True).strip() == toml[\"head\"] == json_old[\"head\"]\nassert subprocess.check_output([\"git\", \"diff\", \"--cached\", \"--name-only\"]) == b\"\"\nassert all(Path(p).is_file() and hashlib.sha256(Path(p).read_bytes()).hexdigest() == sha for p, sha in toml[\"sha256\"].items())\nassert verify_snapshot(base / \"toml-dec08/json-candidate\") == json_old[\"sha256\"]\nassert json.loads((base / \"toml-dec08/independent/review2-fingerprints.json\").read_text())[\"sha256\"] == toml[\"sha256\"]\nfor relative, count in {\n    \"toml-dec08/storage-final.summary.json\": 52,\n    \"toml-dec08/unit-verified.summary.json\": 193,\n    \"toml-dec08/independent/storage-S6.summary.json\": 3,\n    \"json-dec05/storage-final.summary.json\": 49,\n    \"json-dec05/independent-storage-final.summary.json\": 4,\n}.items():\n    report = json.loads((base / relative).read_text())\n    assert report[\"exit_code\"] == 0 and report[\"counts\"][\"passed\"] == count, relative\nprint(\"HEAD and empty index confirmed. All 18 working files and the frozen 14-file JSON candidate match reviewed fingerprints. Prior full focused and independent summaries are valid.\")\n"
+  ],
+  "exit_code": 0,
+  "log": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/accept-structured-dec08/candidate-proof.log",
+  "summary_command": [
+    "/opt/homebrew/opt/python@3.14/bin/python3.14",
+    "scripts/delivery_summary.py",
+    "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/accept-structured-dec08/candidate-proof.log",
+    "--exit-code",
+    "0",
+    "--chars",
+    "2600",
+    "--log"
+  ],
+  "summary_exit_code": 0
+}

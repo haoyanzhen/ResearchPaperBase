@@ -1,0 +1,6 @@
+{
+  "command": "env 'PYTEST_ADDOPTS=-k '\"'\"'test_json_material or test_html_material or test_markdown_material or browser_material_publication_review or txt_registration or test_material_analysis or browser_txt or removal_published_scope or pab01'\"'\"' --junitxml=/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/json-dec05/storage-final.xml' backend/.venv/bin/python scripts/run_storage_tests.py --postgres-bin /tmp/brief-pg-runtime/bin --pgvector",
+  "exit_code": 0,
+  "log": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/json-dec05/storage-final.log",
+  "summary_command": "/opt/homebrew/opt/python@3.14/bin/python3.14 scripts/delivery_summary.py /Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/json-dec05/storage-final.xml --exit-code 0"
+}

@@ -1,0 +1,19 @@
+{
+  "command": [
+    "backend/.venv/bin/python",
+    "/private/tmp/k3-toml-review-Dec08.JqGh1M/probe.py"
+  ],
+  "exit_code": 0,
+  "log": "/private/tmp/k3-toml-review-Dec08.JqGh1M/probe-S6.log",
+  "summary_command": [
+    "/opt/homebrew/opt/python@3.14/bin/python3.14",
+    "scripts/delivery_summary.py",
+    "/private/tmp/k3-toml-review-Dec08.JqGh1M/probe-S6.log",
+    "--exit-code",
+    "0",
+    "--chars",
+    "2600",
+    "--log"
+  ],
+  "summary_exit_code": 0
+}

@@ -1,0 +1,40 @@
+{
+  "head": "10f39a4f56a081c7e7a1052ce9718554179b9a37",
+  "baseline": "/private/tmp/rpb-k3-toml-final-dec08",
+  "changed_from_json_candidate": [
+    "backend/src/rpb/adapters/material_text.py",
+    "backend/src/rpb/adapters/material_toml.py",
+    "backend/src/rpb/modules/construction/domain/material_identity.py",
+    "backend/tests/integration/test_material_analysis.py",
+    "backend/tests/integration/test_material_review_publication.py",
+    "backend/tests/integration/test_toml_material.py",
+    "backend/tests/unit/test_material_toml.py",
+    "backend/tests/unit/test_supplement_upload.py",
+    "contracts/p0.coverage.json",
+    "contracts/p0.openapi.json",
+    "docs/design/04-01_p0_operation_contracts.md",
+    "docs/design/04-02_transport_task_file_contracts.md",
+    "frontend/src/TxtSupplements.tsx",
+    "scripts/tests/test_api_contracts.py"
+  ],
+  "sha256": {
+    "backend/src/rpb/adapters/knowledge_files.py": "c689cb52e47cb45f64e57f95a6beaeb4f638794ba96fcbf6c3c41f9634df5164",
+    "backend/src/rpb/adapters/material_json.py": "7d02cdda5aeb6ff93e58f0665709d7358af52f4dd6bc25a9c47517d9ff31133d",
+    "backend/src/rpb/adapters/material_text.py": "79adec7ff645348b1ea7cac8bf43e5d020879955e0eb29c02acf9b826e70f61c",
+    "backend/src/rpb/adapters/material_toml.py": "73db7189530d5d557acfcd8563a523fec9089ed0d2c7d19d96673fd1fbf16174",
+    "backend/src/rpb/modules/construction/domain/material_identity.py": "1c2648a7bb921f5a84f3d7770820e55b1039fe1bad4b757ee6e03cceb6f73b1e",
+    "backend/tests/integration/test_json_material.py": "ebcd5dbadfea6aab5a032997f60682109a4600ff3efc3db2ce225059265d39e4",
+    "backend/tests/integration/test_material_analysis.py": "48320a0ea03b6d969de824172f9567d3b26244a440a73735cb925c09dbeb872e",
+    "backend/tests/integration/test_material_review_publication.py": "e55951b032a649e92b7f8428320a3de6850a3956ab31f1256d749ea5526d6036",
+    "backend/tests/integration/test_toml_material.py": "7638b04ec69be8f763cd3666a223f6704a355fedab08eaf75358403fe6da30d9",
+    "backend/tests/unit/test_material_json.py": "1bcaba1656f0c648e04835b54abb9db258eb351dd7e93b1ae057bf920a027a06",
+    "backend/tests/unit/test_material_toml.py": "bcab6c9a76b1cb5ba5d2425dff63d4e6af9a0d17d94c8b2230b42df0256acdef",
+    "backend/tests/unit/test_supplement_upload.py": "dadff896210b99b7d6a0abbf0b717b447a3941aeaec10814c16096b57e498a5e",
+    "contracts/p0.coverage.json": "2e74c1bf4a623c8484567fa8d718061f9e52337d5890de5c0e3882f36987da27",
+    "contracts/p0.openapi.json": "dee8b2a3b42f9e3fd74798b6da2299440a8a9ad025d3134fd759ac9e13db4745",
+    "docs/design/04-01_p0_operation_contracts.md": "bb0278645e3c832f77a90c2c6f434a800ea184f36cb6373fa731eac57eb79744",
+    "docs/design/04-02_transport_task_file_contracts.md": "effac6511dd5696835d42e50978e5b8b6cf0bc05f9cad15648785463c2b1fd81",
+    "frontend/src/TxtSupplements.tsx": "ce4e96bcbb5ba7c113566e5220e220c7d32348423656fb25b7fb55edaa488e9a",
+    "scripts/tests/test_api_contracts.py": "68fe198a4519913cbbb585be81323cc21527f322c1d4815bae144ab7a1fddde5"
+  }
+}

@@ -1,5 +1,6 @@
-"""Follow a published static-text citation through the browser with controlled providers."""
+"""Follow a published static-material citation through the browser with controlled providers."""
 
+import json
 from html import escape
 from pathlib import Path
 
@@ -19,7 +20,7 @@ from rpb.adapters.run_worker import RunWorker
 from rpb.adapters.txt_supplements import prepare_one
 
 
-@pytest.mark.parametrize("extension", ["txt", "md", "rst", "html", "htm"])
+@pytest.mark.parametrize("extension", ["txt", "md", "rst", "html", "htm", "json", "toml"])
 def test_browser_material_publication_review(monkeypatch, request, tmp_path, extension):
     page, run, app, client, headers, root = configured_browser(monkeypatch, request)
     engine = request.getfixturevalue("browser_app")[2]
@@ -33,17 +34,27 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
         "rst": "text/x-rst",
         "html": "text/html",
         "htm": "text/html",
+        "json": "application/json",
+        "toml": "application/toml",
     }
     accepted_types = file_input.get_attribute("accept").split(",")
     assert f".{extension}" in accepted_types and media_types[extension] in accepted_types
     html_document = extension in {"html", "htm"}
-    alternate_format = {"html": "htm", "htm": "html"}.get(extension, "txt")
+    alternate_format = {"html": "htm", "htm": "html", "json": "json", "toml": "toml"}.get(
+        extension, "txt"
+    )
     external = "https://example.invalid/observation-image"
     sentence = "观测记录表明低温组的读数升高。"
     excerpts = {
         "txt": sentence,
         "md": f"观测记录表明**低温组**的读数升高，见 ![示意图]({external})。",
         "rst": f'观测记录表明 **低温组** 的读数升高，见 <img src="{external}">。',
+        "json": json.dumps(
+            {"观测": sentence, "$ref": external, "value": 9007199254740993}, ensure_ascii=False
+        ),
+        "toml": (
+            f'[observations]\r\n"观测" = "{sentence}"\r\nsource = "{external}"\r\nvalue = 1_000'
+        ),
     }
     excerpt = (
         f'观测记录表明低温组的读数升高，见 <img src="{external}">。'
@@ -73,6 +84,10 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
     page.route(external, lambda route: (external_requests.append(route.request.url), route.abort()))
 
     def observation(text):
+        if extension == "json":
+            return json.dumps({"观测": text}, ensure_ascii=False).encode()
+        if extension == "toml":
+            return f'[observations]\r\n"观测" = "{text}"\r\n'.encode()
         return (f"<p>{escape(text)}</p>" if html_document else text).encode()
 
     def upload(title, raw, *, confirm=True, suffix=extension):
@@ -329,7 +344,10 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
     old_file = root + "/files/" + ref["document_asset_id"] + "/download"
     original_file = client.get(old_file, params={"knowledge_version_id": version})
     assert original_file.content == raw
-    assert original_file.headers["content-type"] == media_types[extension] + "; charset=utf-8"
+    media_type = media_types[extension]
+    if media_type.startswith("text/"):
+        media_type += "; charset=utf-8"
+    assert original_file.headers["content-type"] == media_type
     assert original_file.headers["x-content-type-options"] == "nosniff"
     assert original_file.headers["cache-control"] == "no-store"
     if html_document:

@@ -1,0 +1,30 @@
+{
+  "command": [
+    "backend/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "backend/tests/unit/test_material_toml.py",
+    "backend/tests/unit/test_material_json.py",
+    "backend/tests/unit/test_material_html.py",
+    "backend/tests/unit/test_material_txt.py",
+    "backend/tests/unit/test_material_identity.py",
+    "backend/tests/unit/test_supplement_upload.py",
+    "backend/tests/unit/test_analysis_provider.py",
+    "backend/tests/unit/test_construction_inputs.py",
+    "backend/tests/unit/test_query_evidence.py",
+    "--junitxml=/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/toml-dec08/unit-verified.xml"
+  ],
+  "exit_code": 0,
+  "log": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/toml-dec08/unit-verified.log",
+  "summary_command": [
+    "/opt/homebrew/opt/python@3.14/bin/python3.14",
+    "scripts/delivery_summary.py",
+    "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/toml-dec08/unit-verified.xml",
+    "--exit-code",
+    "0",
+    "--chars",
+    "2600"
+  ],
+  "summary_exit_code": 0
+}

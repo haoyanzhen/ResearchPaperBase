@@ -61,7 +61,7 @@ def test_multipart_rejects_invalid_fields(extra):
 
 
 @pytest.mark.parametrize("limit", ["FILE_BYTES", "BODY_BYTES"])
-@pytest.mark.parametrize("suffix", ["txt", "rst", "html"])
+@pytest.mark.parametrize("suffix", ["txt", "rst", "html", "json", "toml"])
 def test_limits_count_actual_stream(monkeypatch, limit, suffix):
     monkeypatch.setattr(upload, limit, 2)
     with pytest.raises(AccountError) as exc:
@@ -110,6 +110,8 @@ def test_parser_closes_owned_temporary_files(monkeypatch, case):
         ("paper", "report.TXT"),
         ("paper", "report.RST"),
         ("paper", "report.html"),
+        ("paper", "report.json"),
+        ("paper", "report.toml"),
     ],
 )
 def test_reject_out_of_scope_declared_format(kind, filename):
@@ -170,7 +172,7 @@ def test_empty_records_do_not_reach_minimum_table_size(raw):
     assert receive(fields(raw)).content == raw
 
 
-@pytest.mark.parametrize("suffix", ["txt", "md", "rst", "html", "htm"])
+@pytest.mark.parametrize("suffix", ["txt", "md", "rst", "html", "htm", "json", "toml"])
 def test_material_format_scan_runs_off_event_loop(monkeypatch, suffix):
     import threading
 
@@ -183,7 +185,12 @@ def test_material_format_scan_runs_off_event_loop(monkeypatch, suffix):
         original(kind, filename, content)
 
     monkeypatch.setattr(material_text, "validate_material_upload", check)
-    raw = b"<p>abc</p>" if suffix in {"htm", "html"} else b"abc"
+    raw = {
+        "html": b"<p>abc</p>",
+        "htm": b"<p>abc</p>",
+        "json": b'{"i":4}',
+        "toml": b"i = 4",
+    }.get(suffix, b"abc")
     assert receive(fields(raw, suffix=suffix)).content == raw
     assert len(checked) == 1 and checked[0] != caller
 

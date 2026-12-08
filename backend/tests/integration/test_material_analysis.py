@@ -1,5 +1,6 @@
 """FR-025: real TXT inputs, durable analysis, and explicit human adoption."""
 
+import json
 from copy import deepcopy
 from html import escape
 from uuid import UUID, uuid4
@@ -206,7 +207,7 @@ def test_txt_analysis_preserves_human_content(subject, case):  # noqa: F811
         assert candidate(c, url)["analysis_state"] == "agent_draft"
 
 
-@pytest.mark.parametrize("extension", ["txt", "md", "rst", "html", "htm"])
+@pytest.mark.parametrize("extension", ["txt", "md", "rst", "html", "htm", "json", "toml"])
 def test_browser_txt_analysis_draft_and_publication(monkeypatch, request, tmp_path, extension):
     page, panel, app, c, h, root = configured_browser(monkeypatch, request)
     engine = request.getfixturevalue("browser_app")[2]
@@ -223,6 +224,16 @@ def test_browser_txt_analysis_draft_and_publication(monkeypatch, request, tmp_pa
             f"<h1>观测结论</h1><p>{escape(TEXT)}</p>"
             '<div hidden>未公开测试草稿</div><form action="https://example.invalid/form">'
             "<p>表单输入说明</p></form><script>脚本文本</script>"
+        )
+    elif extension == "json":
+        text = (
+            '{\r\n  "正文": ' + json.dumps(TEXT, ensure_ascii=False) + ",\r\n"
+            '  "读数": 0.03400e2,\r\n  "$ref": "https://example.invalid/source"\r\n}\r\n'
+        )
+    elif extension == "toml":
+        text = (
+            f'[observations]\r\n"正文" = "{TEXT}"\r\n'
+            '"读数" = 3_400.00e-1\r\nsource = "https://example.invalid/source"\r\n'
         )
     else:
         text = TEXT

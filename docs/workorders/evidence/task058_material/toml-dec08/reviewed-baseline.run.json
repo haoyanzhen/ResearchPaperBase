@@ -1,0 +1,20 @@
+{
+  "command": [
+    "python3",
+    "-c",
+    "\nimport hashlib, json\nfrom pathlib import Path\nroot = Path(\"docs/workorders/evidence/task058_material/toml-dec08\")\ncurrent = json.loads((root / \"source-delivery.json\").read_text())[\"sha256\"]\nreviewed = json.loads((root / \"independent/review2-fingerprints.json\").read_text())[\"sha256\"]\nassert current == reviewed\nassert all(hashlib.sha256(Path(p).read_bytes()).hexdigest() == digest for p, digest in current.items())\nprint(f\"All {len(current)} source and contract files match both the independent review and the working tree.\")\n"
+  ],
+  "exit_code": 0,
+  "log": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/toml-dec08/reviewed-baseline.log",
+  "summary_command": [
+    "/opt/homebrew/opt/python@3.14/bin/python3.14",
+    "scripts/delivery_summary.py",
+    "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/toml-dec08/reviewed-baseline.log",
+    "--exit-code",
+    "0",
+    "--chars",
+    "2600",
+    "--log"
+  ],
+  "summary_exit_code": 0
+}

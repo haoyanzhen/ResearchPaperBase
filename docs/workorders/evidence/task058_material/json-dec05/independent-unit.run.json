@@ -1,0 +1,14 @@
+{
+  "command": [
+    "/Users/qingyue/projects/ResearchPaperBase_codex/backend/.venv/bin/python",
+    "-m",
+    "pytest",
+    "backend/tests/unit/test_material_json.py",
+    "backend/tests/unit/test_supplement_upload.py",
+    "/private/tmp/rpb-k3-json-review-SDYlWS/test_json_static_probe.py",
+    "-q",
+    "--junitxml=/private/tmp/rpb-k3-json-review-SDYlWS/independent-unit.xml"
+  ],
+  "exit_code": 0,
+  "summary_exit_code": 0
+}

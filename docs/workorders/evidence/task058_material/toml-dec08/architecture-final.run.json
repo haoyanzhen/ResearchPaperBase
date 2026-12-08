@@ -1,0 +1,20 @@
+{
+  "command": [
+    "python3",
+    "-c",
+    "\nimport subprocess\nfrom pathlib import Path\nbaseline = Path(\"docs/workorders/evidence/task058_material/json-dec05/arch-worktree.log\").read_bytes()\nresult = subprocess.run([\"python3\", \"scripts/check_architecture.py\"], capture_output=True, check=False)\noutput = result.stdout + result.stderr\nassert result.returncode == 1 and output == baseline\nassert output.count(b\"forbidden import\") == 8\nprint(\"Raw architecture checker exit 1. All eight findings match the existing JSON baseline byte for byte.\")\n"
+  ],
+  "exit_code": 0,
+  "log": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/toml-dec08/architecture-final.log",
+  "summary_command": [
+    "/opt/homebrew/opt/python@3.14/bin/python3.14",
+    "scripts/delivery_summary.py",
+    "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/toml-dec08/architecture-final.log",
+    "--exit-code",
+    "0",
+    "--chars",
+    "2600",
+    "--log"
+  ],
+  "summary_exit_code": 0
+}

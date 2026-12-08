@@ -1,0 +1,19 @@
+{
+  "head": "10f39a4f56a081c7e7a1052ce9718554179b9a37",
+  "sha256": {
+    "backend/src/rpb/adapters/knowledge_files.py": "c689cb52e47cb45f64e57f95a6beaeb4f638794ba96fcbf6c3c41f9634df5164",
+    "backend/src/rpb/adapters/material_json.py": "7d02cdda5aeb6ff93e58f0665709d7358af52f4dd6bc25a9c47517d9ff31133d",
+    "backend/src/rpb/adapters/material_text.py": "8a1815f00bd70e16213c53cf9e5c66dfab91c92b168634fd3844fc5e9cf36697",
+    "backend/src/rpb/modules/construction/domain/material_identity.py": "a95985ada77a1b41018350086e7ba9c105002531b0c8a363276b0ecc665de270",
+    "backend/tests/integration/test_json_material.py": "ebcd5dbadfea6aab5a032997f60682109a4600ff3efc3db2ce225059265d39e4",
+    "backend/tests/integration/test_material_analysis.py": "95e13ff656d4db4a9add0f11c8bb410925e332e2003eabf37ebcb467b0c1b212",
+    "backend/tests/integration/test_material_review_publication.py": "2c73bed7e2a7ed4d9b0594c2cb909fe6ebaf71ad913e63be7ac527d324191ec4",
+    "backend/tests/unit/test_material_json.py": "1bcaba1656f0c648e04835b54abb9db258eb351dd7e93b1ae057bf920a027a06",
+    "backend/tests/unit/test_supplement_upload.py": "ae4544fddfe062c4f7b34ed279775a5e85fd1bf2e58eaea2493250b090163630",
+    "contracts/p0.coverage.json": "779bcf8d24f0e9fe723689c140949c1eeba907930448ef03fdf2eec0e10a08bc",
+    "contracts/p0.openapi.json": "419620383a7ee8614e58b1fc6321367a18293ffeccd1f21774dfe1aa201b906e",
+    "docs/design/04-01_p0_operation_contracts.md": "b1c4d5fd44ae94f1e861e04b84cbddc45ffb26cbda33c17ee42cf65d05cd5d57",
+    "docs/design/04-02_transport_task_file_contracts.md": "61968315547a0db1b9822d1784931b996e19fd21fc234a6282e57e132ee2807f",
+    "frontend/src/TxtSupplements.tsx": "68fecb008b576238e98c316d7708d892f76fa272a653488f5f9122e00ca925c6"
+  }
+}

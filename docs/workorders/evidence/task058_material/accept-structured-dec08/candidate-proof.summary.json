@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/accept-structured-dec08/candidate-proof.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 176,
+  "read_start_byte": 0,
+  "text": "HEAD and empty index confirmed. All 18 working files and the frozen 14-file JSON candidate match reviewed fingerprints. Prior full focused and independent summaries are valid.\n",
+  "truncated": false
+}

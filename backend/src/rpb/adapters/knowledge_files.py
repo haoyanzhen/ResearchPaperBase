@@ -81,7 +81,9 @@ def read_file(
         if is_material:
             content_format = item["content_format"]
             filename = f"material-{document}.{content_format}"
-            media_type = MATERIAL_MEDIA_TYPES[content_format] + "; charset=utf-8"
+            media_type = MATERIAL_MEDIA_TYPES[content_format]
+            if media_type.startswith("text/"):
+                media_type += "; charset=utf-8"
         else:
             filename, media_type = f"paper-{document}.pdf", "application/pdf"
     except OSError, ValueError, KeyError, TypeError:

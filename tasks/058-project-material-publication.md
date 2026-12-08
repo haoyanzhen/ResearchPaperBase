@@ -1,8 +1,52 @@
 # K3 项目资料发布与综述回源
 
-版本 v1.30，2026-12-05。
+版本 v1.34，2026-12-08。
 
 ## 8. 交付检查点
+
+### TOML 资料校验、发布与回源（2026-12-08）
+
+S1 · 本轮用户指令“继续推进K3”。按 PP-G02e 接入 `.toml`，沿用 K3 资料发布与历史回源的逐格式里程碑。JSON 仍待人工验收，入场工作区的 14 个文件均匹配最终 JSON 指纹，并单独封存。 [JSON 基线核验](../docs/workorders/evidence/task058_material/toml-dec08/json-baseline-final.summary.json) · [JSON 独立候选指纹](../docs/workorders/evidence/task058_material/json-dec05/source-delivery.json) · [任务入口](../docs/workorders/evidence/task058_material/toml-dec08/root-entry.json) · [定向阅读记录](../docs/workorders/evidence/task058_material/toml-dec08/root-reader.json)
+
+| 需求 | 验证场景与入口 |
+| --- | --- |
+| T-K3.1–2 / FR-021、023 · 受理与准备 | `test_material_toml.py`、`test_supplement_upload.py`、`test_toml_material.py` 覆盖 TOML 表和键值、BOM、无可用正文、错误语法和编码、结构及传输限额、表格伪装、失败无登记、鉴权和幂等。 |
+| T-K3.3 / FR-022、023 · 资料身份 | 同批同标题同正文仅发布一个资产。同格式异正文须改名，TOML 与 TXT、JSON 同名可独立确认。 |
+| T-K3.4 / FR-024、025 · 固定正文与轻量分析 | 保留键值写法、注释、换行、Unicode 字符范围及字节，路径和 URL 按字面读取。`test_browser_txt_analysis_draft_and_publication[toml]` 验证模型替身取得原文，分析可编辑并经人工确认才可发布。 |
+| T-K3.5–6 / FR-026、033 · 发布、重导与回源 | `test_browser_material_publication_review[toml]` 验证初次入版、移除后显式重导、旧版引用范围及同一附件、错误版本和缺件反馈。 |
+
+S2 · 接入 Python 标准库的 TOML 静态校验，先限制点分键、嵌套和结构符号数量。保留原始字节，以解码后的原文作为正文。复用暂存、确认、发布与历史原件读取。后端定向回归 192 项通过，TOML 隔离集成含 Chromium 3 项通过。原临时 PostgreSQL 目录缺失初始化文件，重建 PostgreSQL 17.11 和 pgvector 临时运行目录后完成验证。测试库仅使用临时 Unix socket，执行后停止并清理；分析和嵌入使用替身。 [后端回归](../docs/workorders/evidence/task058_material/toml-dec08/unit-regression.summary.json) · [TOML 隔离联验](../docs/workorders/evidence/task058_material/toml-dec08/storage-toml-local.summary.json) · [隔离运行日志](../docs/workorders/evidence/task058_material/toml-dec08/storage-toml-local.log)
+
+S3、S4 · 独立审查发现超限合法 TOML 若恰好呈定列 CSV 形状，会误返回 415。结构预算异常现直接返回 422，普通语法失败再检查 CSV/TSV。补充预算内合法同形文件和超限同形文件的单元与正式 HTTP 用例，保留普通 CSV/TSV 的 415 样本。资料身份及关联删改沿当前确认和发布事务，有历史附件对照、重复来源、排队重导冲突、错版及缺失对象用例。 [独立反例](../docs/workorders/evidence/task058_material/toml-dec08/independent/probe.summary.json) · [反例修复复验](../docs/workorders/evidence/task058_material/toml-dec08/independent/probe-S6.summary.json)
+
+S5 · 共用 JSON 与 TOML 的解码、语法校验和上传错误归类，TOML 专有的解析预算在适配器内维护。现有文件存储与知识版本事务直接复用，源码和测试通过格式与类型检查。
+
+S6 · 最终独立复审报告无待修发现，94 项定向单元及 3 项隔离集成通过，文件与网络访问禁用时也可静态解析引用字段。18 个文件与工作区和交付指纹一致。主代理最终单元 193 项、前端单元 82 项、Playwright 2 项、契约单测 18 项全部通过。OpenAPI 仅在两处响应枚举加入 `toml`，另有两处相应描述更新；封闭枚举客户端需要识别新值。全仓架构检查仍报告基线的八项 `published_papers.py` 违规。 [独立阅读规程](../docs/workorders/evidence/task058_material/toml-dec08/independent/recipe.json) · [独立复验](../docs/workorders/evidence/task058_material/toml-dec08/independent/storage-S6.summary.json) · [定向单元](../docs/workorders/evidence/task058_material/toml-dec08/unit-verified.summary.json) · [生产构建](../docs/workorders/evidence/task058_material/toml-dec08/frontend-build.summary.json) · [契约差分](../docs/workorders/evidence/task058_material/toml-dec08/contract-delta.summary.json) · [审查指纹一致性](../docs/workorders/evidence/task058_material/toml-dec08/reviewed-baseline.summary.json)
+
+S6 · 最终受影响格式隔离回归 52/52。日志确认临时 PostgreSQL 已停止且目录已清理。JUnit 和完整日志由 `delivery_summary.py` 通过实际退出码汇总。 [隔离回归摘要](../docs/workorders/evidence/task058_material/toml-dec08/storage-final.summary.json) · [完整运行日志](../docs/workorders/evidence/task058_material/toml-dec08/storage-final.log) · [架构基线对照](../docs/workorders/evidence/task058_material/toml-dec08/architecture-final.summary.json)
+
+S7 · TOML 工程收口。验收场景为在隔离项目选择 `.toml` 上传，确认资料及分析后发布，从综述引用跳回该版原句和原附件，再移除并显式重导，核对旧引用与新资料修订同时可用。TOML 和 JSON 的候选边界与证据分别固定。完整 K3 格式、真实资料 Provider 及既有 `/capabilities` 运行缺项继续开放。 [最终候选指纹](../docs/workorders/evidence/task058_material/toml-dec08/source-delivery.json)
+
+2026-12-08 人工验收 · 用户回复“ok，通过验收，进行git提交，然后继续实现项目”，并明确补充“JSON 和 TOML 一并验收，提交两个切片”。接受 PP-G02 的 JSON 与 TOML 两个格式路径。复用与原审查基线一致的独立复验和隔离业务证据。提交前通过精确范围核对保留混合工作区的其他任务。 [提交前候选核验](../docs/workorders/evidence/task058_material/accept-structured-dec08/candidate-proof.summary.json)
+
+### JSON 资料校验、发布与回源（2026-12-05）
+
+S1 · 用户验收 HTML/HTM 并要求先提交，再继续推进 K3。已提交 `10f39a4f`，核对 28 个候选指纹、原有验证和独立审查，按 77 个限定路径核对暂存树和提交结果。本轮按 PP-G02、06 A08.4 与 04-02 §4.2 接入 UTF-8 JSON，验收从结构校验到正文分析、发布、移除后重导和历史综述回源。[HTML/HTM 暂存核验](../docs/workorders/evidence/task058_material/json-dec05/html-staged.summary.json) · [HTML/HTM 契约核验](../docs/workorders/evidence/task058_material/json-dec05/html-contract.summary.json) · [本轮定向阅读](../docs/workorders/evidence/task058_material/json-dec05/root-reader.json)。
+
+| 需求 | 可观察结果与验证入口 |
+| --- | --- |
+| T-K3.1–2 / FR-021、023 · 受理与准备 | `test_material_json.py` 与 `test_json_material.py` 覆盖对象、数组和顶层标量、BOM、换行、控制字符、坏语法、深度上限、CSV/TSV 伪装、失败无登记、幂等和越权。上传文件及整体流的大小限制由 multipart 用例覆盖。 |
+| T-K3.3 / FR-022、023 · 同组去重 | 同标题同 JSON 正文只发布一个资产，同组异正文须改名，JSON 与 TXT 同名仍可独立确认。 |
+| T-K3.4 / FR-024、025 · 固定正文和分析 | 原文保留数字写法、键顺序、重复键及字符偏移，外部引用保持原样。浏览器分析以替身观察收到的精确正文，并核对人工修改和确认门槛。 |
+| T-K3.5–6 / FR-026、033 · 发布、移除和引用 | `test_browser_material_publication_review[json]` 覆盖发布、显式重导、历史原件、知识版本绑定、字面回源与附件头。 |
+
+S2、S4–S5 · 使用标准库校验语法及数字词法，深度固定为 256 层。上传、准备、分析输入和入库沿固定原文验证。独立探针发现 JSON 字符串中合法的原样 DEL 与 C1 按原文本组的二进制规则被误拒，已调整为按 JSON 自身语法校验，并用原样 Unicode 反例、准备正文和原件附件回归。跨格式幂等使用两种格式都能接收的相同字节，单独验证 TXT 仍按既有规则拒绝对应控制字符。JSON 无新增运行依赖。
+
+S3、S6 独立复验 · 最终候选 14 个文件逐一匹配，解析及 multipart 104/104，阻断文件与网络访问的外部引用探针 1/1，隔离 PostgreSQL 与 Chromium 4/4。涵盖大数字、重复键、原样 Unicode、同名跨格式组、标量重导和旧版附件。数据库已停止并清理，无待修发现。[独立阅读规程](../docs/workorders/evidence/task058_material/json-dec05/independent-recipe.json) · [独立解析与接收](../docs/workorders/evidence/task058_material/json-dec05/independent-unit.summary.json) · [独立隔离集成](../docs/workorders/evidence/task058_material/json-dec05/independent-storage-final.summary.json)。
+
+S6 · 最终隔离 PostgreSQL 17.11、pgvector 和 Chromium 49/49，后端定向单测 177/177、前端单测 82/82、Playwright 2/2，前端生产构建、Ruff、相关模块 mypy 和契约检查通过。实际退出码由 `delivery_summary.py` 汇总，隔离数据库已停机并清理。分析与嵌入使用替身。全仓架构检查在当前候选和基线 `10f39a4f` 都报告 `published_papers.py` 的 8 项既有违规，输出逐字一致。[隔离集成](../docs/workorders/evidence/task058_material/json-dec05/storage-final.summary.json) · [后端定向单测](../docs/workorders/evidence/task058_material/json-dec05/unit-first.summary.json) · [契约定向检查](../docs/workorders/evidence/task058_material/json-dec05/contract-final.summary.json) · [架构对照](../docs/workorders/evidence/task058_material/json-dec05/arch-same.summary.json) · [最终源码指纹](../docs/workorders/evidence/task058_material/json-dec05/source-delivery.json)。
+
+S7 · 工程收口。2026-12-08 用户明确将本 JSON 切片与 TOML 一并验收。其余资料格式由 PP-G02 跟踪。
 
 ### HTML 资料静态提取、发布与回源（2026-12-05）
 
