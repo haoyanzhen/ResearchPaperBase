@@ -1,7 +1,10 @@
 """Read the revision-bound text of supported static material files."""
 
+import ast
 import re
+from codecs import lookup
 from collections.abc import Callable
+from tokenize import detect_encoding
 from uuid import UUID
 
 from rpb.adapters.immutable_files import ImmutableFileStore
@@ -24,6 +27,11 @@ from rpb.modules.construction.domain.material_identity import (
 from rpb.modules.construction.domain.material_table import is_delimited_table
 
 _BINARY_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]")
+_PYTHON_BINARY_CONTROL = re.compile(r"[\x00-\x08\x0b\x0e-\x1f]")
+_PYTHON_LINE = re.compile(rb"[^\r\n]*(?:\r\n?|\n|\Z)")
+_PYTHON_ASCII_PROBE = b"# coding=test \\n +?\t\f\r\n"
+_PYTHON_TRANSFORM_CODECS = {"idna", "punycode", "raw-unicode-escape", "unicode-escape"}
+_PYTHON_DISAMBIGUATION_CHARS = 16_384
 
 
 _STRUCTURED_TEXT_VALIDATORS: dict[str, Callable[[str], None]] = {
@@ -63,6 +71,56 @@ def decode_material_text(raw: bytes) -> str:
     return text
 
 
+def _decode_python_source(raw: bytes) -> str:
+    header = (match[0] for match in _PYTHON_LINE.finditer(raw))
+    try:
+        encoding, _ = detect_encoding(lambda: next(header, b""))
+        if lookup(encoding).name in _PYTHON_TRANSFORM_CODECS or _PYTHON_ASCII_PROBE.decode(
+            encoding
+        ) != _PYTHON_ASCII_PROBE.decode("ascii"):
+            raise MaterialTextError("invalid Python source encoding")
+        text = raw.decode(encoding)
+        text.encode("utf-8")
+    except UnicodeError, LookupError, SyntaxError:
+        raise MaterialTextError("invalid Python source encoding") from None
+    if _PYTHON_BINARY_CONTROL.search(text):
+        raise MaterialTextError("binary Python source content")
+    return text
+
+
+def _has_python_syntax(text: str) -> bool:
+    # Inspect only a bounded, complete-line prefix of text that resembles a table.
+    truncated = len(text) > _PYTHON_DISAMBIGUATION_CHARS
+    if truncated:
+        end = max(
+            text.rfind("\n", 0, _PYTHON_DISAMBIGUATION_CHARS),
+            text.rfind("\r", 0, _PYTHON_DISAMBIGUATION_CHARS),
+        )
+        if end < 0:
+            return False
+        text = text[:end]
+    lines = text.splitlines(keepends=True)
+    if all(not line.strip() or line.lstrip(" \t\f").startswith("#") for line in lines):
+        return True
+    try:
+        statements = ast.parse(text).body
+    except SyntaxError as error:
+        if not truncated or error.lineno is None or error.lineno <= 1:
+            return False
+        try:
+            statements = ast.parse("".join(lines[: error.lineno - 1])).body
+        except SyntaxError, RecursionError, ValueError:
+            return False
+    except RecursionError, ValueError:
+        return False
+    # A typical table of comma-separated names or literals parses as bare tuples.
+    return any(
+        not (isinstance(node, ast.Expr) and isinstance(node.value, ast.Tuple))
+        or any(isinstance(child, ast.Call) for child in ast.walk(node))
+        for node in statements
+    )
+
+
 def require_readable_text(text: str) -> str:
     if not any(char.isprintable() and not char.isspace() for char in text):
         raise MaterialTextError("empty text content")
@@ -74,6 +132,8 @@ def prepare_material_text(raw: bytes, content_format: str) -> str:
         return prepare_static_text(raw)
     if content_format == "ipynb":
         return prepare_notebook(raw).text
+    if content_format == "py":
+        return require_readable_text(_decode_python_source(raw))
     if content_format in _STRUCTURED_TEXT_VALIDATORS:
         source = _decode_utf8(raw)
         try:
@@ -106,7 +166,10 @@ def validate_material_upload(kind: str, filename: str, content: bytes) -> None:
         raise AccountError("VALIDATION_UNSUPPORTED_FORMAT", 415)
     validator = _STRUCTURED_TEXT_VALIDATORS.get(suffix)
     try:
-        text = _decode_utf8(content) if validator else decode_material_text(content)
+        if suffix == "py":
+            text = _decode_python_source(content)
+        else:
+            text = _decode_utf8(content) if validator else decode_material_text(content)
     except MaterialTextError:
         raise AccountError("VALIDATION_FILE_UNREADABLE", 422) from None
     if validator:
@@ -123,6 +186,6 @@ def validate_material_upload(kind: str, filename: str, content: bytes) -> None:
     if suffix in HTML_MATERIAL_TYPES:
         supported = extract_html_text(text) is not None
     else:
-        supported = not is_delimited_table(text)
+        supported = not is_delimited_table(text) or (suffix == "py" and _has_python_syntax(text))
     if not supported:
         raise AccountError("VALIDATION_UNSUPPORTED_FORMAT", 415)

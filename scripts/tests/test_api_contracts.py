@@ -56,6 +56,7 @@ class ContractTests(unittest.TestCase):
             self.assertTrue(validator.is_valid('toml'))
             self.assertTrue(validator.is_valid('json'))
             self.assertTrue(validator.is_valid('ipynb'))
+            self.assertTrue(validator.is_valid('py'))
             self.assertFalse(validator.is_valid('csv'))
 
     def test_request_only_does_not_claim_success_schema(self):

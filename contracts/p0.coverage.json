@@ -1,5 +1,5 @@
 {
-  "version": "1.50",
+  "version": "1.51",
   "date": "2026-12-08",
   "source_rows": [
     {
@@ -716,8 +716,8 @@
   ],
   "normative_fingerprints": {
     "04_api_contracts.md": "b89bb1c68f89a2191b643091ed0d1d8b7564892da530f3c447a3200ca1f98824",
-    "04-01_p0_operation_contracts.md": "e42cdaf6cef6a622037ece1fabb20682f0c4ac5b5b87a431ff74c4aec0dde1b5",
-    "04-02_transport_task_file_contracts.md": "8c2cc90602cebfe231052966d17a2f1baa43a7e514b7e6afde85720bac4134e1"
+    "04-01_p0_operation_contracts.md": "f061c76f76d015e46ec9e7ebbd41644572c66dcdd91e2945e6f0f641e604bb2e",
+    "04-02_transport_task_file_contracts.md": "65c38e632cd98e4cb91d882b4c29d6997b66c8bd32a5dd72006ea1e39a79775e"
   },
   "operation_coverage": {
     "Account.GetCSRF": {
@@ -1097,13 +1097,13 @@
         "GAP-RUNTIME",
         "GAP-REMAINING"
       ],
-      "scope": "TXT, Markdown, reStructuredText, HTML, JSON, TOML, and Jupyter Notebook re-import uses the existing confirmation command and explicitly acknowledges REIMPORT_REMOVED_MATERIAL."
+      "scope": "TXT, Markdown, reStructuredText, HTML, JSON, TOML, Jupyter Notebook, and Python source re-import uses the existing confirmation command and explicitly acknowledges REIMPORT_REMOVED_MATERIAL."
     },
     "Construction.ClearAssociations": {
       "status": "request-success-errors-partial",
-      "scope": "User-confirmed removal from published paper and static text material versions (TXT, Markdown, reStructuredText, HTML, JSON, TOML, and Jupyter Notebook).",
+      "scope": "User-confirmed removal from published paper and static text material versions (TXT, Markdown, reStructuredText, HTML, JSON, TOML, Jupyter Notebook, and Python source).",
       "gaps": [
-        "Complete error binding and material formats beyond TXT, Markdown, reStructuredText, HTML, JSON, TOML, and Jupyter Notebook remain open."
+        "Complete error binding and material formats beyond TXT, Markdown, reStructuredText, HTML, JSON, TOML, Jupyter Notebook, and Python source remain open."
       ]
     },
     "Construction.AppendSearchTerms": {
@@ -1133,7 +1133,7 @@
       "gaps": [
         "GAP-RUNTIME"
       ],
-      "scope": "Version and permission-bound generation for confirmed paper text and static material text (TXT, Markdown, reStructuredText, HTML, JSON, TOML, and Jupyter Notebook). Material drafts require human confirmation."
+      "scope": "Version and permission-bound generation for confirmed paper text and static material text (TXT, Markdown, reStructuredText, HTML, JSON, TOML, Jupyter Notebook, and Python source). Material drafts require human confirmation."
     },
     "Construction.ConfirmStep": {
       "status": "request-success-errors-partial",
@@ -1492,7 +1492,7 @@
       "gaps": [
         "GAP-RUNTIME"
       ],
-      "scope": "Version and permission-bound generation for confirmed paper text and static material text (TXT, Markdown, reStructuredText, HTML, JSON, TOML, and Jupyter Notebook). Material drafts require human confirmation."
+      "scope": "Version and permission-bound generation for confirmed paper text and static material text (TXT, Markdown, reStructuredText, HTML, JSON, TOML, Jupyter Notebook, and Python source). Material drafts require human confirmation."
     },
     "Construction.PreviewIngestion": {
       "status": "request-success-errors-partial",
@@ -1510,16 +1510,16 @@
     },
     "Construction.PreviewClearAssociations": {
       "status": "request-success-errors-partial",
-      "scope": "User-confirmed removal from published paper and static text material versions (TXT, Markdown, reStructuredText, HTML, JSON, TOML, and Jupyter Notebook).",
+      "scope": "User-confirmed removal from published paper and static text material versions (TXT, Markdown, reStructuredText, HTML, JSON, TOML, Jupyter Notebook, and Python source).",
       "gaps": [
-        "Complete error binding and material formats beyond TXT, Markdown, reStructuredText, HTML, JSON, TOML, and Jupyter Notebook remain open."
+        "Complete error binding and material formats beyond TXT, Markdown, reStructuredText, HTML, JSON, TOML, Jupyter Notebook, and Python source remain open."
       ]
     },
     "Construction.ListPendingRevisions": {
       "status": "request-success-errors-partial",
-      "scope": "User-confirmed removal from published paper and static text material versions (TXT, Markdown, reStructuredText, HTML, JSON, TOML, and Jupyter Notebook). Optional view provides current explicit TXT, Markdown, reStructuredText, HTML, JSON, TOML, and Jupyter Notebook re-import targets.",
+      "scope": "User-confirmed removal from published paper and static text material versions (TXT, Markdown, reStructuredText, HTML, JSON, TOML, Jupyter Notebook, and Python source). Optional view provides current explicit TXT, Markdown, reStructuredText, HTML, JSON, TOML, Jupyter Notebook, and Python source re-import targets.",
       "gaps": [
-        "Complete error binding and material formats beyond TXT, Markdown, reStructuredText, HTML, JSON, TOML, and Jupyter Notebook remain open."
+        "Complete error binding and material formats beyond TXT, Markdown, reStructuredText, HTML, JSON, TOML, Jupyter Notebook, and Python source remain open."
       ]
     },
     "Construction.CleanTemporaryAssets": {
@@ -1596,7 +1596,7 @@
     },
     "Knowledge.ListMaterials": {
       "status": "request-success-errors-partial",
-      "scope": "Version-bound published TXT, Markdown, reStructuredText, HTML, JSON, TOML, and Jupyter Notebook membership with signed pagination.",
+      "scope": "Version-bound published TXT, Markdown, reStructuredText, HTML, JSON, TOML, Jupyter Notebook, and Python source membership with signed pagination.",
       "gaps": [
         "Full material search, filters and other material formats remain open."
       ]

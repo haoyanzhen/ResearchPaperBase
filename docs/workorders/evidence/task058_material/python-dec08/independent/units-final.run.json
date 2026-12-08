@@ -1,0 +1,23 @@
+{
+  "command": [
+    "backend/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "backend/tests/unit/test_material_python.py",
+    "backend/tests/unit/test_supplement_upload.py",
+    "--junitxml=/private/tmp/k3-python-review-dec08.7kd20R/units-final.xml"
+  ],
+  "exit_code": 0,
+  "log": "/private/tmp/k3-python-review-dec08.7kd20R/units-final.log",
+  "summary_command": [
+    "/opt/homebrew/opt/python@3.14/bin/python3.14",
+    "scripts/delivery_summary.py",
+    "/private/tmp/k3-python-review-dec08.7kd20R/units-final.xml",
+    "--exit-code",
+    "0",
+    "--chars",
+    "2600"
+  ],
+  "summary_exit_code": 0
+}

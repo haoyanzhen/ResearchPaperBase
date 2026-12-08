@@ -1,0 +1,16 @@
+{
+  "report": "/private/tmp/k3-python-review-dec08.7kd20R/units-final.xml",
+  "exit_code": 0,
+  "status": "reported_pass",
+  "counts": {
+    "tests": 88,
+    "passed": 88,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "issues": [],
+  "omitted": 0,
+  "notice": "Only this report/exit code; verify run identity, baseline and required coverage separately.",
+  "consistent": true
+}

@@ -1,0 +1,11 @@
+{
+  "report": "/private/tmp/k3-python-review-dec08.7kd20R/probe.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 588,
+  "read_start_byte": 0,
+  "text": "tuple_assignment valid 415 VALIDATION_UNSUPPORTED_FORMAT\ntwo_calls valid 415 VALIDATION_UNSUPPORTED_FORMAT\ncsv invalid 415 VALIDATION_UNSUPPORTED_FORMAT\nlatin1_cookie_with_latin1_comment valid \"# coding: latin-1  mesuré\\nname = 'mesuré'\\n\"\nlatin1_cookie_after_latin1_comment valid \"# mesuré\\n# coding: latin-1\\nname = 'mesuré'\\n\"\nlatin1_cr_header valid \"#!/usr/bin/python\\r# coding: latin-1\\rname = 'mesuré'\\r\"\nlatin1_first_comment_with_invalid_latin1_cookie invalid 422 VALIDATION_FILE_UNREADABLE\ngb18030_second valid \"#!/usr/bin/python\\r\\n# coding: gb18030\\r\\nname = '台北'\\r\\n\"\n",
+  "truncated": false
+}

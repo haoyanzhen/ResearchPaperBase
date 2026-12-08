@@ -207,7 +207,9 @@ def test_txt_analysis_preserves_human_content(subject, case):  # noqa: F811
         assert candidate(c, url)["analysis_state"] == "agent_draft"
 
 
-@pytest.mark.parametrize("extension", ["txt", "md", "rst", "html", "htm", "json", "toml", "ipynb"])
+@pytest.mark.parametrize(
+    "extension", ["txt", "md", "rst", "html", "htm", "json", "toml", "ipynb", "py"]
+)
 def test_browser_txt_analysis_draft_and_publication(monkeypatch, request, tmp_path, extension):
     page, panel, app, c, h, root = configured_browser(monkeypatch, request)
     engine = request.getfixturevalue("browser_app")[2]
@@ -251,6 +253,9 @@ def test_browser_txt_analysis_draft_and_publication(monkeypatch, request, tmp_pa
                 ],
             },
         )
+    elif extension == "py":
+        sentinel = tmp_path / "uploaded-source-must-not-run"
+        text = f"# {TEXT}\r\nfrom pathlib import Path\r\nPath({str(sentinel)!r}).touch()\r\n"
     else:
         text = TEXT
     url, _, _ = setup_txt(
@@ -271,6 +276,8 @@ def test_browser_txt_analysis_draft_and_publication(monkeypatch, request, tmp_pa
             "[单元格 2 · 已保存输出 1（本次未执行）]\n保存的读数 42"
         )
     assert provider.calls[0]["text"] == expected
+    if extension == "py":
+        assert not sentinel.exists()
     assert provider.calls[0]["text_source_kind"] == "material_text"
     assert view(c, root)["default_knowledge_version_id"] is None
     panel.get_by_role("button", name="刷新本次结果").click()

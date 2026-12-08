@@ -1,0 +1,19 @@
+{
+  "command": [
+    "backend/.venv/bin/python",
+    "/private/tmp/k3-python-review-dec08.7kd20R/final_probe.py"
+  ],
+  "exit_code": 0,
+  "log": "/private/tmp/k3-python-review-dec08.7kd20R/final-probes.log",
+  "summary_command": [
+    "/opt/homebrew/opt/python@3.14/bin/python3.14",
+    "scripts/delivery_summary.py",
+    "/private/tmp/k3-python-review-dec08.7kd20R/final-probes.log",
+    "--exit-code",
+    "0",
+    "--chars",
+    "2600",
+    "--log"
+  ],
+  "summary_exit_code": 0
+}

@@ -61,7 +61,7 @@ def test_multipart_rejects_invalid_fields(extra):
 
 
 @pytest.mark.parametrize("limit", ["FILE_BYTES", "BODY_BYTES"])
-@pytest.mark.parametrize("suffix", ["txt", "rst", "html", "json", "toml", "ipynb"])
+@pytest.mark.parametrize("suffix", ["txt", "rst", "html", "json", "toml", "ipynb", "py"])
 def test_limits_count_actual_stream(monkeypatch, limit, suffix):
     monkeypatch.setattr(upload, limit, 2)
     with pytest.raises(AccountError) as exc:
@@ -113,6 +113,7 @@ def test_parser_closes_owned_temporary_files(monkeypatch, case):
         ("paper", "report.json"),
         ("paper", "report.toml"),
         ("paper", "report.ipynb"),
+        ("paper", "report.py"),
     ],
 )
 def test_reject_out_of_scope_declared_format(kind, filename):
@@ -173,7 +174,9 @@ def test_empty_records_do_not_reach_minimum_table_size(raw):
     assert receive(fields(raw)).content == raw
 
 
-@pytest.mark.parametrize("suffix", ["txt", "md", "rst", "html", "htm", "json", "toml", "ipynb"])
+@pytest.mark.parametrize(
+    "suffix", ["txt", "md", "rst", "html", "htm", "json", "toml", "ipynb", "py"]
+)
 def test_material_format_scan_runs_off_event_loop(monkeypatch, suffix):
     import threading
 

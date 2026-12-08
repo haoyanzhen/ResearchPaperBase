@@ -1,0 +1,11 @@
+{
+  "report": "/private/tmp/k3-python-review-dec08.7kd20R/final-probes.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 417,
+  "read_start_byte": 0,
+  "text": "Recognizable Python inside comma-shaped files, including nested calls, comments and bounded-prefix fallback, passes.\nCSV, TSV, Python-like bare tuple fields and the inherited TXT discriminator reject with 415.\nTransformation codecs, BOM conflict and binary are rejected; Unicode offsets, legacy encodings and CR/CRLF preserve exact decoded source.\nEven when ambiguity uses AST, Python statements were never executed.\n",
+  "truncated": false
+}

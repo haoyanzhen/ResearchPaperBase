@@ -12,7 +12,12 @@ HTML_MATERIAL_TYPES = {"html": "text/html", "htm": "text/html"}
 MATERIAL_MEDIA_TYPES = (
     STATIC_TEXT_MATERIAL_TYPES
     | HTML_MATERIAL_TYPES
-    | {"json": "application/json", "toml": "application/toml", "ipynb": "application/x-ipynb+json"}
+    | {
+        "json": "application/json",
+        "toml": "application/toml",
+        "ipynb": "application/x-ipynb+json",
+        "py": "application/octet-stream",
+    }
 )
 
 

@@ -21,7 +21,9 @@ from rpb.adapters.run_worker import RunWorker
 from rpb.adapters.txt_supplements import prepare_one
 
 
-@pytest.mark.parametrize("extension", ["txt", "md", "rst", "html", "htm", "json", "toml", "ipynb"])
+@pytest.mark.parametrize(
+    "extension", ["txt", "md", "rst", "html", "htm", "json", "toml", "ipynb", "py"]
+)
 def test_browser_material_publication_review(monkeypatch, request, tmp_path, extension):
     page, run, app, client, headers, root = configured_browser(monkeypatch, request)
     engine = request.getfixturevalue("browser_app")[2]
@@ -38,9 +40,12 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
         "json": "application/json",
         "toml": "application/toml",
         "ipynb": "application/x-ipynb+json",
+        "py": "application/octet-stream",
     }
     accepted_types = file_input.get_attribute("accept").split(",")
-    assert f".{extension}" in accepted_types and media_types[extension] in accepted_types
+    assert f".{extension}" in accepted_types
+    if extension != "py":
+        assert media_types[extension] in accepted_types
     html_document = extension in {"html", "htm"}
     alternate_format = {
         "html": "htm",
@@ -48,6 +53,7 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
         "json": "json",
         "toml": "toml",
         "ipynb": "ipynb",
+        "py": "py",
     }.get(extension, "txt")
     external = "https://example.invalid/observation-image"
     sentence = "观测记录表明低温组的读数升高。"
@@ -62,6 +68,7 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
             f'[observations]\r\n"观测" = "{sentence}"\r\nsource = "{external}"\r\nvalue = 1_000'
         ),
         "ipynb": f"观测记录见 ![示意]({external})，低温组的读数升高。",
+        "py": f"# coding: gb18030\r\n# {sentence}",
     }
     excerpt = (
         f'观测记录表明低温组的读数升高，见 <img src="{external}">。'
@@ -96,7 +103,7 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
         source_text = excerpt
     else:
         original = source_text
-    raw = b"\xef\xbb\xbf" + original.encode()
+    raw = original.encode("gb18030") if extension == "py" else b"\xef\xbb\xbf" + original.encode()
     external_requests = []
     page.route(external, lambda route: (external_requests.append(route.request.url), route.abort()))
 
@@ -107,6 +114,8 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
             return f'[observations]\r\n"观测" = "{text}"\r\n'.encode()
         if extension == "ipynb":
             return notebook_file(notebook_markdown(text)).encode()
+        if extension == "py":
+            return f"# {text}\nreading = 42\n".encode()
         return (f"<p>{escape(text)}</p>" if html_document else text).encode()
 
     def upload(title, raw, *, confirm=True, suffix=extension):

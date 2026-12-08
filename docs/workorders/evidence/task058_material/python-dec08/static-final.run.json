@@ -1,0 +1,20 @@
+{
+  "command": [
+    "bash",
+    "-c",
+    "backend/.venv/bin/ruff check backend/src/rpb/adapters/material_text.py backend/src/rpb/modules/construction/domain/material_identity.py backend/tests/unit/test_material_python.py backend/tests/unit/test_supplement_upload.py backend/tests/integration/test_python_material.py backend/tests/integration/test_material_analysis.py backend/tests/integration/test_material_review_publication.py && backend/.venv/bin/mypy --config-file backend/pyproject.toml --follow-imports=silent backend/src/rpb/adapters/material_text.py backend/src/rpb/modules/construction/domain/material_identity.py && contracts/.venv/bin/python scripts/check_api_contracts.py && contracts/.venv/bin/python -m unittest discover -s scripts/tests -p test_api_contracts.py"
+  ],
+  "exit_code": 0,
+  "log": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/python-dec08/static-final.log",
+  "summary_command": [
+    "/opt/homebrew/opt/python@3.14/bin/python3.14",
+    "scripts/delivery_summary.py",
+    "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/python-dec08/static-final.log",
+    "--exit-code",
+    "0",
+    "--chars",
+    "2600",
+    "--log"
+  ],
+  "summary_exit_code": 0
+}
