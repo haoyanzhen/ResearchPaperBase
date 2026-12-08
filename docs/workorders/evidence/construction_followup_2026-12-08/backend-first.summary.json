@@ -1,0 +1,97 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/construction_followup_2026-12-08/backend-first.xml",
+  "exit_code": 1,
+  "status": "failed",
+  "counts": {
+    "tests": 1681,
+    "passed": 1652,
+    "failures": 20,
+    "errors": 9,
+    "skipped": 0
+  },
+  "issues": [
+    {
+      "test": "tests.unit.test_llm_http::test_ln06_tls_handshake_receives_remaining_deadline",
+      "message": "PermissionError: [Errno 1] Operation not permitted\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x11155ba10>\n\n    def test_ln06_tls_handshake_receives_remaining_deadline(monkeypatch):\n        from threading import Event\n    \n        listener = socket.socket()\n>       listener.bind((\"127.0.0.1\", 0))\nE       PermissionError: [Errno 1] Operation not permitted\n\nbackend/tests/unit/test_llm_http.py:178: PermissionError",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    },
+    {
+      "test": "tests.unit.test_pdf_cleanup_capacity::test_cap06_real_mixed_pdf_and_existing_invisible_text_layer",
+      "message": "assert [] == [1, 3]\n  \n  Right contains 2 more items, first extra item: 1\n  Use -v to get more diff\ndef test_cap06_real_mixed_pdf_and_existing_invisible_text_layer():\n        import io\n    \n        from pypdf import PdfReader, PdfWriter\n        from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject, NumberObject\n        from test_pdf_processing import sample\n    \n        from rpb.adapters.pdf_processing import parse_pdf\n    \n        writer = PdfWriter()\n        writer.add_page(PdfReader(io.BytesIO(sample(\"visible text\"))).pages[0])\n        image = DecodedStreamObject()\n        image.set_data(bytes([255, 255, 255]))\n        image.update(\n            {\n                NameObject(\"/Type\"): NameObject(\"/XObject\"),\n                NameObject(\"/Subtype\"): NameObject(\"/Image\"),\n                NameObject(\"/Width\"): NumberObject(1),\n                NameObject(\"/Height\"): NumberObject(1),\n                NameObject(\"/ColorSpace\"): NameObject(\"/DeviceRGB\"),\n                NameObject(\"/BitsPerComponent\"): NumberObject(8),\n            }\n        )\n        image_ref = writer._add_object(image)\n        blank = writer.add_blank_page(612, 792)\n        blank[NameObject(\"/Resources\")] = DictionaryObject(\n            {NameObject(\"/XObject\"): DictionaryObject({NameObject(\"/Im0\"): image_ref})}\n        )\n        content = DecodedStreamObject()\n        content.set_data(b\"q 612 0 0 792 0 0 cm /Im0 Do Q\")\n        blank[NameObject(\"/Contents\")] = writer._add_object(content)\n        ocr = writer.add_page(PdfReader(io.BytesIO(sample(\"existing OCR layer\"))).pages[0])\n        hidden = DecodedStreamObject()\n        hidden.set_data(b\"BT /F1 12 Tf 3 Tr 72 720 Td (existing OCR layer) Tj ET\")\n        ocr[NameObject(\"/Contents\")] = writer._add_object(hidden)\n        stream = io.BytesIO()\n        writer.write(stream)\n        parsed = parse_pdf(stream.getvalue())\n>       assert [part[\"page\"] for part in parsed[\"segments\"]] == [1, 3]\nE       assert [] == [1, 3]\nE         \nE         Right contains 2 more items, first extra item: 1\nE         Use -v to get more diff\n\nbackend/tests/unit/test_pdf_cleanup_capacity.py:129: AssertionError",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    },
+    {
+      "test": "tests.unit.test_pdf_processing::test_pp01_real_pdf_text_page_and_failure_states",
+      "message": "AssertionError: {'reason': 'safety_limit', 'text': None, 'segments': []}\nassert 'safety_limit' is None\ndef test_pp01_real_pdf_text_page_and_failure_states():\n        result = parse_pdf(sample())\n>       assert result[\"reason\"] is None, result\nE       AssertionError: {'reason': 'safety_limit', 'text': None, 'segments': []}\nE       assert 'safety_limit' is None\n\nbackend/tests/unit/test_pdf_processing.py:40: AssertionError",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    },
+    {
+      "test": "tests.unit.test_pdf_processing::test_pp02_os_sandbox_denies_network_secrets_and_other_files",
+      "message": "AssertionError: assert {'reason': 's...segments': []} == {'env': None,...twork': False}\n  \n  Left contains 3 more items:\n  {'reason': 'safety_limit', 'segments': [], 'text': None}\n  Right contains 3 more items:\n  {'env': None, 'network': False, 'read': False}\n  Use -v to get more diff\ntmp_path = PosixPath('/private/var/folders/dm/02d6bs4d6w169pdjfnwqxfq40000gn/T/pytest-of-qingyue/pytest-873/test_pp02_os_sandbox_denies_ne0')\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10ed87930>\n\n    def test_pp02_os_sandbox_denies_network_secrets_and_other_files(tmp_path, monkeypatch):\n        marker = tmp_path / \"private-project\"\n        marker.write_text(\"not permitted\")\n        monkeypatch.setenv(\"RPB_SECRET\", \"do not inherit\")\n        script = \"\"\"import json,os,socket,sys\n    from pathlib import Path\n    result={\"env\": os.environ.get(\"RPB_SECRET\"), \"read\": False, \"network\": False}\n    try:\n     Path(MARKER).read_text();result[\"read\"]=True\n    except PermissionError: pass\n    try:\n     socket.socket().connect((\"127.0.0.1\",1));result[\"network\"]=True\n    except PermissionError: pass\n    Path(sys.argv[2]).write_text(json.dumps(result))\n    \"\"\".replace(\"MARKER\", repr(str(marker)))\n>       assert isolated(script, b\"input\") == {\"env\": None, \"read\": False, \"network\": False}\nE       AssertionError: assert {'reason': 's...segments': []} == {'env': None,...twork': False}\nE         \nE         Left contains 3 more items:\nE         {'reason': 'safety_limit', 'segments': [], 'text': None}\nE         Right contains 3 more items:\nE         {'env': None, 'network': False, 'read': False}\nE         Use -v to get more diff\n\nbackend/tests/unit/test_pdf_processing.py:65: AssertionError",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    },
+    {
+      "test": "tests.unit.test_pdf_processing::test_pp03_later_fulltext_precedes_early_abstract_and_stops_after_first_fulltext",
+      "message": "AssertionError: assert ('0' == '1'\n  \n  - 1\n  + 0)\ndef test_pp03_later_fulltext_precedes_early_abstract_and_stops_after_first_fulltext():\n        provider = Files(\n            {\n                \"https://example.org/0\": b\"%PDF-bad\",\n                \"https://example.org/1\": sample(\"Second source\"),\n                \"https://example.org/2\": sample(\"Third source\"),\n            }\n        )\n        result = provider.prepare(sources(), nullcontext)\n>       assert result[\"source_id\"] == \"1\" and result[\"kind\"] == \"full_text\"\nE       AssertionError: assert ('0' == '1'\nE         \nE         - 1\nE         + 0)\n\nbackend/tests/unit/test_pdf_processing.py:101: AssertionError",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    },
+    {
+      "test": "tests.unit.test_pdf_processing::test_pp23_real_unicode_multipage_ranges_and_newlines",
+      "message": "AssertionError: assert None == ((('中文' + '\\n') + '中文') + '\\n')\n +  where '\\n' = chr(10)\n +  and   '\\n' = chr(10)\ndef test_pp23_real_unicode_multipage_ranges_and_newlines():\n        writer = PdfWriter()\n        cmap = DecodedStreamObject()\n        cmap.set_data(\n            b\"1 begincodespacerange <00> <FF> endcodespacerange \"\n            b\"2 beginbfchar <41> <4E2D> <42> <6587> endbfchar\"\n        )\n        font = DictionaryObject(\n            {\n                NameObject(\"/Type\"): NameObject(\"/Font\"),\n                NameObject(\"/Subtype\"): NameObject(\"/Type1\"),\n                NameObject(\"/BaseFont\"): NameObject(\"/Helvetica\"),\n                NameObject(\"/ToUnicode\"): writer._add_object(cmap),\n            }\n        )\n        for _ in range(2):\n            page = writer.add_blank_page(612, 792)\n            page[NameObject(\"/Resources\")] = DictionaryObject(\n                {NameObject(\"/Font\"): DictionaryObject({NameObject(\"/F1\"): font})}\n            )\n            stream = DecodedStreamObject()\n            stream.set_data(b\"BT /F1 12 Tf 72 720 Td (AB) Tj ET\")\n            page[NameObject(\"/Contents\")] = writer._add_object(stream)\n        out = io.BytesIO()\n        writer.write(out)\n        result = parse_pdf(out.getvalue())\n>       assert result[\"text\"] == \"中文\" + chr(10) + \"中文\" + chr(10)\nE       AssertionError: assert None == ((('中文' + '\\n') + '中文') + '\\n')\nE        +  where '\\n' = chr(10)\nE        +  and   '\\n' = chr(10)\n\nbackend/tests/unit/test_pdf_processing.py:226: AssertionError",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    },
+    {
+      "test": "tests.unit.test_review_regressions::test_wheel_network_probe_requires_exact_200[200]",
+      "message": "PermissionError: [Errno 1] Operation not permitted\nstatus = 200\n\n    @pytest.mark.parametrize(\"status\", [200, 201])\n    def test_wheel_network_probe_requires_exact_200(status):\n        class Handler(BaseHTTPRequestHandler):\n            def do_GET(self):\n                body = json.dumps({\"status\": \"alive\"}).encode()\n                self.send_response(status)\n                self.send_header(\"Content-Length\", str(len(body)))\n                self.end_headers()\n                self.wfile.write(body)\n    \n            def log_message(self, *args):\n                pass\n    \n>       with ThreadingHTTPServer((\"127.0.0.1\", 0), Handler) as server:\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nbackend/tests/unit/test_review_regressions.py:44: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py:457: in __init__\n    self.server_bind()\n/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py:148: in server_bind\n    socketserver.TCPServer.server_bind(self)\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <http.server.ThreadingHTTPServer object at 0x1115d7950>\n\n    def server_bind(self):\n        \"\"\"Called by constructor to bind the socket.\n    \n        May be overridden.\n    \n        \"\"\"\n        if self.allow_reuse_address and hasattr(socket, \"SO_REUSEADDR\"):\n            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)\n        # Since Linux 6.12.9, SO_REUSEPORT is not allowed\n        # on other address families than AF_INET/AF_INET6.\n        if (\n            self.allow_reuse_port and hasattr(socket, \"SO_REUSEPORT\")\n            and self.address_family in (socket.AF_INET, socket.AF_INET6)\n        ):\n            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)\n>       self.socket.bind(self.server_address)\nE       PermissionError: [Errno 1] Operation not permitted\n\n/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py:478: PermissionError",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    },
+    {
+      "test": "tests.unit.test_review_regressions::test_wheel_network_probe_requires_exact_200[201]",
+      "message": "PermissionError: [Errno 1] Operation not permitted\nstatus = 201\n\n    @pytest.mark.parametrize(\"status\", [200, 201])\n    def test_wheel_network_probe_requires_exact_200(status):\n        class Handler(BaseHTTPRequestHandler):\n            def do_GET(self):\n                body = json.dumps({\"status\": \"alive\"}).encode()\n                self.send_response(status)\n                self.send_header(\"Content-Length\", str(len(body)))\n                self.end_headers()\n                self.wfile.write(body)\n    \n            def log_message(self, *args):\n                pass\n    \n>       with ThreadingHTTPServer((\"127.0.0.1\", 0), Handler) as server:\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nbackend/tests/unit/test_review_regressions.py:44: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py:457: in __init__\n    self.server_bind()\n/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py:148: in server_bind\n    socketserver.TCPServer.server_bind(self)\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <http.server.ThreadingHTTPServer object at 0x1115d75c0>\n\n    def server_bind(self):\n        \"\"\"Called by constructor to bind the socket.\n    \n        May be overridden.\n    \n        \"\"\"\n        if self.allow_reuse_address and hasattr(socket, \"SO_REUSEADDR\"):\n            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)\n        # Since Linux 6.12.9, SO_REUSEPORT is not allowed\n        # on other address families than AF_INET/AF_INET6.\n        if (\n            self.allow_reuse_port and hasattr(socket, \"SO_REUSEPORT\")\n            and self.address_family in (socket.AF_INET, socket.AF_INET6)\n        ):\n            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)\n>       self.socket.bind(self.server_address)\nE       PermissionError: [Errno 1] Operation not permitted\n\n/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py:478: PermissionError",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    },
+    {
+      "test": "tests.unit.test_smtp_transport::test_smtp_transport_only_connects_and_authenticates[none]",
+      "message": "PermissionError: [Errno 1] Operation not permitted\nmode = 'none'\n\n    @pytest.mark.parametrize(\"mode\", [\"none\", \"password\", \"api_key\", \"token\"])\n    def test_smtp_transport_only_connects_and_authenticates(mode):\n>       with server() as (port, commands):\n             ^^^^^^^^\n\nbackend/tests/unit/test_smtp_transport.py:51: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/contextlib.py:141: in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\nbackend/tests/unit/test_smtp_transport.py:39: in server\n    with socketserver.ThreadingTCPServer((\"127.0.0.1\", 0), Handler) as daemon:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py:457: in __init__\n    self.server_bind()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <socketserver.ThreadingTCPServer object at 0x1118bb230>\n\n    def server_bind(self):\n        \"\"\"Called by constructor to bind the socket.\n    \n        May be overridden.\n    \n        \"\"\"\n        if self.allow_reuse_address and hasattr(socket, \"SO_REUSEADDR\"):\n            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)\n        # Since Linux 6.12.9, SO_REUSEPORT is not allowed\n        # on other address families than AF_INET/AF_INET6.\n        if (\n            self.allow_reuse_port and hasattr(socket, \"SO_REUSEPORT\")\n            and self.address_family in (socket.AF_INET, socket.AF_INET6)\n        ):\n            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)\n>       self.socket.bind(self.server_address)\nE       PermissionError: [Errno 1] Operation not permitted\n\n/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py:478: PermissionError",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    },
+    {
+      "test": "tests.unit.test_smtp_transport::test_smtp_transport_only_connects_and_authenticates[password]",
+      "message": "PermissionError: [Errno 1] Operation not permitted\nmode = 'password'\n\n    @pytest.mark.parametrize(\"mode\", [\"none\", \"password\", \"api_key\", \"token\"])\n    def test_smtp_transport_only_connects_and_authenticates(mode):\n>       with server() as (port, commands):\n             ^^^^^^^^\n\nbackend/tests/unit/test_smtp_transport.py:51: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/contextlib.py:141: in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\nbackend/tests/unit/test_smtp_transport.py:39: in server\n    with socketserver.ThreadingTCPServer((\"127.0.0.1\", 0), Handler) as daemon:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py:457: in __init__\n    self.server_bind()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <socketserver.ThreadingTCPServer object at 0x112eb56d0>\n\n    def server_bind(self):\n        \"\"\"Called by constructor to bind the socket.\n    \n        May be overridden.\n    \n        \"\"\"\n        if self.allow_reuse_address and hasattr(socket, \"SO_REUSEADDR\"):\n            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)\n        # Since Linux 6.12.9, SO_REUSEPORT is not allowed\n        # on other address families than AF_INET/AF_INET6.\n        if (\n            self.allow_reuse_port and hasattr(socket, \"SO_REUSEPORT\")\n            and self.address_family in (socket.AF_INET, socket.AF_INET6)\n        ):\n            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)\n>       self.socket.bind(self.server_address)\nE       PermissionError: [Errno 1] Operation not permitted\n\n/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py:478: PermissionError",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    }
+  ],
+  "omitted": 19,
+  "notice": "Only this report/exit code; verify run identity, baseline and required coverage separately.",
+  "consistent": true
+}

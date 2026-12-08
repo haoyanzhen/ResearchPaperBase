@@ -1,0 +1,17 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_architecture.py"
+  ],
+  "exit_code": 0,
+  "summary_command": [
+    "python3",
+    "scripts/delivery_summary.py",
+    "/tmp/rpb-k062-independent/architecture.log",
+    "--log",
+    "--exit-code",
+    "0",
+    "--chars",
+    "3000"
+  ]
+}

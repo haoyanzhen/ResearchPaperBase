@@ -1,0 +1,22 @@
+{
+  "stage": "S3 and affected S6 independent review for PS14",
+  "context": "k062-independent-s6-ps14",
+  "ledger": "/tmp/rpb-dec08-s6-ps14-reader.json",
+  "file_hashes": {
+    "backend/src/rpb/adapters/runs.py": "00e00a2586fbb483b37e3441de64d648561a48012908849b6a4476514680ef61",
+    "backend/tests/integration/test_paper_screening.py": "0fb7f23cb22db657d62efe38a0382dd04945e05391298dd3a0b979e90d2815a3"
+  },
+  "blocking_findings": [],
+  "basis": "task044 \u00a74 & \u00a78 preserve the established pure-machine job payload cleanup. Recovery \u00a73 protects confirmed content. Confirmed candidates retain candidate-level summaries, screening evidence, and confirmation records.",
+  "consumers": [
+    "ScoreWorker claims only waiting_user runs, copies the selected job; dispatch/commit use row locks and check live state/attempt/lease before use. Cancel terminalizes queued and running scoring jobs before scrub.",
+    "The no-change evidence path consumes job input/results only while preview is in waiting_user screening or the ingest/no-change completion remains authorized and current.",
+    "Public historical task status and SSE use task status, errors and events, not job input/results."
+  ],
+  "verification": {
+    "transition_probe": "15/15",
+    "ruff": 0,
+    "diff": 0
+  },
+  "runtime_limit": "No independent database process. Main runs app/API/transaction regression; synthetic transition probe does not replace it."
+}

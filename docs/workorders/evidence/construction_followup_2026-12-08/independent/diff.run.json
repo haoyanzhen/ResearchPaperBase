@@ -1,0 +1,24 @@
+{
+  "command": [
+    "git",
+    "diff",
+    "--check",
+    "--",
+    "backend",
+    "frontend/src",
+    "contracts/p0.coverage.json",
+    "docs/design/04-01_p0_operation_contracts.md",
+    "docs/design/04-02_transport_task_file_contracts.md"
+  ],
+  "exit_code": 0,
+  "summary_command": [
+    "python3",
+    "scripts/delivery_summary.py",
+    "/tmp/rpb-k062-independent/diff.log",
+    "--log",
+    "--exit-code",
+    "0",
+    "--chars",
+    "3000"
+  ]
+}

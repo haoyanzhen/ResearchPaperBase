@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/construction_followup_2026-12-08/static-first.log",
+  "exit_code": 1,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 467,
+  "read_start_byte": 0,
+  "text": "All checks passed!\nbackend/src/rpb/adapters/material_yaml.py:49: error: Argument 1 to \"get\" of \"dict\" has incompatible type \"str | None\"; expected \"str\"  [arg-type]\nbackend/src/rpb/adapters/material_yaml.py:67: error: Item \"None\" of \"str | None\" has no attribute \"startswith\"  [union-attr]\nbackend/src/rpb/adapters/material_yaml.py:67: error: Item \"None\" of \"str | None\" has no attribute \"removeprefix\"  [union-attr]\nFound 3 errors in 1 file (checked 2 source files)\n",
+  "truncated": false
+}

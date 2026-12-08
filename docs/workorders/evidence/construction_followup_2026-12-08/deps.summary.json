@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/construction_followup_2026-12-08/deps.log",
+  "exit_code": 2,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 177,
+  "read_start_byte": 0,
+  "text": "error: Failed to initialize cache at `/Users/qingyue/.cache/uv`\n  Caused by: failed to open file `/Users/qingyue/.cache/uv/sdists-v9/.git`: Operation not permitted (os error 1)\n",
+  "truncated": false
+}

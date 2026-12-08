@@ -1,0 +1,17 @@
+{
+  "command": [
+    "contracts/.venv/bin/python",
+    "scripts/check_api_contracts.py"
+  ],
+  "exit_code": 0,
+  "summary_command": [
+    "python3",
+    "scripts/delivery_summary.py",
+    "/tmp/rpb-k062-independent/contract.log",
+    "--log",
+    "--exit-code",
+    "0",
+    "--chars",
+    "3000"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "command": [
+    "backend/.venv/bin/ruff",
+    "check",
+    "backend/tests/integration/test_yaml_material.py"
+  ],
+  "exit_code": 0,
+  "summary_command": [
+    "python3",
+    "scripts/delivery_summary.py",
+    "/tmp/rpb-k062-independent/test-lint-final.log",
+    "--log",
+    "--exit-code",
+    "0",
+    "--chars",
+    "3000"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/construction_followup_2026-12-08/yaml-browser-retry.xml",
+  "exit_code": 1,
+  "status": "failed",
+  "counts": {
+    "tests": 4,
+    "passed": 2,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  },
+  "issues": [
+    {
+      "test": "tests.integration.test_material_review_publication::test_browser_material_publication_review[yaml]",
+      "message": "AssertionError: assert '# 原件\\r\\n观测: 观测记录表明低温组的读数升高。' == '# 原件\\r\\n观测: ...rvation-image'\n  \n    # 原件\n  - 观测: 观测记录表明低温组的读数升高。\n  ?                    --\n  + 观测: 观测记录表明低温组的读数升高。\n  - source: https://example.invalid/observation-image\ntests/integration/test_material_review_publication.py:285: in test_browser_material_publication_review\n    assert ref[\"excerpt\"] == excerpt\nE   AssertionError: assert '# 原件\\r\\n观测: 观测记录表明低温组的读数升高。' == '# 原件\\r\\n观测: ...rvation-image'\nE     \nE       # 原件\nE     - 观测: 观测记录表明低温组的读数升高。\nE     ?                    --\nE     + 观测: 观测记录表明低温组的读数升高。\nE     - source: https://example.invalid/observation-image",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    },
+    {
+      "test": "tests.integration.test_material_review_publication::test_browser_material_publication_review[yml]",
+      "message": "AssertionError: assert '# 原件\\r\\n观测: 观测记录表明低温组的读数升高。' == '# 原件\\r\\n观测: ...rvation-image'\n  \n    # 原件\n  - 观测: 观测记录表明低温组的读数升高。\n  ?                    --\n  + 观测: 观测记录表明低温组的读数升高。\n  - source: https://example.invalid/observation-image\ntests/integration/test_material_review_publication.py:285: in test_browser_material_publication_review\n    assert ref[\"excerpt\"] == excerpt\nE   AssertionError: assert '# 原件\\r\\n观测: 观测记录表明低温组的读数升高。' == '# 原件\\r\\n观测: ...rvation-image'\nE     \nE       # 原件\nE     - 观测: 观测记录表明低温组的读数升高。\nE     ?                    --\nE     + 观测: 观测记录表明低温组的读数升高。\nE     - source: https://example.invalid/observation-image",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    }
+  ],
+  "omitted": 0,
+  "notice": "Only this report/exit code; verify run identity, baseline and required coverage separately.",
+  "consistent": true
+}

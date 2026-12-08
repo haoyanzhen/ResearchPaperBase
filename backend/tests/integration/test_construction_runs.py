@@ -1,12 +1,15 @@
 # ruff: noqa: F811
 """CR acceptance, actual commits, frozen inputs and terminal-state fencing."""
 
+from urllib.parse import parse_qs, urlsplit
+
 import sqlalchemy as sa
 from jsonschema import Draft202012Validator, FormatChecker
 from test_account_auth import SPEC
 from test_search_terms import add, post, ready, subject  # noqa: F401
 
 from rpb.adapters.llm_provider import ProviderFailure
+from rpb.adapters.paper_retrieval import PaperRetrieval
 from rpb.adapters.run_tables import runs
 from rpb.adapters.run_worker import RunWorker
 
@@ -515,6 +518,132 @@ def test_cr12_selected_failure_is_per_term_and_freezes_diagnostics(subject):
     ).validate(run)
 
 
+def test_multi_source_http_pages_keep_provenance_and_partial_failure(subject):
+    from test_paper_deduplication import candidates
+    from test_paper_processing import confirm
+
+    from rpb.adapters.knowledge_build_tables import publication_events
+    from rpb.adapters.knowledge_tables import versions
+
+    client, headers, root, app, engine, _ = subject
+    request, term = setup(subject)
+    request["result_limit_per_source"] = 3
+    source_configs = {
+        item["provider"]: item["id"]
+        for item in client.get("/api/v1/me/data-source-configs").json()["data"]["items"]
+    }
+    for provider, base_url in [
+        ("openalex", "https://api.openalex.org"),
+        ("semantic_scholar", "https://api.semanticscholar.org/graph/v1"),
+    ]:
+        created = post(
+            client,
+            headers,
+            "/api/v1/me/data-source-configs",
+            {
+                "name": provider,
+                "provider": provider,
+                "base_url": base_url,
+                "access_mode": "anonymous",
+                "enabled": True,
+            },
+            "retrieval-source-" + provider,
+        )
+        assert created.status_code == 201, created.text
+        source_configs[provider] = created.json()["data"]["id"]
+
+    class ProviderPages:
+        def __init__(self):
+            self.calls = {}
+
+        def request(
+            self, base, path, secret, protocol, version, body, timeout, authorize, **kwargs
+        ):
+            query = parse_qs(urlsplit(path).query)
+            with authorize():
+                self.calls.setdefault(protocol, []).append(query)
+            if protocol == "source_openalex":
+                first = query["cursor"] == ["*"]
+                return {
+                    "meta": {"count": 2, "next_cursor": "second" if first else None},
+                    "results": [
+                        {
+                            "id": "https://openalex.org/W1" if first else "https://openalex.org/W2",
+                            "title": "Shared observation" if first else "Second observation",
+                            "publication_date": "2026-01-01",
+                            "publication_year": 2026,
+                        }
+                    ],
+                }
+            if protocol == "source_semantic_scholar":
+                raise ProviderFailure("PROVIDER_TIMEOUT")
+            assert protocol == "source_arxiv"
+            return (
+                b'<feed xmlns="http://www.w3.org/2005/Atom" '
+                b'xmlns:o="http://a9.com/-/spec/opensearch/1.1/">'
+                b"<o:totalResults>1</o:totalResults><entry>"
+                b"<id>https://arxiv.org/abs/2601.00001</id><title>Shared observation</title>"
+                b"<published>2026-01-01T00:00:00Z</published></entry></feed>"
+            )
+
+    accepted = post(client, headers, root + "/construction-runs", request, "multi-source-http-run")
+    assert accepted.status_code == 202, accepted.text
+    url = root + "/construction-runs/" + accepted.json()["data"]["run"]["id"]
+    http = ProviderPages()
+    assert RunWorker(app.state.run_store, PaperRetrieval(http)).run_once()
+    assert set(http.calls) == {"source_arxiv", "source_openalex", "source_semantic_scholar"}
+    openalex_pages = http.calls["source_openalex"]
+    assert [(p["cursor"], p["per_page"], p["search"]) for p in openalex_pages] == [
+        (["*"], ["3"], ["graph"]),
+        (["second"], ["2"], ["graph"]),
+    ]
+    assert http.calls["source_arxiv"][0]["search_query"] == ["graph"]
+    assert http.calls["source_semantic_scholar"][0]["query"] == ["graph"]
+    run = client.get(url).json()["data"]
+    assert {
+        item["provider_config_ref"]["config_id"]
+        for item in run["input_snapshot"]["resolved_sources"]
+    } == set(source_configs.values())
+    by_id = {r["config_id"]: r for r in run["steps"][0]["result_summary"]["sources"]}
+    assert {r["term_id"] for r in by_id.values()} == {term["id"]}
+    assert {
+        provider: (by_id[identity]["status"], by_id[identity]["count"], by_id[identity]["error"])
+        for provider, identity in source_configs.items()
+    } == {
+        "arxiv": ("succeeded", 1, None),
+        "openalex": ("succeeded", 2, None),
+        "semantic_scholar": ("failed", 0, "PROVIDER_TIMEOUT"),
+    }
+    before = candidates(client, url)
+    assert len(before) == 3
+    assert all(item["source"]["search_term_id"] == term["id"] for item in before)
+    assert {
+        (item["metadata"]["title"], item["source"]["provider_config_ref"]["config_id"])
+        for item in before
+    } == {
+        ("Shared observation", source_configs["openalex"]),
+        ("Shared observation", source_configs["arxiv"]),
+        ("Second observation", source_configs["openalex"]),
+    }
+    result, *_ = confirm(client, headers, url)
+    assert result.status_code == 200, result.text
+    assert result.json()["data"]["run"]["phase"] == "screening"
+    retained = candidates(client, url)
+    group = {
+        item["deduplication"]["group_id"]
+        for item in retained
+        if item["metadata"]["title"] == "Shared observation"
+    }
+    assert len(group) == 1 and None not in group
+    assert {item["id"]: item["source"] for item in retained} == {
+        item["id"]: item["source"] for item in before
+    }
+    assert client.get(root).json()["data"]["default_knowledge_version_id"] is None
+    with engine.connect() as conn:
+        for table in (versions, publication_events):
+            assert conn.scalar(sa.select(sa.func.count()).select_from(table)) == 0
+
+
 def test_cr13_receipt_failure_rolls_back_run(subject):
     c, h, root, app, engine, _ = subject
     body, _ = setup(subject)
@@ -549,7 +678,9 @@ def test_cr14_db_unique_writer_and_nonempty_downgrade_protection(subject, db):
     post(c, h, root + "/construction-runs", body, "construction-start-0001")
     assert RunWorker(app.state.run_store, Papers()).run_once()
     with engine.connect() as conn:
+        starting_revision = conn.scalar(sa.text("SELECT version_num FROM alembic_version"))
         record = dict(conn.execute(sa.select(runs)).mappings().one())
+    assert starting_revision is not None
     record["id"] = uuid4()
     record["payload"] = copy.deepcopy(record["payload"])
     record["payload"]["id"] = str(record["id"])
@@ -583,10 +714,7 @@ def test_cr14_db_unique_writer_and_nonempty_downgrade_protection(subject, db):
             cfg.attributes["connection"] = conn
             command.downgrade(cfg, "0013_search_terms")
     with engine.connect() as conn:
-        assert (
-            conn.scalar(sa.text("SELECT version_num FROM alembic_version"))
-            == "0019_run_temporary_cleanup"
-        )
+        assert conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == starting_revision
 
 
 def test_cr15_project_preview_binds_new_and_changed_run(subject):

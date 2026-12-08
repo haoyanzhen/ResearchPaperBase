@@ -1,0 +1,41 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/construction_followup_2026-12-08/broad-failures-red.xml",
+  "exit_code": 1,
+  "status": "failed",
+  "counts": {
+    "tests": 3,
+    "passed": 0,
+    "failures": 3,
+    "errors": 0,
+    "skipped": 0
+  },
+  "issues": [
+    {
+      "test": "tests.integration.test_construction_runs::test_cr14_db_unique_writer_and_nonempty_downgrade_protection",
+      "message": "AssertionError: assert '0035_duplicate_uploads' == '0019_run_temporary_cleanup'\n  \n  - 0019_run_temporary_cleanup\n  + 0035_duplicate_uploads\ntests/integration/test_construction_runs.py:715: in test_cr14_db_unique_writer_and_nonempty_downgrade_protection\n    assert (\nE   AssertionError: assert '0035_duplicate_uploads' == '0019_run_temporary_cleanup'\nE     \nE     - 0019_run_temporary_cleanup\nE     + 0035_duplicate_uploads",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    },
+    {
+      "test": "tests.integration.test_markdown_material::test_static_markup_registration_has_distinct_idempotency_and_exact_bytes[md-text/markdown-\\xef\\xbb\\xbf# Observations\\r\\n\\r\\n\\xc2\\xb5 = 1.\\r\\n]",
+      "message": "AssertionError: assert 202 == 415\n +  where 202 = <Response [202 Accepted]>.status_code\n +    where <Response [202 Accepted]> = <function test_static_markup_registration_has_distinct_idempotency_and_exact_bytes.<locals>.upload at 0x11066eb90>('yaml', b'key: value', 'c261af48-a91d-4c60-8dbc-50b3b9f732c6')\n +      where 'c261af48-a91d-4c60-8dbc-50b3b9f732c6' = str(UUID('c261af48-a91d-4c60-8dbc-50b3b9f732c6'))\n +        where UUID('c261af48-a91d-4c60-8dbc-50b3b9f732c6') = uuid4()\ntests/integration/test_markdown_material.py:44: in test_static_markup_registration_has_distinct_idempotency_and_exact_bytes\n    assert upload(suffix, content, str(uuid4())).status_code == status\nE   AssertionError: assert 202 == 415\nE    +  where 202 = <Response [202 Accepted]>.status_code\nE    +    where <Response [202 Accepted]> = <function test_static_markup_registration_has_distinct_idempotency_and_exact_bytes.<locals>.upload at 0x11066eb90>('yaml', b'key: value', 'c261af48-a91d-4c60-8dbc-50b3b9f732c6')\nE    +      where 'c261af48-a91d-4c60-8dbc-50b3b9f732c6' = str(UUID('c261af48-a91d-4c60-8dbc-50b3b9f732c6'))\nE    +        where UUID('c261af48-a91d-4c60-8dbc-50b3b9f732c6') = uuid4()",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    },
+    {
+      "test": "tests.integration.test_markdown_material::test_static_markup_registration_has_distinct_idempotency_and_exact_bytes[rst-text/x-rst-\\xef\\xbb\\xbfObservations\\r\\n============\\r\\n\\r\\n\\xc2\\xb5 = 1.\\r\\n]",
+      "message": "AssertionError: assert 202 == 415\n +  where 202 = <Response [202 Accepted]>.status_code\n +    where <Response [202 Accepted]> = <function test_static_markup_registration_has_distinct_idempotency_and_exact_bytes.<locals>.upload at 0x110b8fed0>('yaml', b'key: value', '4c09e431-fef9-4b4a-b3e4-94a47eebd1c2')\n +      where '4c09e431-fef9-4b4a-b3e4-94a47eebd1c2' = str(UUID('4c09e431-fef9-4b4a-b3e4-94a47eebd1c2'))\n +        where UUID('4c09e431-fef9-4b4a-b3e4-94a47eebd1c2') = uuid4()\ntests/integration/test_markdown_material.py:44: in test_static_markup_registration_has_distinct_idempotency_and_exact_bytes\n    assert upload(suffix, content, str(uuid4())).status_code == status\nE   AssertionError: assert 202 == 415\nE    +  where 202 = <Response [202 Accepted]>.status_code\nE    +    where <Response [202 Accepted]> = <function test_static_markup_registration_has_distinct_idempotency_and_exact_bytes.<locals>.upload at 0x110b8fed0>('yaml', b'key: value', '4c09e431-fef9-4b4a-b3e4-94a47eebd1c2')\nE    +      where '4c09e431-fef9-4b4a-b3e4-94a47eebd1c2' = str(UUID('4c09e431-fef9-4b4a-b3e4-94a47eebd1c2'))\nE    +        where UUID('4c09e431-fef9-4b4a-b3e4-94a47eebd1c2') = uuid4()",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    }
+  ],
+  "omitted": 0,
+  "notice": "Only this report/exit code; verify run identity, baseline and required coverage separately.",
+  "consistent": true
+}

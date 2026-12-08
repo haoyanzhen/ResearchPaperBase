@@ -9,9 +9,11 @@ P0_MATERIAL_SUFFIXES = frozenset(
 
 STATIC_TEXT_MATERIAL_TYPES = {"txt": "text/plain", "md": "text/markdown", "rst": "text/x-rst"}
 HTML_MATERIAL_TYPES = {"html": "text/html", "htm": "text/html"}
+YAML_MATERIAL_TYPES = {"yaml": "application/yaml", "yml": "application/yaml"}
 MATERIAL_MEDIA_TYPES = (
     STATIC_TEXT_MATERIAL_TYPES
     | HTML_MATERIAL_TYPES
+    | YAML_MATERIAL_TYPES
     | {
         "json": "application/json",
         "toml": "application/toml",
@@ -30,6 +32,8 @@ def material_format_group(content_format: str) -> str:
         return "plain_text"
     if content_format in HTML_MATERIAL_TYPES:
         return "html"
+    if content_format in YAML_MATERIAL_TYPES:
+        return "yaml"
     return content_format
 
 

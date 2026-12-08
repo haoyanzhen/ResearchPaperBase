@@ -1,0 +1,18 @@
+{
+  "command": [
+    "zsh",
+    "-c",
+    "backend/.venv/bin/ruff check backend/src/rpb/adapters/material_yaml.py backend/src/rpb/adapters/material_text.py backend/src/rpb/modules/construction/domain/material_identity.py backend/tests/unit/test_material_yaml.py backend/tests/integration/{test_material_analysis,test_material_review_publication,test_yaml_material,test_construction_runs,test_no_change_completion}.py && backend/.venv/bin/mypy --config-file backend/pyproject.toml --follow-imports=silent backend/src/rpb/adapters/material_yaml.py backend/src/rpb/adapters/material_text.py && python3 scripts/check_architecture.py"
+  ],
+  "exit_code": 1,
+  "summary_command": [
+    "python3",
+    "scripts/delivery_summary.py",
+    "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/construction_followup_2026-12-08/static-first.log",
+    "--exit-code",
+    "1",
+    "--chars",
+    "4700",
+    "--log"
+  ]
+}

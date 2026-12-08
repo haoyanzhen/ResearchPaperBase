@@ -17,11 +17,13 @@ from rpb.adapters.material_notebook import (
     validate_notebook_structure,
 )
 from rpb.adapters.material_toml import TomlBudgetExceeded, validate_toml_structure
+from rpb.adapters.material_yaml import YamlNoContent, YamlTableDisguise, validate_yaml_structure
 from rpb.modules.account_config.application.ports import AccountError
 from rpb.modules.construction.domain.material_identity import (
     HTML_MATERIAL_TYPES,
     MATERIAL_MEDIA_TYPES,
     STATIC_TEXT_MATERIAL_TYPES,
+    YAML_MATERIAL_TYPES,
     material_suffix,
 )
 from rpb.modules.construction.domain.material_table import is_delimited_table
@@ -38,6 +40,7 @@ _STRUCTURED_TEXT_VALIDATORS: dict[str, Callable[[str], None]] = {
     "ipynb": validate_notebook_structure,
     "json": validate_json_structure,
     "toml": validate_toml_structure,
+    **dict.fromkeys(YAML_MATERIAL_TYPES, validate_yaml_structure),
 }
 
 
@@ -175,10 +178,14 @@ def validate_material_upload(kind: str, filename: str, content: bytes) -> None:
     if validator:
         try:
             validator(text)
+        except YamlNoContent:
+            return
+        except YamlTableDisguise:
+            raise AccountError("VALIDATION_UNSUPPORTED_FORMAT", 415) from None
         except NotebookBudgetExceeded, TomlBudgetExceeded:
             raise AccountError("VALIDATION_FILE_UNREADABLE", 422) from None
         except ValueError, RecursionError:
-            if not is_delimited_table(text):
+            if suffix in YAML_MATERIAL_TYPES or not is_delimited_table(text):
                 raise AccountError("VALIDATION_FILE_UNREADABLE", 422) from None
         else:
             return

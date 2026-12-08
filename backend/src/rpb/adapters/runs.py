@@ -165,11 +165,12 @@ def transition(run: Any, status: str, error: str | None = None) -> None:
             or c.get("processing")
             or c.get("cleanup_pending")
             or c.get("document_refs")
-            or run.get("retrieval_confirmation")
             for c in run["candidates"]
         ):
-            run["cleaned_candidate_count"] = len(run["candidates"])
-            run["candidates"] = []
+            if not run.get("retrieval_confirmation"):
+                run["cleaned_candidate_count"] = len(run["candidates"])
+                run["candidates"] = []
+            # Keep confirmed retrieval evidence while clearing temporary scoring payloads.
             for job in run.get("scoring_jobs", {}).values():
                 job["input"] = {}
                 job["results"] = []

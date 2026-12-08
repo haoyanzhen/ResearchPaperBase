@@ -1,0 +1,20 @@
+{
+  "command": [
+    "/Users/qingyue/projects/ResearchPaperBase_codex/backend/.venv/bin/python",
+    "scripts/run_storage_tests.py",
+    "--postgres-bin",
+    "/tmp/rpb-k3-toml-pg17-clean/bin",
+    "--pgvector"
+  ],
+  "exit_code": 1,
+  "summary_command": [
+    "python3",
+    "scripts/delivery_summary.py",
+    "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/construction_followup_2026-12-08/broad-failures-red.xml",
+    "--exit-code",
+    "1",
+    "--chars",
+    "4700"
+  ],
+  "PYTEST_ADDOPTS": "-k 'test_cr14_db_unique_writer_and_nonempty_downgrade_protection or test_static_markup_registration_has_distinct_idempotency_and_exact_bytes' --tb=short --junitxml=/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/construction_followup_2026-12-08/broad-failures-red.xml"
+}

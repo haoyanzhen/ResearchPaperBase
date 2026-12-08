@@ -716,8 +716,8 @@
   ],
   "normative_fingerprints": {
     "04_api_contracts.md": "b89bb1c68f89a2191b643091ed0d1d8b7564892da530f3c447a3200ca1f98824",
-    "04-01_p0_operation_contracts.md": "f061c76f76d015e46ec9e7ebbd41644572c66dcdd91e2945e6f0f641e604bb2e",
-    "04-02_transport_task_file_contracts.md": "65c38e632cd98e4cb91d882b4c29d6997b66c8bd32a5dd72006ea1e39a79775e"
+    "04-01_p0_operation_contracts.md": "73d4dc4de06ea7f37e15414c216120ef9be3a2e834a54793791a320c5ef74bd7",
+    "04-02_transport_task_file_contracts.md": "c8b35f93e8c3e7d1f870d49057b9a7ae5b5fed9aa4542bcf5a589cc6161d85d2"
   },
   "operation_coverage": {
     "Account.GetCSRF": {

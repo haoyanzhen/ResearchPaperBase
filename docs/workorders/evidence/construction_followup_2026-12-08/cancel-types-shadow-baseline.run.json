@@ -1,0 +1,23 @@
+{
+  "command": [
+    "backend/.venv/bin/mypy",
+    "--config-file",
+    "backend/pyproject.toml",
+    "--follow-imports=silent",
+    "--shadow-file",
+    "backend/src/rpb/adapters/runs.py",
+    "/tmp/rpb-k-dec08-runs-baseline.py",
+    "backend/src/rpb/adapters/runs.py"
+  ],
+  "exit_code": 1,
+  "summary_command": [
+    "python3",
+    "scripts/delivery_summary.py",
+    "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/construction_followup_2026-12-08/cancel-types-shadow-baseline.log",
+    "--exit-code",
+    "1",
+    "--chars",
+    "4700",
+    "--log"
+  ]
+}

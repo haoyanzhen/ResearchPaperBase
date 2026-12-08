@@ -227,12 +227,19 @@ def test_pd06_concurrent_corrections_serialize_and_reject_stale(subject, monkeyp
     assert len(candidates(c, url)[1]["deduplication"]["history"]) == 1
 
 
-def test_pd07_cancel_automatic_group_cleans_bodies_preserves_counts(subject):
-    c, h, _, _, _, _ = subject
-    url, confirm, body = prepared(subject)
-    assert post(c, h, confirm, body).status_code == 200
+@pytest.mark.parametrize("confirmed", [False, True], ids=["unconfirmed", "confirmed"])
+def test_pd07_cancel_preserves_counts_and_protects_confirmed_candidates(subject, confirmed):
+    c, h, _, _, engine, _ = subject
+    url, confirmation_url, body = prepared(subject)
+    if confirmed:
+        assert post(c, h, confirmation_url, body).status_code == 200
     run = c.get(url).json()["data"]
-    expected = run["steps"][0]["result_summary"]["deduplication"]
+    before = candidates(c, url)
+    assert len(before) == 4
+    expected = run["steps"][0]["result_summary"]
+    with engine.connect() as conn:
+        proof = conn.scalar(sa.select(runs.c.payload["retrieval_confirmation"]))
+    assert (proof is not None) == confirmed
     assert (
         post(
             c,
@@ -243,8 +250,16 @@ def test_pd07_cancel_automatic_group_cleans_bodies_preserves_counts(subject):
         ).status_code
         == 200
     )
-    assert candidates(c, url) == []
-    assert c.get(url).json()["data"]["steps"][0]["result_summary"]["deduplication"] == expected
+    assert candidates(c, url) == (before if confirmed else [])
+    ended = c.get(url).json()["data"]
+    assert ended["status"] == "cancelled"
+    assert ended["candidate_version"]["state"] == "discarded"
+    assert ended["published_knowledge_version_id"] is None
+    result = ended["steps"][0]["result_summary"]
+    for key in ("candidate_count", "sources", "deduplication"):
+        assert result[key] == expected[key]
+    with engine.connect() as conn:
+        assert conn.scalar(sa.select(runs.c.payload["retrieval_confirmation"])) == proof
 
 
 def test_pd08_stale_merge_target_is_rejected(subject):

@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/construction_followup_2026-12-08/regression-closeout.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 958,
+  "read_start_byte": 0,
+  "text": "{\n  \"previous_publication_scope\": 172,\n  \"initial_broad_scope\": 310,\n  \"yaml_and_source_focus\": 11,\n  \"final_batches\": {\n    \"final-material-chain\": 44,\n    \"final-retrieval-chain\": 117,\n    \"final-publication-chain\": 166\n  },\n  \"final_cases\": 327,\n  \"superseded_cases\": [\n    \"tests.integration.test_paper_deduplication::test_pd07_cancel_automatic_group_cleans_bodies_preserves_counts\",\n    \"tests.integration.test_paper_screening::test_ps14_cancel_machine_scores_removes_unpublished_text_copies\"\n  ],\n  \"isolated_instances\": [\n    {\n      \"run_id\": \"rpb_test_3e9a0f8b06ea4204854414b19e7464bd\",\n      \"server_stopped\": true,\n      \"root_removed\": true\n    },\n    {\n      \"run_id\": \"rpb_test_0f4e4f7460ee45ba9b8136812b269e54\",\n      \"server_stopped\": true,\n      \"root_removed\": true\n    },\n    {\n      \"run_id\": \"rpb_test_17b4dd2d90364ed9917b386bda2d27e2\",\n      \"server_stopped\": true,\n      \"root_removed\": true\n    }\n  ],\n  \"type_diagnostics_added\": 0\n}\n",
+  "truncated": false
+}

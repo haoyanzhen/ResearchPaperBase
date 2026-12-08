@@ -19,6 +19,7 @@ dependencies = [
     "markdown-it-py>=3,<5",
     "python-multipart>=0.0.20,<1",
     "tinyhtml5==2.1.0",
+    "PyYAML==6.0.3",
 ]
 [project.scripts]
 rpb-api = "rpb.bootstrap.api:main"
@@ -37,6 +38,7 @@ dev = [
     "mypy>=1.15,<2",
     "jsonschema>=4,<5",
     "playwright>=1.55,<2",
+    "types-PyYAML>=6,<7",
 ]
 [tool.ruff]
 target-version = "py314"

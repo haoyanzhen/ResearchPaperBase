@@ -208,7 +208,7 @@ def test_txt_analysis_preserves_human_content(subject, case):  # noqa: F811
 
 
 @pytest.mark.parametrize(
-    "extension", ["txt", "md", "rst", "html", "htm", "json", "toml", "ipynb", "py"]
+    "extension", ["txt", "md", "rst", "html", "htm", "json", "yaml", "yml", "toml", "ipynb", "py"]
 )
 def test_browser_txt_analysis_draft_and_publication(monkeypatch, request, tmp_path, extension):
     page, panel, app, c, h, root = configured_browser(monkeypatch, request)
@@ -231,6 +231,12 @@ def test_browser_txt_analysis_draft_and_publication(monkeypatch, request, tmp_pa
         text = (
             '{\r\n  "正文": ' + json.dumps(TEXT, ensure_ascii=False) + ",\r\n"
             '  "读数": 0.03400e2,\r\n  "$ref": "https://example.invalid/source"\r\n}\r\n'
+        )
+    elif extension in {"yaml", "yml"}:
+        text = (
+            f"# 观测记录\r\nobservations: &observations\r\n  正文: {TEXT}\r\n"
+            "  读数: 3_400.00e-1\r\n  source: https://example.invalid/source\r\n"
+            "selected: *observations\r\n"
         )
     elif extension == "toml":
         text = (

@@ -1,0 +1,19 @@
+{
+  "command": [
+    "backend/.venv/bin/ruff",
+    "check",
+    "backend/src/rpb/adapters/runs.py",
+    "backend/tests/integration/test_paper_screening.py"
+  ],
+  "exit_code": 0,
+  "summary_command": [
+    "python3",
+    "scripts/delivery_summary.py",
+    "/tmp/rpb-k062-independent-s6-ps14/ruff.log",
+    "--log",
+    "--exit-code",
+    "0",
+    "--chars",
+    "1300"
+  ]
+}

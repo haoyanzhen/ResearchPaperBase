@@ -1,0 +1,24 @@
+{
+  "stage": "S6 affected independent review for expanded-suite fixture updates",
+  "context": "k062-independent-s6-fixtures",
+  "ledger": "/tmp/rpb-dec08-s6-fixtures-reader.json",
+  "file_hashes": {
+    "backend/tests/integration/test_construction_runs.py": "7020a0c6aceb38b5239ecbb725bceb1f75f9b18c8a4217636f424ee01f889991",
+    "backend/tests/integration/test_markdown_material.py": "c384169bb34269bb1e06ff21d66232ebd18b0f586effc2c803d194bc9fda9c4b"
+  },
+  "findings": [],
+  "observations": [
+    "CR14 uses the actual non-null starting revision after the storage fixture upgrades to head. Duplicate-writer IntegrityError, the occupied-slot 0016 downgrade error, the durable-facts 0014 downgrade error, and the post-rejection revision equality assertion remain in place.",
+    "Markdown and RST still test actual P1 CSV rejection, content mismatch after extension renaming, unreadable text, and no persisted supplement rows. YAML belongs to the newly accepted extensions."
+  ],
+  "independent_static": {
+    "ruff": 0,
+    "scoped_diff": 0
+  },
+  "matched_red_to_main_green": [
+    "tests.integration.test_construction_runs::test_cr14_db_unique_writer_and_nonempty_downgrade_protection",
+    "tests.integration.test_markdown_material::test_static_markup_registration_has_distinct_idempotency_and_exact_bytes[md-text/markdown-\\xef\\xbb\\xbf# Observations\\r\\n\\r\\n\\xc2\\xb5 = 1.\\r\\n]",
+    "tests.integration.test_markdown_material::test_static_markup_registration_has_distinct_idempotency_and_exact_bytes[rst-text/x-rst-\\xef\\xbb\\xbfObservations\\r\\n============\\r\\n\\r\\n\\xc2\\xb5 = 1.\\r\\n]"
+  ],
+  "independent_runtime_limit": "No separate database execution. Verified matching main run JUnit case identities and outcomes."
+}

@@ -1,0 +1,710 @@
+{
+  "backend/pyproject.toml": {
+    "sha256": "89eba7348abefef915629447cbe09fe2c0418e4b32caafe4cfbfe1d9154709b0",
+    "changed_from_reviewed": false
+  },
+  "backend/src/rpb/adapters/material_text.py": {
+    "sha256": "dc647ba64267f4882baca9c0e89029df04e595dfcc3e1c04bbc6d12f0288487e",
+    "changed_from_reviewed": false
+  },
+  "backend/src/rpb/adapters/material_yaml.py": {
+    "sha256": "d5bc86cdc7d23d3d48ad9bd820da648a980eac5bf41abc6a52a43ef17bd964b7",
+    "changed_from_reviewed": false
+  },
+  "backend/src/rpb/adapters/runs.py": {
+    "sha256": "00e00a2586fbb483b37e3441de64d648561a48012908849b6a4476514680ef61",
+    "changed_from_reviewed": false
+  },
+  "backend/src/rpb/modules/construction/domain/material_identity.py": {
+    "sha256": "b48360d5a2c299ad604eca1cb68751e6edb86ad21786ccc36c22b5dc11a36c0c",
+    "changed_from_reviewed": false
+  },
+  "backend/tests/integration/test_construction_runs.py": {
+    "sha256": "7020a0c6aceb38b5239ecbb725bceb1f75f9b18c8a4217636f424ee01f889991",
+    "changed_from_reviewed": false
+  },
+  "backend/tests/integration/test_markdown_material.py": {
+    "sha256": "c384169bb34269bb1e06ff21d66232ebd18b0f586effc2c803d194bc9fda9c4b",
+    "changed_from_reviewed": false
+  },
+  "backend/tests/integration/test_material_analysis.py": {
+    "sha256": "6aaebe99f0bc7356de62daef3bf4213e89cbd70fb542859e148ad86a02bd98e7",
+    "changed_from_reviewed": false
+  },
+  "backend/tests/integration/test_material_review_publication.py": {
+    "sha256": "60c94dfa0d789dc05421412504c3191e45c5371407c233af3a2882da4863a569",
+    "changed_from_reviewed": false
+  },
+  "backend/tests/integration/test_no_change_completion.py": {
+    "sha256": "b40b6c8cce8cb84732e866c64feb40ed0ce4b24d52ccffdfcf0e33acd466488b",
+    "changed_from_reviewed": false
+  },
+  "backend/tests/integration/test_paper_deduplication.py": {
+    "sha256": "07cfa3e66a5cfc0f3d000e1fb76dcbeb8dfb22bcee3a0e59a9b60d77901994fc",
+    "changed_from_reviewed": false
+  },
+  "backend/tests/integration/test_paper_screening.py": {
+    "sha256": "0fb7f23cb22db657d62efe38a0382dd04945e05391298dd3a0b979e90d2815a3",
+    "changed_from_reviewed": false
+  },
+  "backend/tests/integration/test_yaml_material.py": {
+    "sha256": "3e07656add017d12dc41a11aea96b6db677db9b9611cb33cc3fc48517abdd5f0",
+    "changed_from_reviewed": false
+  },
+  "backend/tests/unit/test_material_yaml.py": {
+    "sha256": "f814757188191b65bbd7b99e8f731c1937f27f11f720cb9d506fcd6ca1492cb9",
+    "changed_from_reviewed": false
+  },
+  "backend/uv.lock": {
+    "sha256": "ab02136e7c30204a3073a9c27b1599aaa31099f62508eda65105aff434daa63c",
+    "changed_from_reviewed": false
+  },
+  "contracts/p0.coverage.json": {
+    "sha256": "237aedd43382c1eb8cee0c4ce86bc0f7f499a560f180ba13cc356ad65692cc04",
+    "changed_from_reviewed": true
+  },
+  "docs/PROJECT_STATUS.md": {
+    "sha256": "b2c4ec186bc96dd090502a6ce572490d6537d5f17d4b9a880391f9f0809616e3",
+    "changed_from_reviewed": false
+  },
+  "docs/design/04-01_p0_operation_contracts.md": {
+    "sha256": "73d4dc4de06ea7f37e15414c216120ef9be3a2e834a54793791a320c5ef74bd7",
+    "changed_from_reviewed": true
+  },
+  "docs/design/04-02_transport_task_file_contracts.md": {
+    "sha256": "c8b35f93e8c3e7d1f870d49057b9a7ae5b5fed9aa4542bcf5a589cc6161d85d2",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/backend-final.run.json": {
+    "sha256": "5ff72918caef0ce363abb13076eb9bf65bdfa833d1058c17c9b7473c497892cf",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/backend-final.summary.json": {
+    "sha256": "20d1af52afdc46cb487cba5aad4901d66f2466da7eda5d9e162077ed09b213d8",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/backend-final.xml": {
+    "sha256": "18845a37ddd5b8bff452637d9a581daace025f336a109509e07914e128aca8c1",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/backend-first.run.json": {
+    "sha256": "0d1ca39c0176853953112eae6efd474cab4bae4ba21a7e4b586fd58048bdcf6e",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/backend-first.summary.json": {
+    "sha256": "5b4a2a04f3a03fbe138cbfe67800925d652ba6b127b72bad21709346498a87ab",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/backend-first.xml": {
+    "sha256": "190244af1e367d4e803c4a5fc2f176bc2a2a2aa1f41cb33f92ee0cb1941224dd",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/backend-post-cleanup.run.json": {
+    "sha256": "29d5fe071693f42bef0ad13644ab4c80c32ad0e0df0ac7345aac5204b2366a8b",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/backend-post-cleanup.summary.json": {
+    "sha256": "3491deada445a8a441bbf9763c45c7979e528893ea2c0f4bc2e4c2b3c66cbf09",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/backend-post-cleanup.xml": {
+    "sha256": "c83e062cbdd463b4115514efb42ade0e230bb3a435a5d250f2628e2edce90789",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/broad-failures-red.run.json": {
+    "sha256": "2101a9d610c8c8c9e1a8cfdd9fd5fa606ac853be0e9c26458ba979d7186df266",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/broad-failures-red.summary.json": {
+    "sha256": "4ec4e6e9708adb50952edb44e30643999d88520747c6de2a29c76d5a39c95c6a",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/broad-failures-red.xml": {
+    "sha256": "806842994a1343492d334b3935a8e97fc88ba780dc0b295dab6c0f9e01a26aee",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/broad-fixtures-green.run.json": {
+    "sha256": "324ee82683471e3f522a85c2c2193997a79e257ad21ac4c8b29773d10bb8b5be",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/broad-fixtures-green.summary.json": {
+    "sha256": "2e01143053eb421e5092002b5105ff2d1d63d2bb33cfd744c494d1b6925c69cf",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/broad-fixtures-green.xml": {
+    "sha256": "220d88b94954575c7c98c6078c09a281f5ce36db2aa28928e87f6de2862887ef",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/broad-fixtures-style.run.json": {
+    "sha256": "0369397adc0fb4504efc5fc0a2e51d3813bd81c2c97195ccf7ba9e40127db261",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/broad-fixtures-style.summary.json": {
+    "sha256": "2eb6664cb65d1376b29a4de0e1507ef183495b5a5c475db46c3633e288bbf143",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/cancel-architecture.run.json": {
+    "sha256": "b9aed25eeeab06ebcde29ed1703c3ebbb3ab172fe8bf31b73c13c6bcbe9422b1",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/cancel-architecture.summary.json": {
+    "sha256": "dcdfe145b5be7df19c7b252ad9a5a68c31012efd8e431acad443aaef2414c8a9",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/cancel-final-static.run.json": {
+    "sha256": "ac61980941d4dd311892886e699fe7b5205f59514b087d2920e267d8adcfd8a2",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/cancel-final-static.summary.json": {
+    "sha256": "7e0fdc3fc48ee866133caeaa6eaf71d2e63d7f1cf29fe5f02d4ca81363417d96",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/cancel-types-baseline.run.json": {
+    "sha256": "3ddfd43af9652f7ad2424f23b218219a76ccf59080839ef5c0e0b867caf7f1b4",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/cancel-types-baseline.summary.json": {
+    "sha256": "4a0bff5ef7407d0d1eb480d713b2266f0e3b875c8c769f0d7c9093acac1fe7f2",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/cancel-types-shadow-baseline.run.json": {
+    "sha256": "7956d66cadf2663bbea3c708a6ec6f340ec42b38709b4fefa339c5bedcea8e24",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/cancel-types-shadow-baseline.summary.json": {
+    "sha256": "d81f101192d5e076d9657714e8c6978dac1de7c82fe7205ac798ac1f2ebfcc84",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/candidate-source.json": {
+    "sha256": "044d5b2a6061bc69db8e3d1934c717d2f967132e6fa173e9ca91dd6cff2c4925",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/contracts-final.run.json": {
+    "sha256": "2f7121bdb01a09a7c043ee19ff312f253db6a77dbf4fd89ece01be9a295e8413",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/contracts-final.summary.json": {
+    "sha256": "74c9bb08abfa7c4e898c30721a94a9c2f3ae63d9bf7243057957a8295bf67afe",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/contracts-reconfirmed.run.json": {
+    "sha256": "71939b1f5b595b3863b9f29844fe088937f9aabee182fa0a319b65bf6983f826",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/contracts-reconfirmed.summary.json": {
+    "sha256": "1e734f7d27c75fe51db5df5440985f9e6ed6ed127547e2db6b6668d0ff207e78",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/contracts.run.json": {
+    "sha256": "9188358166857199d1da431adff33647dab437dccca601600daeae39ed47f5a2",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/contracts.summary.json": {
+    "sha256": "d43ddfa070198150c078401e28ab575490578916030799942d24cd39c67ca552",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/dedup-cancel-green.run.json": {
+    "sha256": "106da4b97b653c056211e3a93adc01e50c742870face2f460fd75d04557e6446",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/dedup-cancel-green.summary.json": {
+    "sha256": "d36e17f4a6d47f1436ed346edc9d786e5cc2b11b334baf22e38d1472d716a5c4",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/dedup-cancel-green.xml": {
+    "sha256": "e6e49c6ec4ffa64fe9ebae1bc6a64a7b92bd194149b915bd84f3cadb3bc4b95f",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/dedup-cancel-red.run.json": {
+    "sha256": "c7e683e09e0a1316c54340e0a23d0c471d8711b4e91acbcbe844d5ce530fe8f4",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/dedup-cancel-red.summary.json": {
+    "sha256": "93200f7aee9e83a5575408c9722ea758778d84008cb2dc2a575a0d3d418cb842",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/dedup-cancel-red.xml": {
+    "sha256": "150234becbbf5704f1af82a73e2f04cb8e60a9f4b0b467688a71fc64a061d3c5",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/dedup-cancel-style.run.json": {
+    "sha256": "e8b1a991f582fff69e5a81e281eed9e5e8bef7ae1982afdf1354d18ac1c565ab",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/dedup-cancel-style.summary.json": {
+    "sha256": "825927155832de7d81645e71a7c54eaf2297a65ded25709095fb6ab7b43c8a22",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/delivery-docs.run.json": {
+    "sha256": "3ec28003becab7c4eb2ffdb1405590e28aca31e1f52200d08928d7d3298611ea",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/delivery-docs.summary.json": {
+    "sha256": "5f03da9a98e195b57c17d74225131775db9b60c692cdb7af9e4f4fc8d086d2c3",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/delivery-source.run.json": {
+    "sha256": "d077b300a0e6985801d0971e4edea31399889769b094c0030642a91940ca8d00",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/delivery-source.summary.json": {
+    "sha256": "50b57ea0d40ffdec5452b64e72463a70532b6644f7491eba0ae6303946e4c3bd",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/deps-retry.run.json": {
+    "sha256": "7c4bebab5480d0df1bbd513f77e96aa2fc0d211d135238b756a9723124aad313",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/deps-retry.summary.json": {
+    "sha256": "cb9574e6d7941b45e7be11a7a858a5602a3deec1cf1983acb2725ab4866784ad",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/deps.run.json": {
+    "sha256": "27aac3845df5469914c6b446bda470e17049e548a60529ed07b528ca6e8da413",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/deps.summary.json": {
+    "sha256": "e6e58f9284f64c91da329764bf741cc185aa297e8216fb5376cd2709935b0e53",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/doc-check.run.json": {
+    "sha256": "4be6af797708c80294b3f67b82df8edc298e4d35353e3af99e5e65458be220d2",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/doc-check.summary.json": {
+    "sha256": "8e7c4b48f0dc0a904ef5b3dbea2d6f23a30eb581fb3d8c78b105d3e120fae2fb",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/docs-post-cleanup.run.json": {
+    "sha256": "f592060bf2f77425cb8f43a481bf1cfbea10bb5106294a825e57749c3d6911eb",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/docs-post-cleanup.summary.json": {
+    "sha256": "a98c17f00c80ae359937f0081f4a564728d51f65df7f2c343e4b2bf540150f8f",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/entry-status.txt": {
+    "sha256": "7dcdd48d43b6fa021c78c6e062aec72fc8819ec96d5277ed761a9e89e0532723",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/final-material-chain.run.json": {
+    "sha256": "87052fbca6100d329fec2b263756de41a4810f34969cd219b41e8e536824f2f0",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/final-material-chain.summary.json": {
+    "sha256": "5f174d11a4ed8dff9da56dcbacf4d5dbb7e329ff205ff5a2f7e69dc724219d0b",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/final-material-chain.xml": {
+    "sha256": "288778e0d1416ca7a13a7f009fdd6aed9849b533cdbab3d3b28853acd5103a17",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/final-publication-chain.run.json": {
+    "sha256": "fc2bcfbf8cfaab29944f9eedfc5096721a734c4356eea37abc2d3a3acea4d29a",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/final-publication-chain.summary.json": {
+    "sha256": "5cac5816bf1285a4b8f99e117003f86daebf64f26b902722b43be9ac2a65f05f",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/final-publication-chain.xml": {
+    "sha256": "2a1647807486ab12105e6ccb26aeaab75ed6db663cdc5a938841e8416a5835f0",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/final-retrieval-chain.run.json": {
+    "sha256": "9c8a99d6e72320c1440d1cdb51ad37a6dd6dd1891fe5b397baeed00ce4d4f176",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/final-retrieval-chain.summary.json": {
+    "sha256": "24f8b3eaf13510b802a9b8caf4715104edc9040b8c34bf8c3b1dd3cdb693c3be",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/final-retrieval-chain.xml": {
+    "sha256": "6cf1b912ed2de4af53d32982c76578ef008175026bf261e943527082c4634f04",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/final-source-manifest.json": {
+    "sha256": "2d89ac3b29e69f3ab6c9e9f3da5a0d869f7d949c7cd7f9e5f8a688aa3ecc078c",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/focused-storage.run.json": {
+    "sha256": "664dbd3a7ea3ed05d66f0847a808ee17b865d1de13a274101dc3384d22e127cf",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/focused-storage.summary.json": {
+    "sha256": "c94c4837e10461ef815ae8a0b80cb2c9a3f7eb2ca61c4791c9709bdd63038d72",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/focused-storage.xml": {
+    "sha256": "0448c3469574332062512274c8ab4fc98f0819b4d60cb11c334bd0b1ee0de97f",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/formatted-source.json": {
+    "sha256": "59b7a40d46e18055b39c25f683d7d8aa3699e28487285210e657a382ad2d70f2",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/frontend-build.run.json": {
+    "sha256": "673fd919d108fcc9787b7cb6be8d6fe04ed3cf17692aad5797136b21003d36c6",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/frontend-build.summary.json": {
+    "sha256": "db5b8856f5af5e47a63982c8cebb4862f9d039510203e270a544acf1f15bb15e",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/frontend-unit.run.json": {
+    "sha256": "b735f71fc2371723c77142b0b39737de14528f1266769d1f129aaef87fe9199a",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/frontend-unit.summary.json": {
+    "sha256": "9e3642059ef7a6db8dd1191ab061aca41028af29b78058e4f927737773dd3ae9",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent-fixtures/diff.run.json": {
+    "sha256": "f3aabc6590147c579315e44bd8a8ea7ffedc29d4d75ec8802df2a02de6ce3731",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent-fixtures/diff.summary.json": {
+    "sha256": "c9894d44b4535fc315fec7b3f54c344bdc4d3f0cb6c4d2553a6763c8acd19ded",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent-fixtures/fingerprints.json": {
+    "sha256": "8c5a3bd8bf6538d342861cda7c129faed51976dde921a3fb8c19eaf1fd2d592e",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent-fixtures/reader.json": {
+    "sha256": "9a8d9a25cc66ff5f716b854bde5d510a96098e40e16754fdf368acabb4fb1bcb",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent-fixtures/review.json": {
+    "sha256": "fae7ac1fbf56262f3c180457c119b708c730e13bc4c9c935a27448d02cbac341",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent-fixtures/ruff.run.json": {
+    "sha256": "50b4354d1aaceac978825724d47553d3b73acd7ea4eaa8e4c0cb723445e3f228",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent-fixtures/ruff.summary.json": {
+    "sha256": "6d0381f460164187583848e77b3658d83f6a6c48eed8e0ed5cee9908866baef9",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent-pd07/diff.run.json": {
+    "sha256": "ce775b9368b2341a0ba54c799c514102b35df504eb4e73d92f44de2381040347",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent-pd07/diff.summary.json": {
+    "sha256": "47a1829f6c7141fbf97df7c6c7e771a8a9a44ca6353f14f839501a06316eabb9",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent-pd07/fingerprints.json": {
+    "sha256": "00bcecd4530b8c040f00f80fac88607b96fb93270e8d9fcc19bf73950eb275b7",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent-pd07/reader.json": {
+    "sha256": "c93e7e338c6e1b6ea933f29186c3747d5ce59c13a3c7f9ac15c8a62bddeb49e7",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent-pd07/review.json": {
+    "sha256": "f7d8a0c72c3913600a3d8e94cdea16d7e7dcfda2e38d94e80e68c1c65de4d8d1",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent-pd07/ruff.run.json": {
+    "sha256": "b54e00d65a35468e63e0e78d3cb9eadc2ae593cbb56ca0bcf773579160864d8b",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent-pd07/ruff.summary.json": {
+    "sha256": "6628594b254a732d9bb66e738c36bea28b38b757e3ccc400890ad64e974f6829",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent-ps14/diff.run.json": {
+    "sha256": "d91c7927c111bba584a2d75b590d39fda7b723ec4d58f46fc8a568e56253f10a",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent-ps14/diff.summary.json": {
+    "sha256": "f19623849954eb9f563eac6615c2f36a11524d02f6351b63b86d05a29bb80cdd",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent-ps14/fingerprints.json": {
+    "sha256": "8b01b4eeabb603cdd3c4801892ac3bd0508c0ccdf52a69a9264502e2473d1222",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent-ps14/probe.py": {
+    "sha256": "2d7715ae93f2fdc84bedc512735a5aa91572e324bdabadd1138a4a1a2adbb586",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent-ps14/probe.run.json": {
+    "sha256": "75cdb476e3919f32cea66059998e5aceadbd0135cc535b60e7e94278fb88f430",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent-ps14/probe.summary.json": {
+    "sha256": "25f55e089699e52923b3f700c2086b2f2def6af5f92d128359277d6df5f46015",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent-ps14/reader.json": {
+    "sha256": "14c3b5289ea1c4b72563bf6c9e917906012f65b240fe2f048cb92398dc4a0369",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent-ps14/review.json": {
+    "sha256": "ce6bf4f1dd4592279206c85a011243a5b36702af0e3cf4128c7af4ffd00311b9",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent-ps14/ruff.run.json": {
+    "sha256": "3a2db24e27edebb7fde8df66c2ad56fc951f885708992802439da176aaca9fdb",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent-ps14/ruff.summary.json": {
+    "sha256": "baf326790dd38840574805b72267b51dbeb88a3a7c895696e135a9895a57ccbc",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent/architecture.run.json": {
+    "sha256": "c451feecaa2c422106bdb07cc67d62cae8f5b9d63cf1ac3750acdd005515f254",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent/architecture.summary.json": {
+    "sha256": "977978cb3333a999a49a7cc25177895cfa557a226b2418ff8324ffd7f5e3cad4",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent/contract-final.run.json": {
+    "sha256": "8c093058a131004f83ea2fe529bb69be5bd47fc6e7d5a5eb33538257fe7f6dca",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent/contract-final.summary.json": {
+    "sha256": "685c342598433394370347dcfcec1bc99e65335c5acacd455b58f1b0d752d275",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent/contract.run.json": {
+    "sha256": "435e6cf2493648a8ea3b5d34d683487a27ff308b5ae433b75d256850dab0d6df",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent/contract.summary.json": {
+    "sha256": "8a4d2788c9e5172d6e5f37971722f2f465c2c16034ddc012ef4d681b9a3c4eaf",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent/diff.run.json": {
+    "sha256": "15ea38a99fc7c6db2a8e96bc07122233b75caef089f4ceb61a0109dc7bea8a29",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent/diff.summary.json": {
+    "sha256": "51dce04d620c81958db6e37767af4e151d9553903f8f75a75b608905f93d363d",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent/files-final.json": {
+    "sha256": "263521230ac6c6a2a7e459287063ae66958b6797b36d574a2f26a950b9e850c4",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent/files.json": {
+    "sha256": "484d7dfd0110bc307d43a2730c7573614f5d98448bf066e0a7aa004c7cf22fc1",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent/reader.json": {
+    "sha256": "e06d1b57bf1f7afc518cbf84ba94ada4fe12c02603be26f607e7bb93a297e4bc",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent/review.json": {
+    "sha256": "d827846895cd1dad29b0402e65d3bdacd2e71af22cd36bfc4b034cd8635faa99",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent/test-lint-final.run.json": {
+    "sha256": "bb49ec863059dd3283c012c2cd46816f11314dc06ab305be219b7dec828842db",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent/test-lint-final.summary.json": {
+    "sha256": "975daeddbda4ffa51e439ce780850d9823dabd1a91934f215633309533eb2830",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent/tests.run.json": {
+    "sha256": "116da362d1a7724a95e4914d2a139467483354ffa60484abb6ff0906d9ce4cd9",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent/tests.summary.json": {
+    "sha256": "e88638a7179fe7e0dd70b66e05d25265a39def8b9d6259760ff93d54555cdbec",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/independent/tests.xml": {
+    "sha256": "c22f03082a1a4b343b357ff41f78234765dd9a2d91d42dd05a0c8eda9aa2706c",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/locked-deps.run.json": {
+    "sha256": "a632231be33c2b81e5ad8456d323e094c01908580414ce8e13856a3f6bf52bb3",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/locked-deps.summary.json": {
+    "sha256": "1de416f3c27da90d572bd2b673a89d907cbd9f79b0544896498ce53f8d8662b9",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/pre-cancel-source-manifest.json": {
+    "sha256": "3c16c7588232f021891fcfb27a760fd1dca15c9e90c57822421f15a8f8425972",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/regression-closeout.run.json": {
+    "sha256": "c7df10418f990d46b39a0d7bff644364c8892c7af31354ca72dac657838dd8d8",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/regression-closeout.summary.json": {
+    "sha256": "a90d42756938daa12cca91da6d93238d82b29bc77dd39f43ee59c0af7083c0e5",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/related-collection.run.json": {
+    "sha256": "d3f341dabcc69b58ab2e78b9abc262b6c6fdd3280fa205aa2ea0f41550ecc37d",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/related-collection.summary.json": {
+    "sha256": "000711faf1049814803f057483a7c677a443f614ba68061066f5b9a2292abaf1",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/related-storage.run.json": {
+    "sha256": "fe4cb1a0d36ca5f6f13766dc63382192bc3c6d0852caf6f64e82ec315033f54d",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/related-storage.summary.json": {
+    "sha256": "9e17042c64349fd751e3afcf149c9b85b78d69eeea47cd49eca8e0c056298a58",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/related-storage.xml": {
+    "sha256": "197a018a5ee167a23a31959550cb79a3e99b3e402f02aa0be72b61ffd5016530",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/retrieval-baseline.run.json": {
+    "sha256": "a8506b5312573550cfb2bbb54733a2b0698709ef0050c8ad403c66bbd795c118",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/retrieval-baseline.summary.json": {
+    "sha256": "df8ebe0ee7f6bdf55697e392f170ca9b0f2a96c06613bfbd739bd15fc1dbf461",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/retrieval-baseline.xml": {
+    "sha256": "e803041eb76846e3fb81e5d0e949e9b31be83f00ccf873d0c35b1a6f703ea6b7",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/review-followup-source.json": {
+    "sha256": "9e5dcc637b7e5164866e5772143cb6822fda796cc6f59fa863e8584d21370e9f",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/reviewed-final-scope.json": {
+    "sha256": "b6cfc43fd55312570c4a0b20eec7a12d0c40d5b5889d719bb3c8e005aba46a2d",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/root-reader.json": {
+    "sha256": "75c316a9f6e9ff5d505e3a158fc9d975741b5f8cb5d951ee6de1cf37fcefd505",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/score-cancel-red.run.json": {
+    "sha256": "f9815a3520585d832ebd0040b44746ddfd96724b41878ef61517debd2f9b2af5",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/score-cancel-red.summary.json": {
+    "sha256": "65a963b3a54154f8dff2ac0ce50e1aec340bb7d4d4ade8dee8c0fc14982757fa",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/score-cancel-red.xml": {
+    "sha256": "948393798446a47d8f598f9bde66f2cdf7d00613ad1b0c33a8120d0b5cb520a7",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/source-drift.run.json": {
+    "sha256": "e3489ec2df4f12ac0232d1d0c2e93b93a5a05eab83e80f0d07cbc7a8e8c6c5a5",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/source-drift.summary.json": {
+    "sha256": "647a38dbe9966e375230f97bad89f92efaae1fe2d741ba176ddcc4fbfa8daa23",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/source-snapshot.run.json": {
+    "sha256": "64b267039fa2e7b98fd24edf9a639bb75c5766900602fe6e2d645cfe44a9d0fe",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/source-snapshot.summary.json": {
+    "sha256": "b5eac284ca2a122b38fbc6ceb756582bc4568b9e848c473baccd2c0d97a8ae8f",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/static-final.run.json": {
+    "sha256": "288180345764da3681ba43dc1af7c76405c06bee0139595f92e2d1252b2bb866",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/static-final.summary.json": {
+    "sha256": "b0091e6517bbe891e1c5e2f29dc2943e0555c407975f6a49ceb94b97d78f2187",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/static-first.run.json": {
+    "sha256": "681d5efe18442c6c1e37380e726d8fb682d14e5f74a893efbba95aa475af5f7a",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/static-first.summary.json": {
+    "sha256": "a67b117e94b4be5ba68b521dade21d3afb67f25319f5f42fd8ac3be834f97730",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/static-retry.run.json": {
+    "sha256": "81180acc0dea7b661d0e29d4b3c41390ff32899251e2a1cee0c1892661778aa0",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/static-retry.summary.json": {
+    "sha256": "5d20f569e2394571e8d075cdbe79f314fe8f795dcf67ef63a5a7c93ac86f513b",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/task-entry.json": {
+    "sha256": "6b94c6a7649a3865de007b67dc18c9d77a9858c5901fa9a7c68e6269064bad84",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/yaml-browser-first.run.json": {
+    "sha256": "6dcce1cfe3d2120e3495c83bbdde48a35c74c0a462851565b4c0114c5290ea24",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/yaml-browser-first.summary.json": {
+    "sha256": "3d77cc7bcdee52caf8cc57e17060c5011fb9b345c9ef209c760c1e1587a557f8",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/yaml-browser-retry.run.json": {
+    "sha256": "e886ff0180421770c6ad4734b81fcbd7434690fc365cf7684aeb8dba6d796959",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/yaml-browser-retry.summary.json": {
+    "sha256": "af29456044c1838fc63cb613e2f1b655f654efa2a62058d54399ef1a33b81222",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/yaml-browser-retry.xml": {
+    "sha256": "89e56815ceeb8d37de6961c5b954a6688f1f99c1865346955ca84c6a929fbc52",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/yaml-storage-final.run.json": {
+    "sha256": "598894902063837449432083df46baa6ef64aa16aad57523970e018ce06c65d5",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/yaml-storage-final.summary.json": {
+    "sha256": "8ebff4e982e62f36fbb44fa3bcd81772068cc92631a4fd9dd2eedab952fbfc00",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/yaml-storage-final.xml": {
+    "sha256": "0d0c741cdb9c13bfd20fa842fc0fc2c2ec0ab01d8d281efc83aeba9fc3babe65",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/yaml-storage-style.run.json": {
+    "sha256": "8cd3518bfac34bc3c475fd0a2395176a24413a2466806cfc11fb3917628c3c46",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/yaml-storage-style.summary.json": {
+    "sha256": "77726dd43fa73f9385d5328c5caaa06d62cdc7ac6bd30182225961119c1842fb",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/yaml-unit-first.run.json": {
+    "sha256": "9e0dd9db7fccf15d9a5ca935c06b4e7f87a3e08020d1a07c9a4b380c8a1c7e3f",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/yaml-unit-first.summary.json": {
+    "sha256": "257fb624990a35e9673f87f0dcf652763b772aa60183d34d4a9bd6b3db97331a",
+    "changed_from_reviewed": false
+  },
+  "docs/workorders/evidence/construction_followup_2026-12-08/yaml-unit-first.xml": {
+    "sha256": "41154f74d05b911d9d4c8ad7ad3a56800f900a7020c2a9fa07d2d7b62c9ed45e",
+    "changed_from_reviewed": false
+  },
+  "frontend/src/TxtSupplements.tsx": {
+    "sha256": "16c3822d3da512efa96cccaabec224048e6578faedd1e249682b05b4c4161e6c",
+    "changed_from_reviewed": false
+  },
+  "tasks/058-project-material-publication.md": {
+    "sha256": "6a6dcfe7e381e9a6c1ef359ea16719dc8fe31874491189933c23fb4d6606421a",
+    "changed_from_reviewed": false
+  },
+  "tasks/062-construction-format-retrieval-publication.md": {
+    "sha256": "37badde2124819f5d06b67e7f929165e71fc5569bb916d749e8fded298370154",
+    "changed_from_reviewed": false
+  }
+}

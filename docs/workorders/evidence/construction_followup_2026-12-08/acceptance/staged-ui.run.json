@@ -1,0 +1,21 @@
+{
+  "command": [
+    "npm",
+    "--prefix",
+    "frontend",
+    "run",
+    "build"
+  ],
+  "exit_code": 0,
+  "cwd": "/tmp/rpb-062-commit.lskM4x/tree",
+  "summary": [
+    "python3",
+    "/Users/qingyue/projects/ResearchPaperBase_codex/scripts/delivery_summary.py",
+    "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/construction_followup_2026-12-08/acceptance/staged-ui.log",
+    "--log",
+    "--exit-code",
+    "0",
+    "--chars",
+    "3000"
+  ]
+}

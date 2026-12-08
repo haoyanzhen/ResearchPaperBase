@@ -1,0 +1,25 @@
+{
+  "stage": "S3 and affected S6 independent review",
+  "context": "k062-independent-dec08",
+  "reader_ledger": "/tmp/rpb-dec08-independent-yaml-reader.json",
+  "fingerprints": "/tmp/rpb-k062-independent/files-final.json",
+  "blocking_findings": [],
+  "resolved_observations": [
+    "04-02 now describes tag compatibility by YAML node kind, consistent with event-only validation."
+  ],
+  "reviewed": [
+    "UTF-8 BOM and CRLF preservation across shared prepare and immutable published reads",
+    "YAML event parsing without constructors, cumulative budget, completed anchors, and diagnostics",
+    "Cross-extension identity grouping, conflict rejection, exact original bytes, and authorization",
+    "Manual all-resolvable query, explicit cursor and remaining source budget, partial failure and grouping provenance",
+    "Two-source complete/partial/failed zero-result gate, unchanged version manifest and publication event count"
+  ],
+  "verification": {
+    "unit": "93/93",
+    "architecture": 0,
+    "diff": 0,
+    "contract_final": 0,
+    "test_lint_final": 0
+  },
+  "limits": "Independent review did not run isolated PostgreSQL/Chromium or contact real providers. Parent handles runtime regression."
+}

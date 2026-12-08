@@ -18,9 +18,109 @@ from rpb.adapters.knowledge_baseline_papers import content_digest
 from rpb.adapters.knowledge_build_tables import graph_views, publication_events, vector_views
 from rpb.adapters.knowledge_paper_tables import version_object_pins, version_paper_pins
 from rpb.adapters.knowledge_tables import heads, versions
+from rpb.adapters.llm_provider import ProviderFailure
+from rpb.adapters.paper_retrieval import PaperRetrieval
 from rpb.adapters.run_tables import runs, slots
 from rpb.adapters.run_worker import RunWorker
 from rpb.adapters.source_tables import dispatch_limits
+
+
+@pytest.mark.parametrize("openalex", ["complete", "partial", "failed"])
+def test_multi_source_zero_results_require_every_source_to_finish(
+    subject, accepted_full_text_run, tmp_path, openalex
+):
+    client, headers, root, app, engine, _ = subject
+    (_, project, _, first), _, _ = accepted_full_text_run
+    store = app.state.run_store
+    publisher = FirstPublicationWorker(store, tmp_path, FakePort, EmptyGraph())
+    assert publisher.run_once()
+    with engine.begin() as conn:
+        version = conn.scalar(sa.select(heads.c.version_id).where(heads.c.project_id == project))
+        manifest = conn.scalar(sa.select(versions.c.manifest).where(versions.c.id == version))
+        conn.execute(dispatch_limits.delete())
+    assert version
+    created = post(
+        client,
+        headers,
+        "/api/v1/me/data-source-configs",
+        {
+            "name": "OpenAlex",
+            "provider": "openalex",
+            "base_url": "https://api.openalex.org",
+            "access_mode": "anonymous",
+            "enabled": True,
+        },
+        str(uuid4()),
+    )
+    assert created.status_code == 201, created.text
+    openalex_id = created.json()["data"]["id"]
+
+    class ZeroResponses:
+        def request(
+            self, base, path, secret, protocol, version, body, timeout, authorize, **kwargs
+        ):
+            with authorize():
+                if protocol == "source_arxiv":
+                    return (
+                        b'<feed xmlns="http://www.w3.org/2005/Atom" '
+                        b'xmlns:o="http://a9.com/-/spec/opensearch/1.1/">'
+                        b"<o:totalResults>0</o:totalResults></feed>"
+                    )
+                assert protocol == "source_openalex"
+                if openalex == "failed":
+                    raise ProviderFailure("PROVIDER_TIMEOUT")
+                return {
+                    "meta": {"count": 0, "next_cursor": "next" if openalex == "partial" else None},
+                    "results": [],
+                }
+
+    request = {
+        key: first["request"][key]
+        for key in (
+            "selected_terms",
+            "retrieval_range",
+            "model_selection",
+            "result_limit_per_source",
+        )
+    }
+    path = root + "/construction-runs"
+    started = post(client, headers, path, request, str(uuid4()))
+    assert started.status_code == 202, started.text
+    url = path + "/" + started.json()["data"]["run"]["id"]
+    assert RunWorker(store, PaperRetrieval(ZeroResponses())).run_once()
+    results = client.get(url).json()["data"]["steps"][0]["result_summary"]["sources"]
+    assert len(results) == 2 and all(r["count"] == 0 for r in results)
+    result = next(r for r in results if r["config_id"] == openalex_id)
+    if openalex == "failed":
+        assert result["status"] == "failed" and result["error"] == "PROVIDER_TIMEOUT"
+    else:
+        assert result["status"] == "succeeded" and result["limited"] == (openalex == "partial")
+
+    assert confirm(client, headers, url)[0].status_code == 200
+    screening = client.get(url).json()["data"]
+    if openalex == "complete":
+        assert screening["baseline_match_preview"] == {
+            "base_knowledge_version_id": str(version),
+            "candidate_count": 0,
+            "matched_paper_count": 0,
+        }
+        for _ in range(2):
+            response, *_ = confirm(client, headers, url)
+            assert response.status_code == 200, response.text
+        assert publisher.run_once()
+        ended = client.get(url).json()["data"]
+        assert ended["status"] == "succeeded"
+        assert ended["completion"]["outcome"] == "no_change"
+        assert ended["completion"]["verified_knowledge_version_id"] == str(version)
+        assert ended["published_knowledge_version_id"] is None
+    else:
+        assert screening["status"] == "waiting_user"
+        assert "baseline_match_preview" not in screening
+        assert not publisher.run_once()
+    assert client.get(root).json()["data"]["default_knowledge_version_id"] == str(version)
+    with engine.connect() as conn:
+        assert conn.execute(sa.select(versions.c.manifest)).scalars().all() == [manifest]
+        assert conn.scalar(sa.select(sa.func.count()).select_from(publication_events)) == 1
 
 
 @pytest.mark.parametrize(

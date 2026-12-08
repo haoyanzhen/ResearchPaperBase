@@ -1,0 +1,14 @@
+{
+  "checkpoint": {
+    "path": "/Users/qingyue/projects/ResearchPaperBase_codex/tasks/062-construction-format-retrieval-publication.md",
+    "start": 6,
+    "end": 9,
+    "sha256": "54242e6271fe52aa089521bec071efcd7f1062cd65c46fef4df20cf0d52c48b5",
+    "selected_sha256": "feb1b462c1763d36fc1eac7e7c9a70ee10e77fb9c301169afee3544746a9dbb1",
+    "context": null,
+    "status": "complete",
+    "text": "## 8. 顺序交付检查点\n\n流程 v1.11。已核对 task040、task049、task058 和 task061，当前为 S2。此前已通过的表格身份修复保留在工作区。本轮以 YAML 两种扩展名为下一格式切片，同时补手动多源检索与发布回归。 [入场范围](../docs/workorders/evidence/construction_followup_2026-12-08/entry-status.txt) · [定向读取](../docs/workorders/evidence/construction_followup_2026-12-08/root-reader.json)\n\n"
+  },
+  "next": "Read referenced authorization/rules needed now; verify snapshot drift separately.",
+  "authority": "This entry is a locator, not approval or validation."
+}

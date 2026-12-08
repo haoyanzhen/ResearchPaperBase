@@ -1,0 +1,19 @@
+{
+  "command": [
+    "uv",
+    "sync",
+    "--project",
+    "backend"
+  ],
+  "exit_code": 2,
+  "summary_command": [
+    "python3",
+    "scripts/delivery_summary.py",
+    "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/construction_followup_2026-12-08/deps.log",
+    "--exit-code",
+    "2",
+    "--chars",
+    "4700",
+    "--log"
+  ]
+}

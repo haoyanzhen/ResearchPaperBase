@@ -1,0 +1,17 @@
+{
+  "stage": "S6 second affected independent review",
+  "context": "k062-independent-s6-pd07",
+  "ledger": "/tmp/rpb-dec08-s6-pd07-reader.json",
+  "file_hashes": {
+    "backend/tests/integration/test_paper_deduplication.py": "07cfa3e66a5cfc0f3d000e1fb76dcbeb8dfb22bcee3a0e59a9b60d77901994fc",
+    "backend/src/rpb/adapters/runs.py": "1c45d2e4587c9a75f8e83affab3874a7cacfa18eca9a7d65b1a8697d8ed9aa3d"
+  },
+  "blocking_findings": [],
+  "history": "task042 describes pure-machine cleanup; its old PD07 sent confirm_retrieval first. Recovery \u00a73 protects confirmed content. The accepted manual M-P0-18 artifact b6d03b08940d54c1b57ea9bafd8352022e7006ec explicitly added retrieval_confirmation preservation; runs.py accepted hash independently matches the task049 scope. This demonstrates the approved delivery baseline, not a separate user vote on displaying cancelled rows, or a retention policy for the whole project.",
+  "coverage": "Paired cases start at identical provider results and differ only by successful retrieval confirmation. Both assert exact counts/source/dedup aggregates, cancelled/discarded and no publication binding. Unconfirmed asserts empty bodies; confirmed requires exact candidates including source and DB confirmation equality.",
+  "static": {
+    "ruff": 0,
+    "diff": 0
+  },
+  "runtime_limit": "Parent runs isolated PostgreSQL regression. Independent read-only review did not execute another DB."
+}

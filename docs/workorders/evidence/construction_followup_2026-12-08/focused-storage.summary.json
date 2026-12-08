@@ -1,0 +1,33 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/construction_followup_2026-12-08/focused-storage.xml",
+  "exit_code": 1,
+  "status": "failed",
+  "counts": {
+    "tests": 10,
+    "passed": 8,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  },
+  "issues": [
+    {
+      "test": "tests.integration.test_yaml_material::test_yaml_upload_diagnostics_and_empty_preparation[YAML]",
+      "message": "AssertionError: assert not [{'confirmation_id': 'efe20a95-9a0a-5681-9064-9adb2ee6f8d0', 'action': 'confirm_supplement', 'target': {'type': 'supplement', 'id': 'e52602d3-ad19-417c-b84b-80bcac6a8c87'}, 'subject_revision': '9c4d36db-dff3-4ef8-acb4-28c0c4f262cf', ...}]\ntests/integration/test_yaml_material.py:44: in test_yaml_upload_diagnostics_and_empty_preparation\n    assert not item[\"confirmations\"]\nE   AssertionError: assert not [{'confirmation_id': 'efe20a95-9a0a-5681-9064-9adb2ee6f8d0', 'action': 'confirm_supplement', 'target': {'type': 'supplement', 'id': 'e52602d3-ad19-417c-b84b-80bcac6a8c87'}, 'subject_revision': '9c4d36db-dff3-4ef8-acb4-28c0c4f262cf', ...}]",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    },
+    {
+      "test": "tests.integration.test_yaml_material::test_yaml_upload_diagnostics_and_empty_preparation[YML]",
+      "message": "AssertionError: assert not [{'confirmation_id': 'bd9e360f-86a6-51df-ba05-b6927df9c3b2', 'action': 'confirm_supplement', 'target': {'type': 'supplement', 'id': '91cad095-0397-48ee-a0f5-11c517de1206'}, 'subject_revision': 'b275c103-4b12-4b7d-bfc4-b15400d0cdc4', ...}]\ntests/integration/test_yaml_material.py:44: in test_yaml_upload_diagnostics_and_empty_preparation\n    assert not item[\"confirmations\"]\nE   AssertionError: assert not [{'confirmation_id': 'bd9e360f-86a6-51df-ba05-b6927df9c3b2', 'action': 'confirm_supplement', 'target': {'type': 'supplement', 'id': '91cad095-0397-48ee-a0f5-11c517de1206'}, 'subject_revision': 'b275c103-4b12-4b7d-bfc4-b15400d0cdc4', ...}]",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    }
+  ],
+  "omitted": 0,
+  "notice": "Only this report/exit code; verify run identity, baseline and required coverage separately.",
+  "consistent": true
+}

@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/construction_followup_2026-12-08/static-final.log",
+  "exit_code": 1,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 740,
+  "read_start_byte": 0,
+  "text": "All checks passed!\nunformatted: File would be reformatted\n  --> backend/src/rpb/adapters/material_yaml.py:66:20\n   |\n65 |                     raise ValueError(\"invalid YAML collection\")\n   -                 if tag is not None and tag != \"!\" and (\n   -                     not tag.startswith(_TAG_PREFIX) or tag.removeprefix(_TAG_PREFIX) not in allowed\n66 +                 if (\n67 +                     tag is not None\n68 +                     and tag != \"!\"\n69 +                     and (\n70 +                         not tag.startswith(_TAG_PREFIX)\n71 +                         or tag.removeprefix(_TAG_PREFIX) not in allowed\n72 +                     )\n73 |                 ):\n   |\n\n1 file would be reformatted, 8 files already formatted\n",
+  "truncated": false
+}

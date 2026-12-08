@@ -1,0 +1,25 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/construction_followup_2026-12-08/score-cancel-red.xml",
+  "exit_code": 1,
+  "status": "failed",
+  "counts": {
+    "tests": 2,
+    "passed": 1,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "issues": [
+    {
+      "test": "tests.integration.test_paper_screening::test_ps14_cancel_preserves_confirmed_sources_and_cleans_machine_only_score_copies[machine_only]",
+      "message": "AssertionError: assert {'id': '05f34...cceeded', ...} == {'id': '05f34...cceeded', ...}\n  \n  Omitting 21 identical items, use -vv to show\n  Differing items:\n  {'results': [{'error': None, 'value': {'score': 7, 'relevance': 'topic', 'technical': 'tech', 'theoretical': 'theory'}...nce': 'topic', 'technical': 'tech', 'theoretical': 'theory'}, 'candidate_id': 'bdf42ba4-9fab-442b-a52a-7f55f3efa158'}]} != {'results': []}\n  {'input': {'topic': {'name': 'Research', 'description': '', 'research_scope': ''}, 'groups': [{'sources': [{'source': ...a158'}], 'group_id': 'e455b1c3-d445-47b4-9fb3-bbe0ed1af75a', 'candidate_id': 'bdf42ba4-9fab-442b-a52a-7f55f3efa158'}]}} != {'input': {}}\n  Use -v to get more diff\ntests/integration/test_paper_screening.py:487: in test_ps14_cancel_preserves_confirmed_sources_and_cleans_machine_only_score_copies\n    assert job == expected\nE   AssertionError: assert {'id': '05f34...cceeded', ...} == {'id': '05f34...cceeded', ...}\nE     \nE     Omitting 21 identical items, use -vv to show\nE     Differing items:\nE     {'results': [{'error': None, 'value': {'score': 7, 'relevance': 'topic', 'technical': 'tech', 'theoretical': 'theory'}...nce': 'topic', 'technical': 'tech', 'theoretical': 'theory'}, 'candidate_id': 'bdf42ba4-9fab-442b-a52a-7f55f3efa158'}]} != {'results': []}\nE     {'input': {'topic': {'name': 'Research', 'description': '', 'research_scope': ''}, 'groups': [{'sources': [{'source': ...a158'}], 'group_id': 'e455b1c3-d445-47b4-9fb3-bbe0ed1af75a', 'candidate_id': 'bdf42ba4-9fab-442b-a52a-7f55f3efa158'}]}} != {'input': {}}\nE     Use -v to get more diff",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    }
+  ],
+  "omitted": 0,
+  "notice": "Only this report/exit code; verify run identity, baseline and required coverage separately.",
+  "consistent": true
+}

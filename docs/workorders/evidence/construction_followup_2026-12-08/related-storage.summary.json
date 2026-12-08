@@ -1,0 +1,57 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/construction_followup_2026-12-08/related-storage.xml",
+  "exit_code": 1,
+  "status": "failed",
+  "counts": {
+    "tests": 310,
+    "passed": 305,
+    "failures": 5,
+    "errors": 0,
+    "skipped": 0
+  },
+  "issues": [
+    {
+      "test": "tests.integration.test_construction_runs::test_cr14_db_unique_writer_and_nonempty_downgrade_protection",
+      "message": "AssertionError: assert '0035_duplicate_uploads' == '0019_run_temporary_cleanup'\n  \n  - 0019_run_temporary_cleanup\n  + 0035_duplicate_uploads\ntests/integration/test_construction_runs.py:715: in test_cr14_db_unique_writer_and_nonempty_downgrade_protection\n    assert (\nE   AssertionError: assert '0035_duplicate_uploads' == '0019_run_temporary_cleanup'\nE     \nE     - 0019_run_temporary_cleanup\nE     + 0035_duplicate_uploads",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    },
+    {
+      "test": "tests.integration.test_markdown_material::test_static_markup_registration_has_distinct_idempotency_and_exact_bytes[md-text/markdown-\\xef\\xbb\\xbf# Observations\\r\\n\\r\\n\\xc2\\xb5 = 1.\\r\\n]",
+      "message": "AssertionError: assert 202 == 415\n +  where 202 = <Response [202 Accepted]>.status_code\n +    where <Response [202 Accepted]> = <function test_static_markup_registration_has_distinct_idempotency_and_exact_bytes.<locals>.upload at 0x1173e57a0>('yaml', b'key: value', '712af489-dab8-46a5-a65f-84718eb4d13d')\n +      where '712af489-dab8-46a5-a65f-84718eb4d13d' = str(UUID('712af489-dab8-46a5-a65f-84718eb4d13d'))\n +        where UUID('712af489-dab8-46a5-a65f-84718eb4d13d') = uuid4()\ntests/integration/test_markdown_material.py:44: in test_static_markup_registration_has_distinct_idempotency_and_exact_bytes\n    assert upload(suffix, content, str(uuid4())).status_code == status\nE   AssertionError: assert 202 == 415\nE    +  where 202 = <Response [202 Accepted]>.status_code\nE    +    where <Response [202 Accepted]> = <function test_static_markup_registration_has_distinct_idempotency_and_exact_bytes.<locals>.upload at 0x1173e57a0>('yaml', b'key: value', '712af489-dab8-46a5-a65f-84718eb4d13d')\nE    +      where '712af489-dab8-46a5-a65f-84718eb4d13d' = str(UUID('712af489-dab8-46a5-a65f-84718eb4d13d'))\nE    +        where UUID('712af489-dab8-46a5-a65f-84718eb4d13d') = uuid4()",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    },
+    {
+      "test": "tests.integration.test_markdown_material::test_static_markup_registration_has_distinct_idempotency_and_exact_bytes[rst-text/x-rst-\\xef\\xbb\\xbfObservations\\r\\n============\\r\\n\\r\\n\\xc2\\xb5 = 1.\\r\\n]",
+      "message": "AssertionError: assert 202 == 415\n +  where 202 = <Response [202 Accepted]>.status_code\n +    where <Response [202 Accepted]> = <function test_static_markup_registration_has_distinct_idempotency_and_exact_bytes.<locals>.upload at 0x111afcd50>('yaml', b'key: value', '484065d2-3270-4992-b8a3-5118e993ad11')\n +      where '484065d2-3270-4992-b8a3-5118e993ad11' = str(UUID('484065d2-3270-4992-b8a3-5118e993ad11'))\n +        where UUID('484065d2-3270-4992-b8a3-5118e993ad11') = uuid4()\ntests/integration/test_markdown_material.py:44: in test_static_markup_registration_has_distinct_idempotency_and_exact_bytes\n    assert upload(suffix, content, str(uuid4())).status_code == status\nE   AssertionError: assert 202 == 415\nE    +  where 202 = <Response [202 Accepted]>.status_code\nE    +    where <Response [202 Accepted]> = <function test_static_markup_registration_has_distinct_idempotency_and_exact_bytes.<locals>.upload at 0x111afcd50>('yaml', b'key: value', '484065d2-3270-4992-b8a3-5118e993ad11')\nE    +      where '484065d2-3270-4992-b8a3-5118e993ad11' = str(UUID('484065d2-3270-4992-b8a3-5118e993ad11'))\nE    +        where UUID('484065d2-3270-4992-b8a3-5118e993ad11') = uuid4()",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    },
+    {
+      "test": "tests.integration.test_paper_deduplication::test_pd07_cancel_automatic_group_cleans_bodies_preserves_counts",
+      "message": "AssertionError: assert [{'id': '883a...', ...}, ...}] == []\n  \n  Left contains 4 more items, first extra item: {'id': '883ab145-a664-45d7-9a39-cabeac4682af', 'kind': 'paper', 'source': {'url': 'https://arxiv.org/abs/2601.00001', ...'metadata': {'doi': '10.1/0', 'url': 'https://arxiv.org/abs/2601.00001', 'year': 2026, 'title': 'A: PAPER!', ...}, ...}\n  Use -v to get more diff\ntests/integration/test_paper_deduplication.py:246: in test_pd07_cancel_automatic_group_cleans_bodies_preserves_counts\n    assert candidates(c, url) == []\nE   AssertionError: assert [{'id': '883a...', ...}, ...}] == []\nE     \nE     Left contains 4 more items, first extra item: {'id': '883ab145-a664-45d7-9a39-cabeac4682af', 'kind': 'paper', 'source': {'url': 'https://arxiv.org/abs/2601.00001', ...'metadata': {'doi': '10.1/0', 'url': 'https://arxiv.org/abs/2601.00001', 'year': 2026, 'title': 'A: PAPER!', ...}, ...}\nE     Use -v to get more diff",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    },
+    {
+      "test": "tests.integration.test_paper_screening::test_ps14_cancel_machine_scores_removes_unpublished_text_copies",
+      "message": "AssertionError: assert [{'id': 'af9b...', ...}, ...}] == []\n  \n  Left contains 4 more items, first extra item: {'id': 'af9b80d2-4fd6-46d4-9bd9-a707719bf467', 'kind': 'paper', 'source': {'url': 'https://arxiv.org/abs/2601.00001', ...'metadata': {'doi': '10.1/0', 'url': 'https://arxiv.org/abs/2601.00001', 'year': 2026, 'title': 'A: PAPER!', ...}, ...}\n  Use -v to get more diff\ntests/integration/test_paper_screening.py:468: in test_ps14_cancel_machine_scores_removes_unpublished_text_copies\n    assert candidates(c, url) == []\nE   AssertionError: assert [{'id': 'af9b...', ...}, ...}] == []\nE     \nE     Left contains 4 more items, first extra item: {'id': 'af9b80d2-4fd6-46d4-9bd9-a707719bf467', 'kind': 'paper', 'source': {'url': 'https://arxiv.org/abs/2601.00001', ...'metadata': {'doi': '10.1/0', 'url': 'https://arxiv.org/abs/2601.00001', 'year': 2026, 'title': 'A: PAPER!', ...}, ...}\nE     Use -v to get more diff",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    }
+  ],
+  "omitted": 0,
+  "notice": "Only this report/exit code; verify run identity, baseline and required coverage separately.",
+  "consistent": true
+}

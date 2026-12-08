@@ -1,0 +1,11 @@
+{
+  "report": "/private/tmp/rpb-k062-independent-commit/candidate-scope.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 236,
+  "read_start_byte": 0,
+  "text": "checked local changed links 28 pending ['../docs/workorders/evidence/construction_followup_2026-12-08/acceptance/preflight.summary.json']\noffscope HEAD matches 40\nscope count 178 available 177 reviewed code/tests/dependencies all match\n",
+  "truncated": false
+}

@@ -1,0 +1,25 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/construction_followup_2026-12-08/dedup-cancel-red.xml",
+  "exit_code": 1,
+  "status": "failed",
+  "counts": {
+    "tests": 1,
+    "passed": 0,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "issues": [
+    {
+      "test": "tests.integration.test_paper_deduplication::test_pd07_cancel_automatic_group_cleans_bodies_preserves_counts",
+      "message": "AssertionError: assert [{'id': 'f9db...', ...}, ...}] == []\n  \n  Left contains 4 more items, first extra item: {'id': 'f9db66d0-e96f-4bc1-a83e-b77d279fc9bc', 'kind': 'paper', 'source': {'url': 'https://arxiv.org/abs/2601.00001', ...'metadata': {'doi': '10.1/0', 'url': 'https://arxiv.org/abs/2601.00001', 'year': 2026, 'title': 'A: PAPER!', ...}, ...}\n  Use -v to get more diff\ntests/integration/test_paper_deduplication.py:246: in test_pd07_cancel_automatic_group_cleans_bodies_preserves_counts\n    assert candidates(c, url) == []\nE   AssertionError: assert [{'id': 'f9db...', ...}, ...}] == []\nE     \nE     Left contains 4 more items, first extra item: {'id': 'f9db66d0-e96f-4bc1-a83e-b77d279fc9bc', 'kind': 'paper', 'source': {'url': 'https://arxiv.org/abs/2601.00001', ...'metadata': {'doi': '10.1/0', 'url': 'https://arxiv.org/abs/2601.00001', 'year': 2026, 'title': 'A: PAPER!', ...}, ...}\nE     Use -v to get more diff",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    }
+  ],
+  "omitted": 0,
+  "notice": "Only this report/exit code; verify run identity, baseline and required coverage separately.",
+  "consistent": true
+}

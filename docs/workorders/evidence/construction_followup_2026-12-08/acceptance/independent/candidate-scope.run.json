@@ -1,0 +1,18 @@
+{
+  "command": [
+    "python3",
+    "/tmp/rpb-k062-independent-commit/check.py"
+  ],
+  "cwd": "/Users/qingyue/projects/ResearchPaperBase_codex",
+  "exit_code": 0,
+  "summary_command": [
+    "python3",
+    "/Users/qingyue/projects/ResearchPaperBase_codex/scripts/delivery_summary.py",
+    "/tmp/rpb-k062-independent-commit/candidate-scope.log",
+    "--log",
+    "--exit-code",
+    "0",
+    "--chars",
+    "7500"
+  ]
+}

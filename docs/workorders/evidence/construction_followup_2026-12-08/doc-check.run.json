@@ -1,0 +1,17 @@
+{
+  "command": [
+    "python3",
+    "/tmp/rpb-k-dec08-doc-check.py"
+  ],
+  "exit_code": 0,
+  "summary_command": [
+    "python3",
+    "scripts/delivery_summary.py",
+    "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/construction_followup_2026-12-08/doc-check.log",
+    "--exit-code",
+    "0",
+    "--chars",
+    "4700",
+    "--log"
+  ]
+}

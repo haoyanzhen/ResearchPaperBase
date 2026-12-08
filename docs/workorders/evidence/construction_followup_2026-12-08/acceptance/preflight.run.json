@@ -1,0 +1,18 @@
+{
+  "command": [
+    "python3",
+    "/tmp/rpb-062-preflight.py"
+  ],
+  "exit_code": 0,
+  "cwd": "/Users/qingyue/projects/ResearchPaperBase_codex",
+  "summary": [
+    "python3",
+    "/Users/qingyue/projects/ResearchPaperBase_codex/scripts/delivery_summary.py",
+    "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/construction_followup_2026-12-08/acceptance/preflight.log",
+    "--log",
+    "--exit-code",
+    "0",
+    "--chars",
+    "3000"
+  ]
+}

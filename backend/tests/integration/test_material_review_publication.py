@@ -22,7 +22,7 @@ from rpb.adapters.txt_supplements import prepare_one
 
 
 @pytest.mark.parametrize(
-    "extension", ["txt", "md", "rst", "html", "htm", "json", "toml", "ipynb", "py"]
+    "extension", ["txt", "md", "rst", "html", "htm", "json", "yaml", "yml", "toml", "ipynb", "py"]
 )
 def test_browser_material_publication_review(monkeypatch, request, tmp_path, extension):
     page, run, app, client, headers, root = configured_browser(monkeypatch, request)
@@ -38,6 +38,8 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
         "html": "text/html",
         "htm": "text/html",
         "json": "application/json",
+        "yaml": "application/yaml",
+        "yml": "application/yaml",
         "toml": "application/toml",
         "ipynb": "application/x-ipynb+json",
         "py": "application/octet-stream",
@@ -47,10 +49,13 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
     if extension != "py":
         assert media_types[extension] in accepted_types
     html_document = extension in {"html", "htm"}
+    yaml_document = extension in {"yaml", "yml"}
     alternate_format = {
         "html": "htm",
         "htm": "html",
         "json": "json",
+        "yaml": "yml",
+        "yml": "yaml",
         "toml": "toml",
         "ipynb": "ipynb",
         "py": "py",
@@ -70,12 +75,16 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
         "ipynb": f"观测记录见 ![示意]({external})，低温组的读数升高。",
         "py": f"# coding: gb18030\r\n# {sentence}",
     }
+    if yaml_document:
+        excerpts[extension] = f"# 原件\r\n观测: {sentence}"
     excerpt = (
         f'观测记录表明低温组的读数升高，见 <img src="{external}">。'
         if html_document
         else excerpts[extension]
     )
     source_text = excerpt
+    if yaml_document:
+        source_text += f"\r\nsource: {external}"
     if extension == "md":
         source_text += "\r\n\r\n附注：原件保留。"
     if extension == "rst":
@@ -110,6 +119,8 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
     def observation(text):
         if extension == "json":
             return json.dumps({"观测": text}, ensure_ascii=False).encode()
+        if yaml_document:
+            return f"观测: {text}\r\n".encode()
         if extension == "toml":
             return f'[observations]\r\n"观测" = "{text}"\r\n'.encode()
         if extension == "ipynb":
@@ -755,7 +766,11 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
     # A deliberate title change selects the former asset explicitly from the removal history.
     revised_bytes = observation("Second observation, revised.")
     revised_format = (
-        alternate_format if html_document else "md" if extension == "rst" else extension
+        alternate_format
+        if html_document or yaml_document
+        else "md"
+        if extension == "rst"
+        else extension
     )
     upload("校订后的后续观测", revised_bytes, confirm=False, suffix=revised_format)
     panel.get_by_role("button", name="选择已移除资料").click()

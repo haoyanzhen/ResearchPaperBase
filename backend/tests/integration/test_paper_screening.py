@@ -446,8 +446,11 @@ def test_ps13_other_owner_and_missing_csrf_cannot_score_or_edit(subject):
     assert not c.get(url).json()["data"]["scoring_tasks"]
 
 
-def test_ps14_cancel_machine_scores_removes_unpublished_text_copies(subject):
-    c, h, _, app, engine, _ = subject
+@pytest.mark.parametrize("human_edit", [False, True], ids=["machine_only", "with_manual_edit"])
+def test_ps14_cancel_preserves_confirmed_sources_and_cleans_machine_only_score_copies(
+    subject, human_edit
+):
+    c, h, root, app, engine, _ = subject
     url = ready_score(subject)
     for _ in range(3):
         assert (
@@ -455,6 +458,14 @@ def test_ps14_cancel_machine_scores_removes_unpublished_text_copies(subject):
             == 202
         )
         assert ScoreWorker(app.state.run_store, Scores()).run_once()
+    if human_edit:
+        assert edit(c, h, url, candidates(c, url)[0], valid=True).status_code == 200
+    confirmed_candidates = candidates(c, url)
+    with engine.connect() as conn:
+        before = conn.scalar(sa.select(runs.c.payload))
+    assert before["retrieval_confirmation"]
+    assert len(before["scoring_jobs"]) == 3
+    assert all(j["input"] and j["results"] for j in before["scoring_jobs"].values())
     run = c.get(url).json()["data"]
     assert (
         post(
@@ -465,11 +476,19 @@ def test_ps14_cancel_machine_scores_removes_unpublished_text_copies(subject):
         ).status_code
         == 200
     )
-    assert candidates(c, url) == []
+    assert candidates(c, url) == confirmed_candidates
     with engine.connect() as conn:
         data = conn.scalar(sa.select(runs.c.payload))
-        assert all(j["input"] == {} and j["results"] == [] for j in data["scoring_jobs"].values())
-    assert c.get(url).json()["data"]["steps"][0]["result_summary"]["screening"]["valid_count"] == 1
+    assert data["retrieval_confirmation"] == before["retrieval_confirmation"]
+    assert data["scoring_jobs"].keys() == before["scoring_jobs"].keys()
+    for identity, job in data["scoring_jobs"].items():
+        previous = before["scoring_jobs"][identity]
+        expected = previous if human_edit else previous | {"input": {}, "results": []}
+        assert job == expected
+    ended = c.get(url).json()["data"]
+    assert ended["status"] == "cancelled"
+    assert ended["steps"][0]["result_summary"]["screening"]["valid_count"] == 1
+    assert c.get(root).json()["data"]["default_knowledge_version_id"] is None
 
 
 def test_ps15_timeout_partial_failure_and_expired_lease(subject):

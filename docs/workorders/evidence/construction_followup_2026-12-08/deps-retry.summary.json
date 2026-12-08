@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/construction_followup_2026-12-08/deps-retry.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 460,
+  "read_start_byte": 0,
+  "text": "Resolved 65 packages in 5.92s\n   Building research-paper-base @ file:///Users/qingyue/projects/ResearchPaperBase_codex/backend\n      Built research-paper-base @ file:///Users/qingyue/projects/ResearchPaperBase_codex/backend\nPrepared 3 packages in 2.38s\nUninstalled 1 package in 1ms\nInstalled 3 packages in 2ms\n + pyyaml==6.0.3\n ~ research-paper-base==1.0.0 (from file:///Users/qingyue/projects/ResearchPaperBase_codex/backend)\n + types-pyyaml==6.0.12.20261206\n",
+  "truncated": false
+}

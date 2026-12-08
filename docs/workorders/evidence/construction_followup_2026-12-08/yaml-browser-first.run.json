@@ -1,0 +1,20 @@
+{
+  "command": [
+    "/Users/qingyue/projects/ResearchPaperBase_codex/backend/.venv/bin/python",
+    "scripts/run_storage_tests.py",
+    "--postgres-bin",
+    "/tmp/rpb-k3-toml-pg17-clean/bin",
+    "--pgvector"
+  ],
+  "exit_code": 1,
+  "summary_command": [
+    "python3",
+    "scripts/delivery_summary.py",
+    "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/construction_followup_2026-12-08/yaml-browser-first.xml",
+    "--exit-code",
+    "1",
+    "--chars",
+    "4700"
+  ],
+  "PYTEST_ADDOPTS": "-k '(test_material_analysis or test_material_review_publication) and (yaml or yml)' --tb=short --junitxml=/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/construction_followup_2026-12-08/yaml-browser-first.xml"
+}

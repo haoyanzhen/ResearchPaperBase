@@ -39,7 +39,7 @@ def test_static_markup_registration_has_distinct_idempotency_and_exact_bytes(
         (extension, b"a\tb\n1\t2", 415),
         (extension, b"binary\x00", 422),
         (extension, b"\xff", 422),
-        ("yaml", b"key: value", 415),
+        ("csv", b"a,b\r\n1,2\r\n", 415),
     ):
         assert upload(suffix, content, str(uuid4())).status_code == status
     with engine.connect() as conn:

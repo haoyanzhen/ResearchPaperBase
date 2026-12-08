@@ -1,0 +1,33 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/construction_followup_2026-12-08/yaml-unit-first.xml",
+  "exit_code": 1,
+  "status": "failed",
+  "counts": {
+    "tests": 19,
+    "passed": 17,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  },
+  "issues": [
+    {
+      "test": "tests.unit.test_material_yaml::test_yaml_invalid_content_is_unreadable_at_upload_and_prepare[value: \\xff]",
+      "message": "AssertionError: Regex pattern did not match.\n  Expected regex: 'invalid YAML structure'\n  Actual message: 'invalid text encoding'\nraw = b'value: \\xff'\n\n    @pytest.mark.parametrize(\n        \"raw\",\n        [\n            b\"value: [1, 2\",\n            b\"value: \\xff\",\n            b\"value: \\x00\",\n            b\"value: !custom value\",\n            b\"value: !!python/name:sentinel ''\",\n            b\"value: !!map not-a-mapping\",\n            b\"value: *absent\",\n            b\"value: &loop [*loop]\",\n            b\"value: &anchor 1\\nother: &anchor 2\",\n            b\"value: &anchor 1\\n---\\nother: *anchor\",\n        ],\n    )\n    def test_yaml_invalid_content_is_unreadable_at_upload_and_prepare(raw):\n        with pytest.raises(AccountError) as rejected:\n            validate_material_upload(\"material\", \"observations.yaml\", raw)\n        assert (rejected.value.status, rejected.value.code) == (422, \"VALIDATION_FILE_UNREADABLE\")\n>       with pytest.raises(MaterialTextError, match=\"invalid YAML structure\"):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       AssertionError: Regex pattern did not match.\nE         Expected regex: 'invalid YAML structure'\nE         Actual message: 'invalid text encoding'\n\nbackend/tests/unit/test_material_yaml.py:53: AssertionError",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    },
+    {
+      "test": "tests.unit.test_material_yaml::test_yaml_bounds_depth_node_count_and_alias_expansion",
+      "message": "rpb.adapters.material_text.MaterialTextError: invalid YAML structure\ndef test_yaml_bounds_depth_node_count_and_alias_expansion():\n        at_depth = \"[\" * MAX_YAML_DEPTH + \"0\" + \"]\" * MAX_YAML_DEPTH\n        at_count = \"[\" + \",\".join([\"0\"] * (MAX_YAML_NODES - 1)) + \"]\"\n        for source in (at_depth, at_count):\n            assert prepare_material_text(source.encode(), \"yaml\") == source\n        aliases = [\"base: &base [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]\"]\n        previous = \"base\"\n        for name in (\"second\", \"third\", \"fourth\", \"fifth\"):\n            aliases.append(f\"{name}: &{name} [{', '.join([f'*{previous}'] * 10)}]\")\n            previous = name\n>       assert prepare_material_text(\"\\n\".join(aliases).encode(), \"yaml\")\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nbackend/tests/unit/test_material_yaml.py:85: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nraw = b'base: &base [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]\\nsecond: &second [*base, *base, *base, *base, *base, *base, *base, *base,...ird, *third]\\nfifth: &fifth [*fourth, *fourth, *fourth, *fourth, *fourth, *fourth, *fourth, *fourth, *fourth, *fourth]'\ncontent_format = 'yaml'\n\n    def prepare_material_text(raw: bytes, content_format: str) -> str:\n        if content_format in STATIC_TEXT_MATERIAL_TYPES:\n            return prepare_static_text(raw)\n        if content_format == \"ipynb\":\n            return prepare_notebook(raw).text\n        if content_format == \"py\":\n            return require_readable_text(_decode_python_source(raw))\n        if content_format in _STRUCTURED_TEXT_VALIDATORS:\n            source = _decode_utf8(raw)\n            try:\n                _STRUCTURED_TEXT_VALIDATORS[content_format](source)\n            except ValueError, RecursionError:\n>               raise MaterialTextError(f\"invalid {content_format.upper()} structure\") from None\nE               rpb.adapters.material_text.MaterialTextError: invalid YAML structure\n\nbackend/src/rpb/adapters/material_text.py:145: MaterialTextError",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    }
+  ],
+  "omitted": 0,
+  "notice": "Only this report/exit code; verify run identity, baseline and required coverage separately.",
+  "consistent": true
+}

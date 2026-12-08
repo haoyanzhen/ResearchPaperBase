@@ -1,0 +1,23 @@
+{
+  "context": "k062-independent-accepted-commit",
+  "intended_parent": "d71ea4beba378d03fea54d196653a789ab472bf1",
+  "checked_candidate": "/tmp/rpb-062-commit.lskM4x/tree",
+  "reviewed_manifest_entries": 19,
+  "scope_count": 178,
+  "offscope_tracked_worktree_edits_compared_to_HEAD": 40,
+  "contract_and_references": {
+    "static_contract_exit": 0,
+    "scope_and_links_exit": 0,
+    "local_changed_links_inspected": 28
+  },
+  "blocking_scope_findings": [],
+  "observations": [
+    "All task062 executable, test, frontend and dependency blobs match reviewed-final-scope.json. 04-02 also matches.",
+    "04-01 is an exact scope separation against d71ea4be, with the YAML format additions and version update. coverage differs only in the two matching contract fingerprints.",
+    "PROJECT_STATUS, task058, task062 contain only associated status, cross-link and acceptance changes. Known task059–061 files and other working-tree modifications were not transferred."
+  ],
+  "pending_at_independent_review": [
+    "../docs/workorders/evidence/construction_followup_2026-12-08/acceptance/preflight.summary.json"
+  ],
+  "limits": "Static scope review of the temporary tree. Root handles runtime verification, final index and commit proof."
+}
