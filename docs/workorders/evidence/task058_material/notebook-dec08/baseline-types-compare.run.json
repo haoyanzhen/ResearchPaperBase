@@ -1,0 +1,20 @@
+{
+  "command": [
+    "python3",
+    "-c",
+    "\nimport re\nfrom pathlib import Path\np = Path(\"docs/workorders/evidence/task058_material/notebook-dec08\")\ndef errors(name):\n    text = (p / name).read_text()\n    return sorted(re.sub(r\":\\d+: error:\", \": error:\", line) for line in text.splitlines() if \": error:\" in line)\nbefore, now = errors(\"types-baseline.log\"), errors(\"types-first.log\")\nassert before == now and len(now) == 12\nprint(\"All 12 mypy errors in the two integration adapters reproduce at 6b30a500. Three parser modules pass targeted mypy.\")\n"
+  ],
+  "exit_code": 0,
+  "log": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/notebook-dec08/baseline-types-compare.log",
+  "summary_command": [
+    "/opt/homebrew/opt/python@3.14/bin/python3.14",
+    "scripts/delivery_summary.py",
+    "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/notebook-dec08/baseline-types-compare.log",
+    "--exit-code",
+    "0",
+    "--chars",
+    "2600",
+    "--log"
+  ],
+  "summary_exit_code": 0
+}

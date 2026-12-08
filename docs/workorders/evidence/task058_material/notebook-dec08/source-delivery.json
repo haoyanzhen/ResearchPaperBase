@@ -1,0 +1,24 @@
+{
+  "head": "6b30a500f0bc7eb61a805c343140e764747c5b62",
+  "baseline": "/private/tmp/rpb-k3-notebook-final-dec08",
+  "sha256": {
+    "backend/src/rpb/adapters/knowledge_evidence.py": "2de64695283809251a8bce67641ec3f59d29ff7699d474a422cc16cd6b7ec4ef",
+    "backend/src/rpb/adapters/knowledge_material_stage.py": "b1c56acd4a3fffae80ae8dc19a690728ee779bd19428e9963fa990183d50480a",
+    "backend/src/rpb/adapters/material_json.py": "c69245a196edec309621fdc470a3f50d2667f25364fd9603f61e55acf8899cfe",
+    "backend/src/rpb/adapters/material_notebook.py": "4b21b06739698b274e8a2b6b1577556ef4f6690cca5cf7ca08d7c1d22862d3dc",
+    "backend/src/rpb/adapters/material_text.py": "6582ac8d673a5f5af883921a6f20145105f91ef55c96a1eba52e8ca430d9b349",
+    "backend/src/rpb/adapters/txt_supplements.py": "fefc0d30874989b24796ca517244058b529b134ea89b7af792a72b82f8ac6feb",
+    "backend/src/rpb/modules/construction/domain/material_identity.py": "72687c612edb0ea5199c7748ca92364edbcbb7cd8610138174bbe2ec0335cf50",
+    "backend/tests/integration/test_material_analysis.py": "6840d25c2f40b298265fa9c09c0faea71a9e500db809e028bbeed39d24ddb251",
+    "backend/tests/integration/test_material_review_publication.py": "61463e575a61197c571e784f309a659987aaad2488ad7a1f52a7cc600e3426dc",
+    "backend/tests/integration/test_notebook_material.py": "7828cce951e958ed5ccea652c550bfcae64dd98aaddeb3727138f6219a28d17d",
+    "backend/tests/unit/test_material_notebook.py": "fe7043f379e8e18cb26d0bf6ed2fd757ffb53d4bba70658793fdda91a7bce3fe",
+    "backend/tests/unit/test_supplement_upload.py": "bc43d16d655c3ebb526fbc7162916240c391d3c7e181d48367c57095fe642183",
+    "contracts/p0.coverage.json": "d294f82775dc8d533512bf84997de8a11bc09e7f120b21f43daba57b458edbcc",
+    "contracts/p0.openapi.json": "66fdc542ff65f7ae4e254a4ebda5b253919054addb20f13f311fa10a034c5cc8",
+    "docs/design/04-01_p0_operation_contracts.md": "56fa4908fb57720fe9aa6931a632ed3fcdd48e34afb9df4c31dd7acb80e6d302",
+    "docs/design/04-02_transport_task_file_contracts.md": "8c2cc90602cebfe231052966d17a2f1baa43a7e514b7e6afde85720bac4134e1",
+    "frontend/src/TxtSupplements.tsx": "9817d81c6b6d70d2f76c266ed2860a6e26091f2b50ae6caf22c1d91bb9440bad",
+    "scripts/tests/test_api_contracts.py": "240191c4b8112e750640ebf31100c071f063bbaffa996c5f1013608c83618547"
+  }
+}

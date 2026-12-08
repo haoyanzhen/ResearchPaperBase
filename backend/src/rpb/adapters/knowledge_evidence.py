@@ -165,7 +165,11 @@ def material(
         )
     )
     return {
-        **{k: v for k, v in row["content"].items() if k != "analysis_lineage"},
+        **{
+            k: v
+            for k, v in row["content"].items()
+            if k not in {"analysis_lineage", "notebook_spans"}
+        },
         "id": str(asset),
         "project_id": str(project),
         "knowledge_version_id": str(version),

@@ -11,7 +11,7 @@ from rpb.adapters.knowledge_baseline_papers import content_digest
 from rpb.adapters.knowledge_paper_stage import locked_build_run
 from rpb.adapters.knowledge_paper_tables import material_revisions
 from rpb.adapters.material_candidates import analysis_allowed
-from rpb.adapters.material_text import MaterialTextError, prepare_material_text
+from rpb.adapters.material_text import MaterialTextError, prepare_material_text, prepare_notebook
 from rpb.adapters.search_terms import allowed, classification, load
 from rpb.adapters.txt_supplements import uploads
 from rpb.modules.account_config.application.ports import AccountError
@@ -72,7 +72,12 @@ def stage_material_inputs(
     upload = row["supplement"]
     raw = bytes(row["content"])
     try:
-        text = prepare_material_text(raw, pin["content_format"])
+        notebook = prepare_notebook(raw) if pin["content_format"] == "ipynb" else None
+        text = (
+            notebook.text
+            if notebook is not None
+            else prepare_material_text(raw, pin["content_format"])
+        )
     except MaterialTextError:
         raise AccountError("STORAGE_FILE_UNAVAILABLE", 410) from None
     prepared = row["prepared"]
@@ -88,6 +93,7 @@ def stage_material_inputs(
         or prepared["text_revision_id"] != basis["text_revision_id"]
         or prepared["text"] != text
         or prepared["sha256"] != digest
+        or (notebook is not None and prepared.get("notebook_spans") != notebook.spans)
         or hashlib.sha256(raw).hexdigest() != pin["document_digest"]
     ):
         raise AccountError("STORAGE_FILE_UNAVAILABLE", 410)
@@ -111,6 +117,8 @@ def stage_material_inputs(
         "analysis_basis": candidate["analysis_basis"],
         **({"reimport": reimport} if reimport else {}),
     }
+    if notebook is not None:
+        content["notebook_spans"] = notebook.spans
     lineage = run.get("analysis_lineage", {}).get(candidate["analysis_confirmed_revision"])
     if lineage and lineage.get("dependencies"):
         content["analysis_lineage"] = lineage

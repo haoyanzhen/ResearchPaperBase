@@ -190,7 +190,11 @@ def prepare_one(engine: Any) -> bool:
     """Commit local preparation and its terminal event together, retry after rollback."""
     from rpb.adapters.account import accounts
     from rpb.adapters.auth import ACCOUNT_GOVERNANCE_LOCK
-    from rpb.adapters.material_text import MaterialTextError, prepare_material_text
+    from rpb.adapters.material_text import (
+        MaterialTextError,
+        prepare_material_text,
+        prepare_notebook,
+    )
     from rpb.adapters.project import projects
 
     queued = uploads.c.task["execution_status"].astext == "queued"
@@ -249,6 +253,7 @@ def prepare_one(engine: Any) -> bool:
         raw = conn.scalar(sa.select(uploads.c.content).where(uploads.c.id == row["id"]))
         failure = None
         prepared = None
+        notebook = None
         content_format = material_suffix(row["filename"])
         if (
             content_format not in MATERIAL_MEDIA_TYPES
@@ -257,7 +262,11 @@ def prepare_one(engine: Any) -> bool:
             failure = "input_changed"
         else:
             try:
-                text = prepare_material_text(raw, content_format)
+                if content_format == "ipynb":
+                    notebook = prepare_notebook(raw)
+                    text = notebook.text
+                else:
+                    text = prepare_material_text(raw, content_format)
             except MaterialTextError:
                 failure = "no_usable_text"
         status = "failed" if failure else "succeeded"
@@ -306,14 +315,26 @@ def prepare_one(engine: Any) -> bool:
                     )
                 ],
             )
+            if notebook is not None:
+                prepared["notebook_spans"] = notebook.spans
+        notices = (
+            [{"reason": failure, "message": "资料准备未完成。"}]
+            if failure
+            else ([] if title else [{"reason": "missing_title", "message": "请补充资料标题。"}])
+        )
+        if notebook is not None and notebook.omitted:
+            notices.append(
+                {
+                    "reason": "notebook_non_text_omitted",
+                    "message": "Notebook 已省略富媒体、附件或不支持的单元格与输出。",
+                }
+            )
         item.update(
             content_format=content_format,
             revision=str(uuid4()),
             updated_at=stamp,
             resolution_status=("failed" if failure else "ambiguous") if not title else "resolved",
-            preparation_notices=[{"reason": failure, "message": "资料准备未完成。"}]
-            if failure
-            else ([] if title else [{"reason": "missing_title", "message": "请补充资料标题。"}]),
+            preparation_notices=notices,
             processing_basis=basis,
             error=error,
             processing=dict(

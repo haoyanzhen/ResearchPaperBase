@@ -10,6 +10,7 @@ from test_browser_business import browser_app as browser_app
 from test_browser_runs import configured_browser
 from test_incremental_vector_view import EmptyGraph
 from test_ingestion_preview import FakePort
+from test_notebook_material import notebook_file, notebook_markdown
 from test_research_worker import QueryPort, Reply
 
 from rpb.adapters import review_generation as g
@@ -20,7 +21,7 @@ from rpb.adapters.run_worker import RunWorker
 from rpb.adapters.txt_supplements import prepare_one
 
 
-@pytest.mark.parametrize("extension", ["txt", "md", "rst", "html", "htm", "json", "toml"])
+@pytest.mark.parametrize("extension", ["txt", "md", "rst", "html", "htm", "json", "toml", "ipynb"])
 def test_browser_material_publication_review(monkeypatch, request, tmp_path, extension):
     page, run, app, client, headers, root = configured_browser(monkeypatch, request)
     engine = request.getfixturevalue("browser_app")[2]
@@ -36,13 +37,18 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
         "htm": "text/html",
         "json": "application/json",
         "toml": "application/toml",
+        "ipynb": "application/x-ipynb+json",
     }
     accepted_types = file_input.get_attribute("accept").split(",")
     assert f".{extension}" in accepted_types and media_types[extension] in accepted_types
     html_document = extension in {"html", "htm"}
-    alternate_format = {"html": "htm", "htm": "html", "json": "json", "toml": "toml"}.get(
-        extension, "txt"
-    )
+    alternate_format = {
+        "html": "htm",
+        "htm": "html",
+        "json": "json",
+        "toml": "toml",
+        "ipynb": "ipynb",
+    }.get(extension, "txt")
     external = "https://example.invalid/observation-image"
     sentence = "观测记录表明低温组的读数升高。"
     excerpts = {
@@ -55,6 +61,7 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
         "toml": (
             f'[observations]\r\n"观测" = "{sentence}"\r\nsource = "{external}"\r\nvalue = 1_000'
         ),
+        "ipynb": f"观测记录见 ![示意]({external})，低温组的读数升高。",
     }
     excerpt = (
         f'观测记录表明低温组的读数升高，见 <img src="{external}">。'
@@ -77,6 +84,16 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
             f'<img src="{external}"><script src="{external}">隐藏脚本正文</script>'
             "<p hidden>隐藏段落</p><p>附注：原件保留。</p></body></html>"
         )
+    elif extension == "ipynb":
+        cell_source = excerpt
+        original = notebook_file(
+            {
+                **notebook_markdown(cell_source),
+                "attachments": {"unused.png": {"image/png": "aGVsbG8="}},
+            },
+        )
+        excerpt = f"[单元格 1 · Markdown]\n{cell_source}"
+        source_text = excerpt
     else:
         original = source_text
     raw = b"\xef\xbb\xbf" + original.encode()
@@ -88,6 +105,8 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
             return json.dumps({"观测": text}, ensure_ascii=False).encode()
         if extension == "toml":
             return f'[observations]\r\n"观测" = "{text}"\r\n'.encode()
+        if extension == "ipynb":
+            return notebook_file(notebook_markdown(text)).encode()
         return (f"<p>{escape(text)}</p>" if html_document else text).encode()
 
     def upload(title, raw, *, confirm=True, suffix=extension):
@@ -104,6 +123,10 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
         assert prepare_one(engine)
         panel.get_by_role("button", name=title, exact=True).last.click()
         expect(panel.get_by_label("资料标题")).to_have_value(title)
+        if extension == "ipynb" and b'"attachments"' in raw:
+            expect(
+                panel.get_by_text("Notebook 已省略富媒体、附件或不支持的单元格与输出。")
+            ).to_be_visible()
         classification = panel.get_by_role("group", name="资料文件分类")
         expect(classification.get_by_text("使用模型处理该文件前须确认分类")).to_be_visible()
         classification.get_by_label("文件分类", exact=True).select_option("public")
@@ -121,6 +144,8 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
         alternate_title = title + "." + alternate_format.upper()
         if duplicate:
             alternate = raw.replace(b"<p>", b"<p class='synthetic'>") if html_document else raw
+            if extension == "ipynb":
+                alternate = notebook_file(notebook_markdown(cell_source)).encode()
             upload(alternate_title, alternate, suffix=alternate_format)
         publish_confirmed(title, summary, alternate_title if duplicate else None)
 
@@ -322,12 +347,24 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
             sa.select(versions.c.manifest).where(versions.c.id == UUID(second_version))
         )
     assert len(first_manifest["materials"]) == 1
-    assert (
-        client.get(root + "/materials", params={"knowledge_version_id": version}).json()["data"][
-            "items"
-        ][0]["content_format"]
-        == extension
-    )
+    if extension == "ipynb":
+        from rpb.adapters.knowledge_paper_tables import material_revisions
+
+        with engine.connect() as conn:
+            content = conn.scalar(
+                sa.select(material_revisions.c.content).where(
+                    material_revisions.c.id
+                    == UUID(first_manifest["materials"][0]["asset_revision"])
+                )
+            )
+        [span] = content["notebook_spans"]
+        assert (span["cell"], span["kind"], span["output"]) == (1, "markdown", None)
+        assert source_text[span["start_offset"] : span["end_offset"]] == cell_source
+    published = client.get(root + "/materials", params={"knowledge_version_id": version}).json()[
+        "data"
+    ]["items"][0]
+    assert published["content_format"] == extension
+    assert "notebook_spans" not in published
     assert second_version != mixed
     assert len(second_manifest["papers"]) == 1
     assert len(second_manifest["materials"]) == 2

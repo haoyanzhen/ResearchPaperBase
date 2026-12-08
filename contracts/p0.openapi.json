@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Research Paper Base P0 typed contract subset",
-    "version": "1.46",
+    "version": "1.47",
     "description": "Bounded request/success and public error field contracts; endpoint error applicability and runtime invariants remain in p0.coverage.json.",
     "x-updated": "2026-12-08"
   },
@@ -13230,7 +13230,7 @@
             "$ref": "#/components/responses/PublicError410"
           }
         },
-        "x-contract-scope": "Published TXT, Markdown, reStructuredText, HTML, JSON, and TOML membership at an explicit or current Project knowledge version. Pagination binds the version. Search and additional material filters remain open."
+        "x-contract-scope": "Published TXT, Markdown, reStructuredText, HTML, JSON, TOML, and Jupyter Notebook membership at an explicit or current Project knowledge version. Pagination binds the version. Search and additional material filters remain open."
       }
     },
     "/projects/{project_id}/construction-workspace/association-clear-preview": {
@@ -13421,7 +13421,7 @@
         ],
         "responses": {
           "200": {
-            "description": "List accepted association removal revisions. The reimport_only view returns the latest successful removals still eligible for explicit TXT, Markdown, reStructuredText, HTML, JSON, or TOML re-import.",
+            "description": "List accepted association removal revisions. The reimport_only view returns the latest successful removals still eligible for explicit TXT, Markdown, reStructuredText, HTML, JSON, TOML, or Jupyter Notebook re-import.",
             "headers": {
               "Cache-Control": {
                 "schema": {
@@ -25637,7 +25637,8 @@
                     "html",
                     "htm",
                     "json",
-                    "toml"
+                    "toml",
+                    "ipynb"
                   ]
                 },
                 "document_digest": {
@@ -31001,7 +31002,8 @@
               "html",
               "htm",
               "json",
-              "toml"
+              "toml",
+              "ipynb"
             ]
           },
           "analysis": {

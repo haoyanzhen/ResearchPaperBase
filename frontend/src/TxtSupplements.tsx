@@ -7,6 +7,7 @@ type Item = {
   confirmations: { confirmation_token: string; risks?: { id: string; message: string }[] }[];
   reimport_target?: ReimportTarget; confirmed_reimport?: ReimportTarget;
   reimport_asset_id?: string | null; reimport_selection_required?: boolean;
+  preparation_notices?: { reason: string; message: string }[];
 };
 type Props = {
   root: string; actor: string; readonly: boolean;
@@ -117,8 +118,8 @@ export function TxtSupplements({ root, actor, readonly, api, envelope, write, on
     setMessage('资料已上传。准备完成后，刷新列表并打开资料核对标题。');
   }
   return <section aria-label="文本补充资料"><h3>文本补充资料</h3>
-    <fieldset disabled={readonly || busy}><legend>上传 TXT、Markdown、reStructuredText、HTML、JSON 或 TOML</legend>
-      <label>文件<input type="file" accept=".txt,.md,.rst,.html,.htm,.json,.toml,text/plain,text/markdown,text/x-rst,text/html,application/json,application/toml" ref={fileInput} onChange={e => {
+    <fieldset disabled={readonly || busy}><legend>上传 TXT、Markdown、reStructuredText、HTML、JSON、TOML 或 Jupyter Notebook</legend>
+      <label>文件<input type="file" accept=".txt,.md,.rst,.html,.htm,.json,.toml,.ipynb,text/plain,text/markdown,text/x-rst,text/html,application/json,application/toml,application/x-ipynb+json" ref={fileInput} onChange={e => {
         uploadKey.current = null; setFile(e.target.files?.[0] ?? null);
       }} /></label>
       <label>上传标题<input maxLength={500} value={uploadTitle} onChange={e => {
@@ -136,6 +137,8 @@ export function TxtSupplements({ root, actor, readonly, api, envelope, write, on
     {cursor && <button disabled={busy} onClick={() => void run(() => load(cursor))}>更多资料</button>}
     {selected && <fieldset disabled={readonly || busy || selected.inclusion_status !== 'pending'}>
       <legend>核对资料</legend><label>资料标题<input value={title} maxLength={500} onChange={e => setTitle(e.target.value)} /></label>
+      {selected.preparation_notices?.filter(notice => notice.reason === 'notebook_non_text_omitted')
+        .map(notice => <p key={notice.reason}>{notice.message}</p>)}
       <button disabled={!title.trim() || title === selected.title} onClick={() => void run(() => save(false))}>保存标题</button>
       <button disabled={title !== selected.title} onClick={() => void run(() => loadRemoved())}>选择已移除资料</button>
       {(selected.reimport_asset_id || selected.confirmed_reimport) &&

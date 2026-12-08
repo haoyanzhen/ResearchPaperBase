@@ -48,13 +48,14 @@ class ContractTests(unittest.TestCase):
         self.assertFalse(validator.is_valid([]))
         self.assertFalse(validator.is_valid(['pdf', 'pdf']))
 
-    def test_toml_format_is_available_on_frozen_inputs_and_published_materials(self):
+    def test_structured_formats_are_available_on_frozen_inputs_and_published_materials(self):
         run_inputs = SCHEMAS['RetrievalRunView']['properties']['material_inputs']['items']['properties']
         published = SCHEMAS['PublishedMaterialView']['properties']
         for view in (run_inputs, published):
             validator = Draft202012Validator(view['content_format'])
             self.assertTrue(validator.is_valid('toml'))
             self.assertTrue(validator.is_valid('json'))
+            self.assertTrue(validator.is_valid('ipynb'))
             self.assertFalse(validator.is_valid('csv'))
 
     def test_request_only_does_not_claim_success_schema(self):

@@ -1,0 +1,20 @@
+{
+  "command": [
+    "python3",
+    "-c",
+    "\nimport subprocess\nfrom pathlib import Path\ndef result(root):\n    p = subprocess.run([\"python3\", \"scripts/check_architecture.py\"], cwd=root, capture_output=True, check=False)\n    assert p.returncode == 1\n    return p.stdout + p.stderr\nactual = result(Path.cwd())\nassert actual == result(\"/private/tmp/rpb-k3-notebook-baseline-dec08\")\nassert actual.count(b\"forbidden import\") == 8\nprint(\"Architecture checker exits 1 with the same eight existing findings on 6b30a500 and the Notebook working tree.\")\n"
+  ],
+  "exit_code": 0,
+  "log": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/notebook-dec08/architecture-delta.log",
+  "summary_command": [
+    "/opt/homebrew/opt/python@3.14/bin/python3.14",
+    "scripts/delivery_summary.py",
+    "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/notebook-dec08/architecture-delta.log",
+    "--exit-code",
+    "0",
+    "--chars",
+    "2600",
+    "--log"
+  ],
+  "summary_exit_code": 0
+}

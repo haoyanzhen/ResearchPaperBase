@@ -1,0 +1,20 @@
+{
+  "command": [
+    "python3",
+    "-c",
+    "\nimport hashlib, json\nfrom pathlib import Path\nroot = Path(\"docs/workorders/evidence/task058_material/notebook-dec08\")\nfiles = json.loads((root / \"source-delivery.json\").read_text())[\"sha256\"]\nchecked = json.loads((root / \"independent/review-final-fingerprints.json\").read_text())[\"sha256\"]\nassert checked == files, {name for name in checked.keys() | files.keys() if checked.get(name) != files.get(name)}\nassert all(hashlib.sha256(Path(name).read_bytes()).hexdigest() == value for name, value in files.items())\nprint(f\"All {len(files)} bytes fingerprints agree across the final snapshot, independent review and working tree.\")\n"
+  ],
+  "exit_code": 0,
+  "log": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/notebook-dec08/verified-files.log",
+  "summary_command": [
+    "/opt/homebrew/opt/python@3.14/bin/python3.14",
+    "scripts/delivery_summary.py",
+    "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task058_material/notebook-dec08/verified-files.log",
+    "--exit-code",
+    "0",
+    "--chars",
+    "2600",
+    "--log"
+  ],
+  "summary_exit_code": 0
+}

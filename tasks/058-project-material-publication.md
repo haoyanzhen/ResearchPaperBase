@@ -1,8 +1,31 @@
 # K3 项目资料发布与综述回源
 
-版本 v1.34，2026-12-08。
+版本 v1.36，2026-12-08。
 
 ## 8. 交付检查点
+
+### Jupyter Notebook 资料静态读取、发布与回源（2026-12-08）
+
+S1 · 用户验收 JSON 与 TOML 并要求提交后继续实现项目。已创建本地提交 `6b30a500`，核对 18 个已审产物指纹、80 个暂存路径及实际提交树，暂存区为空。04-01 混合文档只提交两段已验收规范并核对暂存契约。复用先前独立审查和业务回归。 [本地提交核验](../docs/workorders/evidence/task058_material/accept-structured-dec08/commit-local.summary.json) · [暂存契约](../docs/workorders/evidence/task058_material/accept-structured-dec08/staged-contract.summary.json)
+
+本轮独立交付 PP-G02f。接入 Jupyter Notebook 4.x 的 `.ipynb`，验收实际上传、可用静态正文、人工分析确认、发布、显式重导及历史综述回源。其他格式仍按 PP-G02 跟踪。 [本轮定向读取](../docs/workorders/evidence/task058_material/notebook-dec08/root-reader.json)
+
+| 需求 | 场景与用例 |
+| --- | --- |
+| T-K3.1–2 / FR-021、023 · 接收及准备 | `test_material_notebook.py`、`test_supplement_upload.py`、`test_notebook_material.py` 覆盖 UTF-8/BOM、字节限额、JSON 深度与结构预算、不合结构/编码、CSV/TSV 伪装、失败无登记、幂等及暂存附件鉴权。仅含图片或空单元格的有效 Notebook 在准备阶段失败。 |
+| T-K3.3 / FR-022、023 · 资料身份 | 同一 Notebook 格式组判重。同标题不同正文拒绝确认；同标题的 JSON 与 Notebook 独立确认。同批重复只发布一个成员。 |
+| T-K3.4 / FR-024、025 · 静态提取与人工分析 | 按单元格顺序保留 Markdown、代码和原始文本，逐项标注已保存的文本输出及未执行状态，省略富媒体与附件并明确提示。`test_browser_txt_analysis_draft_and_publication[ipynb]` 核对模型替身收到的正文及人工分析确认。 |
+| T-K3.5–6 / FR-026、033 · 发布与历史回源 | `test_browser_material_publication_review[ipynb]` 核对固定文件、内部单元格范围与公开 `text_range`、旧版引用及同字节附件、错版与缺件反馈、移除和显式重导。 |
+
+S2 · 后端定向单测 208 项、Notebook 专项隔离 3 项、前端单测 82 项、契约 18 项通过。测试库在临时 Unix socket 上运行并清理。 [后端定向回归](../docs/workorders/evidence/task058_material/notebook-dec08/unit-first.summary.json) · [Notebook 专项](../docs/workorders/evidence/task058_material/notebook-dec08/storage-candidate.summary.json) · [前端构建](../docs/workorders/evidence/task058_material/notebook-dec08/frontend-build.summary.json)
+
+S3–S5 · 独立探针发现合法的超长元数据整数和自定义流名称被拒、小数误作正文，以及空错误通过合成冒号变成可用正文。修复后数字保持非字符串标记，具名文本流照常保留，只有实际有可打印字符的错误字段才生成分隔标点。省略说明单列为准备提示。浏览器复验两份仅因省略附件不同的同名 Notebook 仍判重，内部单元格范围保存在资料修订、由公开读取过滤。 [初次结构反例](../docs/workorders/evidence/task058_material/notebook-dec08/independent/typed-output.summary.json) · [最终独立反例复验](../docs/workorders/evidence/task058_material/notebook-dec08/independent/final-probes.summary.json)
+
+S6 · 受影响资料链路隔离回归 55/55。结构修复后另跑 JSON、TOML 与 Notebook 的隔离回归 9/9，最终 Notebook 边界补单元回归 216/216。前端单测 82/82、Playwright 2/2、生产构建和契约 18/18 均通过。新解析模块的类型检查通过。两处既有集成适配器的 12 项严格类型报错与全仓架构的 8 项违规在 `6b30a500` 复现。 [资料链路回归](../docs/workorders/evidence/task058_material/notebook-dec08/storage-regression.summary.json) · [结构化资料复验](../docs/workorders/evidence/task058_material/notebook-dec08/storage-structured-final.summary.json) · [最终后端单测](../docs/workorders/evidence/task058_material/notebook-dec08/unit-verified.summary.json) · [类型基线对照](../docs/workorders/evidence/task058_material/notebook-dec08/baseline-types-compare.summary.json) · [架构基线对照](../docs/workorders/evidence/task058_material/notebook-dec08/architecture-delta.summary.json)
+
+S6 · 最终候选的 3 项 Notebook 隔离 PostgreSQL／Chromium 联验通过，独立复审另有 3 项隔离用例、117 项单测和四项独立探针通过。两批数据库均已关闭并清理。18 个文件的指纹与独立复审及工作区一致，复审无待修问题。 [最终联验](../docs/workorders/evidence/task058_material/notebook-dec08/storage-notebook-final.summary.json) · [独立联验](../docs/workorders/evidence/task058_material/notebook-dec08/independent/storage-final.summary.json) · [独立单测](../docs/workorders/evidence/task058_material/notebook-dec08/independent/units-final.summary.json) · [候选指纹一致性](../docs/workorders/evidence/task058_material/notebook-dec08/verified-files.summary.json)
+
+S7 · Notebook 4.x 工程收口。2026-12-08 用户在核对代码单元的入库和引用后确认“ok，通过验收，继续”。验收场景在隔离 Project 上传含 Markdown、代码、已保存输出和富媒体附件的 `.ipynb`，核对静态正文与省略提示，人工确认分析后发布并从综述打开原引用。移除并显式重导后，旧综述仍可按版本定位相同原句、下载同字节附件。模型和嵌入使用测试替身。 [最终候选指纹](../docs/workorders/evidence/task058_material/notebook-dec08/source-delivery.json) · [收尾定向读取](../docs/workorders/evidence/task058_material/notebook-dec08/closeout-reader.json)
 
 ### TOML 资料校验、发布与回源（2026-12-08）
 

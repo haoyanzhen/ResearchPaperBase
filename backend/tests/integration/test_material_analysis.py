@@ -207,7 +207,7 @@ def test_txt_analysis_preserves_human_content(subject, case):  # noqa: F811
         assert candidate(c, url)["analysis_state"] == "agent_draft"
 
 
-@pytest.mark.parametrize("extension", ["txt", "md", "rst", "html", "htm", "json", "toml"])
+@pytest.mark.parametrize("extension", ["txt", "md", "rst", "html", "htm", "json", "toml", "ipynb"])
 def test_browser_txt_analysis_draft_and_publication(monkeypatch, request, tmp_path, extension):
     page, panel, app, c, h, root = configured_browser(monkeypatch, request)
     engine = request.getfixturevalue("browser_app")[2]
@@ -235,6 +235,22 @@ def test_browser_txt_analysis_draft_and_publication(monkeypatch, request, tmp_pa
             f'[observations]\r\n"正文" = "{TEXT}"\r\n'
             '"读数" = 3_400.00e-1\r\nsource = "https://example.invalid/source"\r\n'
         )
+    elif extension == "ipynb":
+        from test_notebook_material import notebook_file, notebook_markdown
+
+        text = notebook_file(
+            notebook_markdown(TEXT),
+            {
+                "cell_type": "code",
+                "metadata": {},
+                "execution_count": 1,
+                "source": "print('source only')",
+                "outputs": [
+                    {"output_type": "stream", "name": "stdout", "text": ["保存的读数", " 42"]},
+                    {"output_type": "display_data", "data": {"text/html": "<b>omit me</b>"}},
+                ],
+            },
+        )
     else:
         text = TEXT
     url, _, _ = setup_txt(
@@ -249,6 +265,11 @@ def test_browser_txt_analysis_draft_and_publication(monkeypatch, request, tmp_pa
     provider = Model()
     assert AnalysisWorker(app.state.run_store, provider).run_once()
     expected = f"观测结论\n\n{TEXT}" if extension in {"html", "htm"} else text
+    if extension == "ipynb":
+        expected = (
+            f"[单元格 1 · Markdown]\n{TEXT}\n\n[单元格 2 · 代码]\nprint('source only')\n\n"
+            "[单元格 2 · 已保存输出 1（本次未执行）]\n保存的读数 42"
+        )
     assert provider.calls[0]["text"] == expected
     assert provider.calls[0]["text_source_kind"] == "material_text"
     assert view(c, root)["default_knowledge_version_id"] is None

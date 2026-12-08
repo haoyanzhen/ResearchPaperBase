@@ -1,0 +1,11 @@
+{
+  "report": "/private/tmp/k3-notebook-review-dec08.k1gfZN/typed-output.log",
+  "exit_code": 1,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 504,
+  "read_start_byte": 0,
+  "text": "numeric source incorrectly passed upload and prepared '[单元格 1 · Markdown]\\n1.25'\nnumeric text/plain incorrectly passed upload and prepared '[单元格 1 · 已保存输出 1（本次未执行）]\\n1.25'\nTraceback (most recent call last):\n  File \"/private/tmp/k3-notebook-review-dec08.k1gfZN/typed_output_probe.py\", line 17, in <module>\n    raise AssertionError(f\"Malformed text fields accepted: {problems}\")\nAssertionError: Malformed text fields accepted: ['numeric source', 'numeric text/plain']\n",
+  "truncated": false
+}

@@ -1,0 +1,11 @@
+{
+  "report": "/private/tmp/k3-notebook-review-dec08.k1gfZN/final-probes.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 265,
+  "read_start_byte": 0,
+  "text": "Modern v4.5 text, exact Unicode and CRLF offsets, output provenance, MIME omission, and inert I/O probes passed.\nOmission notice no longer changes the source body.\nEmpty saved error correctly produces no usable body.\nNonprinting text alone does not prepare a body.\n",
+  "truncated": false
+}

@@ -1,0 +1,28 @@
+{
+  "command": [
+    "env",
+    "PYTHONDONTWRITEBYTECODE=1",
+    "backend/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "backend/tests/unit/test_material_notebook.py",
+    "backend/tests/unit/test_material_json.py",
+    "backend/tests/unit/test_material_toml.py",
+    "backend/tests/unit/test_supplement_upload.py",
+    "--junitxml=/private/tmp/k3-notebook-review-dec08.k1gfZN/units-final.xml"
+  ],
+  "exit_code": 0,
+  "log": "/private/tmp/k3-notebook-review-dec08.k1gfZN/units-final.log",
+  "summary_command": [
+    "/opt/homebrew/opt/python@3.14/bin/python3.14",
+    "scripts/delivery_summary.py",
+    "/private/tmp/k3-notebook-review-dec08.k1gfZN/units-final.xml",
+    "--exit-code",
+    "0",
+    "--chars",
+    "2600"
+  ],
+  "summary_exit_code": 0
+}
