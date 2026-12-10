@@ -25,7 +25,7 @@ def busy(run: Any) -> bool:
 
 
 def candidate(run: Any, identity: str) -> Any:
-    candidates = run.get("material_candidates", run["candidates"])
+    candidates = run["candidates"] + run.get("material_candidates", [])
     c = next((c for c in candidates if c["id"] == identity), None)
     if c is None:
         raise AccountError("PERMISSION_RESOURCE_UNAVAILABLE", 404)
@@ -34,7 +34,9 @@ def candidate(run: Any, identity: str) -> Any:
 
 def writable(run: Any, body: Any) -> Any:
     screening.require_unlocked(run)
-    if not run.get("frozen_supplements") and not screening.baseline_ready(run):
+    if (run["candidates"] or not run.get("frozen_supplements")) and not screening.baseline_ready(
+        run
+    ):
         raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
     if busy(run) or screening.busy(run) or processing.busy(run):
         raise AccountError("LOCK_CONTENT_BUSY", 409)
@@ -335,14 +337,14 @@ def edit(run: Any, body: Any, actor: Any) -> Any:
     return c
 
 
-def confirm(run: Any, actor: Any) -> None:
+def confirm(run: Any, actor: Any, *, allow_empty: bool = False) -> None:
     screening.require_unlocked(run)
     if not screening.baseline_ready(run):
         raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
     if busy(run) or run.get("phase") != "analysis":
         raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
     chosen = [c for c in processing.eligible(run) if valid(c)]
-    if not chosen:
+    if not chosen and not allow_empty:
         raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
     for c in chosen:
         if c.get("analysis_state") != "manual_edit":
@@ -363,7 +365,9 @@ def latest_errors(run: Any) -> dict[str, str]:
     latest = {}
     for job in sorted(run.get("analysis_jobs", {}).values(), key=lambda j: j["created_at"]):
         latest[job["candidate_id"]] = job
-    revisions = {c["id"]: c["revision"] for c in run.get("material_candidates", run["candidates"])}
+    revisions = {
+        c["id"]: c["revision"] for c in run["candidates"] + run.get("material_candidates", [])
+    }
     return {
         identity: job["error"]
         for identity, job in latest.items()
@@ -374,24 +378,18 @@ def latest_errors(run: Any) -> dict[str, str]:
 
 
 def summary(run: Any) -> Any:
-    if "material_candidates" in run:
-        candidates = [c for c in run["material_candidates"] if c["state"] == "available"]
-        errors = latest_errors(run)
-        return dict(
-            completed=sum(bool(c["analysis"]) for c in candidates),
-            failed=sum(c["id"] in errors for c in candidates),
-            pending=sum(not c["analysis"] for c in candidates),
-            manual=sum(protected(c) and c.get("analysis_state") != "confirmed" for c in candidates),
-            confirmed=bool(run.get("analysis_confirmation")),
-            busy=busy(run),
-        )
     candidates = processing.eligible(run)
+    materials = [c for c in run.get("material_candidates", []) if c["state"] == "available"]
+    completed = sum(valid(c) for c in candidates) + sum(bool(c["analysis"]) for c in materials)
     errors = latest_errors(run)
     return dict(
-        completed=sum(valid(c) for c in candidates),
-        failed=sum(c["id"] in errors for c in candidates),
-        pending=sum(not valid(c) for c in candidates),
-        manual=sum(c.get("analysis_state") == "manual_edit" for c in candidates),
+        completed=completed,
+        failed=sum(c["id"] in errors for c in candidates + materials),
+        pending=len(candidates) + len(materials) - completed,
+        manual=(
+            sum(c.get("analysis_state") == "manual_edit" for c in candidates)
+            + sum(protected(c) and c.get("analysis_state") != "confirmed" for c in materials)
+        ),
         confirmed=bool(run.get("analysis_confirmation")),
         busy=busy(run),
     )

@@ -1,5 +1,5 @@
 {
-  "version": "1.53",
+  "version": "1.55",
   "date": "2026-12-10",
   "source_rows": [
     {
@@ -649,7 +649,8 @@
     "Knowledge.AccessFile",
     "Construction.ReplaceCandidateSource",
     "Construction.RetryCandidateProcessing",
-    "Construction.SubmitSupplement"
+    "Construction.SubmitSupplement",
+    "Construction.ImportRetrievedMaterial"
   ],
   "request_only_operations": [
     "Admin.TestSystemSource",
@@ -722,7 +723,7 @@
   ],
   "normative_fingerprints": {
     "04_api_contracts.md": "b89bb1c68f89a2191b643091ed0d1d8b7564892da530f3c447a3200ca1f98824",
-    "04-01_p0_operation_contracts.md": "42e157ac9021dc83942617fc8bccd53146541e923db0a1e7890fc9177f4742fd",
+    "04-01_p0_operation_contracts.md": "31a47a93006565f0c61a83052e4be6152aed9611be1efb766c60c18540b26a69",
     "04-02_transport_task_file_contracts.md": "ca1bde2b40cfb273741c805e38342a1df9679a817fa0a4eb54069a6fd2f70f01"
   },
   "operation_coverage": {
@@ -1611,6 +1612,12 @@
       ]
     },
     "Construction.SubmitSupplement": {
+      "status": "request-success-errors-partial",
+      "gaps": [
+        "GAP-RUNTIME"
+      ]
+    },
+    "Construction.ImportRetrievedMaterial": {
       "status": "request-success-errors-partial",
       "gaps": [
         "GAP-RUNTIME"

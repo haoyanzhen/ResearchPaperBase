@@ -173,12 +173,6 @@ def build_vector_view(
             materials, dependencies = retained_materials(
                 conn, store, files, project, actor, state, run
             )
-            for item in materials:
-                original = item["identity"]
-                item["identity"] = {
-                    "asset_id": original["project_paper_id"],
-                    "asset_revision": original["paper_revision_id"],
-                }
         elif base_id is not None and verify_baseline:
             checked = read_baseline_vectors(
                 conn,
@@ -368,7 +362,7 @@ def build_vector_view(
 
     try:
         manifests, other_materials = {}, materials
-        if any(
+        if rebuild or any(
             item["content_format"] in WORD_MATERIAL_TYPES
             for item in frozen_run.get("frozen_supplements", [])
         ):
@@ -379,10 +373,15 @@ def build_vector_view(
                     manifests, other_materials = resolve_word_tables(
                         conn, files, project_id, materials
                     )
+        verified_revision = (
+            table_source.revision
+            if table_source is not None
+            else baseline.profile.get("table_verifier_revision")
+            if baseline is not None
+            else None
+        )
         try:
-            if table_source is None:
-                require_no_unverified_tables(other_materials)
-            else:
+            if table_source is not None:
                 manifests.update(
                     resolve_build_tables(
                         store,
@@ -396,6 +395,31 @@ def build_vector_view(
                         table_source,
                     )
                 )
+            else:
+                detected_caption = None
+                try:
+                    require_no_unverified_tables(other_materials)
+                except TableReviewRequired as detected:
+                    detected_caption = detected
+                try:
+                    verified = resolve_build_tables(
+                        store,
+                        files,
+                        project_id,
+                        run_id,
+                        attempt_id,
+                        frozen_run,
+                        other_materials,
+                        permit,
+                        None,
+                    )
+                except AccountError:
+                    if detected_caption is not None:
+                        raise detected_caption from None
+                    raise
+                manifests.update(verified)
+                if verified:
+                    verified_revision = next(iter(verified.values())).verifier_revision
         except TableReviewRequired as review:
             enrich_pending_review(
                 store,
@@ -416,7 +440,7 @@ def build_vector_view(
             build_profile = vector_build_profile(
                 frozen_run,
                 profile,
-                table_verifier=table_source.revision if table_source is not None else None,
+                table_verifier=verified_revision,
             )
             if baseline is not None and build_profile != baseline.profile:
                 raise AccountError("STATE_REVISION_CONFLICT", 409)
@@ -616,7 +640,7 @@ def build_vector_view(
                     chunker_revision=(
                         "paragraph-token-table-v3:" + binding["manifest_digest"]
                         if binding
-                        else build_profile["chunker_revision"]
+                        else "paragraph-token-table-gate-v2"
                     ),
                     locators=locators,
                     dependencies=material["object"]["dependencies"],

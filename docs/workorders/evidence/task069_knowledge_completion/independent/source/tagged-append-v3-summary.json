@@ -1,0 +1,25 @@
+{
+  "report": "/private/tmp/rpb-task069-s3-source.Vg5WtD/tagged-append-v3.xml",
+  "exit_code": 1,
+  "status": "failed",
+  "counts": {
+    "tests": 1,
+    "passed": 0,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "issues": [
+    {
+      "test": "tests.integration.test_tagged_pdf_tables::test_tagged_pdf_can_publish_through_the_regular_material_run",
+      "message": "AssertionError: ({'code': 'STATE_REVISION_CONFLICT', 'category': 'state', 'message': '连接测试未完成，请检查配置或重试。', 'retryable': False, ...}, {'...ication_claim': 'STATE_REVISION_CONFLICT', 'vector_build_claim': 'STATE_REVISION_CONFLICT', 'graph_build_claim': None})\nassert 'failed' == 'succeeded'\n  \n  - succeeded\n  + failed\npyfuncitem = <Function test_tagged_pdf_can_publish_through_the_regular_material_run>\n\n    @pytest.hookimpl(tryfirst=True)\n    def pytest_pyfunc_call(pyfuncitem):\n        if pyfuncitem.originalname != \"test_tagged_pdf_can_publish_through_the_regular_material_run\":\n            return None\n        subject = pyfuncitem.funcargs[\"subject\"]\n        c, h, root, app, engine, _ = subject\n        tmp_path=pyfuncitem.funcargs[\"tmp_path\"]\n        request,_=setup(subject)\n        model=request[\"model_selection\"]\n        store=app.state.run_store\n        publisher=FirstPublicationWorker(store,tmp_path,FakePort,EmptyGraph())\n        previous,_,_=setup_txt(c,h,root,store,engine,model)\n        accept_material(c,h,previous)\n        assert publisher.run_once()\n        first=read(c,previous)\n        assert first[\"status\"]==\"succeeded\",first[\"steps\"][0]\n        assert process_one(engine,tmp_path)\n        url,_,_=setup_txt(c,h,root,store,engine,model,extension=\"pdf\",raw=tagged_pdf(),classify_topic=False)\n        accept_material(c,h,url)\n        assert publisher.run_once()\n        run=read(c,url)\n        with engine.connect() as conn:\n            stored=conn.scalar(sa.select(runs.c.payloa",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": true
+    }
+  ],
+  "omitted": 0,
+  "notice": "Only this report/exit code; verify run identity, baseline and required coverage separately.",
+  "consistent": true
+}

@@ -1,4 +1,4 @@
-"""Read-only view of the currently confirmed paper analysis subset."""
+"""Read-only view of the paper and material candidates confirmed for publication."""
 
 from typing import Any
 
@@ -8,61 +8,46 @@ from rpb.adapters import paper_screening as screening
 from rpb.modules.account_config.application.ports import AccountError
 
 
-def preview(run: Any, waiting_item: Any) -> dict[str, Any]:
-    if (
-        run.get("material_candidates")
-        and run["status"] == "waiting_user"
-        and run.get("phase") == "ingestion_preview"
-    ):
-        if (
-            run.get("analysis_confirmation", {}).get("candidate_revision")
-            != run["candidate_revision"]
-        ):
-            raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
-        materials, failed = [], []
-        for candidate in run["material_candidates"]:
-            if candidate["state"] == "available":
+def selected_materials(run: Any) -> tuple[list[str], list[dict[str, str]]]:
+    materials, failed = [], []
+    for candidate in run.get("material_candidates", []):
+        if candidate["state"] == "available":
+            if (
+                candidate["analysis_confirmed_revision"]
+                != candidate["analysis_basis"]["analysis_revision"]
+            ):
+                raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+            materials.append(candidate["id"])
+            for pin in run["frozen_supplements"]:
                 if (
-                    candidate["analysis_confirmed_revision"]
-                    != candidate["analysis_basis"]["analysis_revision"]
+                    pin["supplement_id"] in candidate["supplement_ids"]
+                    and pin["processing"]["status"] != "available"
                 ):
-                    raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
-                materials.append(candidate["id"])
-                for pin in run["frozen_supplements"]:
-                    if (
-                        pin["supplement_id"] in candidate["supplement_ids"]
-                        and pin["processing"]["status"] != "available"
-                    ):
-                        failed.append(
-                            {
-                                "candidate_id": candidate["id"],
-                                "reason": "来源 "
-                                + pin["supplement_id"]
-                                + "："
-                                + (pin["processing"]["failure_reason"] or "正文不可用"),
-                            }
-                        )
-            else:
-                failed.append({"candidate_id": candidate["id"], "reason": candidate["state"]})
-        return dict(
-            revision=run["candidate_revision"],
-            base_knowledge_version_id=run["input_snapshot"]["base_knowledge_version_id"],
-            valid_materials=materials,
-            valid_papers=[],
-            failed=failed,
-            skipped=[],
-            degraded=[],
-            non_knowledge_items=[],
-            risks=[],
-            waiting_item=waiting_item,
-        )
+                    failed.append(
+                        {
+                            "candidate_id": candidate["id"],
+                            "reason": "来源 "
+                            + pin["supplement_id"]
+                            + "："
+                            + (pin["processing"]["failure_reason"] or "正文不可用"),
+                        }
+                    )
+        else:
+            failed.append({"candidate_id": candidate["id"], "reason": candidate["state"]})
+    return materials, failed
+
+
+def preview(run: Any, waiting_item: Any) -> dict[str, Any]:
     if (
         run["status"] != "waiting_user"
         or run.get("phase") != "ingestion_preview"
         or analysis.busy(run)
         or processing.busy(run)
         or screening.busy(run)
-        or not screening.baseline_ready(run)
+        or (
+            (run["candidates"] or not run.get("frozen_supplements"))
+            and not screening.baseline_ready(run)
+        )
     ):
         raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
     confirmation = run.get("analysis_confirmation") or run.get("matched_screening") or {}
@@ -70,7 +55,8 @@ def preview(run: Any, waiting_item: Any) -> dict[str, Any]:
         raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
     confirmed = set(confirmation.get("candidate_ids", []))
     eligible = {c["id"] for c in processing.eligible(run)}
-    papers, skipped, failed, degraded = [], [], [], []
+    materials, failed = selected_materials(run)
+    papers, skipped, degraded = [], [], []
     errors = analysis.latest_errors(run)
     for c in run["candidates"]:
         identity = c["id"]
@@ -129,6 +115,12 @@ def preview(run: Any, waiting_item: Any) -> dict[str, Any]:
     skipped.extend(
         {"candidate_id": candidate["id"], "reason": "资料检索线索未进入入库确认"}
         for candidate in run.get("retrieved_materials", [])
+        if candidate["id"] not in run.get("confirmed_retrieved_materials", [])
+        and candidate["id"] not in run.get("retrieved_import_failures", {})
+    )
+    failed.extend(
+        {"candidate_id": identity, "reason": reason}
+        for identity, reason in run.get("retrieved_import_failures", {}).items()
     )
     for term in (run.get("resolution") or {}).get("failed", []):
         rejected = term.get("resolution", {}).get("rejected", [])
@@ -159,7 +151,7 @@ def preview(run: Any, waiting_item: Any) -> dict[str, Any]:
             "base_knowledge_version_id"
         ),
         "valid_papers": papers,
-        "valid_materials": [],
+        "valid_materials": materials,
         "skipped": skipped,
         "failed": failed,
         "degraded": degraded,

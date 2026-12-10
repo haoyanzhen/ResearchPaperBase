@@ -37,6 +37,18 @@ def eligible(run: Any) -> list[Any]:
     ]
 
 
+def may_continue_with_materials(run: Any) -> bool:
+    return any(c["state"] == "available" for c in run.get("material_candidates", [])) and all(
+        c.get("deduplication", {}).get("state") in {"match", "match_existing"}
+        or (
+            c.get("deduplication", {}).get("state") == "distinct"
+            and c["screening"]["valid"] is False
+            and not c.get("screening_stale")
+        )
+        for c in run["candidates"]
+    )
+
+
 def accept(run: Any, actor: Any) -> None:
     from rpb.adapters.runs import transition
 
@@ -47,7 +59,7 @@ def accept(run: Any, actor: Any) -> None:
     ):
         raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
     chosen = eligible(run)
-    if not chosen:
+    if not chosen and not may_continue_with_materials(run):
         raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
     groups = []
     for c in chosen:
@@ -88,6 +100,11 @@ def accept(run: Any, actor: Any) -> None:
         "candidate_revision": run["candidate_revision"],
         "candidate_ids": [c["id"] for c in chosen],
     }
+    run["phase"] = "processing"
+    if not groups:
+        run["waiting"] = {"id": str(uuid4()), "revision": str(uuid4())}
+        transition(run, "waiting_user")
+        return
     run["processing_job"] = {
         "state": "queued",
         "id": str(uuid4()),
@@ -95,17 +112,16 @@ def accept(run: Any, actor: Any) -> None:
         "candidate_revision": run["candidate_revision"],
         "input_revision": run["effective_input_revision"],
     }
-    run["phase"] = "processing"
     transition(run, "running")
 
 
-def confirm(run: Any, actor: Any) -> None:
+def confirm(run: Any, actor: Any, *, allow_empty: bool = False) -> None:
     screening.require_unlocked(run)
     if not screening.baseline_ready(run):
         raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
     if busy(run) or run.get("phase") != "processing":
         raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
-    if not any(
+    if not allow_empty and not any(
         c.get("processing", {}).get("status") in {"available", "degraded"} for c in eligible(run)
     ):
         raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)

@@ -73,7 +73,7 @@ class HTTPProvider:
         url = urlsplit(base_url)
         host = url.hostname or ""
         port = url.port or (443 if url.scheme == "https" else 80)
-        public_document = response_format in {"pdf", "citation_html"}
+        public_document = response_format in {"pdf", "citation_html", "material_file"}
         internal = (host, port) in self.allowed_internal and not public_document
         if (
             url.scheme != "https"
@@ -138,6 +138,8 @@ class HTTPProvider:
                 headers = {"Accept": "application/pdf"}
             if response_format == "citation_html":
                 headers = {"Accept": "text/html"}
+            if response_format == "material_file":
+                headers = {"Accept": "*/*"}
             if response_format == "xml":
                 headers["Accept"] = "application/atom+xml"
             expired = Event()
@@ -181,13 +183,13 @@ class HTTPProvider:
                     raise ProviderFailure("CONFIG_CONNECTION_FAILED")
                 if not 200 <= response.status < 300:
                     raise ProviderFailure("CONFIG_CONNECTION_FAILED")
-                limit = 52_428_800 if response_format == "pdf" else 1_048_576
+                limit = 52_428_800 if response_format in {"pdf", "material_file"} else 1_048_576
                 raw = response.read(limit + 1)
                 if len(raw) > limit:
                     raise ProviderFailure("PROVIDER_RESPONSE_INVALID")
                 if expired.is_set():
                     raise ProviderFailure("PROVIDER_TIMEOUT")
-                if response_format in {"xml", "pdf", "citation_html"}:
+                if response_format in {"xml", "pdf", "citation_html", "material_file"}:
                     return raw
                 value = json.loads(raw)
                 if not isinstance(value, dict):

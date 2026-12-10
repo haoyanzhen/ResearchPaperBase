@@ -1,0 +1,1 @@
+{"command": ["uv", "--cache-dir", "/private/tmp/rpb-task069-uv-cache", "run", "--offline", "--no-project", "--with", "openapi-spec-validator", "--with", "jsonschema", "python", "scripts/check_api_contracts.py"], "exit_code": 0}

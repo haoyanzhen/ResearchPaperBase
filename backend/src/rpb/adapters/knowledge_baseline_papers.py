@@ -8,6 +8,7 @@ from uuid import UUID
 import sqlalchemy as sa
 
 from rpb.adapters.knowledge_paper_tables import paper_revisions, version_paper_pins
+from rpb.adapters.knowledge_retention_tables import require_available
 from rpb.adapters.knowledge_tables import versions
 from rpb.modules.account_config.application.ports import AccountError
 from rpb.modules.construction.domain.paper_identity import normalized_paper_title
@@ -49,6 +50,7 @@ def baseline_papers(conn: Any, run: Any, *, papers_only: bool = False) -> list[d
         return []
     try:
         project_id, version_id = UUID(run["project_id"]), UUID(baseline)
+        require_available(conn, project_id, version_id)
         version = (
             conn.execute(
                 sa.select(versions).where(

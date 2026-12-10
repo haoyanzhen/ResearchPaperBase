@@ -361,9 +361,22 @@ def test_research_turn_nonempty_downgrade_and_fk_retain_version(subject, db):
         with engine.begin() as conn:
             conn.execute(heads.delete())
             conn.execute(versions.delete().where(versions.c.id == UUID(v1)))
-    with pytest.raises(IntegrityError):
+    with pytest.raises(DBAPIError, match="fixed knowledge dependency cannot be rebound"):
         with engine.begin() as conn:
             conn.execute(turns.update().values(knowledge_version_id=uuid4()))
+    with pytest.raises(IntegrityError, match="research_turns_project_id_knowledge_version_id_fkey"):
+        with engine.begin() as conn:
+            copied = dict(conn.execute(sa.select(turns)).mappings().one())
+            copied.update(
+                id=uuid4(),
+                attempt_id=uuid4(),
+                task_id=uuid4(),
+                user_message_id=uuid4(),
+                turn_order=2,
+                knowledge_version_id=uuid4(),
+                status="failed",
+            )
+            conn.execute(turns.insert().values(**copied))
     assert c.get(url + "/turns").json()["data"]["items"][0]["knowledge_version_id"] == v1
     with engine.connect() as conn:
         assert conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == migration_head

@@ -65,6 +65,12 @@ class FirstPublicationWorker:
                             sa.func.jsonb_typeof(selected) == "array",
                             sa.or_(
                                 selected != [],
+                                sa.func.jsonb_array_length(
+                                    runs.c.payload["ingestion_confirmation"]["preview"][
+                                        "valid_materials"
+                                    ]
+                                )
+                                > 0,
                                 runs.c.payload["ingestion_confirmation"].has_key("verify_existing"),
                             ),
                         ),

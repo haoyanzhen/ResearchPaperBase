@@ -1,0 +1,1 @@
+{"command": ["backend/.venv/bin/mypy", "--config-file", "backend/pyproject.toml", "--follow-imports=silent", "backend/src/rpb/adapters/knowledge_retention.py", "backend/src/rpb/adapters/knowledge_retention_tables.py", "backend/src/rpb/adapters/knowledge_retention_report.py", "backend/src/rpb/adapters/knowledge_rebuild.py"], "exit_code": 0}

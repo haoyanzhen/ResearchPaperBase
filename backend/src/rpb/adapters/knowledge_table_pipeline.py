@@ -5,6 +5,7 @@ from uuid import UUID
 
 import sqlalchemy as sa
 
+from rpb.adapters import tagged_pdf_tables
 from rpb.adapters.knowledge_object_stage import require_build_protection
 from rpb.adapters.knowledge_paper_tables import objects, version_object_pins
 from rpb.modules.knowledge.domain.table_manifest import TableManifest, freeze_manifest
@@ -24,10 +25,18 @@ def resolve_build_tables(
 ) -> dict[str, TableManifest]:
     manifests = {}
     pending = []
-    revision = source.revision
+    revision = source.revision if source is not None else tagged_pdf_tables.REVISION
     for material in materials:
         identity = material["identity"]
         text_object = material["object"]
+        material_text = material["text"]
+        candidates = table_candidates(material_text)
+        needs_review = bool(candidates) or source is not None
+        revision_column = (
+            objects.c.material_revision_id
+            if text_object["material_revision_id"] is not None
+            else objects.c.paper_revision_id
+        )
         manifest = None
         with permit():
             with store.account.engine.connect() as conn:
@@ -35,7 +44,7 @@ def resolve_build_tables(
                     conn.execute(
                         sa.select(objects).where(
                             objects.c.project_id == project_id,
-                            objects.c.paper_revision_id == UUID(identity["asset_revision"]),
+                            revision_column == UUID(identity["asset_revision"]),
                             objects.c.kind == "file",
                         )
                     )
@@ -69,9 +78,30 @@ def resolve_build_tables(
                     raw = files.read(project_id, obj["attempt_id"], obj["id"], obj["sha256"])
                     if len(raw) != obj["size_bytes"]:
                         raise ValueError("table source size mismatch")
-                    manifest = source.resolve(
-                        raw, material["text"], text_revision=str(text_object["id"])
-                    )
+                    if source is not None:
+                        manifest = source.resolve(
+                            raw, material_text, text_revision=str(text_object["id"])
+                        )
+                    elif (
+                        raw.startswith(b"%PDF-")
+                        and text_object["locators"]
+                        and all(part.get("page") is not None for part in text_object["locators"])
+                    ):
+                        pages = [
+                            {
+                                "page": part["page"],
+                                "start": part["start_offset"],
+                                "end": part["end_offset"],
+                            }
+                            for part in text_object["locators"]
+                        ]
+                        inspection = tagged_pdf_tables.inspect_tables(raw, material_text, pages)
+                        needs_review |= inspection.get("status") == "pending" or bool(
+                            inspection.get("tables")
+                        )
+                        manifest = tagged_pdf_tables.manifest_from_tags(
+                            raw, material_text, str(text_object["id"]), inspection
+                        )
                     if manifest is not None:
                         if (
                             not isinstance(manifest, TableManifest)
@@ -83,19 +113,26 @@ def resolve_build_tables(
                             raise ValueError("table source returned mismatched identity")
                         freeze_manifest(material["text"], manifest)
         with permit():
-            if source.revision != revision:
+            if source is not None and source.revision != revision:
                 raise ValueError("table source revision changed in flight")
-        if manifest is None:
+        if manifest is None and needs_review:
             pending.append(
                 dict(
                     asset_id=identity["asset_id"],
                     text_revision_id=str(text_object["id"]),
                     source_digest=text_object["sha256"],
                     reason="structure_not_verified",
-                    candidates=table_candidates(material["text"]),
+                    candidates=candidates
+                    or [
+                        {
+                            "kind": "native_structure_candidate"
+                            if source is None
+                            else "reviewed_source_candidate",
+                        }
+                    ],
                 )
             )
-        else:
+        elif manifest is not None:
             manifests[str(text_object["id"])] = manifest
     if pending:
         raise TableReviewRequired(pending)

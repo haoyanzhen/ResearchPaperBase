@@ -102,6 +102,31 @@ def router_for(service: TermService) -> APIRouter:
             {"run_id": str(run_id), "page_size": page_size, "cursor": cursor},
         )
 
+    @router.post("/{run_id}/candidates/{candidate_id}/import-material", status_code=202)
+    def import_material(
+        request: Request,
+        response: Response,
+        project_id: UUID,
+        run_id: UUID,
+        candidate_id: UUID,
+        body: dict[str, Any],
+    ) -> Any:
+        if {"run_id", "candidate_id", "_request_id"} & body.keys():
+            raise AccountError("VALIDATION_UNKNOWN_FIELD", 422)
+        result = call(
+            request,
+            project_id,
+            "import_retrieved_material",
+            {
+                **body,
+                "run_id": str(run_id),
+                "candidate_id": str(candidate_id),
+            },
+            True,
+        )
+        response.headers["Location"] = result["data"]["task"]["status_url"]
+        return result
+
     @router.get("/{run_id}/candidates/{candidate_id}/processing-text")
     def processing_text(
         request: Request, response: Response, project_id: UUID, run_id: UUID, candidate_id: UUID

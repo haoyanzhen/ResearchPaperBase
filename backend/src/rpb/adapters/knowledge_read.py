@@ -5,6 +5,7 @@ from uuid import UUID
 
 import sqlalchemy as sa
 
+from rpb.adapters.knowledge_retention_tables import require_available
 from rpb.adapters.knowledge_tables import heads, versions
 from rpb.modules.account_config.application.ports import AccountError
 
@@ -26,4 +27,5 @@ def latest_published(conn: Any, project_id: UUID) -> Any:
     )
     if record is None:
         raise AccountError("PERMISSION_RESOURCE_UNAVAILABLE", 404)
+    require_available(conn, project_id, record["id"])
     return record

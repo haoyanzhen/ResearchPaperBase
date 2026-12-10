@@ -229,28 +229,39 @@ class PDFProvider:
         }
 
     def download(self, link: str, authorize: Any) -> bytes:
-        for _ in range(4):
+        return download_public_file(self.http, link, authorize, response_format="pdf")
+
+
+def download_public_file(
+    http: HTTPProvider, link: str, authorize: Any, *, response_format: str
+) -> bytes:
+    for _ in range(4):
+        try:
             url = urlsplit(link)
-            if (
-                url.scheme not in {"http", "https"}
-                or not url.hostname
-                or url.username
-                or url.password
-                or url.fragment
-            ):
-                raise ProviderFailure("CONFIG_CONNECTION_FAILED")
-            result = self.http.request(
-                url.scheme + "://" + url.netloc,
-                url.path + ("?" + url.query if url.query else ""),
-                "",
-                "public_document",
-                "",
-                None,
-                30,
-                authorize,
-                response_format="pdf",
-            )
-            if isinstance(result, bytes):
-                return result
-            link = urljoin(link, result["redirect"])
-        raise ProviderFailure("CONFIG_CONNECTION_FAILED")
+            url.port
+        except ValueError:
+            raise ProviderFailure("CONFIG_CONNECTION_FAILED") from None
+        if (
+            url.scheme not in {"http", "https"}
+            or not url.hostname
+            or url.username is not None
+            or url.password is not None
+            or url.fragment
+            or any(ord(char) <= 32 or char == "\\" for char in link)
+        ):
+            raise ProviderFailure("CONFIG_CONNECTION_FAILED")
+        result = http.request(
+            url.scheme + "://" + url.netloc,
+            (url.path or "/") + ("?" + url.query if url.query else ""),
+            "",
+            "public_document",
+            "",
+            None,
+            30,
+            authorize,
+            response_format=response_format,
+        )
+        if isinstance(result, bytes):
+            return result
+        link = urljoin(link, result["redirect"])
+    raise ProviderFailure("CONFIG_CONNECTION_FAILED")

@@ -1,0 +1,1 @@
+{"command": ["backend/.venv/bin/mypy", "--config-file", "backend/pyproject.toml", "--follow-imports=silent", "backend/src/rpb/adapters/knowledge_retention_report.py", "backend/src/rpb/adapters/retrieved_material_import.py", "backend/src/rpb/adapters/tagged_pdf_tables.py"], "exit_code": 0}

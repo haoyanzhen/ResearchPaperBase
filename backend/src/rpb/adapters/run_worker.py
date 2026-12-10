@@ -120,6 +120,11 @@ class RunWorker:
                 "pending_revision_ids": [],
                 "base_knowledge_version_id": str(base) if base else None,
                 "frozen_at": stamp,
+                **(
+                    {"graph_mode": run["request"]["graph_mode"]}
+                    if "graph_mode" in run["request"]
+                    else {}
+                ),
             },
             config_snapshot={
                 "model_selection": selection,
@@ -133,9 +138,10 @@ class RunWorker:
             waiting={"id": str(uuid4()), "revision": str(uuid4())},
         )
         if run.get("paper_supplement_run"):
+            from rpb.adapters.material_candidates import group_inputs
             from rpb.adapters.paper_supplement_run import initialize
             from rpb.adapters.search_terms import load, save
-            from rpb.adapters.txt_supplements import selected_rows
+            from rpb.adapters.txt_supplements import freeze_material_rows, selected_rows
 
             rows = selected_rows(
                 conn,
@@ -144,8 +150,18 @@ class RunWorker:
                 run["accepted_supplement_revisions"],
             )
             state = load(conn, project)
-            initialize(conn, run, state, rows)
+            initialize(
+                conn, run, state, [row for row in rows if row["supplement"]["kind"] == "paper"]
+            )
+            pins = freeze_material_rows(conn, run, rows)
+            if pins:
+                run["frozen_supplements"] = pins
+                run["material_candidates"] = group_inputs(conn, run)
             save(conn, project, state)
+        elif run["request"].get("graph_mode") == "rebuild":
+            from rpb.adapters.knowledge_baseline_papers import baseline_papers
+
+            run["baseline_papers"] = baseline_papers(conn, run)
         transition(run, "waiting_user")
         persist(conn, run)
 

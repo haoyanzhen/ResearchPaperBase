@@ -169,10 +169,10 @@ def save_analysis(run: Any, c: Any, value: Any, actor: str, source: str, revisio
     run["waiting"]["revision"] = str(uuid4())
 
 
-def ready(run: Any) -> bool:
+def ready(run: Any, *, allow_empty: bool = False) -> bool:
     eligible = [c for c in run.get("material_candidates", []) if c["state"] == "available"]
     return (
-        bool(eligible)
+        (bool(eligible) or allow_empty)
         and all(c["analysis"] for c in eligible)
         and not any(
             c["state"] in {"missing_title", "title_conflict"} for c in run["material_candidates"]

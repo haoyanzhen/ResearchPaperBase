@@ -16,6 +16,7 @@ from rpb.adapters.knowledge_build_tables import (
     vector_views,
 )
 from rpb.adapters.knowledge_paper_tables import objects, version_object_pins
+from rpb.adapters.knowledge_retention_tables import require_available
 from rpb.adapters.knowledge_tables import versions
 from rpb.adapters.knowledge_vector_seal import verify_vector_view
 from rpb.modules.account_config.application.ports import AccountError
@@ -50,6 +51,7 @@ def read_baseline_vectors(
     *,
     retained_materials: tuple[Any, ...] = (),
 ) -> BaselineVectors:
+    require_available(conn, project, version)
     unavailable = AccountError("STORAGE_FILE_UNAVAILABLE", 410)
     # The permanent publication event pins the exact version/view/profile binding.
     row = conn.execute(

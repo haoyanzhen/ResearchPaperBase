@@ -26,6 +26,7 @@ dependencies = [
 rpb-api = "rpb.bootstrap.api:main"
 rpb-worker = "rpb.bootstrap.worker:main"
 rpb-dehyphen-setup = "rpb.adapters.research_dehyphen_models:main"
+rpb-knowledge-retention = "rpb.adapters.knowledge_retention:main"
 [build-system]
 requires = ["hatchling==1.27.0"]
 build-backend = "hatchling.build"

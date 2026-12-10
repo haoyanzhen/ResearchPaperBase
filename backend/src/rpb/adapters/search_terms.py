@@ -202,13 +202,16 @@ class TermStore:
         return project
 
     def workspace(self, conn: Any, state: Any, project: Any) -> dict[str, Any]:
+        updated_at = (
+            datetime.fromisoformat(state["updated_at"])
+            if "updated_at" in state
+            else (project["updated_at"])
+        )
         return {
             "id": str(project["construction_workspace_id"]),
             "revision": state["revision"],
             "created_at": project["created_at"].isoformat().replace("+00:00", "Z"),
-            "updated_at": state.get(
-                "updated_at", project["updated_at"].isoformat().replace("+00:00", "Z")
-            ),
+            "updated_at": updated_at.astimezone(UTC).isoformat().replace("+00:00", "Z"),
             "auto_update_enabled": state["auto_update_enabled"],
             "scheduler_available": False,
             "occupying_run_id": state.get("occupying_run_id"),

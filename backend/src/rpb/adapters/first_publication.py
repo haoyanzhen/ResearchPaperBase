@@ -181,7 +181,8 @@ def prepare_verified(
     }
     if rebuild_requested(run):
         proof["retained_file_stamps"] = inherited.file_stamps
-        if not run["ingestion_confirmation"]["preview"]["valid_papers"]:
+        preview = run["ingestion_confirmation"]["preview"]
+        if not preview["valid_papers"] and not preview["valid_materials"]:
             old = conn.execute(
                 sa.select(versions.c.manifest, versions.c.ready_proof).where(
                     versions.c.project_id == project, versions.c.id == base, versions.c.sealed
@@ -560,6 +561,9 @@ def persist_version(
             .where(uploads.c.project_id == project, uploads.c.id == supplement_id)
             .values(supplement=item)
         )
+    from rpb.adapters.txt_supplements import release_unused_materials
+
+    release_unused_materials(conn, run)
     for revision in members:
         conn.execute(
             version_paper_pins.insert().values(
@@ -617,4 +621,7 @@ def persist_version(
     run["finished_at"] = at.isoformat().replace("+00:00", "Z")
     transition(run, "succeeded")
     persist(conn, run)
+    from rpb.adapters.knowledge_retention import observe_superseded
+
+    observe_superseded(conn, project, base, at)
     return str(version)

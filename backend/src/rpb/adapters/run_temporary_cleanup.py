@@ -390,9 +390,9 @@ def finish(engine: Any, root: Path, identity: UUID) -> None:
                     )
                 )
             if run["status"] == "failed":
-                from rpb.adapters.txt_supplements import release_failed_selection
+                from rpb.adapters.txt_supplements import release_unused_materials
 
-                release_failed_selection(conn, run)
+                release_unused_materials(conn, run)
             orphan_files = run.pop("cleanup_orphan_files", [])
             job.update(
                 state="completed",

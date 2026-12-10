@@ -42,6 +42,7 @@ def register(conn: Any, actor: UUID, project: Any, key: str, data: Any, request_
         raise AccountError("VALIDATION_BAD_REQUEST", 400)
     kind = data.get("kind", "material")
     submitted_source = data.get("source")
+    retrieved = data.get("retrieved")
     filename = data.get("filename", "")
     title = data.get("title")
     content = data.get("content", b"")
@@ -51,7 +52,9 @@ def register(conn: Any, actor: UUID, project: Any, key: str, data: Any, request_
     digest = hashlib.sha256(content).hexdigest()
     # Preserve stored TXT upload and cancellation receipts across upgrades.
     basis = [kind, title, digest]
-    if kind == "paper":
+    if retrieved:
+        basis.append(retrieved)
+    elif kind == "paper":
         basis.extend([filename if content else None, submitted_source])
     elif content_format != "txt":
         basis.append(content_format)
@@ -106,6 +109,8 @@ def register(conn: Any, actor: UUID, project: Any, key: str, data: Any, request_
         search_term_id=None,
         retrieved_at=stamp,
     )
+    if retrieved:
+        source.update(retrieved["source"], supplement_id=str(identity))
     item = dict(
         id=str(identity),
         revision=str(uuid4()),
@@ -137,11 +142,18 @@ def register(conn: Any, actor: UUID, project: Any, key: str, data: Any, request_
             participates_in_knowledge=False,
         ),
     )
+    decisions = {}
+    if retrieved:
+        decisions["retrieved_import"] = {
+            k: retrieved[k] for k in ("run_id", "candidate_id", "candidate_revision")
+        }
     base = "/api/v1/tasks/" + str(task_id)
     task = dict(
         task_id=str(task_id),
         attempt_id=str(uuid4()),
-        operation_id="Construction.SubmitSupplement"
+        operation_id="Construction.ImportRetrievedMaterial"
+        if retrieved
+        else "Construction.SubmitSupplement"
         if submitted_source
         else "Construction.UploadSupplement",
         project_id=str(project["id"]),
@@ -178,7 +190,7 @@ def register(conn: Any, actor: UUID, project: Any, key: str, data: Any, request_
             authority_epoch=project["authority_epoch"],
             command_key=key,
             fingerprint=fingerprint,
-            decisions={},
+            decisions=decisions,
             signing_key=secrets.token_hex(32),
             content=content,
             digest=digest,
@@ -247,7 +259,11 @@ def prepare_one(engine: Any) -> bool:
     with engine.begin() as conn:
         target = conn.execute(
             sa.select(
-                uploads.c.id, uploads.c.filename, uploads.c.supplement["kind"].astext.label("kind")
+                uploads.c.id,
+                uploads.c.filename,
+                uploads.c.supplement["kind"].astext.label("kind"),
+                uploads.c.decisions.has_key("retrieved_import").label("retrieved"),
+                uploads.c.supplement["document_refs"][0].astext.label("document"),
             )
             .where(queued)
             .limit(1)
@@ -258,6 +274,10 @@ def prepare_one(engine: Any) -> bool:
             from rpb.adapters.paper_supplements import prepare
 
             return prepare(conn, engine, target.id)
+        if target.retrieved and target.document is None:
+            from rpb.adapters.retrieved_material_import import acquire
+
+            return acquire(conn, engine, target.id)
         queued = sa.and_(queued, uploads.c.supplement["kind"].astext == "material")
         derived_job = None
         target_format = material_suffix(target.filename)
@@ -271,23 +291,13 @@ def prepare_one(engine: Any) -> bool:
             ):
                 return False
             derived_job = _prepare_derived_job(conn, target.id, target_format)
-        selection = (
-            uploads.c.id == target.id
-            if prepare_derived
-            else sa.and_(
-                *(
-                    ~sa.func.lower(uploads.c.filename).endswith("." + suffix)
-                    for suffix in DERIVED_MATERIAL_LOCATIONS
-                )
-            )
-        )
         conn.execute(
             sa.text("SELECT pg_advisory_xact_lock(:key)"), {"key": ACCOUNT_GOVERNANCE_LOCK}
         )
         row = (
             conn.execute(
                 sa.select(*(c for c in uploads.c if c.name != "content"))
-                .where(queued, selection)
+                .where(queued, uploads.c.id == target.id)
                 .limit(1)
                 .with_for_update(skip_locked=True)
             )
@@ -303,6 +313,14 @@ def prepare_one(engine: Any) -> bool:
             .mappings()
             .one()
         )
+        if "retrieved_import" in row["decisions"]:
+            from rpb.adapters.retrieved_material_import import record_failure, require_current
+
+            try:
+                require_current(conn, row, project)
+            except AccountError as exc:
+                record_failure(conn, row, exc.code)
+                return True
         enabled = conn.scalar(sa.select(accounts.c.enabled).where(accounts.c.id == row["actor_id"]))
         item, task = row["supplement"], row["task"]
         eligible = (
@@ -534,6 +552,8 @@ def read_file(conn: Any, project: UUID, supplement: UUID, document: UUID, *, dow
     )
     if row is None:
         raise AccountError("PERMISSION_RESOURCE_UNAVAILABLE", 404)
+    if not row["size"]:
+        raise AccountError("STORAGE_FILE_UNAVAILABLE", 410)
     content_format = material_suffix(row["filename"])
     media_type = MATERIAL_MEDIA_TYPES.get(content_format)
     if not media_type:
@@ -679,11 +699,9 @@ def selected_rows(
         row["supplement"]["confirmed_revision"] for row in ordered
     ]:
         raise AccountError("STATE_REVISION_CONFLICT", 412)
-    kinds = {row["supplement"]["kind"] for row in ordered}
-    if kinds == {"paper"}:
+    materials = [row for row in ordered if row["supplement"]["kind"] == "material"]
+    if not materials:
         return ordered
-    if kinds != {"material"}:
-        raise AccountError("VALIDATION_FIELD_INVALID", 422)
     from rpb.adapters.material_reimport import active_materials, reimport_target, removed_materials
 
     active = active_materials(conn, project)
@@ -692,7 +710,7 @@ def selected_rows(
         for r in active
     }
     matches = []
-    for row in ordered:
+    for row in materials:
         item = row["supplement"]
         key = normalized_material_title(item["title"])
         asset = titles.get((material_format_group(item["content_format"]), key))
@@ -712,7 +730,7 @@ def selected_rows(
     retired = removed_materials(conn, project, active)
     target_keys = {}
     group_targets = {}
-    for row in ordered:
+    for row in materials:
         item = row["supplement"]
         target = reimport_target(item, retired)
         if target != item.get("confirmed_reimport"):
@@ -734,6 +752,12 @@ def freeze_selected(conn: Any, run: Any, selected: list[str]) -> list[dict[str, 
     rows = selected_rows(
         conn, UUID(run["project_id"]), selected, run.get("accepted_supplement_revisions")
     )
+    return freeze_material_rows(conn, run, rows)
+
+
+def freeze_material_rows(conn: Any, run: Any, rows: list[Any]) -> list[dict[str, Any]]:
+    """Claim prepared material originals from the locked, validated selection."""
+    rows = [row for row in rows if row["supplement"]["kind"] == "material"]
     pins = []
     for row in rows:
         identity = row["id"]
@@ -771,7 +795,9 @@ def freeze_selected(conn: Any, run: Any, selected: list[str]) -> list[dict[str, 
 
 def discard_cancelled_selection(conn: Any, run: Any) -> None:
     """Delete private upload bytes and their registration in the cancellation transaction."""
-    selected = run.get("request", {}).get("supplement_ids", [])
+    selected = list(run.get("request", {}).get("supplement_ids", []))
+    selected.extend(pin["supplement_id"] for pin in run.get("frozen_supplements", []))
+    selected.extend(run.get("retrieved_imports", {}).values())
     if not selected:
         return
     project = UUID(run["project_id"])
@@ -829,8 +855,8 @@ def discard_cancelled_selection(conn: Any, run: Any) -> None:
         )
 
 
-def release_failed_selection(conn: Any, run: Any) -> None:
-    """After authorized cleanup, make the intact source uploads selectable again."""
+def release_unused_materials(conn: Any, run: Any) -> None:
+    """Return unpublished, unconsumed sources to the Project's pending queue."""
     selected = [UUID(pin["supplement_id"]) for pin in run.get("frozen_supplements", [])]
     if not selected:
         return

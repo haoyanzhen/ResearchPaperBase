@@ -48,6 +48,7 @@ export function ConstructionRuns({ project, actor, api, envelope, write, onAuthF
   const [terms, setTerms] = useState<Term[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
   const [materials, setMaterials] = useState<MaterialOption[]>([]);
+  const [rebuildSupplements, setRebuildSupplements] = useState(false);
   const [chosenMaterials, setChosenMaterials] = useState<string[]>([]);
   const [model, setModel] = useState<Model | null>(null);
   const [runs, setRuns] = useState<Run[]>([]);
@@ -154,6 +155,14 @@ export function ConstructionRuns({ project, actor, api, envelope, write, onAuthF
     ? retrievalSummary?.analysis : null;
   const recoverable = candidates.filter(candidate => candidate.deduplication?.state === 'distinct'
     && !candidate.processing_stale && ['failed', 'unsupported', 'degraded'].includes(candidate.processing?.status ?? ''));
+  const materialFailures = ingestionPreview?.failed.filter(item =>
+    current?.material_candidates?.some(candidate => candidate.id === item.candidate_id)
+  ) ?? [];
+  const otherIssues = ingestionPreview ? [
+    ...ingestionPreview.skipped,
+    ...ingestionPreview.failed.filter(item => !materialFailures.includes(item)),
+  ] : [];
+  const jointPreview = Boolean(ingestionPreview?.valid_papers.length && ingestionPreview.valid_materials.length);
   const recoveryPhase = current?.status === 'waiting_user'
     && ['processing', 'analysis', 'ingestion_preview'].includes(current.phase);
   const active = project.status === 'active';
@@ -191,7 +200,8 @@ export function ConstructionRuns({ project, actor, api, envelope, write, onAuthF
         } catch (e) { if (mounted.current) failed(e); }
       }}>加载可选资料</button>
       {materials.map(i => <label key={i.id}><input type="checkbox" checked={chosenMaterials.includes(i.id)} onChange={e => setChosenMaterials(ids => e.target.checked ? [...ids, i.id] : ids.filter(id => id !== i.id))} />{i.title}</label>)}
-      <button disabled={!chosenMaterials.length || (!model && materials.some(i => chosenMaterials.includes(i.id) && i.processing.status === "available"))} onClick={() => void submit({path: base + '/construction-runs', key: crypto.randomUUID(), body: {mode: 'revision_only', supplement_ids: chosenMaterials, ...(model ? {model_selection: model} : {})}})}>启动资料构建</button>
+      <label><input type="checkbox" checked={rebuildSupplements} onChange={event => setRebuildSupplements(event.target.checked)} />按当前规则重建已有知识并纳入本次补充</label>
+      <button disabled={(!model && rebuildSupplements) || !chosenMaterials.length || (!model && materials.some(i => chosenMaterials.includes(i.id) && i.processing.status === "available"))} onClick={() => void submit({path: base + '/construction-runs', key: crypto.randomUUID(), body: {mode: 'revision_only', supplement_ids: chosenMaterials, ...(rebuildSupplements ? {graph_mode: 'rebuild'} : {}), ...(model ? {model_selection: model} : {})}})}>启动资料构建</button>
     </fieldset>
     <fieldset disabled={busy || !active || !!pending}>
       <legend>从已确认的补充论文启动构建</legend>
@@ -210,8 +220,12 @@ export function ConstructionRuns({ project, actor, api, envelope, write, onAuthF
       </select></label>
       <button disabled={!chosenPaper || !model} onClick={() => void submit({
         path: base + '/construction-runs', key: crypto.randomUUID(),
-        body: { mode: 'revision_only', supplement_ids: [chosenPaper], model_selection: model },
+        body: { mode: 'revision_only', supplement_ids: [chosenPaper], model_selection: model, ...(rebuildSupplements ? {graph_mode: 'rebuild'} : {}) },
       })}>启动补充论文构建</button>
+      <button disabled={!chosenPaper || !chosenMaterials.length || !model} onClick={() => void submit({
+        path: base + '/construction-runs', key: crypto.randomUUID(),
+        body: { mode: 'revision_only', supplement_ids: [chosenPaper, ...chosenMaterials], model_selection: model, ...(rebuildSupplements ? {graph_mode: 'rebuild'} : {}) },
+      })}>启动论文与资料构建</button>
     </fieldset>
     <AssociationRemoval key={project.id + actor} disabled={busy || !active || !!pending || !runs.some(run => run.published_knowledge_version_id)}
       load={async kind => {
@@ -240,14 +254,48 @@ export function ConstructionRuns({ project, actor, api, envelope, write, onAuthF
     <h3>历史运行</h3>
     <ul>{runs.map(run => <li key={run.id}><button disabled={busy} onClick={() => { void inspect(run); }}>{run.created_at} · {runLabel(run)}</button></li>)}</ul>
     {current && <div aria-label="运行详情">
-      <h3>{['cancelled', 'failed', 'succeeded'].includes(current.status) ? runLabel(current) : removing ? '等待发布移除结果' : current.status === 'queued' ? '排队中' : current.status === 'waiting_user' && current.phase === 'screening' ? '去重结果待核对' : current.phase === 'processing' ? current.status === 'running' ? '正在下载解析' : '下载解析结果待确认' : current.phase === 'analysis' ? (current.material_inputs ? '资料分析' : '论文AI分析') : current.phase === 'knowledge_build' ? (current.steps[0]?.result_summary.analysis?.confirmed === false ? '正在核验既有版本' : '正在构建知识版本') : current.phase === 'ingestion_preview' ? (rebuild ? '重建范围待确认' : ingestionPreview?.valid_materials.length ? '资料分析已确认，等待入库确认' : ingestionPreview?.valid_papers.length === 0 ? '检索范围已确认，等待核验基线' : '分析已确认，等待入库确认') : labels[current.status] ?? current.status}</h3>
+      <h3>{['cancelled', 'failed', 'succeeded'].includes(current.status) ? runLabel(current) : removing ? '等待发布移除结果' : current.status === 'queued' ? '排队中' : current.status === 'waiting_user' && current.phase === 'screening' ? '去重结果待核对' : current.phase === 'processing' ? current.status === 'running' ? '正在下载解析' : '下载解析结果待确认' : current.phase === 'analysis' ? (current.material_inputs ? (candidates.length ? '论文与资料分析' : '资料分析') : '论文AI分析') : current.phase === 'knowledge_build' ? (current.steps[0]?.result_summary.analysis?.confirmed === false ? '正在核验既有版本' : '正在构建知识版本') : current.phase === 'ingestion_preview' ? (rebuild ? '重建范围待确认' : jointPreview ? '等待确认论文与资料入库' : ingestionPreview?.valid_materials.length ? '资料分析已确认，等待入库确认' : ingestionPreview?.valid_papers.length === 0 ? '检索范围已确认，等待核验基线' : '分析已确认，等待入库确认') : labels[current.status] ?? current.status}</h3>
       {current.status === 'waiting_user' && <p>{current.phase === 'screening' ? '可检查来源、评分并调整有效性。评分使用本轮冻结模型；先在检索词面板确认主题资料分类，再确认本页各来源分类。' : current.phase === 'processing' && current.material_inputs ? '请核对所选资料的正文准备结果和失败项。' : current.phase === 'processing' ? '按固定来源顺序选取首个可用全文；无全文时使用真实摘要。请逐项核对最终来源与失败项。' : current.phase === 'analysis' ? '分析使用本轮冻结模型及已确认文本；失败可重试或人工补全。修改筛选结果会使处理确认失效。' : current.phase === 'ingestion_preview' ? '请核对本次入库范围和已列出的风险。' : '检索已完成，确认后进行标题去重。'}该运行仍占用构建槽，可查看结果或取消。</p>}
       {current.status === 'running' && current.steps.some(step => step.error?.code === 'PROVIDER_RESULT_UNKNOWN') && <p role="alert">来源请求结果未知，系统没有自动重发。此运行仍占用构建槽；可取消后按需要新建运行。</p>}
       {current.baseline_match_preview && <section aria-label="零新增预览"><h4>本轮拟新增论文：0</h4>{current.baseline_match_preview.candidate_count === 0 ? <p>本轮所有来源均已完成检索，共返回 0 条。将核验既有版本 {current.baseline_match_preview.base_knowledge_version_id}。</p> : current.baseline_match_preview.excluded_paper_count ? <p>共返回 {current.baseline_match_preview.candidate_count} 条，去重后待筛选的 {current.baseline_match_preview.excluded_paper_count} 篇论文均已排除，匹配既有论文 {current.baseline_match_preview.matched_paper_count} 篇。请核对排除理由；将核验基线版本 {current.baseline_match_preview.base_knowledge_version_id}。</p> : <><p>{current.baseline_match_preview.candidate_count} 条检索结果全部匹配到基线版本 {current.baseline_match_preview.base_knowledge_version_id} 中的 {current.baseline_match_preview.matched_paper_count} 篇论文。</p><p>可以继续核对并修正匹配。</p></>}<p>版本内容、向量和图谱仍待核验。</p></section>}
-      {ingestionPreview && current.material_candidates && <section aria-label="资料入库预览"><h4>拟纳入资料</h4>{ingestionPreview.base_knowledge_version_id && <p>将保留知识版本 {ingestionPreview.base_knowledge_version_id} 中的论文和资料，并追加以下资料。</p>}<ul>{current.material_candidates.filter(c => ingestionPreview.valid_materials.includes(c.id)).map(c => <li key={c.id}>{c.title}</li>)}</ul>{ingestionPreview.failed.length > 0 && <><h4>未纳入的资料来源</h4><ul>{ingestionPreview.failed.map((failure, i) => <li key={i}>{current.material_candidates?.find(c => c.id === failure.candidate_id)?.title} · {failure.reason}</li>)}</ul></>}</section>}
-      {ingestionPreview && !current.material_candidates && current.status === 'waiting_user' && current.phase === 'ingestion_preview' && <section aria-label="入库预览"><h4>入库预览</h4>{rebuild && <p>本轮已选择重建。构建将核对保留论文的依赖，并按当前配置生成所需的向量和图谱。</p>}{ingestionPreview.base_knowledge_version_id && <p>保留基线版本 {ingestionPreview.base_knowledge_version_id} 的全部论文。</p>}<p>{ingestionPreview.base_knowledge_version_id ? "本轮拟新增论文" : "拟纳入论文"}：{ingestionPreview.valid_papers.length}；跳过：{ingestionPreview.skipped.length}；失败：{ingestionPreview.failed.length}；摘要降级：{ingestionPreview.degraded.length}。</p><ul>{ingestionPreview.valid_papers.map(id => <li key={id}>{candidates.find(c => c.id === id)?.metadata.title ?? id}</li>)}</ul>{ingestionPreview.risks.map(r => <p key={r.id}>{r.message}</p>)}{[...ingestionPreview.skipped, ...ingestionPreview.failed].map((item, i) => <p key={i}>{candidates.find(c => c.id === item.candidate_id)?.metadata.title ?? retrieved.find(c => c.id === item.candidate_id)?.title ?? item.term_id ?? item.candidate_id}{item.config_id && ` / 来源 ${item.config_id}`}：{item.reason}</p>)}</section>}
+      {ingestionPreview && current.status === 'waiting_user' && current.phase === 'ingestion_preview' &&
+        <section aria-label="入库预览">
+          <h4>入库预览</h4>
+          {rebuild && <p>本轮已选择重建。构建将核对保留论文和资料的依赖，并按当前配置生成所需的向量和图谱。</p>}
+          {ingestionPreview.base_knowledge_version_id && <p>保留基线版本 {ingestionPreview.base_knowledge_version_id} 的论文和资料。</p>}
+          {(!current.material_candidates || candidates.length > 0) &&
+            <section aria-label="论文入库预览">
+              <p>{ingestionPreview.base_knowledge_version_id ? '本轮拟新增论文' : '拟纳入论文'}：{ingestionPreview.valid_papers.length}；摘要降级：{ingestionPreview.degraded.length}。</p>
+              <ul>{ingestionPreview.valid_papers.map(id =>
+                <li key={id}>{candidates.find(c => c.id === id)?.metadata.title ?? id}</li>
+              )}</ul>
+            </section>}
+          {current.material_candidates &&
+            <section aria-label="资料入库预览">
+              <h4>拟纳入资料</h4>
+              <p>资料：{ingestionPreview.valid_materials.length}</p>
+              <ul>{current.material_candidates.filter(c => ingestionPreview.valid_materials.includes(c.id)).map(c =>
+                <li key={c.id}>{c.title}</li>
+              )}</ul>
+              {materialFailures.length > 0 && <>
+                <h4>未纳入的资料来源</h4>
+                <ul>{materialFailures.map((failure, index) =>
+                  <li key={index}>{current.material_candidates?.find(c => c.id === failure.candidate_id)?.title} · {failure.reason}</li>
+                )}</ul>
+              </>}
+            </section>}
+          {ingestionPreview.risks.map(r => <p key={r.id}>{r.message}</p>)}
+          {otherIssues.length > 0 && <>
+            <p>跳过：{ingestionPreview.skipped.length}；失败：{ingestionPreview.failed.length}。</p>
+            {otherIssues.map((item, index) =>
+              <p key={index}>{candidates.find(c => c.id === item.candidate_id)?.metadata.title ??
+                retrieved.find(c => c.id === item.candidate_id)?.title ?? item.term_id ?? item.candidate_id}
+              {item.config_id && ` / 来源 ${item.config_id}`}：{item.reason}</p>
+            )}
+          </>}
+        </section>}
       {current.phase === 'ingestion_preview' && current.waiting_items.flatMap(w => w.confirmation?.blocked_reasons ?? []).map(reason => <p key={reason}>{reason}</p>)}
-      {ingestionPreview && current.phase === 'ingestion_preview' && current.waiting_items.map(w => w.allowed_actions?.includes('confirm_ingestion_preview') && w.confirmation && <button key={w.id} disabled={busy || !active || !!pending} onClick={() => void submit({ path: base + '/construction-runs/' + current.id + '/waiting-items/' + w.id + '/confirm', key: crypto.randomUUID(), body: { expected_revision: w.revision, subject_revision: w.confirmation!.subject_revision, candidate_revision: w.confirmation!.candidate_revision, confirmation_token: w.confirmation!.confirmation_token, acknowledged_risk_ids: ingestionPreview.risks.map(r => r.id) } })}>{rebuild ? '确认按当前配置核验并构建版本' : ingestionPreview.valid_materials.length ? '确认资料入库' : ingestionPreview.valid_papers.length === 0 ? '确认核验既有版本' : ingestionPreview.risks.length ? '接受上述风险并确认入库' : '确认入库'}</button>)}
+      {ingestionPreview && current.phase === 'ingestion_preview' && current.waiting_items.map(w => w.allowed_actions?.includes('confirm_ingestion_preview') && w.confirmation && <button key={w.id} disabled={busy || !active || !!pending} onClick={() => void submit({ path: base + '/construction-runs/' + current.id + '/waiting-items/' + w.id + '/confirm', key: crypto.randomUUID(), body: { expected_revision: w.revision, subject_revision: w.confirmation!.subject_revision, candidate_revision: w.confirmation!.candidate_revision, confirmation_token: w.confirmation!.confirmation_token, acknowledged_risk_ids: ingestionPreview.risks.map(r => r.id) } })}>{rebuild ? '确认按当前配置核验并构建版本' : jointPreview ? (ingestionPreview.risks.length ? '接受上述风险并确认论文与资料入库' : '确认论文与资料入库') : ingestionPreview.valid_materials.length ? '确认资料入库' : ingestionPreview.valid_papers.length === 0 ? '确认核验既有版本' : ingestionPreview.risks.length ? '接受上述风险并确认入库' : '确认入库'}</button>)}
       {current.completion?.outcome === "no_change" && <section aria-label="核验结果"><p>已核验既有知识版本 {current.completion.verified_knowledge_version_id}。</p><p>核验时间：{new Date(current.completion.checked_at).toLocaleString()}。检索词：{current.completion.checked_scope.selected_terms.map(t => t.content.query).join("、")}。</p><p>发表日期范围：{current.completion.checked_scope.retrieval_range.published_from ?? "不限起点"} 至 {current.completion.checked_scope.retrieval_range.published_until ?? "不限终点"}，每个来源最多 {current.completion.checked_scope.result_limit_per_source} 条。</p></section>}
       {current.published_knowledge_version_id && <button onClick={async () => {
         const version = current.published_knowledge_version_id!;
@@ -342,7 +390,9 @@ export function ConstructionRuns({ project, actor, api, envelope, write, onAuthF
           <button onClick={() => setCleanupReview(null)}>保留临时资产</button>
         </section> : <button disabled={!active || busy || !!pending} onClick={() => setCleanupReview(current.revision)}>清理临时资产</button>)}
       {current.rerun_of && <p>来源构建：{current.rerun_of} · 本次基线：{current.input_snapshot ? current.base_knowledge_version_id ?? '首次构建' : '取得构建槽后确定'}</p>}
-      {materialRun && ['queued', 'running', 'waiting_user'].includes(current.status) && <p>取消后会删除本次选中且尚未入库的上传资料，再次使用需要重新上传。</p>}
+      {(materialRun || current.material_inputs || retrieved.some(item => item.imported_supplement)) &&
+        ['queued', 'running', 'waiting_user'].includes(current.status) &&
+        <p>取消后会删除本次选中且尚未入库的资料。</p>}
       {['queued', 'running', 'waiting_user'].includes(current.status) && <button disabled={busy || !active || !!pending} onClick={() => { void submit({ path: base + '/construction-runs/' + current.id + '/cancel', key: crypto.randomUUID(), body: { expected_revision: current.revision, attempt_id: current.task.attempt_id } }); }}>取消本次构建</button>}
       {!removing && !materialRun && retrievalSummary?.deduplication && <p>不同论文：{retrievalSummary.deduplication.unique_count} · 重复来源：{retrievalSummary.deduplication.duplicate_count} · 身份待补充：{retrievalSummary.deduplication.unresolved_count}</p>}
       {!removing && !materialRun && retrievalStep && <>
@@ -381,6 +431,10 @@ export function ConstructionRuns({ project, actor, api, envelope, write, onAuthF
           </aside>}
         <div>
         {materialGroup && <RetrievedMaterials items={retrieved} groupId={materialGroup} terms={frozenTerms} sources={retrievalSummary.sources}
+          onImport={active && !busy && !pending && !scoring && !rebuild && current.status === 'waiting_user' && current.phase === 'screening'
+            ? item => void submit({ path: base + '/construction-runs/' + current.id + '/candidates/' + item.id + '/import-material',
+                key: crypto.randomUUID(), body: { expected_revision: item.revision, explicit_confirmation: true } })
+            : undefined}
           onSeparate={active && !busy && !pending && !scoring && current.status === 'waiting_user' && ['screening', 'processing', 'analysis', 'ingestion_preview'].includes(current.phase)
             ? (item, reason) => void submit({ path: base + '/construction-runs/' + current.id + '/candidates/' + item.id + '/deduplication-decision',
                 key: crypto.randomUUID(), body: { expected_revision: item.revision, decision: 'distinct', reason } })

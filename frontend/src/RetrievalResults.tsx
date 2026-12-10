@@ -39,6 +39,7 @@ export type RetrievedMaterial = {
   content_format: string | null;
   availability: string;
   source: Basis & { url: string | null };
+  imported_supplement?: { id: string; processing_status: string; confirmation_status: string };
   deduplication: {
     state: 'distinct' | 'match' | 'match_existing' | 'needs_existing_resolution';
     origin?: 'human';
@@ -117,12 +118,13 @@ export function RetrievalResultsSidebar({ summary, terms, groups }: {
   </aside>;
 }
 
-export function RetrievedMaterials({ items, groupId, terms, sources, onSeparate }: {
+export function RetrievedMaterials({ items, groupId, terms, sources, onSeparate, onImport }: {
   items: RetrievedMaterial[];
   groupId: string;
   terms: Map<string, string>;
   sources: SourceResult[];
   onSeparate?: (item: RetrievedMaterial, reason: string) => void;
+  onImport?: (item: RetrievedMaterial) => void;
 }) {
   return <section aria-label="资料检索结果" id={groupId} tabIndex={-1}>
     <h4>资料检索结果</h4>
@@ -132,6 +134,13 @@ export function RetrievedMaterials({ items, groupId, terms, sources, onSeparate 
       <p>{item.content_format?.toUpperCase() ?? '格式未提供'} · {materialAvailability[item.availability]}
         {item.deduplication && ` · ${materialMatch[item.deduplication.state]}`}</p>
       {item.source.url && <a href={item.source.url} target="_blank" rel="noreferrer">查看来源链接</a>}
+      {item.imported_supplement ? <p role="status">
+        {item.imported_supplement.processing_status === 'failed' ? '获取或解析失败' :
+          item.imported_supplement.confirmation_status === 'confirmed' ? '资料已确认' :
+          item.imported_supplement.processing_status === 'available' ? '已准备，请在补充资料中确认' : '正在获取和准备资料'}
+      </p> : onImport && item.availability === 'download_hint' &&
+        (!item.deduplication || item.deduplication.state === 'distinct') &&
+        <button onClick={() => onImport(item)}>接收检索资料</button>}
       {item.deduplication?.origin === 'human' && item.deduplication.history?.map((decision, index) =>
         <p key={index}>人工独立保留 · {decision.reason}</p>
       )}

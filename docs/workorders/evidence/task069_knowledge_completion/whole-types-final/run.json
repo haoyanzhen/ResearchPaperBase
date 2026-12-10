@@ -1,0 +1,1 @@
+{"command": ["backend/.venv/bin/mypy", "--config-file", "backend/pyproject.toml", "backend/src/rpb"], "exit_code": 1}

@@ -37,7 +37,7 @@ def register_question(conn: Any, project: Any, row: Any) -> None:
         },
     }
     state["revision"] = str(uuid4())
-    state["updated_at"] = row["created_at"].isoformat()
+    state["updated_at"] = row["created_at"].isoformat().replace("+00:00", "Z")
     save(conn, project, state)
 
 

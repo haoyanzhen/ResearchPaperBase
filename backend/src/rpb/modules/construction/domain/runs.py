@@ -43,8 +43,13 @@ def start_input(value: Any) -> dict[str, Any]:
             "mode",
             "supplement_ids",
             "model_selection",
+            "graph_mode",
         }:
             raise RunInputError("material inputs")
+        if "graph_mode" in value and (
+            value["graph_mode"] not in ("incremental", "rebuild") or "model_selection" not in value
+        ):
+            raise RunInputError("supplement rebuild inputs")
         ids = value["supplement_ids"]
         if not isinstance(ids, list) or not ids:
             raise RunInputError("supplement ids")

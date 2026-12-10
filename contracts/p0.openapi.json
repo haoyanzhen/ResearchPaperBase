@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Research Paper Base P0 typed contract subset",
-    "version": "1.50",
+    "version": "1.52",
     "description": "Bounded request/success and public error field contracts; endpoint error applicability and runtime invariants remain in p0.coverage.json.",
     "x-updated": "2026-12-10"
   },
@@ -15139,6 +15139,172 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SubmitPaperSupplement"
+              }
+            }
+          }
+        },
+        "x-coverage": "request-only"
+      }
+    },
+    "/projects/{project_id}/construction-runs/{run_id}/candidates/{candidate_id}/import-material": {
+      "post": {
+        "operationId": "Construction.ImportRetrievedMaterial",
+        "x-use-case": "Construction.ImportRetrievedMaterial",
+        "x-fr": [
+          "FR-023",
+          "FR-026"
+        ],
+        "x-phase": "P0",
+        "x-authorization": "project-owner-active",
+        "x-version-binding": "source-revision",
+        "x-errors": "#/components/schemas/PublicError",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          },
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          },
+          {
+            "name": "candidate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ID"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 128,
+              "pattern": "^[\\x20-\\x7e]+$"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Queues preparation of the selected, revision-bound Catalog lead.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Location": {
+                "schema": {
+                  "type": "string"
+                },
+                "required": true
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "supplement_id": {
+                          "$ref": "#/components/schemas/ID"
+                        },
+                        "task": {
+                          "$ref": "#/components/schemas/PaperSupplementTask"
+                        }
+                      },
+                      "required": [
+                        "supplement_id",
+                        "task"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/IdempotentMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/PublicError400"
+          },
+          "401": {
+            "$ref": "#/components/responses/PublicError401"
+          },
+          "403": {
+            "$ref": "#/components/responses/PublicError403"
+          },
+          "404": {
+            "$ref": "#/components/responses/PublicError404"
+          },
+          "409": {
+            "$ref": "#/components/responses/PublicError409"
+          },
+          "422": {
+            "$ref": "#/components/responses/PublicError422"
+          },
+          "500": {
+            "$ref": "#/components/responses/PublicError500"
+          },
+          "412": {
+            "$ref": "#/components/responses/PublicError412"
+          },
+          "428": {
+            "$ref": "#/components/responses/PublicError428"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "expected_revision": {
+                    "$ref": "#/components/schemas/Revision"
+                  },
+                  "explicit_confirmation": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "expected_revision",
+                  "explicit_confirmation"
+                ],
+                "additionalProperties": false
               }
             }
           }
@@ -31481,6 +31647,12 @@
           },
           "model_selection": {
             "$ref": "#/components/schemas/ModelSelection"
+          },
+          "graph_mode": {
+            "enum": [
+              "incremental",
+              "rebuild"
+            ]
           }
         },
         "required": [
@@ -31518,6 +31690,12 @@
           },
           "frozen_at": {
             "$ref": "#/components/schemas/Time"
+          },
+          "graph_mode": {
+            "enum": [
+              "incremental",
+              "rebuild"
+            ]
           }
         },
         "required": [
@@ -31903,36 +32081,72 @@
             "type": "null"
           },
           "primary_source": {
-            "type": "object",
-            "properties": {
-              "source_kind": {
-                "const": "upload"
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "source_kind": {
+                    "const": "upload"
+                  },
+                  "supplement_id": {
+                    "$ref": "#/components/schemas/ID"
+                  },
+                  "url": {
+                    "type": "null"
+                  },
+                  "provider_config_ref": {
+                    "type": "null"
+                  },
+                  "search_term_id": {
+                    "type": "null"
+                  },
+                  "retrieved_at": {
+                    "$ref": "#/components/schemas/Time"
+                  }
+                },
+                "required": [
+                  "source_kind",
+                  "supplement_id",
+                  "url",
+                  "provider_config_ref",
+                  "search_term_id",
+                  "retrieved_at"
+                ],
+                "additionalProperties": false
               },
-              "supplement_id": {
-                "$ref": "#/components/schemas/ID"
-              },
-              "url": {
-                "type": "null"
-              },
-              "provider_config_ref": {
-                "type": "null"
-              },
-              "search_term_id": {
-                "type": "null"
-              },
-              "retrieved_at": {
-                "$ref": "#/components/schemas/Time"
+              {
+                "type": "object",
+                "properties": {
+                  "source_kind": {
+                    "const": "provider"
+                  },
+                  "provider_config_ref": {
+                    "$ref": "#/components/schemas/TermSourceRef"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "supplement_id": {
+                    "$ref": "#/components/schemas/ID"
+                  },
+                  "search_term_id": {
+                    "$ref": "#/components/schemas/ID"
+                  },
+                  "retrieved_at": {
+                    "$ref": "#/components/schemas/Time"
+                  }
+                },
+                "required": [
+                  "source_kind",
+                  "provider_config_ref",
+                  "url",
+                  "supplement_id",
+                  "search_term_id",
+                  "retrieved_at"
+                ],
+                "additionalProperties": false
               }
-            },
-            "required": [
-              "source_kind",
-              "supplement_id",
-              "url",
-              "provider_config_ref",
-              "search_term_id",
-              "retrieved_at"
-            ],
-            "additionalProperties": false
+            ]
           },
           "processing": {
             "type": "object",
@@ -32205,6 +32419,33 @@
                 "type": "null"
               }
             ]
+          },
+          "imported_supplement": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/ID"
+              },
+              "processing_status": {
+                "enum": [
+                  "pending",
+                  "available",
+                  "failed"
+                ]
+              },
+              "confirmation_status": {
+                "enum": [
+                  "unconfirmed",
+                  "confirmed"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "processing_status",
+              "confirmation_status"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -32882,7 +33123,8 @@
           "operation_id": {
             "enum": [
               "Construction.SubmitSupplement",
-              "Construction.UploadSupplement"
+              "Construction.UploadSupplement",
+              "Construction.ImportRetrievedMaterial"
             ]
           },
           "target": {

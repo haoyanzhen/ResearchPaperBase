@@ -560,4 +560,7 @@ def test_mr05_browser_mixed_results_jump_show_failure_then_confirm(monkeypatch, 
     expect(region.get_by_role("heading", name="去重结果待核对", exact=True)).to_be_visible()
     expect(materials.get_by_text("重复资料来源", exact=False)).to_be_visible()
     expect(materials.get_by_text("标题待补充", exact=True)).to_be_visible()
+    selected = materials.get_by_role("listitem").filter(has_text="Field guide.pdf")
+    selected.get_by_role("button", name="接收检索资料", exact=True).click()
+    expect(selected.get_by_text("正在获取和准备资料", exact=True)).to_be_visible()
     page.close()

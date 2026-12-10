@@ -50,8 +50,17 @@ class Model:
         return deepcopy(self.result)
 
 
-def setup_txt(
-    c, h, root, store, engine, model, *, extension="txt", text=TEXT, raw=None, classify_topic=True
+def confirmed_material(
+    c,
+    h,
+    root,
+    engine,
+    *,
+    extension="txt",
+    text=TEXT,
+    raw=None,
+    classify_topic=True,
+    title="低温资料",
 ):
     h["X-CSRF-Token"] = c.get("/api/v1/auth/csrf").json()["data"]["csrf_token"]
     cw = root + "/construction-workspace"
@@ -62,7 +71,7 @@ def setup_txt(
     supplement = c.post(
         cw + "/supplements/upload",
         headers=h | {"Idempotency-Key": str(uuid4())},
-        data={"kind": "material", "title": "低温资料"},
+        data={"kind": "material", "title": title},
         files={"file": (f"notes.{extension}", raw)},
     ).json()["data"]["supplement"]
     source = supplement["document_refs"][0]
@@ -73,19 +82,46 @@ def setup_txt(
     assert prepare_one(engine)
     url = cw + "/supplements/" + supplement["id"]
     item = c.get(url).json()["data"]
-    assert (
-        post(
-            c,
-            h,
-            url + "/confirm",
-            {
-                "expected_revision": item["revision"],
-                "confirmation_token": item["confirmations"][0]["confirmation_token"],
-                "acknowledged_risk_ids": [],
-            },
-            str(uuid4()),
-        ).status_code
-        == 200
+    confirmed = post(
+        c,
+        h,
+        url + "/confirm",
+        {
+            "expected_revision": item["revision"],
+            "confirmation_token": item["confirmations"][0]["confirmation_token"],
+            "acknowledged_risk_ids": [],
+        },
+        str(uuid4()),
+    )
+    assert confirmed.status_code == 200, confirmed.text
+    return confirmed.json()["data"], source
+
+
+def setup_txt(
+    c,
+    h,
+    root,
+    store,
+    engine,
+    model,
+    *,
+    extension="txt",
+    text=TEXT,
+    raw=None,
+    classify_topic=True,
+    title="低温资料",
+    graph_mode=None,
+):
+    item, source = confirmed_material(
+        c,
+        h,
+        root,
+        engine,
+        extension=extension,
+        text=text,
+        raw=raw,
+        classify_topic=classify_topic,
+        title=title,
     )
     url = root + "/construction-runs"
     queued = post(
@@ -96,6 +132,7 @@ def setup_txt(
             "mode": "revision_only",
             "supplement_ids": [item["id"]],
             "model_selection": model,
+            **({"graph_mode": graph_mode} if graph_mode else {}),
         },
         str(uuid4()),
     )

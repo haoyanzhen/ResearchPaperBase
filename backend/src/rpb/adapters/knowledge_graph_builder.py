@@ -124,8 +124,8 @@ def build_graph_view(
                 cid = item["candidate"]["id"]
                 candidates[cid] = item["candidate"]
                 identities[cid] = (
-                    item["identity"]["project_paper_id"],
-                    item["identity"]["paper_revision_id"],
+                    item["identity"]["asset_id"],
+                    item["identity"]["asset_revision"],
                     item["candidate"],
                 )
                 pinned_texts.add(item["object"]["id"])

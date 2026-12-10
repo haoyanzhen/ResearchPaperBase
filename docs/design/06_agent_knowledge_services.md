@@ -1,7 +1,7 @@
 # Agent & Knowledge Services 设计
 
-文档版本：v1.55
-更新日期：2026-12-05
+文档版本：v1.57
+更新日期：2026-12-10
 依据文档：`00_layers.md`、`01_functional_requirements.md`
 
 资料分类与派生内容策略见[08-01](08-01_agent_data_access_policy.md)。补充/候选、嵌入、检索和历史上下文均有接入点，不能仅过滤文件下载；Q1–Q4已确认，后续读取/外发/提交均核验当前政策；扩权不重做步骤，收紧不静默剪历史。Provider访问与当前凭据解析遵循08 §12已确认规则，具体网络/认证实现仍需验证。
@@ -303,6 +303,10 @@ resolution与processing是两个轴：元数据resolved并不保证可用文本�
 首版chunker采用固定E5 tokenizer：按段落/句子边界优先，正文目标最多384 token，长段以token边界拆，前片尾最多64 token重叠；每次至少向前推进，空白不建片段。实际编码前再次计含前缀token，超过512拒绝/重分块，不静默截断。跨页可切分或分列原定位，不合并不同text_revision/asset；摘要始终标abstract_fallback。文本使用A08规范文本原样切片，不为了检索归一化改写引用文本；token偏移映射回Unicode码点，组合字符、中文、emoji必须测试。
 
 `ChunkRecord={chunk_id,project_id,asset_kind,asset_id,asset_revision,text_revision_id,start_offset,end_offset,text_digest,source_kind,locator_segments:PreparedTextSegment[],dependency_set,chunker_revision}`；内容为规范文本[start,end)，start<end，所有locator须同文本且覆盖所用片段。应用分配ID，语义去重键为Project/资产修订/文本修订/范围/chunker，重复投递复用；重叠片段可分别保存但包装上下文时去重。来自同一字节的跨Project资产不能复用访问身份。已发布引用通过04-01 EvidenceRef分配版本专属身份，不能把chunk_id当通用公开证据ID。
+
+原生标签 PDF 来源 pdf-tagged-column-tables-v1 使用既有沙箱核验原件的结构清单、连续标题、显式列头、矩形单元格及全页字符与规范文本的精确对应。复杂表格或标签与正文不一致时仍待核验。增量构建继续要求基线配置相容。工程范围见[任务 069](../../tasks/069-knowledge-base-completion.md)。
+
+已有 Project 可在补充构建选择重建，按新资料和保留论文、资料的整体范围重新核验表结构与文本，构建独立向量和图谱。普通正文切片保持其原有切片规则；结构片段绑定实际表清单及来源修订。
 
 ### A09.3 最小图谱与来源
 

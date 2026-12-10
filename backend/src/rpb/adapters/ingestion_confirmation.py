@@ -184,9 +184,9 @@ def accept_locked(
         )
     ):
         raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
-    append_members = bool(material_ids or (selected and not rebuild_requested(run)))
+    append_members = bool(material_ids or selected or rebuild_requested(run))
     retained = baseline_papers(conn, run, papers_only=not append_members)
-    if not material_ids and retained != run.get("baseline_papers"):
+    if (run["candidates"] or not material_ids) and retained != run.get("baseline_papers"):
         raise AccountError("STATE_CONFIRMATION_STALE", 409)
     retained_materials = (
         freeze_retained_materials(conn, project_id, latest) if append_members and latest else None

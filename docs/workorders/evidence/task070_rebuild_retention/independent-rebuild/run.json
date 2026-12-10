@@ -1,0 +1,1 @@
+{"command": ["backend/.venv/bin/python", "scripts/run_storage_tests.py", "--postgres-bin", "/private/tmp/rpb-k3-toml-pg17-clean/bin", "--pgvector"], "addopts": "-p mixed_rebuild_probe -k \"test_rebuild_publication or test_existing_material_version_rebuilds_for_first_tagged_pdf\" --junitxml=/private/tmp/rpb-task070-s3-rebuild.53Jl6Z/mixed-final.xml", "exit_code": 0, "drift": []}

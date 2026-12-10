@@ -11,6 +11,7 @@ from rpb.adapters.knowledge_build_tables import chunks
 from rpb.adapters.knowledge_paper_tables import material_revisions, objects
 from rpb.adapters.knowledge_table_storage import read_table_manifest, table_manifests
 from rpb.adapters.knowledge_word_table_source import WORD_TABLE_VERIFIER_REVISION
+from rpb.adapters.tagged_pdf_tables import REVISION as TAGGED_PDF_VERIFIER_REVISION
 from rpb.modules.account_config.application.ports import AccountError
 from rpb.modules.construction.domain.material_identity import WORD_MATERIAL_TYPES
 from rpb.modules.knowledge.domain.table_grid import fragment_references
@@ -64,21 +65,30 @@ def source_context(
             objects.c.project_id == project_id, objects.c.kind == "file"
         )
         if row["source_kind"] == "material_text":
-            # This verifier is tied to a native Word material revision, never
-            # to a PDF profile or user-provided declaration.
-            document = document.join(
-                material_revisions,
-                sa.and_(
-                    material_revisions.c.project_id == objects.c.project_id,
-                    material_revisions.c.id == objects.c.material_revision_id,
-                ),
-            ).where(
-                objects.c.material_revision_id == row["asset_revision"],
-                material_revisions.c.content["content_format"].astext.in_(WORD_MATERIAL_TYPES),
+            material_query = (
+                document.add_columns(material_revisions.c.content["content_format"].astext)
+                .join(
+                    material_revisions,
+                    sa.and_(
+                        material_revisions.c.project_id == objects.c.project_id,
+                        material_revisions.c.id == objects.c.material_revision_id,
+                    ),
+                )
+                .where(
+                    objects.c.material_revision_id == row["asset_revision"],
+                )
             )
-            verifier_revision = WORD_TABLE_VERIFIER_REVISION
+            original = conn.execute(material_query).one_or_none()
+            if original is None:
+                raise ValueError("table material original unavailable")
+            original_digest, content_format = original
+            if content_format in WORD_MATERIAL_TYPES:
+                verifier_revision = WORD_TABLE_VERIFIER_REVISION
+            elif content_format != "pdf" or verifier_revision != TAGGED_PDF_VERIFIER_REVISION:
+                raise ValueError("unsupported material table verifier")
         else:
             document = document.where(objects.c.paper_revision_id == row["asset_revision"])
+            original_digest = conn.scalar(document)
         cache_key = (
             project_id,
             row["text_revision_id"],
@@ -87,7 +97,6 @@ def source_context(
             verifier_revision,
             hashlib.sha256(text.encode()).hexdigest(),
         )
-        original_digest = conn.scalar(document)
         cache_key += (original_digest,)
         if cache_key not in cache:
             cache[cache_key] = read_table_manifest(

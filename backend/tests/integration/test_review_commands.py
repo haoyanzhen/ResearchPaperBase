@@ -692,13 +692,18 @@ def test_version_pin_survives_default_head_removal(subject):
         conn.execute(heads.delete().where(heads.c.version_id == version))
     brief_url = root + "/review-runs/" + result.json()["data"]["run"]["id"] + "/brief"
     assert c.get(brief_url).json()["data"]["knowledge_version_id"] == str(version)
-    # Independently exercise the deferred Review pin: statement succeeds, commit refuses it.
     task_id = UUID(result.json()["data"]["task"]["task_id"])
+    with pytest.raises(ProgrammingError, match="fixed knowledge dependency cannot be rebound"):
+        with engine.begin() as conn:
+            conn.execute(
+                tasks.update().where(tasks.c.id == task_id).values(knowledge_version_id=uuid4())
+            )
+    # Independently exercise the deferred Review pin on a new task.
     with engine.connect() as conn:
         transaction = conn.begin()
-        conn.execute(
-            tasks.update().where(tasks.c.id == task_id).values(knowledge_version_id=uuid4())
-        )
+        copied = dict(conn.execute(sa.select(tasks).where(tasks.c.id == task_id)).mappings().one())
+        copied.update(id=uuid4(), attempt_id=uuid4(), knowledge_version_id=uuid4(), status="failed")
+        conn.execute(tasks.insert().values(**copied))
         with pytest.raises(
             IntegrityError, match="review_generation_tasks_project_id_knowledge_version_id_fkey"
         ):

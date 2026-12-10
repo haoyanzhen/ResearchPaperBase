@@ -19,12 +19,14 @@ from rpb.adapters.knowledge_paper_tables import (
     version_material_pins,
     version_object_pins,
 )
+from rpb.adapters.knowledge_retention_tables import require_available
 from rpb.adapters.knowledge_tables import versions
 from rpb.adapters.material_derived_text import PUBLISHED_PAGE_PROOFS
 from rpb.modules.account_config.application.ports import AccountError
 
 
 def register(conn: Any, project: UUID, version: UUID, items: Any) -> None:
+    require_available(conn, project, version)
     for item in items:
         ref = item["evidence"]
         if ref["project_id"] != str(project) or ref["knowledge_version_id"] != str(version):
@@ -52,6 +54,7 @@ def register(conn: Any, project: UUID, version: UUID, items: Any) -> None:
 
 
 def version_record(conn: Any, project: UUID, version: UUID) -> Any:
+    require_available(conn, project, version)
     row = (
         conn.execute(
             sa.select(versions).where(
