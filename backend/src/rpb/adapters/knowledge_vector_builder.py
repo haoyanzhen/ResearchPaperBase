@@ -36,10 +36,12 @@ from rpb.adapters.knowledge_table_pipeline import resolve_build_tables
 from rpb.adapters.knowledge_table_storage import store_table_manifest
 from rpb.adapters.knowledge_vector_baseline import BaselineVectors, read_baseline_vectors
 from rpb.adapters.knowledge_vector_seal import seal_vector_view, verify_vector_view
+from rpb.adapters.knowledge_word_table_source import resolve_word_tables
 from rpb.adapters.local_embeddings import valid_profile
 from rpb.adapters.run_tables import runs
 from rpb.adapters.search_terms import allowed, classification, load, policy_view
 from rpb.modules.account_config.application.ports import AccountError
+from rpb.modules.construction.domain.material_identity import WORD_MATERIAL_TYPES
 from rpb.modules.knowledge.domain.chunking import split_text
 from rpb.modules.knowledge.domain.mention_correction import ALL_KINDS_POLICY as CORRECTION_POLICY
 from rpb.modules.knowledge.domain.table_build_plan import plan_table_build
@@ -365,25 +367,46 @@ def build_vector_view(
             yield
 
     try:
-        manifests = {}
+        manifests, other_materials = {}, materials
+        if any(
+            item["content_format"] in WORD_MATERIAL_TYPES
+            for item in frozen_run.get("frozen_supplements", [])
+        ):
+            # Native Word review data already describes the source. Only the
+            # remaining inputs use the PDF layout diagnostics below.
+            with permit():
+                with store.account.engine.connect() as conn:
+                    manifests, other_materials = resolve_word_tables(
+                        conn, files, project_id, materials
+                    )
         try:
             if table_source is None:
-                require_no_unverified_tables(materials)
+                require_no_unverified_tables(other_materials)
             else:
-                manifests = resolve_build_tables(
-                    store,
-                    files,
-                    project_id,
-                    run_id,
-                    attempt_id,
-                    frozen_run,
-                    materials,
-                    permit,
-                    table_source,
+                manifests.update(
+                    resolve_build_tables(
+                        store,
+                        files,
+                        project_id,
+                        run_id,
+                        attempt_id,
+                        frozen_run,
+                        other_materials,
+                        permit,
+                        table_source,
+                    )
                 )
         except TableReviewRequired as review:
             enrich_pending_review(
-                store, files, project_id, run_id, attempt_id, frozen_run, materials, review, permit
+                store,
+                files,
+                project_id,
+                run_id,
+                attempt_id,
+                frozen_run,
+                other_materials,
+                review,
+                permit,
             )
             raise
         with port_factory(permit) as port:
@@ -590,8 +613,11 @@ def build_vector_view(
                     end_offset=piece.end,
                     text_digest=hashlib.sha256(text.encode()).hexdigest(),
                     source_kind=material["candidate"]["processing"]["text_source_kind"],
-                    chunker_revision=build_profile["chunker_revision"]
-                    + (":" + binding["manifest_digest"] if binding else ""),
+                    chunker_revision=(
+                        "paragraph-token-table-v3:" + binding["manifest_digest"]
+                        if binding
+                        else build_profile["chunker_revision"]
+                    ),
                     locators=locators,
                     dependencies=material["object"]["dependencies"],
                     table_structure=binding,

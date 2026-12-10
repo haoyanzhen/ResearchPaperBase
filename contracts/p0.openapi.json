@@ -2,9 +2,9 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Research Paper Base P0 typed contract subset",
-    "version": "1.48",
+    "version": "1.49",
     "description": "Bounded request/success and public error field contracts; endpoint error applicability and runtime invariants remain in p0.coverage.json.",
-    "x-updated": "2026-12-08"
+    "x-updated": "2026-12-09"
   },
   "servers": [
     {
@@ -25642,7 +25642,11 @@
                     "py",
                     "yaml",
                     "yml",
-                    "pdf"
+                    "pdf",
+                    "doc",
+                    "docx",
+                    "ppt",
+                    "pptx"
                   ]
                 },
                 "document_digest": {
@@ -30627,6 +30631,17 @@
                 "minItems": 1,
                 "maxItems": 2000,
                 "uniqueItems": true
+              },
+              "source_slides": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2000
+                },
+                "minItems": 1,
+                "maxItems": 2000,
+                "uniqueItems": true
               }
             },
             "required": [
@@ -31160,7 +31175,11 @@
               "py",
               "yaml",
               "yml",
-              "pdf"
+              "pdf",
+              "doc",
+              "docx",
+              "ppt",
+              "pptx"
             ]
           },
           "analysis": {

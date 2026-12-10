@@ -39,16 +39,21 @@ def _source_binding(
         or obj["size_bytes"] != len(text.encode())
     ):
         raise ValueError("table manifest stored text source mismatch")
-    pdf = conn.scalar(
+    revision_match = (
+        objects.c.material_revision_id == obj["material_revision_id"]
+        if obj["material_revision_id"] is not None
+        else objects.c.paper_revision_id == obj["paper_revision_id"]
+    )
+    document = conn.scalar(
         sa.select(objects.c.id).where(
             objects.c.project_id == project_id,
-            objects.c.paper_revision_id == obj["paper_revision_id"],
+            revision_match,
             objects.c.kind == "file",
             objects.c.sha256 == manifest.pdf_digest,
         )
     )
-    if pdf is None:
-        raise ValueError("table manifest stored PDF source mismatch")
+    if document is None:
+        raise ValueError("table manifest stored original source mismatch")
 
 
 table_manifests = sa.Table(

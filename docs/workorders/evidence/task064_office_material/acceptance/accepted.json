@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-10",
+  "user_message": "ok，Office 四种格式验收通过，可以提交。提交后看看构建与知识库还有哪些未完成的项，列个清单给我。",
+  "scope": "PP-G02b/c · DOC、DOCX、PPT、PPTX 入库发布与按版回源",
+  "parent": "f26db1abc376a5442f7057c01b1af81229c71777",
+  "accepted_manifest_sha256": "afce8d0718971e16970c7718538f98e130e54079c98dda693eb3bbb9b752a2f7",
+  "candidate_business_change": {
+    "backend/src/rpb/adapters/knowledge_vector_builder.py": {
+      "sha256_accepted": "c2c3782e57062ef352796612c32577efe73af310db32bab7ee0220d928712e09",
+      "sha256_after": "b34e9189d99dc6edaadaf64502284532450891f27fac1090243d659d50319608",
+      "scope": "Native Word pending review goes directly to the existing failure handler. PDF enhancement stays with the other inputs."
+    }
+  },
+  "business_evidence": "原验收 8/8、资料回归 51/51、发布回归 193/193；纯提交树另核验必要 Office 用例。"
+}

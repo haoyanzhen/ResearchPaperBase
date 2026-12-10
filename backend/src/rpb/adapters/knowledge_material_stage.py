@@ -11,11 +11,16 @@ from rpb.adapters.knowledge_baseline_papers import content_digest
 from rpb.adapters.knowledge_paper_stage import locked_build_run
 from rpb.adapters.knowledge_paper_tables import material_revisions
 from rpb.adapters.material_candidates import analysis_allowed
-from rpb.adapters.material_pdf import verified_pdf_material
+from rpb.adapters.material_derived_text import (
+    DERIVED_MATERIAL_LOCATIONS,
+    PUBLISHED_PAGE_PROOFS,
+    verified_derived_material,
+)
 from rpb.adapters.material_text import MaterialTextError, prepare_material_text, prepare_notebook
 from rpb.adapters.search_terms import allowed, classification, load
 from rpb.adapters.txt_supplements import uploads
 from rpb.modules.account_config.application.ports import AccountError
+from rpb.modules.construction.domain.material_identity import WORD_MATERIAL_TYPES
 
 
 def stage_material_inputs(
@@ -75,15 +80,18 @@ def stage_material_inputs(
     prepared = row["prepared"]
     if not prepared or hashlib.sha256(raw).hexdigest() != pin["document_digest"]:
         raise AccountError("STORAGE_FILE_UNAVAILABLE", 410)
-    pdf_locations = None
+    locations = None
+    content_format = pin["content_format"]
     try:
-        notebook = prepare_notebook(raw) if pin["content_format"] == "ipynb" else None
-        if pin["content_format"] == "pdf":
-            text, pdf_locations = verified_pdf_material(prepared, basis, pin["document_digest"])
+        notebook = prepare_notebook(raw) if content_format == "ipynb" else None
+        if content_format in DERIVED_MATERIAL_LOCATIONS:
+            text, locations = verified_derived_material(
+                prepared, basis, pin["document_digest"], content_format
+            )
         elif notebook is not None:
             text = notebook.text
         else:
-            text = prepare_material_text(raw, pin["content_format"])
+            text = prepare_material_text(raw, content_format)
     except MaterialTextError:
         raise AccountError("STORAGE_FILE_UNAVAILABLE", 410) from None
     digest = hashlib.sha256(text.encode()).hexdigest()
@@ -122,8 +130,11 @@ def stage_material_inputs(
     }
     if notebook is not None:
         content["notebook_spans"] = notebook.spans
-    if pdf_locations is not None:
-        content["pdf_page_map_digest"] = content_digest(pdf_locations)
+    if content_format in WORD_MATERIAL_TYPES:
+        content["word_table_layout"] = prepared["word_layout"]
+    if content_format in PUBLISHED_PAGE_PROOFS:
+        digest_key, _ = PUBLISHED_PAGE_PROOFS[content_format]
+        content[digest_key] = content_digest(locations)
     lineage = run.get("analysis_lineage", {}).get(candidate["analysis_confirmed_revision"])
     if lineage and lineage.get("dependencies"):
         content["analysis_lineage"] = lineage
@@ -155,7 +166,7 @@ def stage_material_inputs(
             kind="text",
             source_revision_id=basis["text_revision_id"],
             data=text.encode(),
-            locators=pdf_locations if pdf_locations is not None else text_range,
+            locators=locations if locations is not None else text_range,
             dependencies=deps,
         ),
         dict(

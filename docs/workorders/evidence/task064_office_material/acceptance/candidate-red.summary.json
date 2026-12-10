@@ -1,0 +1,25 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task064_office_material/acceptance/candidate-red.xml",
+  "exit_code": 1,
+  "status": "failed",
+  "counts": {
+    "tests": 1,
+    "passed": 0,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "issues": [
+    {
+      "test": "tests.integration.test_office_material_publication::test_word_unmatched_table_caption_keeps_publication_gate",
+      "message": "KeyError: 'table_structure_review'\ntests/integration/test_office_material_publication.py:339: in test_word_unmatched_table_caption_keeps_publication_gate\n    assert run[\"table_structure_review\"][\"status\"] == \"pending\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   KeyError: 'table_structure_review'",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    }
+  ],
+  "omitted": 0,
+  "notice": "Only this report/exit code; verify run identity, baseline and required coverage separately.",
+  "consistent": true
+}

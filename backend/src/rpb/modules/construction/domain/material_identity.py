@@ -10,10 +10,18 @@ P0_MATERIAL_SUFFIXES = frozenset(
 STATIC_TEXT_MATERIAL_TYPES = {"txt": "text/plain", "md": "text/markdown", "rst": "text/x-rst"}
 HTML_MATERIAL_TYPES = {"html": "text/html", "htm": "text/html"}
 YAML_MATERIAL_TYPES = {"yaml": "application/yaml", "yml": "application/yaml"}
+LEGACY_OFFICE_TYPES = {"doc": "application/msword", "ppt": "application/vnd.ms-powerpoint"}
+OFFICE_MATERIAL_TYPES = LEGACY_OFFICE_TYPES | {
+    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+}
+SLIDE_MATERIAL_TYPES = frozenset({"ppt", "pptx"})
+WORD_MATERIAL_TYPES = frozenset({"doc", "docx"})
 MATERIAL_MEDIA_TYPES = (
     STATIC_TEXT_MATERIAL_TYPES
     | HTML_MATERIAL_TYPES
     | YAML_MATERIAL_TYPES
+    | OFFICE_MATERIAL_TYPES
     | {
         "json": "application/json",
         "pdf": "application/pdf",

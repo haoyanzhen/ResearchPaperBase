@@ -1,12 +1,8 @@
-"""Prepare non-paper PDFs and verify the fixed text and original page offsets."""
+"""Prepare non-paper PDFs and their original page offsets."""
 
-import hashlib
-import json
 from typing import Any
-from uuid import UUID, uuid5
 
 from rpb.adapters.pdf_processing import parse_pdf
-from rpb.modules.account_config.application.ports import AccountError
 
 PDF_MATERIAL_FAILURES = {
     "corrupt_content": "PDF 损坏，无法提取正文。",
@@ -33,28 +29,3 @@ def extract_pdf_material(raw: bytes) -> dict[str, Any]:
         if not any(char.isprintable() and not char.isspace() for char in text):
             return {"reason": "no_usable_text", "text": None, "segments": []}
     return result
-
-
-def pdf_text_revision(
-    processing_revision: UUID, document_digest: str, text: str, pages: list[dict[str, int]]
-) -> str:
-    material = json.dumps([document_digest, text, pages], sort_keys=True, ensure_ascii=False)
-    return str(uuid5(processing_revision, material))
-
-
-def verified_pdf_material(
-    prepared: Any, basis: Any, document_digest: str
-) -> tuple[str, list[dict[str, int]]]:
-    try:
-        text, pages = prepared["text"], prepared["pdf_locations"]
-        if (
-            not pages
-            or prepared["text_revision_id"] != basis["text_revision_id"]
-            or prepared["sha256"] != hashlib.sha256(text.encode()).hexdigest()
-            or pdf_text_revision(UUID(basis["processing_revision"]), document_digest, text, pages)
-            != basis["text_revision_id"]
-        ):
-            raise ValueError("PDF preparation differs from frozen revision")
-    except KeyError, TypeError, AttributeError, ValueError:
-        raise AccountError("STORAGE_FILE_UNAVAILABLE", 410) from None
-    return text, pages

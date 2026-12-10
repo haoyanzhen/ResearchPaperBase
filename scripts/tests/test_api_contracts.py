@@ -60,19 +60,22 @@ class ContractTests(unittest.TestCase):
             self.assertTrue(validator.is_valid('yaml'))
             self.assertTrue(validator.is_valid('yml'))
             self.assertTrue(validator.is_valid('pdf'))
+            for format_name in ('doc', 'docx', 'ppt', 'pptx'):
+                self.assertTrue(validator.is_valid(format_name))
             self.assertFalse(validator.is_valid('csv'))
 
     def test_material_evidence_page_numbers_are_positive_and_unique(self):
         variants = SCHEMAS['ResolvedPublishedEvidence']['oneOf']
         material = next(variant for variant in variants
                         if variant['properties']['asset_kind'].get('const') == 'material')
-        validator = Draft202012Validator(material['properties']['source_pages'])
-        self.assertTrue(validator.is_valid([2, 4]))
-        for invalid in ([], [0], [2, 2], [2001], ['2']):
-            self.assertFalse(validator.is_valid(invalid))
-        self.assertNotIn('source_pages', material['required'])
-        self.assertTrue(all('source_pages' not in variant['properties']
-                            for variant in variants if variant != material))
+        for field in ('source_pages', 'source_slides'):
+            validator = Draft202012Validator(material['properties'][field])
+            self.assertTrue(validator.is_valid([2, 4]))
+            for invalid in ([], [0], [2, 2], [2001], ['2']):
+                self.assertFalse(validator.is_valid(invalid))
+            self.assertNotIn(field, material['required'])
+            self.assertTrue(all(field not in variant['properties']
+                                for variant in variants if variant != material))
 
     def test_request_only_does_not_claim_success_schema(self):
         op = SPEC_DATA['paths']['/projects/{project_id}/construction-workspace/supplements/{supplement_id}/confirm']['post']

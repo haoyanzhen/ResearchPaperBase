@@ -338,7 +338,7 @@ def build_graph_view(
                                 project_id,
                                 child,
                                 items[0]["source_text"],
-                                vector["profile"]["table_verifier_revision"],
+                                vector["profile"].get("table_verifier_revision", ""),
                                 cache=structure_cache,
                             )
                     continue

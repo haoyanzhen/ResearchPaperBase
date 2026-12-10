@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.050" timestamp="2026-12-08T23:45:42.227508+08:00" hostname="qy.local"><testcase classname="tests.integration.test_office_material_publication" name="test_real_office_material_publication_and_historical_evidence[docx-application/vnd.openxmlformats-officedocument.wordprocessingml.document]" time="1.382"><failure message="AssertionError: Office fixture publication failed">src/rpb/adapters/first_publication_worker.py:104: in run_once
+    build_vector_view(
+src/rpb/adapters/knowledge_vector_builder.py:371: in build_vector_view
+    require_no_unverified_tables(materials)
+src/rpb/modules/knowledge/domain/table_review.py:58: in require_no_unverified_tables
+    raise TableReviewRequired(pending)
+E   rpb.modules.knowledge.domain.table_review.TableReviewRequired: table structure requires verification before publication
+
+The above exception was the direct cause of the following exception:
+tests/integration/test_office_material_publication.py:109: in test_real_office_material_publication_and_historical_evidence
+    first = publish(extension, raw)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+tests/integration/test_office_material_publication.py:104: in publish
+    raise AssertionError("Office fixture publication failed") from failures[0]
+E   AssertionError: Office fixture publication failed</failure></testcase></testsuite></testsuites>

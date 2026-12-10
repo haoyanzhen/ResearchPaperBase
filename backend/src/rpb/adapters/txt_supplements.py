@@ -186,8 +186,11 @@ def register(conn: Any, actor: UUID, project: Any, key: str, data: Any, request_
     }
 
 
-def _prepare_pdf_job(conn: Any, identity: UUID) -> tuple[str, dict[str, Any]] | None:
+def _prepare_derived_job(
+    conn: Any, identity: UUID, content_format: str
+) -> tuple[str, dict[str, Any]] | None:
     from rpb.adapters.account import accounts
+    from rpb.adapters.material_office import extract_office_material
     from rpb.adapters.material_pdf import extract_pdf_material
     from rpb.adapters.project import projects
 
@@ -209,14 +212,21 @@ def _prepare_pdf_job(conn: Any, identity: UUID) -> tuple[str, dict[str, Any]] | 
     ).one_or_none()
     if source is None or hashlib.sha256(source.content).hexdigest() != source.digest:
         return None
-    return source.digest, extract_pdf_material(source.content)
+    result = (
+        extract_pdf_material(source.content)
+        if content_format == "pdf"
+        else extract_office_material(source.content, content_format)
+    )
+    return source.digest, result
 
 
 def prepare_one(engine: Any) -> bool:
     """Commit local preparation and its terminal event together, retry after rollback."""
     from rpb.adapters.account import accounts
     from rpb.adapters.auth import ACCOUNT_GOVERNANCE_LOCK
-    from rpb.adapters.material_pdf import PDF_MATERIAL_FAILURES, pdf_text_revision
+    from rpb.adapters.material_derived_text import DERIVED_MATERIAL_LOCATIONS, derived_text_revision
+    from rpb.adapters.material_office import OFFICE_FAILURES
+    from rpb.adapters.material_pdf import PDF_MATERIAL_FAILURES
     from rpb.adapters.material_text import (
         MaterialTextError,
         prepare_material_text,
@@ -231,9 +241,10 @@ def prepare_one(engine: Any) -> bool:
         ).first()
         if target is None:
             return False
-        pdf_job = None
-        prepare_pdf = material_suffix(target.filename) == "pdf"
-        if prepare_pdf:
+        derived_job = None
+        target_format = material_suffix(target.filename)
+        prepare_derived = target_format in DERIVED_MATERIAL_LOCATIONS
+        if prepare_derived:
             # The parser runs before the governance and upload row locks.
             if not conn.scalar(
                 sa.select(
@@ -241,11 +252,16 @@ def prepare_one(engine: Any) -> bool:
                 )
             ):
                 return False
-            pdf_job = _prepare_pdf_job(conn, target.id)
+            derived_job = _prepare_derived_job(conn, target.id, target_format)
         selection = (
             uploads.c.id == target.id
-            if prepare_pdf
-            else ~sa.func.lower(uploads.c.filename).endswith(".pdf")
+            if prepare_derived
+            else sa.and_(
+                *(
+                    ~sa.func.lower(uploads.c.filename).endswith("." + suffix)
+                    for suffix in DERIVED_MATERIAL_LOCATIONS
+                )
+            )
         )
         conn.execute(
             sa.text("SELECT pg_advisory_xact_lock(:key)"), {"key": ACCOUNT_GOVERNANCE_LOCK}
@@ -300,7 +316,8 @@ def prepare_one(engine: Any) -> bool:
         failure = None
         prepared = None
         notebook = None
-        pdf_pages = None
+        locations = None
+        word_layout = None
         text = ""
         content_format = material_suffix(row["filename"])
         if (
@@ -308,14 +325,19 @@ def prepare_one(engine: Any) -> bool:
             or hashlib.sha256(raw).hexdigest() != row["digest"]
         ):
             failure = "input_changed"
-        elif content_format == "pdf":
-            if pdf_job is None or pdf_job[0] != row["digest"]:
+        elif content_format in DERIVED_MATERIAL_LOCATIONS or prepare_derived:
+            if (
+                content_format != target_format
+                or derived_job is None
+                or derived_job[0] != row["digest"]
+            ):
                 failure = "input_changed"
             else:
-                result = pdf_job[1]
+                result = derived_job[1]
                 failure = result["reason"]
                 if failure is None:
-                    text, pdf_pages = result["text"], result["segments"]
+                    text, locations = result["text"], result["segments"]
+                    word_layout = result.get("word_layout")
         else:
             try:
                 if content_format == "ipynb":
@@ -335,6 +357,8 @@ def prepare_one(engine: Any) -> bool:
         message = "资料准备未完成。"
         if content_format == "pdf":
             message = PDF_MATERIAL_FAILURES.get(failure or "", message)
+        elif content_format in DERIVED_MATERIAL_LOCATIONS:
+            message = OFFICE_FAILURES.get(failure or "", message)
         if failure:
             error = dict(
                 code="STATE_OPERATION_NOT_ALLOWED"
@@ -350,8 +374,10 @@ def prepare_one(engine: Any) -> bool:
         text_revision = None
         if not failure:
             text_revision = (
-                pdf_text_revision(processing_revision, row["digest"], text, pdf_pages)
-                if pdf_pages is not None
+                derived_text_revision(
+                    processing_revision, row["digest"], text, locations, word_layout
+                )
+                if locations is not None
                 else str(uuid4())
             )
         basis = dict(
@@ -363,7 +389,7 @@ def prepare_one(engine: Any) -> bool:
             confirmed_revision=None,
         )
         if not failure:
-            ranges = pdf_pages or [dict(start_offset=0, end_offset=len(text))]
+            ranges = locations or [dict(start_offset=0, end_offset=len(text), page=None)]
             prepared = dict(
                 text=text,
                 sha256=hashlib.sha256(text.encode()).hexdigest(),
@@ -379,15 +405,21 @@ def prepare_one(engine: Any) -> bool:
                         end_offset=part["end_offset"],
                         source_locator=(
                             dict(kind="page", page_number=part["page"])
-                            if pdf_pages is not None
-                            else dict(kind="text_range", **part)
+                            if part["page"] is not None
+                            else dict(
+                                kind="text_range",
+                                start_offset=part["start_offset"],
+                                end_offset=part["end_offset"],
+                            )
                         ),
                     )
                     for part in ranges
                 ],
             )
-            if pdf_pages is not None:
-                prepared["pdf_locations"] = pdf_pages
+            if locations is not None:
+                prepared[DERIVED_MATERIAL_LOCATIONS[content_format]] = locations
+            if word_layout is not None:
+                prepared["word_layout"] = word_layout
             if notebook is not None:
                 prepared["notebook_spans"] = notebook.spans
         notices = (

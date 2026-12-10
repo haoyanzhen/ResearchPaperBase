@@ -102,6 +102,7 @@ export function ReviewReferences({ project, actor, references, markdown, api, fa
       <p>证据版本 {selected.ref.knowledge_version_id}</p>
       <p>{selected.ref.text_source_kind === 'abstract_fallback' ? '摘要证据' : '正文证据'} · {selected.ref.resolution.integrity === 'verified' ? '定位已核验' : '尚未核验定位'}</p>
       {selected.ref.source_pages?.length ? <p>PDF 原页 {selected.ref.source_pages.join('、')}</p> : null}
+      {selected.ref.source_slides?.length ? <p>原幻灯片 {selected.ref.source_slides.join('、')}</p> : null}
       {selected.ref.locator?.start_offset != null && <p>字符范围 {selected.ref.locator.start_offset}–{selected.ref.locator.end_offset}</p>}
       {selected.ref.excerpt && <blockquote style={{whiteSpace:'pre-wrap'}}>{selected.ref.excerpt}</blockquote>}
       {<>

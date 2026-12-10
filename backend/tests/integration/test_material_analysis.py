@@ -50,10 +50,15 @@ class Model:
         return deepcopy(self.result)
 
 
-def setup_txt(c, h, root, store, engine, model, *, extension="txt", text=TEXT):
+def setup_txt(
+    c, h, root, store, engine, model, *, extension="txt", text=TEXT, raw=None, classify_topic=True
+):
     h["X-CSRF-Token"] = c.get("/api/v1/auth/csrf").json()["data"]["csrf_token"]
     cw = root + "/construction-workspace"
-    raw = material_pdf_file(None, text) if extension == "pdf" else b"\xef\xbb\xbf" + text.encode()
+    if raw is None:
+        raw = (
+            material_pdf_file(None, text) if extension == "pdf" else b"\xef\xbb\xbf" + text.encode()
+        )
     supplement = c.post(
         cw + "/supplements/upload",
         headers=h | {"Idempotency-Key": str(uuid4())},
@@ -62,8 +67,9 @@ def setup_txt(c, h, root, store, engine, model, *, extension="txt", text=TEXT):
     ).json()["data"]["supplement"]
     source = supplement["document_refs"][0]
     classify(c, h, root, source)
-    topic = c.get(cw).json()["data"]["topic_source"]["source_id"]
-    classify(c, h, root, topic)
+    if classify_topic:
+        topic = c.get(cw).json()["data"]["topic_source"]["source_id"]
+        classify(c, h, root, topic)
     assert prepare_one(engine)
     url = cw + "/supplements/" + supplement["id"]
     item = c.get(url).json()["data"]

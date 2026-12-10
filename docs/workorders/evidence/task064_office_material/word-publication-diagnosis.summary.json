@@ -1,0 +1,25 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task064_office_material/word-publication-diagnosis.xml",
+  "exit_code": 1,
+  "status": "failed",
+  "counts": {
+    "tests": 1,
+    "passed": 0,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "issues": [
+    {
+      "test": "tests.integration.test_office_material_publication::test_real_office_material_publication_and_historical_evidence[docx-application/vnd.openxmlformats-officedocument.wordprocessingml.document]",
+      "message": "AssertionError: Office fixture publication failed\nsrc/rpb/adapters/first_publication_worker.py:104: in run_once\n    build_vector_view(\nsrc/rpb/adapters/knowledge_vector_builder.py:371: in build_vector_view\n    require_no_unverified_tables(materials)\nsrc/rpb/modules/knowledge/domain/table_review.py:58: in require_no_unverified_tables\n    raise TableReviewRequired(pending)\nE   rpb.modules.knowledge.domain.table_review.TableReviewRequired: table structure requires verification before publication\n\nThe above exception was the direct cause of the following exception:\ntests/integration/test_office_material_publication.py:109: in test_real_office_material_publication_and_historical_evidence\n    first = publish(extension, raw)\n            ^^^^^^^^^^^^^^^^^^^^^^^\ntests/integration/test_office_material_publication.py:104: in publish\n    raise AssertionError(\"Office fixture publication failed\") from failures[0]\nE   AssertionError: Office fixture publication failed",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    }
+  ],
+  "omitted": 0,
+  "notice": "Only this report/exit code; verify run identity, baseline and required coverage separately.",
+  "consistent": true
+}

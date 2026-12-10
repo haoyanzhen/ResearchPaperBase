@@ -1,0 +1,37 @@
+{
+  "scope": "Office input sample preparation and local converter verification",
+  "word": {
+    "literature": "Forest Restoration in a Fog Oasis: Evidence Indicates Need for Cultural Awareness in Constructing the Reference",
+    "article_url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0023004",
+    "appendix_doi": "10.1371/journal.pone.0023004.s001",
+    "source_url": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0023004.s001&type=supplementary",
+    "original_doc": {
+      "bytes": 84480,
+      "sha256": "29e46de365b684d33302b7e888b39fe3307005dd2d2549e7a8718f7cd6eb877e",
+      "filename": "pone.0023004.s001.doc"
+    },
+    "derived_docx": {
+      "bytes": 30400,
+      "sha256": "d06f4c49fca030d0229dbdc1471e237eb57f3603e6897f1656b45480a3dc849a",
+      "filename": "pone.0023004.s001.docx"
+    },
+    "nonempty_body_paragraphs": 23,
+    "tables": 1,
+    "table_rows": 22
+  },
+  "powerpoint": {
+    "original_pptx": {
+      "bytes": 97531,
+      "sha256": "6d43a635fd33632f0ce1ee04b44e83c19c7f6a661939964752d8c6c39f14b9f1",
+      "filename": "DeepSeek-V2-论文详解.pptx"
+    },
+    "derived_ppt": {
+      "bytes": 627712,
+      "sha256": "489ac6f89606358affcafc42d36343b502929f8a3da5c6749df199bfa746e929",
+      "filename": "DeepSeek-V2-论文详解.ppt"
+    },
+    "slides": 21,
+    "nonempty_slides_after_legacy_roundtrip": 21,
+    "changed_normalized_text_slides_after_legacy_roundtrip": []
+  }
+}

@@ -16,12 +16,14 @@ from rpb.adapters.material_notebook import (
     extract_notebook_text,
     validate_notebook_structure,
 )
+from rpb.adapters.material_office import office_signature
 from rpb.adapters.material_toml import TomlBudgetExceeded, validate_toml_structure
 from rpb.adapters.material_yaml import YamlNoContent, YamlTableDisguise, validate_yaml_structure
 from rpb.modules.account_config.application.ports import AccountError
 from rpb.modules.construction.domain.material_identity import (
     HTML_MATERIAL_TYPES,
     MATERIAL_MEDIA_TYPES,
+    OFFICE_MATERIAL_TYPES,
     STATIC_TEXT_MATERIAL_TYPES,
     YAML_MATERIAL_TYPES,
     material_suffix,
@@ -169,6 +171,10 @@ def validate_material_upload(kind: str, filename: str, content: bytes) -> None:
         raise AccountError("VALIDATION_UNSUPPORTED_FORMAT", 415)
     if suffix == "pdf":
         if not content.startswith(b"%PDF-"):
+            raise AccountError("VALIDATION_UNSUPPORTED_FORMAT", 415)
+        return
+    if suffix in OFFICE_MATERIAL_TYPES:
+        if not office_signature(content, suffix):
             raise AccountError("VALIDATION_UNSUPPORTED_FORMAT", 415)
         return
     validator = _STRUCTURED_TEXT_VALIDATORS.get(suffix)

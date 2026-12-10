@@ -118,8 +118,8 @@ export function TxtSupplements({ root, actor, readonly, api, envelope, write, on
     setMessage('资料已上传。准备完成后，刷新列表并打开资料核对标题。');
   }
   return <section aria-label="文本补充资料"><h3>文本补充资料</h3>
-    <fieldset disabled={readonly || busy}><legend>上传 PDF、TXT、Markdown、reStructuredText、HTML、JSON、YAML、TOML、Jupyter Notebook 或 Python 源文件</legend>
-      <label>文件<input type="file" accept=".pdf,.txt,.md,.rst,.html,.htm,.json,.yaml,.yml,.toml,.ipynb,.py,application/pdf,text/plain,text/markdown,text/x-rst,text/html,application/json,application/yaml,application/toml,application/x-ipynb+json" ref={fileInput} onChange={e => {
+    <fieldset disabled={readonly || busy}><legend>上传 PDF、Word、PowerPoint、TXT、Markdown、reStructuredText、HTML、JSON、YAML、TOML、Jupyter Notebook 或 Python 源文件</legend>
+      <label>文件<input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.md,.rst,.html,.htm,.json,.yaml,.yml,.toml,.ipynb,.py,application/pdf,text/plain,text/markdown,text/x-rst,text/html,application/json,application/yaml,application/toml,application/x-ipynb+json" ref={fileInput} onChange={e => {
         uploadKey.current = null; setFile(e.target.files?.[0] ?? null);
       }} /></label>
       <label>上传标题<input maxLength={500} value={uploadTitle} onChange={e => {

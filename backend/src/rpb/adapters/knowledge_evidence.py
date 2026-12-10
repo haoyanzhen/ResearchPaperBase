@@ -20,6 +20,7 @@ from rpb.adapters.knowledge_paper_tables import (
     version_object_pins,
 )
 from rpb.adapters.knowledge_tables import versions
+from rpb.adapters.material_derived_text import PUBLISHED_PAGE_PROOFS
 from rpb.modules.account_config.application.ports import AccountError
 
 
@@ -126,7 +127,7 @@ def material(
     asset: UUID,
     *,
     record: Any = None,
-    include_pdf_map_digest: bool = False,
+    include_page_proof: bool = False,
 ) -> dict[str, Any]:
     if record is None:
         record = version_record(conn, project, version)
@@ -170,9 +171,9 @@ def material(
             graph_nodes.c.identity_key == str(asset) + ":" + str(revision),
         )
     )
-    internal = {"analysis_lineage", "notebook_spans"}
-    if not include_pdf_map_digest:
-        internal.add("pdf_page_map_digest")
+    internal = {"analysis_lineage", "notebook_spans", "word_table_layout"}
+    if not include_page_proof:
+        internal.update(key for key, _ in PUBLISHED_PAGE_PROOFS.values())
     return {
         **{k: v for k, v in row["content"].items() if k not in internal},
         "id": str(asset),
@@ -185,25 +186,28 @@ def material(
     }
 
 
-def pdf_source_pages(
+def material_source_pages(
     asset: dict[str, Any], locators: Any, text: str, start: int, end: int
-) -> list[int]:
+) -> dict[str, list[int]]:
     from rpb.adapters.knowledge_object_stage import validated_locators
 
+    digest_key, evidence_key = PUBLISHED_PAGE_PROOFS[asset["content_format"]]
     locations = validated_locators(locators, text, "material_text")
     if (
         not 0 <= start < end <= len(text)
-        or asset.get("pdf_page_map_digest") != content_digest(locations)
+        or asset.get(digest_key) != content_digest(locations)
         or any(loc["page"] is None for loc in locations)
     ):
         raise AccountError("STORAGE_FILE_UNAVAILABLE", 410)
-    return sorted(
-        {
-            loc["page"]
-            for loc in locations
-            if loc["start_offset"] < end and loc["end_offset"] > start
-        }
-    )
+    return {
+        evidence_key: sorted(
+            {
+                loc["page"]
+                for loc in locations
+                if loc["start_offset"] < end and loc["end_offset"] > start
+            }
+        )
+    }
 
 
 def resolve(conn: Any, files: Any, project: UUID, version: UUID, identity: UUID) -> dict[str, Any]:
@@ -300,20 +304,20 @@ def resolve(conn: Any, files: Any, project: UUID, version: UUID, identity: UUID)
             raise ValueError()
         asset_id = UUID(ref["asset_id"])
         asset = (
-            material(conn, project, version, asset_id, record=record, include_pdf_map_digest=True)
+            material(conn, project, version, asset_id, record=record, include_page_proof=True)
             if is_material
             else paper(conn, project, version, asset_id)
         )
         if asset["processing"]["text_source_kind"] != ref["text_source_kind"]:
             raise ValueError()
-        source_pages = []
-        if is_material and asset["content_format"] == "pdf":
-            source_pages = pdf_source_pages(asset, obj["locators"], text, start, end)
+        source_pages = {}
+        if is_material and asset["content_format"] in PUBLISHED_PAGE_PROOFS:
+            source_pages = material_source_pages(asset, obj["locators"], text, start, end)
     except OSError, ValueError, KeyError, TypeError, StopIteration:
         raise AccountError("STORAGE_FILE_UNAVAILABLE", 410) from None
     return {
         **ref,
-        **({"source_pages": source_pages} if source_pages else {}),
+        **source_pages,
         **({"excerpt": text[start:end]} if is_material or ref.get("origin_evidence_id") else {}),
         "resolution": {
             "checked_at": datetime.now(UTC).isoformat().replace("+00:00", "Z"),

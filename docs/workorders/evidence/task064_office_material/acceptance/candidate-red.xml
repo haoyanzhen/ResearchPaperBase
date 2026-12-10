@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="4.714" timestamp="2026-12-10T09:21:40.333301+08:00" hostname="qy.local"><testcase classname="tests.integration.test_office_material_publication" name="test_word_unmatched_table_caption_keeps_publication_gate" time="1.449"><failure message="KeyError: 'table_structure_review'">tests/integration/test_office_material_publication.py:339: in test_word_unmatched_table_caption_keeps_publication_gate
+    assert run["table_structure_review"]["status"] == "pending"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'table_structure_review'</failure></testcase></testsuite></testsuites>
