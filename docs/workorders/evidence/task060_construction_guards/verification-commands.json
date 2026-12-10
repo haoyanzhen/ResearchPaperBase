@@ -1,0 +1,301 @@
+{
+  "red-unit": {
+    "args": [
+      "backend/.venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "backend/tests/unit/test_ingestion_lock_guards.py",
+      "--junitxml=/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task060_construction_guards/red-unit.xml",
+      "--tb=short"
+    ],
+    "junit": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task060_construction_guards/red-unit.xml",
+    "summary_args": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task060_construction_guards/red-unit.xml",
+      "--exit-code",
+      "1",
+      "--chars",
+      "3200"
+    ],
+    "log": "docs/workorders/evidence/task060_construction_guards/red-unit.log",
+    "exit_code": 1
+  },
+  "red-freeze": {
+    "args": [
+      "PYTEST_ADDOPTS=-k 'test_incremental_confirmation_freezes_retained_revisions_before_staging' --tb=short --junitxml=/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task060_construction_guards/red-freeze.xml",
+      "backend/.venv/bin/python",
+      "scripts/run_storage_tests.py",
+      "--postgres-bin",
+      "/tmp/rpb-k3-toml-pg17-clean/bin",
+      "--pgvector"
+    ],
+    "junit": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task060_construction_guards/red-freeze.xml",
+    "summary_args": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task060_construction_guards/red-freeze.xml",
+      "--exit-code",
+      "1",
+      "--chars",
+      "3200"
+    ],
+    "log": "docs/workorders/evidence/task060_construction_guards/red-freeze.log",
+    "exit_code": 1
+  },
+  "architecture": {
+    "args": [
+      "python3",
+      "scripts/check_architecture.py"
+    ],
+    "junit": null,
+    "summary_args": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "docs/workorders/evidence/task060_construction_guards/architecture.log",
+      "--exit-code",
+      "0",
+      "--chars",
+      "3200",
+      "--log"
+    ],
+    "log": "docs/workorders/evidence/task060_construction_guards/architecture.log",
+    "exit_code": 0
+  },
+  "style": {
+    "args": [
+      "bash",
+      "-c",
+      "backend/.venv/bin/ruff check backend/src/rpb/adapters/ingestion_confirmation.py backend/src/rpb/adapters/knowledge_publication_baseline.py backend/src/rpb/adapters/paper_analysis_worker.py backend/tests/integration/test_baseline_deduplication.py backend/tests/unit/test_ingestion_lock_guards.py && backend/.venv/bin/ruff format --check backend/src/rpb/adapters/ingestion_confirmation.py backend/src/rpb/adapters/knowledge_publication_baseline.py backend/src/rpb/adapters/paper_analysis_worker.py backend/tests/integration/test_baseline_deduplication.py backend/tests/unit/test_ingestion_lock_guards.py"
+    ],
+    "junit": null,
+    "summary_args": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "docs/workorders/evidence/task060_construction_guards/style.log",
+      "--exit-code",
+      "0",
+      "--chars",
+      "3200",
+      "--log"
+    ],
+    "log": "docs/workorders/evidence/task060_construction_guards/style.log",
+    "exit_code": 0
+  },
+  "types": {
+    "args": [
+      "backend/.venv/bin/mypy",
+      "--config-file",
+      "backend/pyproject.toml",
+      "--follow-imports=silent",
+      "backend/src/rpb/adapters/ingestion_confirmation.py",
+      "backend/src/rpb/adapters/knowledge_publication_baseline.py",
+      "backend/src/rpb/adapters/paper_analysis_worker.py"
+    ],
+    "junit": null,
+    "summary_args": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "docs/workorders/evidence/task060_construction_guards/types.log",
+      "--exit-code",
+      "0",
+      "--chars",
+      "3200",
+      "--log"
+    ],
+    "log": "docs/workorders/evidence/task060_construction_guards/types.log",
+    "exit_code": 0
+  },
+  "backend": {
+    "args": [
+      "backend/.venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "backend/tests/unit",
+      "backend/tests/architecture",
+      "--junitxml=/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task060_construction_guards/backend.xml",
+      "--tb=short"
+    ],
+    "junit": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task060_construction_guards/backend.xml",
+    "summary_args": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task060_construction_guards/backend.xml",
+      "--exit-code",
+      "0",
+      "--chars",
+      "3200"
+    ],
+    "log": "docs/workorders/evidence/task060_construction_guards/backend.log",
+    "exit_code": 0
+  },
+  "storage": {
+    "args": [
+      "PYTEST_ADDOPTS=-k 'test_baseline_deduplication or test_incremental_publication or test_incremental_graph_view or test_incremental_vector_view or test_rebuild_publication or test_paper_analysis or test_material_analysis or test_no_change_completion' --tb=short --junitxml=/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task060_construction_guards/storage.xml",
+      "backend/.venv/bin/python",
+      "scripts/run_storage_tests.py",
+      "--postgres-bin",
+      "/tmp/rpb-k3-toml-pg17-clean/bin",
+      "--pgvector"
+    ],
+    "junit": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task060_construction_guards/storage.xml",
+    "summary_args": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task060_construction_guards/storage.xml",
+      "--exit-code",
+      "0",
+      "--chars",
+      "3200"
+    ],
+    "log": "docs/workorders/evidence/task060_construction_guards/storage.log",
+    "exit_code": 0
+  },
+  "mixed-browser": {
+    "args": [
+      "PYTEST_ADDOPTS=-k 'test_browser_material_publication_review' --tb=short --junitxml=/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task060_construction_guards/mixed-browser.xml",
+      "backend/.venv/bin/python",
+      "scripts/run_storage_tests.py",
+      "--postgres-bin",
+      "/tmp/rpb-k3-toml-pg17-clean/bin",
+      "--pgvector"
+    ],
+    "junit": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task060_construction_guards/mixed-browser.xml",
+    "summary_args": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task060_construction_guards/mixed-browser.xml",
+      "--exit-code",
+      "0",
+      "--chars",
+      "3200"
+    ],
+    "log": "docs/workorders/evidence/task060_construction_guards/mixed-browser.log",
+    "exit_code": 0
+  },
+  "focused-freeze": {
+    "args": [
+      "PYTEST_ADDOPTS=-k 'test_incremental_confirmation_freezes_retained_revisions_before_staging' --tb=short --junitxml=/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task060_construction_guards/focused-freeze.xml",
+      "backend/.venv/bin/python",
+      "scripts/run_storage_tests.py",
+      "--postgres-bin",
+      "/tmp/rpb-k3-toml-pg17-clean/bin",
+      "--pgvector"
+    ],
+    "junit": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task060_construction_guards/focused-freeze.xml",
+    "summary_args": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task060_construction_guards/focused-freeze.xml",
+      "--exit-code",
+      "0",
+      "--chars",
+      "3200"
+    ],
+    "log": "docs/workorders/evidence/task060_construction_guards/focused-freeze.log",
+    "exit_code": 0
+  },
+  "ingestion-regression": {
+    "args": [
+      "PYTEST_ADDOPTS=-k 'test_ingestion_preview' --tb=short --junitxml=/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task060_construction_guards/ingestion-regression.xml",
+      "backend/.venv/bin/python",
+      "scripts/run_storage_tests.py",
+      "--postgres-bin",
+      "/tmp/rpb-k3-toml-pg17-clean/bin",
+      "--pgvector"
+    ],
+    "junit": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task060_construction_guards/ingestion-regression.xml",
+    "summary_args": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task060_construction_guards/ingestion-regression.xml",
+      "--exit-code",
+      "1",
+      "--chars",
+      "3200"
+    ],
+    "log": "docs/workorders/evidence/task060_construction_guards/ingestion-regression.log",
+    "exit_code": 1
+  },
+  "baseline-graph": {
+    "args": [
+      "bash",
+      "-c",
+      "cd '/tmp/rpb-task060-baseline.T3oZ7U' && PYTHONPATH='/tmp/rpb-task060-baseline.T3oZ7U/backend/src' PYTEST_ADDOPTS='-k '\"'\"'test_internal_confirmation_atomically_freezes_candidate_without_publishing'\"'\"' --tb=short --junitxml=/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task060_construction_guards/baseline-graph.xml' '/Users/qingyue/projects/ResearchPaperBase_codex/backend/.venv/bin/python' scripts/run_storage_tests.py --postgres-bin /tmp/rpb-k3-toml-pg17-clean/bin --pgvector"
+    ],
+    "junit": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task060_construction_guards/baseline-graph.xml",
+    "summary_args": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task060_construction_guards/baseline-graph.xml",
+      "--exit-code",
+      "1",
+      "--chars",
+      "3200"
+    ],
+    "log": "docs/workorders/evidence/task060_construction_guards/baseline-graph.log",
+    "exit_code": 1
+  },
+  "contracts": {
+    "args": [
+      "bash",
+      "-c",
+      "contracts/.venv/bin/python scripts/check_api_contracts.py && contracts/.venv/bin/python -m unittest discover -s scripts/tests -p test_api_contracts.py"
+    ],
+    "junit": null,
+    "summary_args": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "docs/workorders/evidence/task060_construction_guards/contracts.log",
+      "--exit-code",
+      "0",
+      "--chars",
+      "3200",
+      "--log"
+    ],
+    "log": "docs/workorders/evidence/task060_construction_guards/contracts.log",
+    "exit_code": 0
+  },
+  "baseline-compare": {
+    "args": [
+      "bash",
+      "-c",
+      "python3 - <<'PY'\nimport json\nfrom pathlib import Path\n\nfolder = Path('docs/workorders/evidence/task060_construction_guards')\ndef get(name):\n    return json.loads((folder / (name + '.summary.json')).read_text())\n\ndef failures(name):\n    return {(i['test'], i['message'].splitlines()[0]) for i in get(name)['issues']}\n\nassert failures('baseline-graph') == failures('ingestion-regression')\nassert len(failures('baseline-graph')) == 5\nassert get('red-freeze')['counts']['failures'] == 3\nassert get('red-unit')['counts']['failures'] == 3\nassert get('focused-freeze')['counts']['passed'] == 5\nassert get('backend')['counts']['passed'] == 1662\nfor name in ('red-freeze', 'focused-freeze', 'ingestion-regression', 'baseline-graph'):\n    assert '\"server_stopped\": true, \"root_removed\": true' in (folder / (name + '.log')).read_text()\nprint('Freeze regressions: 3 rejected defect cases and 2 positive controls. Backend suite: 1662/1662.')\nprint('The same 5 graph metadata fixture failures reproduced with pre-fix production source.')\nPY"
+    ],
+    "junit": null,
+    "summary_args": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "docs/workorders/evidence/task060_construction_guards/baseline-compare.log",
+      "--exit-code",
+      "0",
+      "--chars",
+      "3200",
+      "--log"
+    ],
+    "log": "docs/workorders/evidence/task060_construction_guards/baseline-compare.log",
+    "exit_code": 0
+  },
+  "closeout": {
+    "args": [
+      "bash",
+      "-c",
+      "python3 - <<'PY'\nfrom pathlib import Path\nimport hashlib\nimport json\nimport re\nimport subprocess\n\nevidence = Path('docs/workorders/evidence/task060_construction_guards')\ncandidate = json.loads((evidence / 'candidate-source.json').read_text())\nreview = json.loads((evidence / 'independent/review.json').read_text())\nassert candidate == review['source_sha256']\nfor filename, sha in candidate.items():\n    assert hashlib.sha256(Path(filename).read_bytes()).hexdigest() == sha, filename\nfor name, n in {'focused-freeze': 5, 'storage': 95, 'mixed-browser': 9, 'backend': 1662}.items():\n    data = json.loads((evidence / f'{name}.summary.json').read_text())\n    assert data['exit_code'] == 0 and data['counts']['passed'] == data['counts']['tests'] == n\nfor name in ('red-freeze', 'focused-freeze', 'storage', 'mixed-browser', 'ingestion-regression', 'baseline-graph'):\n    assert '\"server_stopped\": true, \"root_removed\": true' in (evidence / f'{name}.log').read_text(), name\nfor name in ('architecture', 'types', 'style', 'contracts', 'baseline-compare'):\n    assert json.loads((evidence / f'{name}.summary.json').read_text())['exit_code'] == 0, name\n\nfor filename, version in (('docs/PROJECT_STATUS.md', 'v1.325'), ('tasks/060-construction-freeze-guards.md', 'v1.0')):\n    path = Path(filename)\n    body = path.read_text()\n    assert f'文档版本：{version}' in body and '更新日期：2026-12-08' in body, filename\n    section = body if filename.startswith('tasks/') else '\\n'.join(\n        line for line in body.splitlines() if '060-construction-freeze' in line\n    )\n    for target in re.findall(r'\\]\\(([^)]+)\\)', section):\n        file, _, anchor = target.partition('#')\n        linked = path.parent / file\n        assert linked.is_file(), target\n        if anchor:\n            headings = re.findall(r'^#{1,6} (.+)$', linked.read_text(), re.MULTILINE)\n            slugs = {re.sub(r'[^\\w -]', '', h.lower()).replace(' ', '-') for h in headings}\n            assert anchor in slugs, target\nsubprocess.run(['git', 'diff', '--check', '--', *candidate, 'docs/PROJECT_STATUS.md'], check=True)\nprint('Final reviewed bytes, validation totals, database cleanup, status version and documentation links verified.')\nPY"
+    ],
+    "junit": null,
+    "summary_args": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "docs/workorders/evidence/task060_construction_guards/closeout.log",
+      "--exit-code",
+      "0",
+      "--chars",
+      "3200",
+      "--log"
+    ],
+    "log": "docs/workorders/evidence/task060_construction_guards/closeout.log",
+    "exit_code": 0
+  }
+}

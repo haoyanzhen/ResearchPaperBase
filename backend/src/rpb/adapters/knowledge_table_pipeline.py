@@ -17,8 +17,8 @@ def resolve_build_tables(
     project_id: UUID,
     run_id: UUID,
     attempt_id: UUID,
-    run: dict,
-    materials: list,
+    run: dict[str, Any],
+    materials: list[dict[str, Any]],
     permit: Any,
     source: Any,
 ) -> dict[str, TableManifest]:
@@ -26,6 +26,7 @@ def resolve_build_tables(
     pending = []
     revision = source.revision
     for material in materials:
+        identity = material["identity"]
         text_object = material["object"]
         manifest = None
         with permit():
@@ -34,8 +35,7 @@ def resolve_build_tables(
                     conn.execute(
                         sa.select(objects).where(
                             objects.c.project_id == project_id,
-                            objects.c.paper_revision_id
-                            == UUID(material["identity"]["paper_revision_id"]),
+                            objects.c.paper_revision_id == UUID(identity["asset_revision"]),
                             objects.c.kind == "file",
                         )
                     )
@@ -88,7 +88,7 @@ def resolve_build_tables(
         if manifest is None:
             pending.append(
                 dict(
-                    asset_id=material["identity"]["project_paper_id"],
+                    asset_id=identity["asset_id"],
                     text_revision_id=str(text_object["id"]),
                     source_digest=text_object["sha256"],
                     reason="structure_not_verified",

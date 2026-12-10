@@ -1,0 +1,178 @@
+{
+  "focused": {
+    "args": [
+      "-u",
+      "E5_TEST_MODEL_DIR",
+      "-u",
+      "E5_TEST_PYTHON",
+      "PYTEST_ADDOPTS=-k 'test_graph_boundary_storage or test_graph_json_upgrade or test_table_publication_gate' --tb=short --junitxml=/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task061_table_build_identity/focused.xml",
+      "backend/.venv/bin/python",
+      "scripts/run_storage_tests.py",
+      "--postgres-bin",
+      "/tmp/rpb-k3-toml-pg17-clean/bin",
+      "--pgvector"
+    ],
+    "junit": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task061_table_build_identity/focused.xml",
+    "summary_args": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task061_table_build_identity/focused.xml",
+      "--exit-code",
+      "0",
+      "--chars",
+      "3200"
+    ],
+    "log": "docs/workorders/evidence/task061_table_build_identity/focused.log",
+    "exit_code": 0
+  },
+  "related-storage": {
+    "args": [
+      "-u",
+      "E5_TEST_MODEL_DIR",
+      "-u",
+      "E5_TEST_PYTHON",
+      "PYTEST_ADDOPTS=-k 'test_ingestion_preview or test_graph_ or test_incremental_graph_view or test_incremental_publication or test_knowledge_navigation or test_no_change_completion or test_rebuild_publication or test_scientific_graph or test_table_publication_gate or test_structured_version_lifecycle or test_verified_table or test_material_review_publication' --tb=short --junitxml=/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task061_table_build_identity/related-storage.xml",
+      "backend/.venv/bin/python",
+      "scripts/run_storage_tests.py",
+      "--postgres-bin",
+      "/tmp/rpb-k3-toml-pg17-clean/bin",
+      "--pgvector"
+    ],
+    "junit": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task061_table_build_identity/related-storage.xml",
+    "summary_args": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task061_table_build_identity/related-storage.xml",
+      "--exit-code",
+      "0",
+      "--chars",
+      "3200"
+    ],
+    "log": "docs/workorders/evidence/task061_table_build_identity/related-storage.log",
+    "exit_code": 0
+  },
+  "backend": {
+    "args": [
+      "backend/.venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "backend/tests/unit",
+      "backend/tests/architecture",
+      "--tb=short",
+      "--junitxml=/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task061_table_build_identity/backend.xml"
+    ],
+    "junit": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task061_table_build_identity/backend.xml",
+    "summary_args": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task061_table_build_identity/backend.xml",
+      "--exit-code",
+      "0",
+      "--chars",
+      "3200"
+    ],
+    "log": "docs/workorders/evidence/task061_table_build_identity/backend.log",
+    "exit_code": 0
+  },
+  "static": {
+    "args": [
+      "bash",
+      "-c",
+      "backend/.venv/bin/ruff check backend/src/rpb/adapters/knowledge_table_pipeline.py backend/src/rpb/adapters/knowledge_table_diagnostics.py backend/src/rpb/modules/knowledge/domain/table_review.py backend/tests/unit/test_table_review.py backend/tests/unit/test_knowledge_table_diagnostics.py && backend/.venv/bin/ruff format --check backend/src/rpb/adapters/knowledge_table_pipeline.py backend/src/rpb/adapters/knowledge_table_diagnostics.py backend/src/rpb/modules/knowledge/domain/table_review.py backend/tests/unit/test_table_review.py backend/tests/unit/test_knowledge_table_diagnostics.py && backend/.venv/bin/mypy --config-file backend/pyproject.toml --follow-imports=silent backend/src/rpb/adapters/knowledge_table_pipeline.py backend/src/rpb/adapters/knowledge_table_diagnostics.py backend/src/rpb/modules/knowledge/domain/table_review.py && python3 scripts/check_architecture.py"
+    ],
+    "junit": null,
+    "summary_args": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "docs/workorders/evidence/task061_table_build_identity/static.log",
+      "--exit-code",
+      "1",
+      "--chars",
+      "3200",
+      "--log"
+    ],
+    "log": "docs/workorders/evidence/task061_table_build_identity/static.log",
+    "exit_code": 1
+  },
+  "static-final": {
+    "args": [
+      "bash",
+      "-c",
+      "backend/.venv/bin/ruff check backend/src/rpb/adapters/knowledge_table_pipeline.py backend/src/rpb/adapters/knowledge_table_diagnostics.py backend/src/rpb/modules/knowledge/domain/table_review.py backend/tests/unit/test_table_review.py backend/tests/unit/test_knowledge_table_diagnostics.py && backend/.venv/bin/ruff format --check backend/src/rpb/adapters/knowledge_table_pipeline.py backend/src/rpb/adapters/knowledge_table_diagnostics.py backend/src/rpb/modules/knowledge/domain/table_review.py backend/tests/unit/test_table_review.py backend/tests/unit/test_knowledge_table_diagnostics.py && backend/.venv/bin/mypy --config-file backend/pyproject.toml --follow-imports=silent backend/src/rpb/adapters/knowledge_table_pipeline.py backend/src/rpb/adapters/knowledge_table_diagnostics.py backend/src/rpb/modules/knowledge/domain/table_review.py && python3 scripts/check_architecture.py"
+    ],
+    "junit": null,
+    "summary_args": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "docs/workorders/evidence/task061_table_build_identity/static-final.log",
+      "--exit-code",
+      "0",
+      "--chars",
+      "3200",
+      "--log"
+    ],
+    "log": "docs/workorders/evidence/task061_table_build_identity/static-final.log",
+    "exit_code": 0
+  },
+  "contracts": {
+    "args": [
+      "bash",
+      "-c",
+      "contracts/.venv/bin/python scripts/check_api_contracts.py && contracts/.venv/bin/python -m unittest discover -s scripts/tests -p test_api_contracts.py"
+    ],
+    "junit": null,
+    "summary_args": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "docs/workorders/evidence/task061_table_build_identity/contracts.log",
+      "--exit-code",
+      "0",
+      "--chars",
+      "3200",
+      "--log"
+    ],
+    "log": "docs/workorders/evidence/task061_table_build_identity/contracts.log",
+    "exit_code": 0
+  },
+  "comparison": {
+    "args": [
+      "bash",
+      "-c",
+      "python3 - <<'PY'\nimport hashlib\nimport json\nfrom pathlib import Path\nfrom xml.etree import ElementTree as ET\n\nfolder = Path('docs/workorders/evidence/task061_table_build_identity')\ndef cases(path):\n    data = {}\n    for case in ET.parse(path).getroot().iter('testcase'):\n        key = case.attrib['classname'], case.attrib['name']\n        assert key not in data, key\n        issue = next((x.tag for x in case if x.tag in ('failure', 'error', 'skipped')), None)\n        data[key] = issue\n    return data\n\nbaseline = cases('/tmp/rpb-history-20261208.KZVsM2/current.xml')\nfocused = cases(folder/'focused.xml')\nrelated = cases(folder/'related-storage.xml')\nold_wide = cases('docs/workorders/evidence/task049_pub_g02_graph_metadata_2026-12-08/related-storage.xml')\nold_lifecycle = cases('docs/workorders/evidence/task058_material/removal-dec05/table-baseline.xml')\nassert focused.keys() == baseline.keys() and len(focused) == 24\nassert sum(v == 'failure' for v in baseline.values()) == 23\nassert all(v is None for v in focused.values())\nassert (set(focused) | set(old_wide) | set(old_lifecycle)) <= set(related)\nassert all(v is None for v in related.values())\nassert sum(v == 'failure' for v in old_wide.values()) == 23\nassert len(old_lifecycle) == 8 and all(v == 'failure' for v in old_lifecycle.values())\n\nfor run in ('focused','related-storage'):\n    assert '\"server_stopped\": true, \"root_removed\": true' in (folder/(run+'.log')).read_text()\nentry = json.loads((folder/'entry-source.json').read_text())['sha256']\ncandidate = json.loads((folder/'candidate-source.json').read_text())\nreview = json.loads((folder/'independent/review.json').read_text())\nassert review['working_tree_candidate_sha256'] == candidate and not review['findings']\nfor path, sha in candidate.items():\n    assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == sha, path\nchanges = {path for path, sha in candidate.items() if entry[path] != sha}\nassert changes == {\n    'backend/src/rpb/adapters/knowledge_table_pipeline.py',\n    'backend/src/rpb/adapters/knowledge_table_diagnostics.py',\n    'backend/src/rpb/modules/knowledge/domain/table_review.py',\n    'backend/tests/unit/test_table_review.py',\n    'backend/tests/unit/test_knowledge_table_diagnostics.py',\n}\nprint(f'Original isolated cohort: 1/24 before, 24/24 after. All test IDs matched.')\nprint(f'Expanded isolated regression: {len(related)}/{len(related)}, including the previous 140-case selection and all 8 structured lifecycle cases.')\nprint('All temporary PostgreSQL instances cleaned up. Independent review matches the current candidate source.')\nPY"
+    ],
+    "junit": null,
+    "summary_args": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "docs/workorders/evidence/task061_table_build_identity/comparison.log",
+      "--exit-code",
+      "0",
+      "--chars",
+      "3200",
+      "--log"
+    ],
+    "log": "docs/workorders/evidence/task061_table_build_identity/comparison.log",
+    "exit_code": 0
+  },
+  "closeout": {
+    "args": [
+      "bash",
+      "-c",
+      "python3 - <<'PY'\nimport hashlib\nimport json\nfrom pathlib import Path\nimport re\nimport subprocess\n\nfolder=Path('docs/workorders/evidence/task061_table_build_identity')\ncandidate=json.loads((folder/'candidate-source.json').read_text())\nreview=json.loads((folder/'independent/review.json').read_text())\nassert candidate == review['working_tree_candidate_sha256'] and not review['findings']\nfor path, sha in candidate.items():\n    assert hashlib.sha256(Path(path).read_bytes()).hexdigest()==sha, path\nfor name, n in [('focused',24),('related-storage',172),('backend',1662)]:\n    s=json.loads((folder/f'{name}.summary.json').read_text())\n    assert s['exit_code']==0 and s['counts']['passed']==s['counts']['tests']==n\nfor name in ('comparison','contracts','static-final'):\n    assert json.loads((folder/f'{name}.summary.json').read_text())['exit_code']==0\nfor filename,version in [('docs/PROJECT_STATUS.md','v1.327'),('tasks/061-table-build-identity.md','v1.0')]:\n    path=Path(filename)\n    body=path.read_text()\n    assert f'文档版本：{version}' in body and '更新日期：2026-12-08' in body\n    scope=body if filename.startswith('tasks/') else '\\n'.join(l for l in body.splitlines() if '061-table-build-identity' in l)\n    assert scope\n    for link in re.findall(r'\\]\\(([^)]+)\\)', scope):\n        file,_,anchor=link.partition('#')\n        linked=path.parent/file\n        assert linked.is_file(),link\n        if anchor:\n            headings=re.findall(r'^#{1,6} (.+)$', linked.read_text(), re.MULTILINE)\n            slugs={re.sub(r'[^\\w -]','',x.lower()).replace(' ','-') for x in headings}\n            assert anchor in slugs,link\nsubprocess.run(['git','diff','--check','--',*candidate,'docs/PROJECT_STATUS.md'],check=True)\nprint('Final source and review fingerprints, regression counts, document versions and links passed.')\nPY"
+    ],
+    "junit": null,
+    "summary_args": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "docs/workorders/evidence/task061_table_build_identity/closeout.log",
+      "--exit-code",
+      "0",
+      "--chars",
+      "3200",
+      "--log"
+    ],
+    "log": "docs/workorders/evidence/task061_table_build_identity/closeout.log",
+    "exit_code": 0
+  }
+}

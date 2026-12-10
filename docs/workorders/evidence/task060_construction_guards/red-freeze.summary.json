@@ -1,0 +1,41 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task060_construction_guards/red-freeze.xml",
+  "exit_code": 1,
+  "status": "failed",
+  "counts": {
+    "tests": 5,
+    "passed": 2,
+    "failures": 3,
+    "errors": 0,
+    "skipped": 0
+  },
+  "issues": [
+    {
+      "test": "tests.integration.test_baseline_deduplication::test_incremental_confirmation_freezes_retained_revisions_before_staging[bare-id]",
+      "message": "Failed: DID NOT RAISE AccountError\ntests/integration/test_baseline_deduplication.py:245: in test_incremental_confirmation_freezes_retained_revisions_before_staging\n    with pytest.raises(AccountError, match=\"STATE_OPERATION_NOT_ALLOWED\"):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE AccountError",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    },
+    {
+      "test": "tests.integration.test_baseline_deduplication::test_incremental_confirmation_freezes_retained_revisions_before_staging[null]",
+      "message": "Failed: DID NOT RAISE AccountError\ntests/integration/test_baseline_deduplication.py:245: in test_incremental_confirmation_freezes_retained_revisions_before_staging\n    with pytest.raises(AccountError, match=\"STATE_OPERATION_NOT_ALLOWED\"):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE AccountError",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    },
+    {
+      "test": "tests.integration.test_baseline_deduplication::test_incremental_confirmation_freezes_retained_revisions_before_staging[revision-not-pinned]",
+      "message": "Failed: DID NOT RAISE AccountError\ntests/integration/test_baseline_deduplication.py:245: in test_incremental_confirmation_freezes_retained_revisions_before_staging\n    with pytest.raises(AccountError, match=\"STATE_OPERATION_NOT_ALLOWED\"):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE AccountError",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    }
+  ],
+  "omitted": 0,
+  "notice": "Only this report/exit code; verify run identity, baseline and required coverage separately.",
+  "consistent": true
+}

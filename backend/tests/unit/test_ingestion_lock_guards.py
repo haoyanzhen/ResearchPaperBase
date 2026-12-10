@@ -36,7 +36,6 @@ def test_confirmed_candidate_rejects_content_writes_even_if_waiting_again(phase)
 def test_locked_candidate_rejects_late_worker_boundaries():
     run = {"candidate_version": {"content_locked": True}, "ingestion_confirmation": None}
     checks = [
-        lambda: AnalysisWorker.__new__(AnalysisWorker).check(None, None, run, {}, "commit"),
         lambda: ScoreWorker.__new__(ScoreWorker).check(None, None, run, {}, "commit"),
         lambda: CleanupWorker.__new__(CleanupWorker).check(None, None, run, "job"),
         lambda: paper_processing.ProcessingWorker.__new__(paper_processing.ProcessingWorker).check(
@@ -47,3 +46,11 @@ def test_locked_candidate_rejects_late_worker_boundaries():
         with pytest.raises(ProviderFailure) as error:
             check()
         assert error.value.code == "STATE_REVISION_CONFLICT"
+
+
+@pytest.mark.parametrize("boundary", ["read", "dispatch", "commit"])
+def test_locked_analysis_candidate_rejects_job_before_reading_input(boundary):
+    run = {"candidate_version": {"content_locked": True}, "ingestion_confirmation": None}
+    with pytest.raises(ProviderFailure) as error:
+        AnalysisWorker.__new__(AnalysisWorker).check(None, None, run, {}, boundary)
+    assert error.value.code == "STATE_REVISION_CONFLICT"

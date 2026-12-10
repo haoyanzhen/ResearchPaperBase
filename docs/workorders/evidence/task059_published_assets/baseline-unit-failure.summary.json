@@ -1,0 +1,25 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/baseline-unit-failure.xml",
+  "exit_code": 1,
+  "status": "failed",
+  "counts": {
+    "tests": 1,
+    "passed": 0,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "issues": [
+    {
+      "test": "tests.unit.test_ingestion_lock_guards::test_locked_candidate_rejects_late_worker_boundaries",
+      "message": "KeyError: 'input'\nbackend/tests/unit/test_ingestion_lock_guards.py:48: in test_locked_candidate_rejects_late_worker_boundaries\n    check()\nbackend/tests/unit/test_ingestion_lock_guards.py:39: in <lambda>\n    lambda: AnalysisWorker.__new__(AnalysisWorker).check(None, None, run, {}, \"commit\"),\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/tmp/rpb-q1-t3-baseline.G2FiOc/backend/src/rpb/adapters/paper_analysis_worker.py:33: in check\n    is_material = job[\"input\"].get(\"kind\") == \"material\"\n                  ^^^^^^^^^^^^\nE   KeyError: 'input'",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    }
+  ],
+  "omitted": 0,
+  "notice": "Only this report/exit code; verify run identity, baseline and required coverage separately.",
+  "consistent": true
+}

@@ -1,0 +1,15 @@
+{
+  "head": "d71ea4beba378d03fea54d196653a789ab472bf1",
+  "tracked_and_working_tree": {
+    "backend/src/rpb/api/published_papers.py": "0f999df2a7aa6a964475cddcf2c71fa498dbebfec333306b95e6af1e6b7401bf",
+    "backend/src/rpb/bootstrap/business.py": "56aa4066ca8e00f1ad7a6acf3c62905287bdec564fe11df11fcbe3527fa26b78",
+    "backend/src/rpb/adapters/runs.py": "1c45d2e4587c9a75f8e83affab3874a7cacfa18eca9a7d65b1a8697d8ed9aa3d",
+    "scripts/check_architecture.py": "1ccd86d56c8dc2e8da321c7f753b20f96903921025f615e1d93f1cf9962e304c",
+    "backend/tests/integration/test_knowledge_navigation.py": "789a1cfc43a46cf218063d2a0a523cdf95b9688aca608c909f13dd8b9da971f1",
+    "backend/tests/integration/test_incremental_publication.py": "1176528aa1df0f8af3fdb8bfa8895179e82ed144743d7f0c714fedc8719d7b8d",
+    "backend/tests/integration/test_material_review_publication.py": "6ff3ad528faa6a79968cecb204e06fdbbf77d20173c64c15939b3ba58d01b76b",
+    "contracts/p0.openapi.json": "4b9d38afb52cf9be64e70a4f0ede42a4516cd194be8a2b8be5256b17bb96ee44",
+    "docs/PROJECT_STATUS.md": "3113c3f37ac5b483c7a230e4d1649efa6eb419038366cd93d84d11798eaf672b",
+    "docs/workorders/remaining_work_hierarchy_2026-11-05.md": "0b91588ad8a1959d5e10b069d07eb8b586fbfec74684909f330281a708d77d8b"
+  }
+}

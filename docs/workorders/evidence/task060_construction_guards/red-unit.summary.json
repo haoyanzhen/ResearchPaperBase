@@ -1,0 +1,41 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task060_construction_guards/red-unit.xml",
+  "exit_code": 1,
+  "status": "failed",
+  "counts": {
+    "tests": 7,
+    "passed": 4,
+    "failures": 3,
+    "errors": 0,
+    "skipped": 0
+  },
+  "issues": [
+    {
+      "test": "tests.unit.test_ingestion_lock_guards::test_locked_analysis_candidate_rejects_job_before_reading_input[read]",
+      "message": "KeyError: 'input'\nbackend/tests/unit/test_ingestion_lock_guards.py:55: in test_locked_analysis_candidate_rejects_job_before_reading_input\n    AnalysisWorker.__new__(AnalysisWorker).check(None, None, run, {}, boundary)\nbackend/src/rpb/adapters/paper_analysis_worker.py:33: in check\n    is_material = job[\"input\"].get(\"kind\") == \"material\"\n                  ^^^^^^^^^^^^\nE   KeyError: 'input'",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    },
+    {
+      "test": "tests.unit.test_ingestion_lock_guards::test_locked_analysis_candidate_rejects_job_before_reading_input[dispatch]",
+      "message": "KeyError: 'input'\nbackend/tests/unit/test_ingestion_lock_guards.py:55: in test_locked_analysis_candidate_rejects_job_before_reading_input\n    AnalysisWorker.__new__(AnalysisWorker).check(None, None, run, {}, boundary)\nbackend/src/rpb/adapters/paper_analysis_worker.py:33: in check\n    is_material = job[\"input\"].get(\"kind\") == \"material\"\n                  ^^^^^^^^^^^^\nE   KeyError: 'input'",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    },
+    {
+      "test": "tests.unit.test_ingestion_lock_guards::test_locked_analysis_candidate_rejects_job_before_reading_input[commit]",
+      "message": "KeyError: 'input'\nbackend/tests/unit/test_ingestion_lock_guards.py:55: in test_locked_analysis_candidate_rejects_job_before_reading_input\n    AnalysisWorker.__new__(AnalysisWorker).check(None, None, run, {}, boundary)\nbackend/src/rpb/adapters/paper_analysis_worker.py:33: in check\n    is_material = job[\"input\"].get(\"kind\") == \"material\"\n                  ^^^^^^^^^^^^\nE   KeyError: 'input'",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    }
+  ],
+  "omitted": 0,
+  "notice": "Only this report/exit code; verify run identity, baseline and required coverage separately.",
+  "consistent": true
+}

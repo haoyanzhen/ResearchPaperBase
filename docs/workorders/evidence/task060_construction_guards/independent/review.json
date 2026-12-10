@@ -1,0 +1,32 @@
+{
+  "baseline_head": "d71ea4beba378d03fea54d196653a789ab472bf1",
+  "entry_matches_head": true,
+  "candidate_matches_reviewed_worktree": true,
+  "changed_files": [
+    "backend/src/rpb/adapters/ingestion_confirmation.py",
+    "backend/src/rpb/adapters/knowledge_publication_baseline.py",
+    "backend/src/rpb/adapters/paper_analysis_worker.py",
+    "backend/tests/integration/test_baseline_deduplication.py",
+    "backend/tests/unit/test_ingestion_lock_guards.py"
+  ],
+  "source_sha256": {
+    "backend/src/rpb/adapters/ingestion_confirmation.py": "849cbcadd3a2fded6e34aad7750a672702229c3b57ca16a86682ab5e0d8773e0",
+    "backend/src/rpb/adapters/knowledge_publication_baseline.py": "6be3b863ad0dfbbdaefe1c4322ff54391b17ccbf94d964b30f86e0fe4e83c9eb",
+    "backend/src/rpb/adapters/paper_analysis_worker.py": "3b604c098a312811434d4b3ab262c17ddab12e769686f353c78ec72d33c1b09a",
+    "backend/tests/integration/test_baseline_deduplication.py": "598e6c0991d6d8b8c0c9b29f6600cb60e464f65d2ffcfbbc1de8e2ba0de0b1cd",
+    "backend/tests/unit/test_ingestion_lock_guards.py": "745eac31073ab9d682883163f2f3bdd3957bf707dbc6f3e49a6f3432f37d468c",
+    "backend/tests/integration/test_material_review_publication.py": "6ff3ad528faa6a79968cecb204e06fdbbf77d20173c64c15939b3ba58d01b76b",
+    "backend/tests/integration/test_paper_analysis.py": "198d62027c97ca845c3a10886557c77ddf6ec8b148dbd4e8897a59ee554db414",
+    "backend/tests/integration/test_material_analysis.py": "da1b9b20a0b924092ce9a94ff5dddf2dbd25080ef02ceb40948bdae773ccf252"
+  },
+  "commands": [
+    "backend/.venv/bin/python -m pytest -q /tmp/rpb-060-review.kHsX0x/probe.py --junitxml=/tmp/rpb-060-review.kHsX0x/probe.xml",
+    "python3 scripts/delivery_summary.py /tmp/rpb-060-review.kHsX0x/probe.xml --exit-code 0 --chars 4200",
+    "python3 scripts/check_architecture.py",
+    "python3 scripts/delivery_summary.py /tmp/rpb-060-review.kHsX0x/architecture.log --log --exit-code 0 --chars 1600"
+  ],
+  "results": {
+    "architecture_exit": 0,
+    "independent_probe": "19/19 SQLite read/protocol cases"
+  }
+}

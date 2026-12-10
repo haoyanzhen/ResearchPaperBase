@@ -1,0 +1,23 @@
+{
+  "baseline": "d71ea4be",
+  "scope": "Q1/T3 published paper and material list routing",
+  "status": "no findings",
+  "commands": [
+    "python3 scripts/check_architecture.py",
+    "backend/.venv/bin/python /tmp/rpb-q1-review.3Me3q1/probe.py",
+    "python3 scripts/delivery_summary.py /tmp/rpb-q1-review.3Me3q1/architecture.log --log --exit-code 0 --chars 2200",
+    "python3 scripts/delivery_summary.py /tmp/rpb-q1-review.3Me3q1/differential.log --log --exit-code 0 --chars 3200"
+  ],
+  "source_sha256": {
+    "backend/src/rpb/api/published_papers.py": "3fb4231108a560277f62e15ede4e2d101e0cac28881fa578f0778120aae2a5e0",
+    "backend/src/rpb/bootstrap/business.py": "055797b848b154cef65b9c7f4c61832a50c453a93c0ec1f1259efc3e9de045a9",
+    "backend/src/rpb/adapters/published_assets.py": "c26c7f8f56370f353225589524868b46a5934f721174341cc8862af0e3018dac",
+    "backend/src/rpb/modules/knowledge/application/__init__.py": "a9d534fdc8a7221bcb56273b0cdb479c63a1ea4e32506069531adb09426f86ca",
+    "backend/src/rpb/modules/knowledge/application/published_assets.py": "6bf54dae86b8cd46b4dcdb1ad3d609164ee02e07ab4d0046701fe51c5eab9ddf",
+    "backend/tests/integration/test_incremental_publication.py": "e4858486a64c3dd426dfa5f9dc08fa4028ef4768baf11118b40faaa2745744b2",
+    "backend/tests/integration/test_knowledge_navigation.py": "086fdbd47cb5bacf366d424cc536d8bf4ba65f8ad411b9b8781c5786693e87e7",
+    "backend/tests/integration/test_material_review_publication.py": "6ff3ad528faa6a79968cecb204e06fdbbf77d20173c64c15939b3ba58d01b76b",
+    "scripts/check_architecture.py": "1ccd86d56c8dc2e8da321c7f753b20f96903921025f615e1d93f1cf9962e304c",
+    "contracts/p0.openapi.json": "4b9d38afb52cf9be64e70a4f0ede42a4516cd194be8a2b8be5256b17bb96ee44"
+  }
+}

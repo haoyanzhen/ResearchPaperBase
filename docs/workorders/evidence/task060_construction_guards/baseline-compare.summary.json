@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task060_construction_guards/baseline-compare.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 181,
+  "read_start_byte": 0,
+  "text": "Freeze regressions: 3 rejected defect cases and 2 positive controls. Backend suite: 1662/1662.\nThe same 5 graph metadata fixture failures reproduced with pre-fix production source.\n",
+  "truncated": false
+}

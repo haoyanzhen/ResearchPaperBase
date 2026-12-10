@@ -23,8 +23,7 @@ def test_total_audit_budget_reserves_fallback_for_remaining_assets(monkeypatch):
 
     store = SimpleNamespace(account=SimpleNamespace(engine=SimpleNamespace(connect=connect)))
     materials = [
-        dict(identity=dict(project_paper_id=str(i), paper_revision_id=str(uuid4())))
-        for i in range(4)
+        dict(identity=dict(asset_id=str(i), asset_revision=str(uuid4()))) for i in range(4)
     ]
     review = TableReviewRequired([dict(asset_id=str(i)) for i in range(4)])
     monkeypatch.setattr(module, "AUDIT_LIMIT", 500)

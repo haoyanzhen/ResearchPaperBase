@@ -16,6 +16,7 @@ from rpb.adapters.auth import ACCOUNT_GOVERNANCE_LOCK
 from rpb.adapters.baseline_match_preview import match_scope_digest, matched_baseline_scope
 from rpb.adapters.construction_slots import is_current
 from rpb.adapters.knowledge_baseline_papers import baseline_papers
+from rpb.adapters.knowledge_publication_baseline import freeze_retained_materials
 from rpb.adapters.knowledge_rebuild import preview_dependency_digest, rebuild_requested
 from rpb.adapters.knowledge_tables import heads
 from rpb.adapters.run_tables import runs, slots
@@ -182,6 +183,9 @@ def accept_locked(
     retained = baseline_papers(conn, run, papers_only=not append_members)
     if not material_ids and retained != run.get("baseline_papers"):
         raise AccountError("STATE_CONFIRMATION_STALE", 409)
+    retained_materials = (
+        freeze_retained_materials(conn, project_id, latest) if append_members and latest else None
+    )
     accepted_attempt = run["attempt_id"]
     run["attempt_id"] = str(uuid4())
     run["lease_until"] = (datetime.now(UTC) + timedelta(hours=1)).isoformat()
@@ -204,12 +208,8 @@ def accept_locked(
         "candidate_snapshot": copy.deepcopy(run["candidates"]),
         "acknowledged_risk_ids": copy.deepcopy(body["acknowledged_risk_ids"]),
     }
-    if append_members and latest:
-        from rpb.adapters.knowledge_evidence import version_record
-
-        run["ingestion_confirmation"]["retained_materials"] = version_record(
-            conn, project_id, latest
-        )["manifest"].get("materials", [])
+    if retained_materials is not None:
+        run["ingestion_confirmation"]["retained_materials"] = retained_materials
     if material_ids:
         run["ingestion_confirmation"]["material_candidate_snapshot"] = copy.deepcopy(
             run["material_candidates"]

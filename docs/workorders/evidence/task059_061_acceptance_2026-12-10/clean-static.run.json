@@ -1,0 +1,18 @@
+{
+  "command": [
+    "zsh",
+    "-c",
+    "python3 /tmp/rpb-task059-061-commit/clean/scripts/check_architecture.py && contracts/.venv/bin/python /tmp/rpb-task059-061-commit/clean/scripts/check_api_contracts.py && contracts/.venv/bin/python -m unittest discover -s /tmp/rpb-task059-061-commit/clean/scripts/tests -p test_api_contracts.py"
+  ],
+  "exit_code": 0,
+  "summary_command": [
+    "python3",
+    "scripts/delivery_summary.py",
+    "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_061_acceptance_2026-12-10/clean-static.log",
+    "--exit-code",
+    "0",
+    "--chars",
+    "4700",
+    "--log"
+  ]
+}

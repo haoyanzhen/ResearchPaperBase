@@ -37,9 +37,7 @@ def enrich_pending_review(
         review.table_structure_review["layout_source_status"] = "diagnostic_budget_exceeded"
         return
     for index, asset in enumerate(assets):
-        material = next(
-            m for m in materials if m["identity"]["project_paper_id"] == asset["asset_id"]
-        )
+        material = next(m for m in materials if m["identity"]["asset_id"] == asset["asset_id"])
         report = {
             "status": "pending",
             "publication_allowed": False,
@@ -54,7 +52,7 @@ def enrich_pending_review(
                             sa.select(objects).where(
                                 objects.c.project_id == project_id,
                                 objects.c.paper_revision_id
-                                == UUID(material["identity"]["paper_revision_id"]),
+                                == UUID(material["identity"]["asset_revision"]),
                                 objects.c.attempt_id == attempt_id,
                                 objects.c.kind == "file",
                             )

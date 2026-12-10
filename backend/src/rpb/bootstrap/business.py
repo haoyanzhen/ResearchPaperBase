@@ -19,6 +19,7 @@ from rpb.adapters.construction import ConstructionInitializer
 from rpb.adapters.llm import LLMStore
 from rpb.adapters.material_text import validate_material_upload
 from rpb.adapters.project_commands import ProjectUnitOfWork
+from rpb.adapters.published_assets import PublishedAssetStore
 from rpb.adapters.runs import RunStore
 from rpb.adapters.search_terms import TermStore
 from rpb.adapters.security import SecurityStore
@@ -28,6 +29,7 @@ from rpb.api.account import router_for
 from rpb.api.admin_accounts import router_for as admin_router
 from rpb.api.llm import router_for as llm_router
 from rpb.api.projects import router_for as projects_router
+from rpb.api.published_papers import router_for as published_router
 from rpb.api.runs import router_for as runs_router
 from rpb.api.search_terms import router_for as terms_router
 from rpb.api.security import router_for as security_router
@@ -38,6 +40,7 @@ from rpb.modules.account_config.application.llm import LLMService
 from rpb.modules.account_config.application.ports import AccountError
 from rpb.modules.account_config.application.service import AccountService
 from rpb.modules.construction.application.terms import TermService
+from rpb.modules.knowledge.application.published_assets import PublishedAssetService
 from rpb.modules.project.application.service import ProjectService
 
 
@@ -74,9 +77,7 @@ def create_business_app(
     terms = TermStore(account, encryption_key)
     app.state.term_store = terms
     run_store = RunStore(terms)
-    from rpb.api.published_papers import router_for as published_router
-
-    app.include_router(published_router(run_store))
+    app.include_router(published_router(PublishedAssetService(PublishedAssetStore(terms))))
     from rpb.adapters.research import ResearchStore
     from rpb.adapters.review import ReviewStore
     from rpb.api.research import router_for as research_router

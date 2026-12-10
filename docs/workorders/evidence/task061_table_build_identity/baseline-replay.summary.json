@@ -1,0 +1,11 @@
+{
+  "report": "/private/tmp/rpb-history-20261208.KZVsM2/replay-comparison.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 798,
+  "read_start_byte": 0,
+  "text": "introduced {'passed': 24}\npre-k3 {'passed': 24}\nk3 {'failed': 23, 'passed': 1}\ncurrent {'failed': 23, 'passed': 1}\nk3 [(['test_graph_boundary_storage', 'paper_revision_id', 'knowledge_table_pipeline.py:38:resolve_build_tables'], 1), (['test_graph_json_upgrade', 'paper_revision_id', 'knowledge_table_pipeline.py:38:resolve_build_tables'], 12), (['test_table_publication_gate', 'project_paper_id', 'table_review.py:50:require_no_unverified_tables'], 10)]\ncurrent [(['test_graph_boundary_storage', 'paper_revision_id', 'knowledge_table_pipeline.py:38:resolve_build_tables'], 1), (['test_graph_json_upgrade', 'paper_revision_id', 'knowledge_table_pipeline.py:38:resolve_build_tables'], 12), (['test_table_publication_gate', 'project_paper_id', 'table_review.py:50:require_no_unverified_tables'], 10)]\n",
+  "truncated": false
+}

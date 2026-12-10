@@ -27,7 +27,7 @@ from rpb.adapters.knowledge_tables import heads, versions
 from rpb.adapters.paper_analysis_worker import AnalysisWorker
 from rpb.adapters.paper_processing import ProcessingWorker
 from rpb.adapters.paper_scoring_worker import ScoreWorker
-from rpb.adapters.run_tables import runs
+from rpb.adapters.run_tables import runs, slots
 from rpb.adapters.run_worker import RunWorker
 from rpb.modules.account_config.application.ports import AccountError
 
@@ -173,7 +173,25 @@ def test_baseline_match_blocks_processing_and_allows_explicit_correction(subject
 
 @pytest.mark.parametrize(
     "manifest_fields",
-    [{}, {"materials": []}, {"materials": [str(UUID(int=1))]}, {"materials": None}],
+    [
+        pytest.param({}, id="legacy"),
+        pytest.param({"materials": []}, id="empty"),
+        pytest.param({"materials": [str(UUID(int=1))]}, id="bare-id"),
+        pytest.param({"materials": None}, id="null"),
+        pytest.param(
+            {
+                "materials": [
+                    {
+                        "asset_id": str(UUID(int=1)),
+                        "asset_revision": str(UUID(int=2)),
+                        "digest": content_digest({"title": "retained material"}),
+                        "objects": {"text": str(UUID(int=3)), "file": str(UUID(int=4))},
+                    }
+                ]
+            },
+            id="revision-not-pinned",
+        ),
+    ],
 )
 def test_incremental_confirmation_freezes_retained_revisions_before_staging(
     subject, manifest_fields
@@ -218,8 +236,10 @@ def test_incremental_confirmation_freezes_retained_revisions_before_staging(
     run_id = UUID(url.rsplit("/", 1)[1])
     project = UUID(root.rsplit("/", 1)[1])
     query = sa.select(runs.c.payload).where(runs.c.id == run_id)
+    slot_query = sa.select(slots).where(slots.c.project_id == project)
     with engine.connect() as conn:
         before = conn.scalar(query)
+        slot_before = conn.execute(slot_query).one()
     actor = UUID(before["owner_id"])
     if manifest_fields.get("materials", []) != []:
         with pytest.raises(AccountError, match="STATE_OPERATION_NOT_ALLOWED"):
@@ -227,6 +247,19 @@ def test_incremental_confirmation_freezes_retained_revisions_before_staging(
                 accept_locked(conn, store, actor, project, run_id, body)
         with engine.connect() as conn:
             assert conn.scalar(query) == before
+            assert conn.execute(slot_query).one() == slot_before
+            assert (
+                conn.scalar(sa.select(heads.c.version_id).where(heads.c.project_id == project))
+                == version
+            )
+            assert (
+                conn.scalar(
+                    sa.select(sa.func.count())
+                    .select_from(versions)
+                    .where(versions.c.project_id == project)
+                )
+                == 1
+            )
         return
     expires = body["confirmation_token"].rsplit(".", 1)[0]
     for change in (

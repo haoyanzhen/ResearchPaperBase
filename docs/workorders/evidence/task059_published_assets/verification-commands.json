@@ -1,0 +1,398 @@
+{
+  "baseline-http": {
+    "args": [
+      "PYTEST_ADDOPTS=-k 'published_asset_lists_preserve_query_and_access_rules or download_url_rechecks_project_governance or (test_incremental_publication and success)' --tb=short --junitxml=/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/baseline-http.xml",
+      "backend/.venv/bin/python",
+      "scripts/run_storage_tests.py",
+      "--postgres-bin",
+      "/tmp/rpb-k3-toml-pg17-clean/bin",
+      "--pgvector"
+    ],
+    "junit": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/baseline-http.xml",
+    "log": "docs/workorders/evidence/task059_published_assets/baseline-http.log",
+    "exit_code": 1,
+    "summary_command": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/baseline-http.xml",
+      "--exit-code",
+      "1",
+      "--chars",
+      "3800"
+    ]
+  },
+  "baseline-architecture": {
+    "args": [
+      "python3",
+      "scripts/check_architecture.py"
+    ],
+    "junit": null,
+    "log": "docs/workorders/evidence/task059_published_assets/baseline-architecture.log",
+    "exit_code": 1,
+    "summary_command": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "docs/workorders/evidence/task059_published_assets/baseline-architecture.log",
+      "--exit-code",
+      "1",
+      "--chars",
+      "3800",
+      "--log"
+    ]
+  },
+  "baseline-http-isolated": {
+    "args": [
+      "PYTEST_ADDOPTS=-k 'published_asset_lists_preserve_query_and_access_rules or download_url_rechecks_project_governance or (test_incremental_publication and success)' --tb=short --junitxml=/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/baseline-http-isolated.xml",
+      "backend/.venv/bin/python",
+      "scripts/run_storage_tests.py",
+      "--postgres-bin",
+      "/tmp/rpb-k3-toml-pg17-clean/bin",
+      "--pgvector"
+    ],
+    "junit": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/baseline-http-isolated.xml",
+    "log": "docs/workorders/evidence/task059_published_assets/baseline-http-isolated.log",
+    "exit_code": 0,
+    "summary_command": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/baseline-http-isolated.xml",
+      "--exit-code",
+      "0",
+      "--chars",
+      "3800"
+    ]
+  },
+  "architecture": {
+    "args": [
+      "python3",
+      "scripts/check_architecture.py"
+    ],
+    "junit": null,
+    "log": "docs/workorders/evidence/task059_published_assets/architecture.log",
+    "exit_code": 0,
+    "summary_command": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "docs/workorders/evidence/task059_published_assets/architecture.log",
+      "--exit-code",
+      "0",
+      "--chars",
+      "3800",
+      "--log"
+    ]
+  },
+  "style-final": {
+    "args": [
+      "bash",
+      "-c",
+      "backend/.venv/bin/ruff check backend/src/rpb/api/published_papers.py backend/src/rpb/bootstrap/business.py backend/src/rpb/adapters/published_assets.py backend/src/rpb/modules/knowledge/application backend/tests/integration/test_knowledge_navigation.py backend/tests/integration/test_incremental_publication.py && backend/.venv/bin/ruff format --check backend/src/rpb/api/published_papers.py backend/src/rpb/bootstrap/business.py backend/src/rpb/adapters/published_assets.py backend/src/rpb/modules/knowledge/application backend/tests/integration/test_knowledge_navigation.py backend/tests/integration/test_incremental_publication.py"
+    ],
+    "junit": null,
+    "log": "docs/workorders/evidence/task059_published_assets/style-final.log",
+    "exit_code": 0,
+    "summary_command": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "docs/workorders/evidence/task059_published_assets/style-final.log",
+      "--exit-code",
+      "0",
+      "--chars",
+      "3800",
+      "--log"
+    ]
+  },
+  "type-final": {
+    "args": [
+      "backend/.venv/bin/mypy",
+      "--config-file",
+      "backend/pyproject.toml",
+      "--follow-imports=silent",
+      "backend/src/rpb/adapters/published_assets.py",
+      "backend/src/rpb/api/published_papers.py",
+      "backend/src/rpb/modules/knowledge/application"
+    ],
+    "junit": null,
+    "log": "docs/workorders/evidence/task059_published_assets/type-final.log",
+    "exit_code": 0,
+    "summary_command": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "docs/workorders/evidence/task059_published_assets/type-final.log",
+      "--exit-code",
+      "0",
+      "--chars",
+      "3800",
+      "--log"
+    ]
+  },
+  "arc-unit": {
+    "args": [
+      "backend/.venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "backend/tests/architecture",
+      "--junitxml=/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/arc-unit.xml"
+    ],
+    "junit": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/arc-unit.xml",
+    "log": "docs/workorders/evidence/task059_published_assets/arc-unit.log",
+    "exit_code": 0,
+    "summary_command": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/arc-unit.xml",
+      "--exit-code",
+      "0",
+      "--chars",
+      "3800"
+    ]
+  },
+  "contracts-final": {
+    "args": [
+      "bash",
+      "-c",
+      "contracts/.venv/bin/python scripts/check_api_contracts.py && contracts/.venv/bin/python -m unittest discover -s scripts/tests -p test_api_contracts.py"
+    ],
+    "junit": null,
+    "log": "docs/workorders/evidence/task059_published_assets/contracts-final.log",
+    "exit_code": 0,
+    "summary_command": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "docs/workorders/evidence/task059_published_assets/contracts-final.log",
+      "--exit-code",
+      "0",
+      "--chars",
+      "3800",
+      "--log"
+    ]
+  },
+  "backend-unit": {
+    "args": [
+      "backend/.venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "backend/tests/unit",
+      "--junitxml=/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/backend-unit.xml"
+    ],
+    "junit": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/backend-unit.xml",
+    "log": "docs/workorders/evidence/task059_published_assets/backend-unit.log",
+    "exit_code": 1,
+    "summary_command": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/backend-unit.xml",
+      "--exit-code",
+      "1",
+      "--chars",
+      "3800"
+    ]
+  },
+  "backend-unit-isolated": {
+    "args": [
+      "backend/.venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "backend/tests/unit",
+      "--tb=short",
+      "--junitxml=/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/backend-unit-isolated.xml"
+    ],
+    "junit": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/backend-unit-isolated.xml",
+    "log": "docs/workorders/evidence/task059_published_assets/backend-unit-isolated.log",
+    "exit_code": 1,
+    "summary_command": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/backend-unit-isolated.xml",
+      "--exit-code",
+      "1",
+      "--chars",
+      "3800"
+    ]
+  },
+  "baseline-unit-failure": {
+    "args": [
+      "bash",
+      "-c",
+      "cd '/tmp/rpb-q1-t3-baseline.G2FiOc' && PYTHONPATH='/tmp/rpb-q1-t3-baseline.G2FiOc/backend/src' '/Users/qingyue/projects/ResearchPaperBase_codex/backend/.venv/bin/python' -m pytest -q backend/tests/unit/test_ingestion_lock_guards.py::test_locked_candidate_rejects_late_worker_boundaries --tb=short --junitxml='/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/baseline-unit-failure.xml'"
+    ],
+    "junit": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/baseline-unit-failure.xml",
+    "log": "docs/workorders/evidence/task059_published_assets/baseline-unit-failure.log",
+    "exit_code": 1,
+    "summary_command": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/baseline-unit-failure.xml",
+      "--exit-code",
+      "1",
+      "--chars",
+      "3800"
+    ]
+  },
+  "baseline-storage-failures": {
+    "args": [
+      "bash",
+      "-c",
+      "cd '/tmp/rpb-q1-t3-baseline.G2FiOc' && PYTHONPATH='/tmp/rpb-q1-t3-baseline.G2FiOc/backend/src' PYTEST_ADDOPTS='-k '\"'\"'test_incremental_confirmation_freezes_retained_revisions_before_staging and (manifest_fields2 or manifest_fields3)'\"'\"' --tb=short --junitxml=/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/baseline-storage-failures.xml' '/Users/qingyue/projects/ResearchPaperBase_codex/backend/.venv/bin/python' scripts/run_storage_tests.py --postgres-bin /tmp/rpb-k3-toml-pg17-clean/bin --pgvector"
+    ],
+    "junit": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/baseline-storage-failures.xml",
+    "log": "docs/workorders/evidence/task059_published_assets/baseline-storage-failures.log",
+    "exit_code": 1,
+    "summary_command": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/baseline-storage-failures.xml",
+      "--exit-code",
+      "1",
+      "--chars",
+      "3800"
+    ]
+  },
+  "focused-http": {
+    "args": [
+      "PYTEST_ADDOPTS=-k 'published_asset_lists_preserve_query_and_access_rules or download_url_rechecks_project_governance or (test_incremental_publication and success)' --tb=short --junitxml=/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/focused-http.xml",
+      "backend/.venv/bin/python",
+      "scripts/run_storage_tests.py",
+      "--postgres-bin",
+      "/tmp/rpb-k3-toml-pg17-clean/bin",
+      "--pgvector"
+    ],
+    "junit": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/focused-http.xml",
+    "log": "docs/workorders/evidence/task059_published_assets/focused-http.log",
+    "exit_code": 0,
+    "summary_command": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/focused-http.xml",
+      "--exit-code",
+      "0",
+      "--chars",
+      "3800"
+    ]
+  },
+  "architecture-final": {
+    "args": [
+      "python3",
+      "scripts/check_architecture.py"
+    ],
+    "junit": null,
+    "log": "docs/workorders/evidence/task059_published_assets/architecture-final.log",
+    "exit_code": 0,
+    "summary_command": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "docs/workorders/evidence/task059_published_assets/architecture-final.log",
+      "--exit-code",
+      "0",
+      "--chars",
+      "3800",
+      "--log"
+    ]
+  },
+  "integration": {
+    "args": [
+      "PYTEST_ADDOPTS=-k 'test_knowledge_navigation or test_incremental_publication or test_material_review_publication or test_association_removal or test_baseline_deduplication or test_rebuild_publication or test_material_analysis or test_browser_analysis or test_run_temporary_cleanup' --tb=short --junitxml=/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/integration.xml",
+      "backend/.venv/bin/python",
+      "scripts/run_storage_tests.py",
+      "--postgres-bin",
+      "/tmp/rpb-k3-toml-pg17-clean/bin",
+      "--pgvector"
+    ],
+    "junit": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/integration.xml",
+    "log": "docs/workorders/evidence/task059_published_assets/integration.log",
+    "exit_code": 1,
+    "summary_command": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/integration.xml",
+      "--exit-code",
+      "1",
+      "--chars",
+      "3800"
+    ]
+  },
+  "integration-final": {
+    "args": [
+      "PYTEST_ADDOPTS=-k 'test_knowledge_navigation or test_incremental_publication or test_material_review_publication or test_association_removal or test_baseline_deduplication or test_rebuild_publication or test_material_analysis or test_browser_analysis or test_run_temporary_cleanup' --tb=short --junitxml=/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/integration-final.xml",
+      "backend/.venv/bin/python",
+      "scripts/run_storage_tests.py",
+      "--postgres-bin",
+      "/tmp/rpb-k3-toml-pg17-clean/bin",
+      "--pgvector"
+    ],
+    "junit": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/integration-final.xml",
+    "log": "docs/workorders/evidence/task059_published_assets/integration-final.log",
+    "exit_code": 1,
+    "summary_command": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/integration-final.xml",
+      "--exit-code",
+      "1",
+      "--chars",
+      "3800"
+    ]
+  },
+  "scope-docs": {
+    "args": [
+      "bash",
+      "-c",
+      "python3 - <<'PY'\nimport hashlib\nimport json\nimport re\nimport subprocess\nfrom pathlib import Path\n\nevidence = Path('docs/workorders/evidence/task059_published_assets')\nmanifest = json.loads((evidence / 'candidate-source.json').read_text())\nreview = json.loads((evidence / 'independent/review.json').read_text())\nfor inventory in (manifest, review['source_sha256']):\n    for name, expected in inventory.items():\n        assert hashlib.sha256(Path(name).read_bytes()).hexdigest() == expected, name\nfor name in ('scripts/check_architecture.py', 'contracts/p0.openapi.json'):\n    assert Path(name).read_bytes() == subprocess.check_output(['git', 'show', f'HEAD:{name}']), name\nversion_expectations = {\n    'docs/PROJECT_STATUS.md':'v1.324',\n    'docs/workorders/remaining_work_hierarchy_2026-11-05.md':'v1.39',\n    'tasks/059-published-asset-architecture.md':'v1.0',\n}\nfor name, version in version_expectations.items():\n    path = Path(name)\n    body = path.read_text()\n    assert f'文档版本：{version}' in body and '更新日期：2026-12-08' in body, name\n    if name.startswith('docs/'):\n        segments = '\\n'.join(line for line in body.splitlines() if '059-published-asset' in line)\n        assert segments, name\n    else:\n        segments = body\n    for target in re.findall(r'\\]\\((\\.\\./[^)]+)\\)', segments):\n        file, _, anchor = target.partition('#')\n        linked = path.parent / file\n        assert linked.is_file(), target\n        if anchor:\n            headings = re.findall(r'^#{1,6} (.+)$', linked.read_text(), re.MULTILINE)\n            slugs = {re.sub(r'[^\\w -]', '', h.lower()).replace(' ', '-') for h in headings}\n            assert anchor in slugs, target\nsubprocess.run(['git','diff','--check','--','backend/src','backend/tests','docs/PROJECT_STATUS.md'], check=True)\nprint('Reviewed source fingerprints, original OpenAPI/checker bytes, document versions, links and scoped whitespace check passed.')\nPY"
+    ],
+    "junit": null,
+    "log": "docs/workorders/evidence/task059_published_assets/scope-docs.log",
+    "exit_code": 0,
+    "summary_command": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "docs/workorders/evidence/task059_published_assets/scope-docs.log",
+      "--exit-code",
+      "0",
+      "--chars",
+      "3800",
+      "--log"
+    ]
+  },
+  "regression-compare": {
+    "args": [
+      "bash",
+      "-c",
+      "python3 - <<'PY'\nimport hashlib\nimport json\nfrom pathlib import Path\n\nbase = Path('docs/workorders/evidence/task059_published_assets')\ndef report(name):\n    return json.loads((base / f'{name}.summary.json').read_text())\n\ndef failures(doc):\n    return {(issue['test'], issue['message'].splitlines()[0]) for issue in doc['issues']}\n\nstorage = report('integration-final')\nstorage_baseline = report('baseline-storage-failures')\nunits = report('backend-unit-isolated')\nunits_baseline = report('baseline-unit-failure')\nassert failures(storage) == failures(storage_baseline)\nassert failures(units) == failures(units_baseline)\nassert len(failures(storage)) == 2 and len(failures(units)) == 1\nfor run in ('baseline-http-isolated', 'focused-http', 'integration-final', 'baseline-storage-failures'):\n    log = (base / f'{run}.log').read_text()\n    assert '\"server_stopped\": true, \"root_removed\": true' in log, run\nfor name in ('architecture-final', 'arc-unit', 'focused-http', 'contracts-final', 'style-final', 'type-final'):\n    assert report(name)['exit_code'] == 0, name\nfor path, expected in json.loads((base / 'candidate-source.json').read_text()).items():\n    assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == expected, path\nprint(f'Final storage {storage[\"counts\"][\"passed\"]}/{storage[\"counts\"][\"tests\"]}; same two baseline findings.')\nprint(f'Backend units {units[\"counts\"][\"passed\"]}/{units[\"counts\"][\"tests\"]}; same one baseline finding.')\nprint('Architecture, 41 ARC cases, isolated HTTP, contracts, style, types, source identity and temporary DB cleanup verified.')\nPY"
+    ],
+    "junit": null,
+    "log": "docs/workorders/evidence/task059_published_assets/regression-compare.log",
+    "exit_code": 0,
+    "summary_command": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "docs/workorders/evidence/task059_published_assets/regression-compare.log",
+      "--exit-code",
+      "0",
+      "--chars",
+      "3800",
+      "--log"
+    ]
+  },
+  "scope-docs-final": {
+    "args": [
+      "bash",
+      "-c",
+      "python3 - <<'PY'\nimport hashlib\nimport json\nimport re\nimport subprocess\nfrom pathlib import Path\n\nevidence = Path('docs/workorders/evidence/task059_published_assets')\nmanifest = json.loads((evidence / 'candidate-source.json').read_text())\nreview = json.loads((evidence / 'independent/review.json').read_text())\nfor inventory in (manifest, review['source_sha256']):\n    for name, expected in inventory.items():\n        assert hashlib.sha256(Path(name).read_bytes()).hexdigest() == expected, name\nfor name in ('scripts/check_architecture.py', 'contracts/p0.openapi.json'):\n    assert Path(name).read_bytes() == subprocess.check_output(['git', 'show', f'HEAD:{name}']), name\nversion_expectations = {\n    'docs/PROJECT_STATUS.md':'v1.324',\n    'docs/workorders/remaining_work_hierarchy_2026-11-05.md':'v1.39',\n    'tasks/059-published-asset-architecture.md':'v1.0',\n}\nfor name, version in version_expectations.items():\n    path = Path(name)\n    body = path.read_text()\n    assert f'文档版本：{version}' in body and '更新日期：2026-12-08' in body, name\n    if name.startswith('docs/'):\n        segments = '\\n'.join(line for line in body.splitlines() if '059-published-asset' in line)\n        assert segments, name\n    else:\n        segments = body\n    for target in re.findall(r'\\]\\((\\.\\./[^)]+)\\)', segments):\n        file, _, anchor = target.partition('#')\n        linked = path.parent / file\n        assert linked.is_file(), target\n        if anchor:\n            headings = re.findall(r'^#{1,6} (.+)$', linked.read_text(), re.MULTILINE)\n            slugs = {re.sub(r'[^\\w -]', '', h.lower()).replace(' ', '-') for h in headings}\n            assert anchor in slugs, target\nsubprocess.run(['git','diff','--check','--','backend/src','backend/tests','docs/PROJECT_STATUS.md'], check=True)\nprint('Reviewed source fingerprints, original OpenAPI/checker bytes, document versions, links and scoped whitespace check passed.')\nPY"
+    ],
+    "junit": null,
+    "log": "docs/workorders/evidence/task059_published_assets/scope-docs-final.log",
+    "exit_code": 0,
+    "summary_command": [
+      "python3",
+      "scripts/delivery_summary.py",
+      "docs/workorders/evidence/task059_published_assets/scope-docs-final.log",
+      "--exit-code",
+      "0",
+      "--chars",
+      "3800",
+      "--log"
+    ]
+  }
+}

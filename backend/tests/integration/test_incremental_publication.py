@@ -1,6 +1,10 @@
 # ruff: noqa: F811
 """Two-version publication, historical reads, commit guards and transaction rollback."""
 
+import base64
+import hmac
+import json
+from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 import pytest
@@ -254,6 +258,57 @@ def test_incremental_publication(subject, accepted_full_text_run, tmp_path, monk
     current = client.get(root + "/papers").json()["data"]
     assert current["knowledge_version_id"] == str(latest)
     assert {p["title"] for p in current["items"]} == {old["items"][0]["title"], "graph"}
+
+    path = root + "/papers"
+    response = client.get(path, params={"page_size": 1})
+    assert response.status_code == 200, response.text
+    first_page = response.json()
+    assert first_page["data"]["items"] == current["items"][:1]
+    cursor = first_page["meta"]["next_cursor"]
+    assert cursor and first_page["meta"]["has_more"] is True
+
+    def assert_last_page(token):
+        response = client.get(path, params={"cursor": token})
+        assert response.status_code == 200, response.text
+        last_page = response.json()
+        assert last_page["data"] == {
+            "items": current["items"][1:],
+            "knowledge_version_id": str(latest),
+        }
+        assert last_page["meta"]["has_more"] is False
+        assert last_page["meta"]["next_cursor"] is None
+
+    assert_last_page(cursor)
+    assert_last_page(cursor)
+    with engine.connect() as conn:
+        secret = conn.scalar(sa.select(runs.c.payload).where(runs.c.id == run_id))[
+            "confirmation_secret"
+        ]
+
+    def signed_cursor(expires):
+        claim = {
+            "scope": [str(actor), str(project), str(latest), "papers"],
+            "expires": expires,
+            "last": current["items"][0]["id"],
+        }
+        raw = base64.urlsafe_b64encode(json.dumps(claim, separators=(",", ":")).encode()).decode()
+        return raw + "." + hmac.new(secret.encode(), raw.encode(), "sha256").hexdigest()
+
+    now = int(datetime.now(UTC).timestamp())
+    assert_last_page(signed_cursor(now + 3600))
+    for url, params, code in (
+        (path, {"cursor": signed_cursor(now - 1)}, "VALIDATION_CURSOR_EXPIRED"),
+        (path, {"cursor": cursor + "a"}, "VALIDATION_CURSOR_MISMATCH"),
+        (
+            path,
+            {"cursor": cursor, "knowledge_version_id": str(base)},
+            "VALIDATION_CURSOR_MISMATCH",
+        ),
+        (root + "/materials", {"cursor": cursor}, "VALIDATION_CURSOR_MISMATCH"),
+    ):
+        rejected = client.get(url, params=params)
+        assert rejected.status_code == 400, rejected.text
+        assert rejected.json()["error"]["code"] == code
 
 
 def test_rebuild_confirmation_rejects_restricted_retained_paper(

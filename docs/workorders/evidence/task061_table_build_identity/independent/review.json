@@ -1,0 +1,99 @@
+{
+  "context": "task061-s3-20261208",
+  "ledger": "/tmp/rpb-table-identity-review.yMBgU6/reader.json",
+  "working_tree_candidate_sha256": {
+    "backend/src/rpb/adapters/knowledge_table_pipeline.py": "63801219220fe32c9221c413cb521a0580b64b23771df3cec3678c64faccb69a",
+    "backend/src/rpb/adapters/knowledge_table_diagnostics.py": "33c33ff9d3819ce70a47b73bbfae80abb0f8ffc042578302a56578cfa8dc7b25",
+    "backend/src/rpb/modules/knowledge/domain/table_review.py": "48fe24df6e86f136a66072538f1c78723f2b29ce27910119c39f633743163f71",
+    "backend/tests/unit/test_table_review.py": "0d9229e5f41426057448d3f8f788848bd4a9e60d460c53f885433634984020f6",
+    "backend/tests/unit/test_knowledge_table_diagnostics.py": "43ff6f9f63a0f9c202d14a5678bb0680dff5e5ebebd99a55db1bb902733fc171",
+    "backend/src/rpb/adapters/knowledge_vector_builder.py": "391f1fa1ebfc86ad7e13b75281b0815b8ae5ed8804352554cdc0b9a35381cea7",
+    "backend/src/rpb/adapters/knowledge_graph_builder.py": "4b1d047e06c91de087ae6fe594f17a1d70541fc829c0288769c25b1db5f47d33",
+    "backend/src/rpb/adapters/knowledge_rebuild.py": "f8f419ef322e735e1e1f90d7c4ab77c6936a5d1d4dfd75cbc9339d36464a93bc",
+    "backend/tests/integration/test_graph_boundary_storage.py": "62b40575c09dafd1b93f89bc3e7f5245ea9f20d104283fef4249cb7faa4bc677",
+    "backend/tests/integration/test_graph_json_upgrade.py": "b9e23d847fe3bda0d8732cdb759244249ed311c4b7981552572a9ccfb8eba6fc",
+    "backend/tests/integration/test_table_publication_gate.py": "12e453e0e689ec86f99c05e8d65c6227e2ad956348427d46d0e8936f8661c342"
+  },
+  "examined_production": [
+    "backend/src/rpb/adapters/knowledge_table_diagnostics.py",
+    "backend/src/rpb/adapters/knowledge_table_pipeline.py",
+    "backend/src/rpb/modules/knowledge/domain/table_review.py"
+  ],
+  "independent_results": {
+    "unit": {
+      "command": [
+        "backend/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "backend/tests/unit/test_table_review.py",
+        "backend/tests/unit/test_knowledge_table_diagnostics.py",
+        "--junitxml=/tmp/rpb-table-identity-review.yMBgU6/unit.xml",
+        "-p",
+        "no:cacheprovider"
+      ],
+      "summary_command": [
+        "python3",
+        "scripts/delivery_summary.py",
+        "/tmp/rpb-table-identity-review.yMBgU6/unit.xml",
+        "--exit-code",
+        "0",
+        "--chars",
+        "2000"
+      ],
+      "exit_code": 0,
+      "summary_exit_code": 0,
+      "log": "/tmp/rpb-table-identity-review.yMBgU6/unit.log",
+      "summary": "/tmp/rpb-table-identity-review.yMBgU6/unit.summary.json"
+    },
+    "architecture": {
+      "command": [
+        "python3",
+        "scripts/check_architecture.py"
+      ],
+      "summary_command": [
+        "python3",
+        "scripts/delivery_summary.py",
+        "/tmp/rpb-table-identity-review.yMBgU6/architecture.log",
+        "--exit-code",
+        "0",
+        "--chars",
+        "2000",
+        "--log"
+      ],
+      "exit_code": 0,
+      "summary_exit_code": 0,
+      "log": "/tmp/rpb-table-identity-review.yMBgU6/architecture.log",
+      "summary": "/tmp/rpb-table-identity-review.yMBgU6/architecture.summary.json"
+    },
+    "diff": {
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "--",
+        "backend/src/rpb/adapters/knowledge_table_diagnostics.py",
+        "backend/src/rpb/adapters/knowledge_table_pipeline.py",
+        "backend/src/rpb/modules/knowledge/domain/table_review.py",
+        "backend/tests/unit/test_knowledge_table_diagnostics.py",
+        "backend/tests/unit/test_table_review.py"
+      ],
+      "summary_command": [
+        "python3",
+        "scripts/delivery_summary.py",
+        "/tmp/rpb-table-identity-review.yMBgU6/diff.log",
+        "--exit-code",
+        "0",
+        "--chars",
+        "2000",
+        "--log"
+      ],
+      "exit_code": 0,
+      "summary_exit_code": 0,
+      "log": "/tmp/rpb-table-identity-review.yMBgU6/diff.log",
+      "summary": "/tmp/rpb-table-identity-review.yMBgU6/diff.summary.json"
+    }
+  },
+  "findings": [],
+  "limitations": "Individual S3 execution is scoped unit and static, plus root PostgreSQL report checked. No database rerun by this reviewer."
+}

@@ -5,15 +5,70 @@ from uuid import UUID, uuid4
 
 import pytest
 import sqlalchemy as sa
+from fastapi.testclient import TestClient
+from test_account_auth import ORIGIN, csrf, login, register
 from test_incremental_graph_view import Extractor
 from test_incremental_vector_view import EmptyGraph
 from test_ingestion_preview import FakePort, accepted_full_text_run, accepted_vector_run  # noqa: F401
+from test_project_commands import create
 from test_search_terms import subject  # noqa: F401
 
 from rpb.adapters.first_publication_worker import FirstPublicationWorker
 from rpb.adapters.immutable_files import ImmutableFileStore
 from rpb.adapters.knowledge_paper_tables import objects
 from rpb.adapters.knowledge_tables import heads
+
+
+def test_published_asset_lists_preserve_query_and_access_rules(
+    subject, accepted_full_text_run, tmp_path
+):
+    client, _, root, app, engine, _ = subject
+    actor = accepted_full_text_run[0][0]
+    assert FirstPublicationWorker(app.state.run_store, tmp_path, FakePort, EmptyGraph()).run_once()
+    with engine.connect() as conn:
+        version = str(conn.scalar(sa.select(heads.c.version_id)))
+
+    anonymous = TestClient(app, base_url=ORIGIN)
+    other = TestClient(app, base_url=ORIGIN)
+    assert register(other, csrf(other), "Bob", "bob@example.invalid").status_code == 201
+    assert login(other, csrf(other), "Bob").status_code == 200
+    other_project = create(other, csrf(other)).json()["data"]["id"]
+    other_root = "/api/v1/projects/" + other_project
+
+    def denied(response, status, code):
+        assert response.status_code == status, response.text
+        assert response.json()["error"]["code"] == code
+
+    for kind in ("papers", "materials"):
+        url = f"{root}/{kind}"
+        result = client.get(url, headers={"X-Expected-Actor": str(actor)})
+        assert result.status_code == 200, result.text
+        payload = result.json()
+        assert set(payload["meta"]) == {"request_id", "next_cursor", "has_more"}
+        assert payload["meta"]["next_cursor"] is None and payload["meta"]["has_more"] is False
+        assert payload["data"]["knowledge_version_id"] == version
+        assert len(payload["data"]["items"]) == (1 if kind == "papers" else 0)
+        assert (
+            client.get(url, params={"knowledge_version_id": version}).json()["data"]
+            == payload["data"]
+        )
+        denied(anonymous.get(url), 401, "AUTH_SESSION_INVALID")
+        denied(
+            client.get(url, headers={"X-Expected-Actor": str(uuid4())}),
+            401,
+            "AUTH_SESSION_INVALID",
+        )
+        denied(other.get(url), 404, "PERMISSION_RESOURCE_UNAVAILABLE")
+        denied(other.get(f"{other_root}/{kind}"), 404, "PERMISSION_RESOURCE_UNAVAILABLE")
+        denied(
+            other.get(f"{other_root}/{kind}", params={"knowledge_version_id": version}),
+            404,
+            "PERMISSION_RESOURCE_UNAVAILABLE",
+        )
+        denied(client.get(url, params={"unknown": "x"}), 400, "VALIDATION_BAD_REQUEST")
+        for page_size in (0, 101):
+            denied(client.get(url, params={"page_size": page_size}), 400, "VALIDATION_BAD_REQUEST")
+        denied(client.get(url, params={"cursor": "invalid"}), 400, "VALIDATION_CURSOR_MISMATCH")
 
 
 def test_published_original_file_access_download_and_missing(
@@ -165,3 +220,16 @@ def test_download_url_rechecks_project_governance(
     else:
         assert downloaded.status_code == (401 if action == "disable" else 404)
         assert downloaded.content != accepted_full_text_run[2]
+    for kind in ("papers", "materials"):
+        result = c.get(f"{root}/{kind}", params={"knowledge_version_id": str(version)})
+        assert result.status_code == {"archive": 200, "delete": 404, "disable": 401}[action]
+        if action == "archive":
+            assert result.json()["data"]["knowledge_version_id"] == str(version)
+        else:
+            assert (
+                result.json()["error"]["code"]
+                == {
+                    "delete": "PERMISSION_RESOURCE_UNAVAILABLE",
+                    "disable": "AUTH_ACCOUNT_DISABLED",
+                }[action]
+            )

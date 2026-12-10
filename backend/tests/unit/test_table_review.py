@@ -16,7 +16,7 @@ from rpb.modules.knowledge.domain.table_review import (
 def material(text, identity="paper"):
     return {
         "text": text,
-        "identity": {"project_paper_id": identity},
+        "identity": {"asset_id": identity, "asset_revision": "asset-revision"},
         "object": {"id": "revision", "sha256": hashlib.sha256(text.encode()).hexdigest()},
     }
 

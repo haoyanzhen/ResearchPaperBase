@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-10",
+  "user_message": "可以，在工作区的全部通过验收，进行提交",
+  "scope": {
+    "059": {
+      "title": "发布资产列表的应用层路由",
+      "accepted_source_manifest_sha256": "b1972da73f64928dc6d9e45ec1ae0dd63ac637ff907460df701cd903471fdea5",
+      "submitted_source": [
+        "backend/src/rpb/api/published_papers.py",
+        "backend/src/rpb/bootstrap/business.py",
+        "backend/src/rpb/adapters/published_assets.py",
+        "backend/src/rpb/modules/knowledge/application/__init__.py",
+        "backend/src/rpb/modules/knowledge/application/published_assets.py",
+        "backend/tests/integration/test_knowledge_navigation.py",
+        "backend/tests/integration/test_incremental_publication.py"
+      ],
+      "current_parent_dependencies": {
+        "contracts/p0.openapi.json": {
+          "original": "4b9d38afb52cf9be64e70a4f0ede42a4516cd194be8a2b8be5256b17bb96ee44",
+          "parent": "3ce64687a8d0a2ee63110b356a239475e4ed20ec8f74f8a02726c6a48a4c9239"
+        }
+      }
+    },
+    "060": {
+      "title": "增量入库冻结与人工内容保护",
+      "accepted_source_manifest_sha256": "113bd24e95c446fece6be16e1336d317b22c5b781dcc37c69b84c074d86e3de8",
+      "submitted_source": [
+        "backend/src/rpb/adapters/ingestion_confirmation.py",
+        "backend/src/rpb/adapters/knowledge_publication_baseline.py",
+        "backend/src/rpb/adapters/paper_analysis_worker.py",
+        "backend/tests/integration/test_baseline_deduplication.py",
+        "backend/tests/unit/test_ingestion_lock_guards.py"
+      ],
+      "current_parent_dependencies": {
+        "backend/tests/integration/test_material_review_publication.py": {
+          "original": "6ff3ad528faa6a79968cecb204e06fdbbf77d20173c64c15939b3ba58d01b76b",
+          "parent": "7afd266e754ebda0c9581b7270bb386ee3b537c3307f6b600c32a52ed16d8d3f"
+        },
+        "backend/tests/integration/test_material_analysis.py": {
+          "original": "da1b9b20a0b924092ce9a94ff5dddf2dbd25080ef02ceb40948bdae773ccf252",
+          "parent": "56c8e75a0a66f9b84455cb45c638d0c5ef62e1d0f9ac704fcf6576bacba08d79"
+        }
+      }
+    },
+    "061": {
+      "title": "表格构建身份对齐",
+      "accepted_source_manifest_sha256": "53f8369b6f245c57ba0024904adeacc81c606dff6c87f25b413f94a4789e61f6",
+      "submitted_source": [
+        "backend/src/rpb/adapters/knowledge_table_pipeline.py",
+        "backend/src/rpb/adapters/knowledge_table_diagnostics.py",
+        "backend/src/rpb/modules/knowledge/domain/table_review.py",
+        "backend/tests/unit/test_table_review.py",
+        "backend/tests/unit/test_knowledge_table_diagnostics.py"
+      ],
+      "current_parent_dependencies": {
+        "backend/src/rpb/adapters/knowledge_vector_builder.py": {
+          "original": "391f1fa1ebfc86ad7e13b75281b0815b8ae5ed8804352554cdc0b9a35381cea7",
+          "parent": "b34e9189d99dc6edaadaf64502284532450891f27fac1090243d659d50319608"
+        },
+        "backend/src/rpb/adapters/knowledge_graph_builder.py": {
+          "original": "4b1d047e06c91de087ae6fe594f17a1d70541fc829c0288769c25b1db5f47d33",
+          "parent": "1b65e9d25cd48a300bca6f273c91320953aee7eb8b85a9921f1bebaca07042e4"
+        }
+      }
+    }
+  },
+  "parent": "ec00dfe7c082328636e65b049664aff7b0129bb1",
+  "excluded_worktree_dependencies": {
+    "contracts/p0.openapi.json": "95b71c9acaf12417f10c52201a512226944ad1d21ae17142056c550e467d32ad"
+  }
+}

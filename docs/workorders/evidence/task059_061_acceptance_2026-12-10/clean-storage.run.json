@@ -1,0 +1,18 @@
+{
+  "command": [
+    "python3",
+    "/tmp/rpb-task059-061-clean-check.py",
+    "test_knowledge_navigation or test_baseline_deduplication or test_incremental_publication or test_table_publication_gate or test_structured_version_lifecycle or test_graph_boundary_storage or test_graph_json_upgrade or (test_browser_material_publication_review and (txt or pdf)) or test_real_office",
+    "--junitxml=/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_061_acceptance_2026-12-10/clean-storage.xml"
+  ],
+  "exit_code": 0,
+  "summary_command": [
+    "python3",
+    "scripts/delivery_summary.py",
+    "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_061_acceptance_2026-12-10/clean-storage.xml",
+    "--exit-code",
+    "0",
+    "--chars",
+    "4700"
+  ]
+}

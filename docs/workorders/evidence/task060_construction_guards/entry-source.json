@@ -1,0 +1,10 @@
+{
+  "head": "d71ea4beba378d03fea54d196653a789ab472bf1",
+  "sha256": {
+    "backend/src/rpb/adapters/ingestion_confirmation.py": "0302c45480a641648c2addad16375c05b272f9b7f17a0b164d4ea3bed2a67ccb",
+    "backend/src/rpb/adapters/knowledge_publication_baseline.py": "0bb7fdb8d00b5c10ed8d647cb96031d9875ffa2ac4a34d41e07fb7ff3b263ff0",
+    "backend/src/rpb/adapters/paper_analysis_worker.py": "45f2fdf574fdbd5339cd1ddd441f167a5d364052b33945ada2a247245f967d9b",
+    "backend/tests/integration/test_baseline_deduplication.py": "591f62213eba586438a2c7bbac22b38d0e8c74824633e181d603cd3a3cf23735",
+    "backend/tests/unit/test_ingestion_lock_guards.py": "569b8bec47645c18cc11db721ff6426e5e56471a2cfda97ddff489be751a7245"
+  }
+}

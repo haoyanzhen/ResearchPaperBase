@@ -1,0 +1,33 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task059_published_assets/integration-final.xml",
+  "exit_code": 1,
+  "status": "failed",
+  "counts": {
+    "tests": 75,
+    "passed": 73,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  },
+  "issues": [
+    {
+      "test": "tests.integration.test_baseline_deduplication::test_incremental_confirmation_freezes_retained_revisions_before_staging[manifest_fields2]",
+      "message": "Failed: DID NOT RAISE AccountError\ntests/integration/test_baseline_deduplication.py:225: in test_incremental_confirmation_freezes_retained_revisions_before_staging\n    with pytest.raises(AccountError, match=\"STATE_OPERATION_NOT_ALLOWED\"):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE AccountError",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    },
+    {
+      "test": "tests.integration.test_baseline_deduplication::test_incremental_confirmation_freezes_retained_revisions_before_staging[manifest_fields3]",
+      "message": "Failed: DID NOT RAISE AccountError\ntests/integration/test_baseline_deduplication.py:225: in test_incremental_confirmation_freezes_retained_revisions_before_staging\n    with pytest.raises(AccountError, match=\"STATE_OPERATION_NOT_ALLOWED\"):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE AccountError",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": false
+    }
+  ],
+  "omitted": 0,
+  "notice": "Only this report/exit code; verify run identity, baseline and required coverage separately.",
+  "consistent": true
+}

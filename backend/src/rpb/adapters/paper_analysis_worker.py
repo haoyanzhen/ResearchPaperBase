@@ -30,8 +30,10 @@ class AnalysisWorker:
     def check(
         self, conn: Any, project: Any, run: Any, job: Any, boundary: str
     ) -> tuple[str, str | None]:
+        if screening.content_locked(run):
+            raise ProviderFailure("STATE_REVISION_CONFLICT")
         is_material = job["input"].get("kind") == "material"
-        if screening.content_locked(run) or (not is_material and not screening.baseline_ready(run)):
+        if not is_material and not screening.baseline_ready(run):
             raise ProviderFailure("STATE_REVISION_CONFLICT")
         if run["status"] != "waiting_user" or run.get("phase") not in {
             "analysis",

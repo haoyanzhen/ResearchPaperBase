@@ -9,7 +9,13 @@ import sqlalchemy as sa
 from rpb.adapters.immutable_files import ImmutableFileStore
 from rpb.adapters.knowledge_baseline_papers import baseline_papers, content_digest, pinned_revisions
 from rpb.adapters.knowledge_graph_baseline import current_text_dependencies, metadata_dependency
-from rpb.adapters.knowledge_paper_tables import objects, paper_revisions, version_object_pins
+from rpb.adapters.knowledge_paper_tables import (
+    material_revisions,
+    objects,
+    paper_revisions,
+    version_material_pins,
+    version_object_pins,
+)
 from rpb.adapters.knowledge_tables import heads, versions
 from rpb.modules.account_config.application.ports import AccountError
 
@@ -37,6 +43,50 @@ def checked_base(conn: Any, project: UUID, run: Any) -> UUID | None:
     if run["input_snapshot"]["base_knowledge_version_id"] != (str(version) if version else None):
         raise AccountError("STATE_REVISION_CONFLICT", 409)
     return version
+
+
+def freeze_retained_materials(conn: Any, project: UUID, version: UUID) -> list[dict[str, Any]]:
+    """Check the sealed member records against their pins before freezing the append."""
+    from rpb.adapters.knowledge_evidence import version_record
+
+    members = version_record(conn, project, version)["manifest"].get("materials", [])
+    blocked = AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
+    if not isinstance(members, list):
+        raise blocked
+    expected = {}
+    try:
+        for member in members:
+            refs = member["objects"]
+            if not isinstance(refs, dict) or set(refs) != {"text", "file"}:
+                raise ValueError("material object references")
+            if any(str(UUID(ref)) != ref for ref in refs.values()):
+                raise ValueError("material object identifiers")
+            expected[member["asset_id"]] = (member["asset_revision"], member["digest"])
+    except AttributeError, KeyError, TypeError, ValueError:
+        raise blocked from None
+    pinned = conn.execute(
+        sa.select(
+            material_revisions.c.asset_id, material_revisions.c.id, material_revisions.c.digest
+        )
+        .join(
+            version_material_pins,
+            sa.and_(
+                version_material_pins.c.project_id == material_revisions.c.project_id,
+                version_material_pins.c.material_revision_id == material_revisions.c.id,
+            ),
+        )
+        .where(
+            material_revisions.c.project_id == project,
+            version_material_pins.c.version_id == version,
+        )
+    ).all()
+    if (
+        len(expected) != len(members)
+        or len(pinned) != len(expected)
+        or expected != {str(asset): (str(revision), digest) for asset, revision, digest in pinned}
+    ):
+        raise blocked
+    return members
 
 
 def retained_inputs(

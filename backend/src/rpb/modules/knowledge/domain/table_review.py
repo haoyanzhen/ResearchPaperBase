@@ -47,7 +47,7 @@ def require_no_unverified_tables(materials: list[dict[str, Any]]) -> None:
         if candidates:
             pending.append(
                 {
-                    "asset_id": material["identity"]["project_paper_id"],
+                    "asset_id": material["identity"]["asset_id"],
                     "text_revision_id": str(material["object"]["id"]),
                     "source_digest": material["object"]["sha256"],
                     "reason": "structure_not_verified",

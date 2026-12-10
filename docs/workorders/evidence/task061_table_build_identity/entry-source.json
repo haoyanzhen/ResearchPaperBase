@@ -1,0 +1,16 @@
+{
+  "head": "d71ea4beba378d03fea54d196653a789ab472bf1",
+  "sha256": {
+    "backend/src/rpb/adapters/knowledge_table_pipeline.py": "b283a5a3b9e0d721ed8dfa5f8bfa3d4f9477ff175a2ff7d01a4595aeeea3572a",
+    "backend/src/rpb/adapters/knowledge_table_diagnostics.py": "c9a44125799e26b0143576b738ee88deb2a389b499f78ec0644ed423ca125d41",
+    "backend/src/rpb/modules/knowledge/domain/table_review.py": "51b66d7b1014787d504b9ea06049b70091a5a4cb92d2e49dc2e7f5930d288fc0",
+    "backend/tests/unit/test_table_review.py": "6950029b1f9e810a0e1aefe44e26b3aa37fb35e1ca826da8e33af06be900e6c4",
+    "backend/tests/unit/test_knowledge_table_diagnostics.py": "704fd14eb7b2d0418e3fa5c291c28895b0dee241c0ab9000067c88bb2a51b5dc",
+    "backend/src/rpb/adapters/knowledge_vector_builder.py": "391f1fa1ebfc86ad7e13b75281b0815b8ae5ed8804352554cdc0b9a35381cea7",
+    "backend/src/rpb/adapters/knowledge_graph_builder.py": "4b1d047e06c91de087ae6fe594f17a1d70541fc829c0288769c25b1db5f47d33",
+    "backend/src/rpb/adapters/knowledge_rebuild.py": "f8f419ef322e735e1e1f90d7c4ab77c6936a5d1d4dfd75cbc9339d36464a93bc",
+    "backend/tests/integration/test_graph_boundary_storage.py": "62b40575c09dafd1b93f89bc3e7f5245ea9f20d104283fef4249cb7faa4bc677",
+    "backend/tests/integration/test_graph_json_upgrade.py": "b9e23d847fe3bda0d8732cdb759244249ed311c4b7981552572a9ccfb8eba6fc",
+    "backend/tests/integration/test_table_publication_gate.py": "12e453e0e689ec86f99c05e8d65c6227e2ad956348427d46d0e8936f8661c342"
+  }
+}
