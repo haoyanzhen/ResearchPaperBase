@@ -1,0 +1,8 @@
+{
+  "command": [
+    "python3",
+    "/tmp/rpb065_prepare_accept.py"
+  ],
+  "cwd": ".",
+  "exit_code": 0
+}

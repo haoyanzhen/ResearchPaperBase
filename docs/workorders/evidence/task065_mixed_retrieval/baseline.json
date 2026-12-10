@@ -1,0 +1,22 @@
+{
+  "head": "ec00dfe7c082328636e65b049664aff7b0129bb1",
+  "status": [
+    " M contracts/p0.coverage.json",
+    "?? tasks/065-mixed-material-retrieval.md"
+  ],
+  "files": {
+    "backend/src/rpb/modules/account_config/domain/sources.py": "6b987ad29e977617910ae28dce3153bd804301224fa3500d1342bf4da454b12b",
+    "backend/src/rpb/adapters/source_provider.py": "2fef6126f13f1810e1a7f5ea4767b3609679ae6a10c8260a043d6511e4aa8f3d",
+    "backend/src/rpb/adapters/run_worker.py": "c3573e7709641c9299daa064511db7f841a5d59bd709464a9e360ce45b30e5b0",
+    "backend/src/rpb/adapters/runs.py": "00e00a2586fbb483b37e3441de64d648561a48012908849b6a4476514680ef61",
+    "backend/src/rpb/adapters/ingestion_preview.py": "4f31faec7bed887c7ddd417d18bb803841343493c29c850adacc9c424adb049b",
+    "backend/src/rpb/adapters/baseline_match_preview.py": "4f491ba31cf24055b7671afb8c91d9fbae155c2790727e95f8bd803c5bc055e5",
+    "backend/src/rpb/adapters/material_retrieval.py": null,
+    "backend/src/rpb/adapters/retrieved_materials.py": null,
+    "frontend/src/SourceSettings.tsx": "0a928ff018a58937260e21bc0ab34c25d639ef9d0a2579c66ef28fd71f9027ae",
+    "frontend/src/ConstructionRuns.tsx": "da32359011b523d175926184ab8639cf54445d2bba7c2f737c0c81962aac5a68",
+    "contracts/p0.openapi.json": "3ce64687a8d0a2ee63110b356a239475e4ed20ec8f74f8a02726c6a48a4c9239",
+    "contracts/p0.coverage.json": "00dd419e8563fdd8bfb7720e4105bf573c32c3b7da69181ffce4e52a17121c2a",
+    "tasks/065-mixed-material-retrieval.md": "a96821f7df295c0c2367d4b5001812eff141845cad84a2f42b89b8dd12a97fc7"
+  }
+}

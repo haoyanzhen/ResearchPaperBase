@@ -1,0 +1,13 @@
+{
+  "backend/src/rpb/adapters/material_retrieval.py": "cc4baf4f78613fd86a5d6396418cb53b2724039dbaa105f1f812b4becfb9ded1",
+  "backend/src/rpb/adapters/retrieved_materials.py": "4726d779feea3e0e4bd5c7796ddf9317d6fbb659277e147e1e92d42a80fdc00d",
+  "backend/src/rpb/adapters/runs.py": "f714eb9243112c9a0e551772845a7084737e726dfb783e6959b05ae9a6ec57d2",
+  "backend/src/rpb/adapters/run_worker.py": "75ebf6e9a70835238d7c5f56811adcb9a817b8d95f82a79af01e03871cf77c76",
+  "backend/src/rpb/adapters/source_provider.py": "2f3a4ebe45ba7901960d01c24f4b7efbf203dda2b5d6d11018e792400998cf13",
+  "backend/tests/unit/test_material_retrieval.py": "e24c2dfb45dc71bd57af06d196ecb7f20336b4cc538a0dd0117b31e63b0c87bf",
+  "backend/tests/unit/test_paper_retrieval.py": "067c6fb41b4f691e4c8c32c2c65867482a6efabea01407f62d73c7fcb3f6473d",
+  "backend/tests/integration/test_mixed_material_retrieval.py": "e36539440cccf0e5131398cbb564694881ca66517404da3b0ed53b136d41ca91",
+  "contracts/p0.openapi.json": "b62cb06eb04de37d41164eec83e753984e8983cd560c06b0878b902ab66488a4",
+  "frontend/src/RetrievalResults.tsx": "8b866670e0a9466a42e03a5b5b3d7dda2a39801bc66c37b4c05af28e1000c223",
+  "frontend/src/SourceSettings.tsx": "584b12b100cb0c75dc70feeef579f428b930bf059fb38bdb120ad3e4f2cccef3"
+}

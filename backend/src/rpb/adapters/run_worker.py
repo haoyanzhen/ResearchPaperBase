@@ -14,6 +14,7 @@ from rpb.adapters.auth import ACCOUNT_GOVERNANCE_LOCK
 from rpb.adapters.construction_slots import acquire
 from rpb.adapters.knowledge_tables import heads
 from rpb.adapters.llm_provider import ProviderFailure
+from rpb.adapters.material_retrieval import MAX_DIAGNOSTIC_LEADS, MaterialRetrieval
 from rpb.adapters.project import projects
 from rpb.adapters.run_tables import runs, slots
 from rpb.adapters.runs import ACTIVE, RunStore, persist, transition
@@ -21,12 +22,15 @@ from rpb.adapters.search_terms import now
 from rpb.adapters.source_worker import SourceWorker
 from rpb.modules.account_config.application.ports import AccountError
 from rpb.modules.account_config.domain.parameters import ParameterError
-from rpb.modules.account_config.domain.sources import PROVIDERS
+from rpb.modules.account_config.domain.sources import MATERIAL_PROVIDER, PROVIDERS
 
 
 class RunWorker:
-    def __init__(self, store: RunStore, provider: Any) -> None:
+    def __init__(
+        self, store: RunStore, provider: Any, material_provider: MaterialRetrieval | None = None
+    ) -> None:
         self.store, self.provider = store, provider
+        self.material_provider = material_provider or MaterialRetrieval()
 
     @staticmethod
     def lock(conn: Any) -> None:
@@ -224,8 +228,15 @@ class RunWorker:
                 if selected or run["status"] != "queued" or row["project_id"] in occupied:
                     continue
                 try:
-                    terms, resolution, model = self.store.resolve(
-                        conn, UUID(run["owner_id"]), project, run["request"]
+                    actor = UUID(run["owner_id"])
+                    terms, resolution = self.store.resolve_sources(
+                        conn, actor, project, run["request"]
+                    )
+                    run["resolution"] = resolution
+                    if not resolution["valid"]:
+                        raise AccountError("CONFIG_CONNECTION_FAILED", 409)
+                    _, model = self.store.terms.model(
+                        conn, actor, run["request"]["model_selection"]
                     )
                     source_configs = {}
                     for term in resolution["executable"]:
@@ -233,7 +244,6 @@ class RunWorker:
                             binding = ref["source"] + ":" + ref["config_id"]
                             config, _ = self.source(conn, run, ref)
                             source_configs[binding] = {**ref, "config": config}
-                    run["resolution"] = resolution
                     run["source_configs"] = source_configs
                     run["model_config"] = copy.deepcopy(model["data"])
                     if run["request"].get("pdf_extraction_engine") == "llm_text_cleanup":
@@ -334,11 +344,17 @@ class RunWorker:
         budgets = {
             k: selected["request"]["result_limit_per_source"] for k in selected["source_configs"]
         }
+        diagnostic_budgets = {
+            k: MAX_DIAGNOSTIC_LEADS
+            for k, ref in selected["source_configs"].items()
+            if ref["provider"] == MATERIAL_PROVIDER
+        }
         terms = {t["term_id"]: t["content"] for t in selected["input_snapshot"]["selected_terms"]}
         for term in selected["resolution"]["executable"]:
             for ref in term["sources"]:
                 binding = ref["source"] + ":" + ref["config_id"]
                 source = selected["source_configs"][binding]
+                is_material = source["config"]["provider"] == MATERIAL_PROVIDER
                 result = {
                     "term_id": term["term_id"],
                     "source": ref["source"],
@@ -346,7 +362,11 @@ class RunWorker:
                     "count": 0,
                     "status": "succeeded",
                     "error": None,
+                    "provider": source["config"]["provider"],
+                    "kind": "material" if is_material else "paper",
                 }
+                if ref["source"] == "user":
+                    result["source_name"] = source["config"]["name"]
                 if budgets[binding] == 0:
                     result.update(status="skipped", error="budget_exhausted")
                     results.append(result)
@@ -357,7 +377,8 @@ class RunWorker:
                         with self.store.account.engine.connect() as current_connection:
                             return str(self.source(current_connection, selected, source)[1])
 
-                    output = self.provider.search(
+                    provider = self.material_provider if is_material else self.provider
+                    response = provider.search(
                         source["config"],
                         credential,
                         terms[term["term_id"]]["query"],
@@ -367,51 +388,64 @@ class RunWorker:
                             selected["id"], selected["attempt_id"], source, current_secret
                         ),
                     )
-                    skipped = output.get("skipped_date", 0)
+                    skipped = response.get("skipped_date", 0)
                     if (
-                        not isinstance(output.get("items"), list)
-                        or len(output["items"]) > budgets[binding]
+                        not isinstance(response.get("items"), list)
+                        or len(response["items"]) > budgets[binding]
                         or type(skipped) is not int
                         or skipped < 0
                     ):
                         raise ProviderFailure("PROVIDER_RESPONSE_INVALID")
-                    budgets[binding] -= len(output["items"])
+                    budgets[binding] -= len(response["items"])
                     result.update(
-                        count=len(output["items"]),
+                        count=len(response["items"]),
                         skipped_date=skipped,
-                        limited=output.get("limited", False),
+                        limited=response.get("limited", False),
                     )
-                    if output.get("exhausted") is True:
+                    if is_material:
+                        result["skipped_invalid"] = response["skipped_invalid"]
+                        result["diagnostics"] = response["diagnostics"]
+                    rows = response["items"]
+                    if is_material:
+                        samples = response["diagnostic_items"][: diagnostic_budgets[binding]]
+                        diagnostic_budgets[binding] -= len(samples)
+                        rows = [*rows, *samples]
+                    if response.get("exhausted") is True:
                         exhausted_sources.append(
                             (term["term_id"], ref["source"], ref["config_id"], result["count"])
                         )
-                    for metadata in output["items"]:
-                        candidates.append(
-                            {
-                                "id": str(uuid4()),
-                                "revision": str(uuid4()),
-                                "kind": "paper",
-                                "metadata": metadata,
-                                "source": {
-                                    "source_kind": "provider",
-                                    "provider_config_ref": {
-                                        "source": ref["source"],
-                                        "config_id": ref["config_id"],
-                                    },
-                                    "url": metadata.get("url"),
-                                    "supplement_id": None,
-                                    "search_term_id": term["term_id"],
-                                    "retrieved_at": now(),
+                    for metadata in rows:
+                        candidate = {
+                            "id": str(uuid4()),
+                            "revision": str(uuid4()),
+                            "kind": result["kind"],
+                            "source": {
+                                "source_kind": "provider",
+                                "provider_config_ref": {
+                                    "source": ref["source"],
+                                    "config_id": ref["config_id"],
                                 },
-                                "screening": {
+                                "url": metadata.get("url"),
+                                "supplement_id": None,
+                                "search_term_id": term["term_id"],
+                                "retrieved_at": now(),
+                            },
+                        }
+                        if is_material:
+                            candidate.update({k: v for k, v in metadata.items() if k != "url"})
+                            candidate["deduplication"] = None
+                        else:
+                            candidate.update(
+                                metadata=metadata,
+                                screening={
                                     "score": None,
                                     "score_scale": None,
                                     "valid": None,
                                     "threshold_source": None,
                                     "reason": None,
                                 },
-                            }
-                        )
+                            )
+                        candidates.append(candidate)
                 except ProviderFailure as exc:
                     result.update(status="failed", error=exc.code)
                 results.append(result)
@@ -445,6 +479,8 @@ class RunWorker:
                         self.source(conn, run, selected["source_configs"][binding])
                     except ProviderFailure as exc:
                         result.update(status="failed", error=exc.code, count=0)
+                        for field in ("limited", "skipped_date", "skipped_invalid", "diagnostics"):
+                            result.pop(field, None)
                         rejected_bindings.add(binding)
                 candidates = [
                     candidate
@@ -454,7 +490,9 @@ class RunWorker:
                     + candidate["source"]["provider_config_ref"]["config_id"]
                     not in rejected_bindings
                 ]
-                run["candidates"], run["source_results"] = candidates, results
+                run["candidates"] = [c for c in candidates if c["kind"] == "paper"]
+                run["retrieved_materials"] = [c for c in candidates if c["kind"] == "material"]
+                run["source_results"] = results
                 run["exhausted_sources"] = exhausted_sources
                 # Earlier workers did not check providers' partial-page/continuation markers.
                 run["retrieval_proof_version"] = 2

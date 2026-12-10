@@ -11,6 +11,7 @@ from uuid import UUID, uuid4
 import pytest
 import sqlalchemy as sa
 from alembic import command
+from alembic.script import ScriptDirectory
 from cryptography.fernet import Fernet
 from jsonschema import Draft202012Validator
 from test_admin_accounts import admin as inherited_admin
@@ -224,20 +225,21 @@ def test_ss03_precedence_multiple_instances_disabled_deleted_and_selected(system
 @pytest.mark.parametrize("provider_name", list(PROVIDERS))
 def test_ss04_personal_provider_api_configuration_independent(system, provider_name):
     a, ah, b, bh, root, user, worker, provider, resolver = system
-    mode = "anonymous" if provider_name == "arxiv" else "api_key"
+    protocol = PROVIDERS[provider_name]
+    mode = "api_key" if "api_key" in protocol["modes"] else "anonymous"
+    endpoint = protocol["url"] or "https://catalog.example"
     row = private_create(
         b,
         bh,
         name=provider_name,
         provider=provider_name,
-        base_url=PROVIDERS[provider_name]["url"],
+        base_url=endpoint,
         access_mode=mode,
         secret={"operation": "set", "value": "PERSONAL-" + provider_name},
     ).json()["data"]
     assert row["provider"] == provider_name and row["secret"]["configured"]
     assert (
-        b.get("/api/v1/me/data-source-configs/" + row["id"]).json()["data"]["base_url"]
-        == PROVIDERS[provider_name]["url"]
+        b.get("/api/v1/me/data-source-configs/" + row["id"]).json()["data"]["base_url"] == endpoint
     )
     assert a.get("/api/v1/me/data-source-configs/" + row["id"]).status_code == 404
     got = resolve(resolver, b)
@@ -355,6 +357,7 @@ def test_ss09_audit_rollback_and_downgrade_refusal(system, db, monkeypatch):
     from sqlalchemy.engine import Connection
 
     a, ah, *_ = system
+    expected_head = ScriptDirectory.from_config(db[1]).get_current_head()
     original = Connection.execute
 
     def fail(conn, statement, *args, **kwargs):
@@ -367,16 +370,14 @@ def test_ss09_audit_rollback_and_downgrade_refusal(system, db, monkeypatch):
         assert create(a, ah).status_code == 500
     with db[0].connect() as conn:
         assert conn.scalar(sa.select(sa.func.count()).select_from(configs)) == 0
+        assert conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == expected_head
     create(a, ah)
     with pytest.raises(RuntimeError, match="downgrade refused"):
         with db[0].begin() as conn:
             db[1].attributes["connection"] = conn
             command.downgrade(db[1], "0010_system_llm")
     with db[0].connect() as conn:
-        assert (
-            conn.scalar(sa.text("SELECT version_num FROM alembic_version"))
-            == "0019_run_temporary_cleanup"
-        )
+        assert conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == expected_head
         assert sa.inspect(conn).has_table("system_source_audit")
 
 

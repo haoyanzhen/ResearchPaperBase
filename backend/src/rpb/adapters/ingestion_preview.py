@@ -126,6 +126,10 @@ def preview(run: Any, waiting_item: Any) -> dict[str, Any]:
                     "reason": result.get("error") or result["status"],
                 }
             )
+    skipped.extend(
+        {"candidate_id": candidate["id"], "reason": "资料检索线索未进入入库确认"}
+        for candidate in run.get("retrieved_materials", [])
+    )
     for term in (run.get("resolution") or {}).get("failed", []):
         rejected = term.get("resolution", {}).get("rejected", [])
         if not rejected:

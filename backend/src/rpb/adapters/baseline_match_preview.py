@@ -189,6 +189,7 @@ def matched_baseline_scope(conn: Any, run: Any) -> dict[str, Any] | None:
         or snapshot.get("graph_mode") != run.get("request", {}).get("graph_mode", "incremental")
         or snapshot.get("supplement_ids") != []
         or snapshot.get("pending_revision_ids") != []
+        or run.get("retrieved_materials")
         or not isinstance(run.get("candidates"), list)
         or (not run["candidates"] and run.get("retrieval_proof_version") != 2)
     ):

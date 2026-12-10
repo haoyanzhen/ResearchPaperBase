@@ -1,0 +1,1 @@
+{"cmd": ["git", "diff", "--check", "--", "backend/tests/integration/test_system_sources.py"], "exit_code": 0}

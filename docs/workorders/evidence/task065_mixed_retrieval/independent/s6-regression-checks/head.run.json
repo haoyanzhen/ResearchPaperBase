@@ -1,0 +1,1 @@
+{"cmd": ["/Users/qingyue/projects/ResearchPaperBase_codex/backend/.venv/bin/python", "-c", "from alembic.config import Config; from alembic.script import ScriptDirectory; print(ScriptDirectory.from_config(Config(\"alembic.ini\")).get_current_head())"], "exit_code": 0}

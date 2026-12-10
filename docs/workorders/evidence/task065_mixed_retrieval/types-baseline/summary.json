@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task065_mixed_retrieval/types-baseline/output.log",
+  "exit_code": 1,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 364,
+  "read_start_byte": 0,
+  "text": "src/rpb/adapters/runs.py:493: error: Function is missing a type annotation  [no-untyped-def]\nsrc/rpb/adapters/runs.py:501: error: Call to untyped function \"record\" in typed context  [no-untyped-call]\nsrc/rpb/adapters/run_worker.py:210: error: Call to untyped function \"record\" in typed context  [no-untyped-call]\nFound 3 errors in 2 files (checked 2 source files)\n",
+  "truncated": false
+}

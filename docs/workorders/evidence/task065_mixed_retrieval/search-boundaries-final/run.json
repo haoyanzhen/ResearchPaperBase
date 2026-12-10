@@ -1,0 +1,13 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/unit/test_material_retrieval.py",
+    "tests/unit/test_paper_retrieval.py",
+    "--junitxml=../docs/workorders/evidence/task065_mixed_retrieval/search-boundaries-final/tests.xml"
+  ],
+  "cwd": "backend",
+  "exit_code": 0
+}

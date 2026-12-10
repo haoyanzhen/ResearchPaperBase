@@ -10,6 +10,8 @@ class SourceError(ValueError):
         super().__init__(code)
 
 
+MATERIAL_PROVIDER = "ckan"
+
 PROVIDERS: dict[str, Any] = {
     "arxiv": {"url": "https://export.arxiv.org/api", "modes": {"anonymous"}, "rpm": 20},
     "openalex": {"url": "https://api.openalex.org", "modes": {"anonymous", "api_key"}, "rpm": 60},
@@ -19,6 +21,7 @@ PROVIDERS: dict[str, Any] = {
         "rpm": 60,
     },
     "ads": {"url": "https://api.adsabs.harvard.edu/v1", "modes": {"api_key"}, "rpm": 60},
+    MATERIAL_PROVIDER: {"url": None, "modes": {"anonymous"}, "rpm": 60},
 }
 
 

@@ -1,0 +1,11 @@
+{
+  "report": "/private/tmp/rpb-task065-independent/s6-checks/contract strict.log",
+  "exit_code": 1,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 579,
+  "read_start_byte": 0,
+  "text": "operation changed/removed: GET /projects/{project_id}/construction-runs/{run_id}/candidates\nschema changed/removed (directional review required): SourceWrite\nschema changed/removed (directional review required): SourcePatch\nschema changed/removed (directional review required): SourceView\nschema changed/removed (directional review required): ConnectionTest\nschema changed/removed (directional review required): RetrievalSourceResult\nschema changed/removed (directional review required): RunSourceResolution\nschema changed/removed (directional review required): RetrievalRunView\n",
+  "truncated": false
+}

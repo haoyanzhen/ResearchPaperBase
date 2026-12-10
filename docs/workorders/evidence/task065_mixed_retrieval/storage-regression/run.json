@@ -1,0 +1,13 @@
+{
+  "command": [
+    "env",
+    "PYTEST_ADDOPTS=-k \"test_mixed_material_retrieval or test_construction_runs or test_browser_runs or test_source_configuration or test_system_sources or test_ingestion_preview or test_baseline_deduplication or test_incremental_publication or test_browser_sources or test_browser_system_sources\" --junitxml=/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task065_mixed_retrieval/storage-regression/tests.xml",
+    "backend/.venv/bin/python",
+    "scripts/run_storage_tests.py",
+    "--postgres-bin",
+    "/private/tmp/rpb-k3-toml-pg17-clean/bin",
+    "--pgvector"
+  ],
+  "cwd": ".",
+  "exit_code": 0
+}

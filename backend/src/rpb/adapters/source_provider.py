@@ -1,11 +1,14 @@
 """Fixed, minimal source searches validate protocol, not a generic HTTP 200."""
 
+from collections import Counter
 from collections.abc import Callable
 from contextlib import AbstractContextManager, nullcontext
 from typing import Any
 from xml.etree import ElementTree
 
 from rpb.adapters.llm_provider import HTTPProvider, ProviderFailure
+from rpb.adapters.material_retrieval import CATALOG_SEARCH, catalog_page, resource_lead
+from rpb.modules.account_config.domain.sources import MATERIAL_PROVIDER
 
 
 class SourceProvider(HTTPProvider):
@@ -23,6 +26,7 @@ class SourceProvider(HTTPProvider):
             "openalex": "/works?search=electron&per_page=1",
             "semantic_scholar": "/paper/search?query=electron&limit=1&fields=title",
             "ads": "/search/query?q=title:electron&rows=1&fl=title",
+            MATERIAL_PROVIDER: CATALOG_SEARCH + "?q=*%3A*&rows=1",
         }
         if config["access_mode"] == "anonymous":
             secret = ""
@@ -39,6 +43,14 @@ class SourceProvider(HTTPProvider):
             authorize,
             response_format="xml" if provider == "arxiv" else "json",
         )
+        if provider == MATERIAL_PROVIDER:
+            _, packages = catalog_page(value, 1)
+            counts: Counter[str] = Counter()
+            for package in packages:
+                for resource in package["resources"]:
+                    lead = resource_lead(resource) if isinstance(resource, dict) else None
+                    counts[lead["availability"] if lead else "invalid"] += 1
+            return {"material_lead_counts": dict(counts)}
         valid = False
         if provider == "arxiv":
             try:

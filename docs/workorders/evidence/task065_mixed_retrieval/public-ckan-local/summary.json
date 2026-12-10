@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task065_mixed_retrieval/public-ckan-local/output.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 379,
+  "read_start_byte": 0,
+  "text": "{\"provider_http_status\": 200}\n{\"outbound_get_attempts\": 1, \"query\": \"id:2d90548d-50ef-4802-91f8-c59c5cf68251\", \"candidate_count\": 1, \"formats\": [\"json\"], \"candidates\": [{\"title\": \"OpenAPI Specification\", \"url\": \"https://open.canada.ca/data/dataset/2d90548d-50ef-4802-91f8-c59c5cf68251/resource/36830ed0-cd83-4fea-b2ae-15890116c68e/download/openapi-en.json\"}], \"diagnostics\": {}}\n",
+  "truncated": false
+}

@@ -1,0 +1,15 @@
+{
+  "command": [
+    ".venv/bin/mypy",
+    "src/rpb/adapters/material_retrieval.py",
+    "src/rpb/adapters/retrieved_materials.py",
+    "src/rpb/adapters/source_provider.py",
+    "src/rpb/adapters/run_worker.py",
+    "src/rpb/adapters/runs.py",
+    "src/rpb/adapters/ingestion_preview.py",
+    "src/rpb/adapters/baseline_match_preview.py",
+    "src/rpb/modules/account_config/domain/sources.py"
+  ],
+  "cwd": "backend",
+  "exit_code": 1
+}

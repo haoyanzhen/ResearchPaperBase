@@ -1,0 +1,1 @@
+{"cmd": ["/Users/qingyue/projects/ResearchPaperBase_codex/contracts/.venv/bin/python", "/Users/qingyue/projects/ResearchPaperBase_codex/scripts/check_api_contracts.py", "--baseline", "/tmp/rpb-task065-independent/contract-1/baseline.json"], "exit_code": 1}

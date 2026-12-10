@@ -11528,7 +11528,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Manual paper retrieval slice; no scoring, publication or automatic scheduling.",
+            "description": "Run-scoped results for paper retrieval, material retrieval and uploaded materials.",
             "headers": {
               "Cache-Control": {
                 "schema": {
@@ -11553,6 +11553,9 @@
                               },
                               {
                                 "$ref": "#/components/schemas/RunMaterialCandidate"
+                              },
+                              {
+                                "$ref": "#/components/schemas/RetrievedMaterialCandidate"
                               }
                             ]
                           }
@@ -15679,7 +15682,8 @@
               "ads",
               "web",
               "document_site",
-              "public_file"
+              "public_file",
+              "ckan"
             ]
           },
           "base_url": {
@@ -15736,7 +15740,8 @@
               "ads",
               "web",
               "document_site",
-              "public_file"
+              "public_file",
+              "ckan"
             ]
           },
           "base_url": {
@@ -15804,7 +15809,8 @@
               "ads",
               "web",
               "document_site",
-              "public_file"
+              "public_file",
+              "ckan"
             ]
           },
           "base_url": {
@@ -15953,6 +15959,32 @@
               "anonymous",
               "api_key"
             ]
+          },
+          "material_lead_counts": {
+            "type": "object",
+            "properties": {
+              "download_hint": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "web_link": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unsupported_format": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "missing_link": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "invalid": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
           }
         },
         "required": [
@@ -24607,6 +24639,50 @@
           },
           "limited": {
             "type": "boolean"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "arxiv",
+              "openalex",
+              "semantic_scholar",
+              "ads",
+              "web",
+              "document_site",
+              "public_file",
+              "ckan"
+            ]
+          },
+          "source_name": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "paper",
+              "material"
+            ]
+          },
+          "skipped_invalid": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "diagnostics": {
+            "type": "object",
+            "properties": {
+              "web_link": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unsupported_format": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "missing_link": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
           }
         },
         "required": [
@@ -24641,6 +24717,9 @@
                   "items": {
                     "$ref": "#/components/schemas/TermSourceOption"
                   }
+                },
+                "query": {
+                  "type": "string"
                 }
               },
               "required": [
@@ -24710,6 +24789,15 @@
                     "valid"
                   ],
                   "additionalProperties": false
+                },
+                "query": {
+                  "type": "string"
+                },
+                "source_refs": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TermSourceRef"
+                  }
                 }
               },
               "required": [
@@ -25480,6 +25568,10 @@
                         "candidate_count"
                       ],
                       "additionalProperties": false
+                    },
+                    "material_candidate_count": {
+                      "type": "integer",
+                      "minimum": 0
                     }
                   },
                   "required": [
@@ -31327,6 +31419,172 @@
           "asset_revision",
           "removed_in_version_id",
           "title"
+        ],
+        "additionalProperties": false
+      },
+      "RetrievedMaterialCandidate": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/ID"
+          },
+          "kind": {
+            "const": "material"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "content_format": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "external_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "availability": {
+            "enum": [
+              "download_hint",
+              "web_link",
+              "unsupported_format",
+              "missing_link"
+            ]
+          },
+          "title_status": {
+            "enum": [
+              "provided",
+              "needs_title"
+            ]
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "source_kind": {
+                "const": "provider"
+              },
+              "provider_config_ref": {
+                "$ref": "#/components/schemas/TermSourceRef"
+              },
+              "url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "supplement_id": {
+                "type": "null"
+              },
+              "search_term_id": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ID"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "retrieved_at": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "source_kind",
+              "provider_config_ref",
+              "url",
+              "supplement_id",
+              "search_term_id",
+              "retrieved_at"
+            ],
+            "additionalProperties": false
+          },
+          "deduplication": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "normalized_title": {
+                    "type": "string"
+                  },
+                  "format_group": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "enum": [
+                      "distinct",
+                      "match",
+                      "match_existing",
+                      "needs_existing_resolution"
+                    ]
+                  },
+                  "matched_candidate_id": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/ID"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "matched_project_asset_id": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/ID"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "normalized_title",
+                  "format_group",
+                  "state",
+                  "matched_candidate_id",
+                  "matched_project_asset_id"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "kind",
+          "title",
+          "content_format",
+          "external_id",
+          "availability",
+          "title_status",
+          "source",
+          "deduplication"
         ],
         "additionalProperties": false
       }

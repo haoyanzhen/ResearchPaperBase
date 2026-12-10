@@ -14,7 +14,12 @@ from uuid import UUID, uuid4
 
 import sqlalchemy as sa
 
-from rpb.adapters import construction_slots, ingestion_preview, material_candidates
+from rpb.adapters import (
+    construction_slots,
+    ingestion_preview,
+    material_candidates,
+    retrieved_materials,
+)
 from rpb.adapters import paper_analysis as analysis
 from rpb.adapters import paper_deduplication as dedup
 from rpb.adapters import paper_processing as processing
@@ -170,6 +175,11 @@ def transition(run: Any, status: str, error: str | None = None) -> None:
             if not run.get("retrieval_confirmation"):
                 run["cleaned_candidate_count"] = len(run["candidates"])
                 run["candidates"] = []
+                if run.get("retrieved_materials"):
+                    run["cleaned_material_candidate_count"] = retrieved_materials.count_candidates(
+                        run
+                    )
+                    run["retrieved_materials"] = []
             # Keep confirmed retrieval evidence while clearing temporary scoring payloads.
             for job in run.get("scoring_jobs", {}).values():
                 job["input"] = {}
@@ -185,7 +195,7 @@ class RunStore:
     def __init__(self, terms: TermStore) -> None:
         self.terms, self.account = terms, terms.account
 
-    def resolve(self, conn: Any, actor: Any, project: Any, data: Any) -> Any:
+    def resolve_sources(self, conn: Any, actor: Any, project: Any, data: Any) -> Any:
         state = load(conn, project)
         selected, resolutions = [], []
         for ref in data["selected_terms"]:
@@ -215,10 +225,14 @@ class RunStore:
                 }
             )
         result = resolve_terms(resolutions)
-        if not result["valid"]:
-            raise AccountError("CONFIG_CONNECTION_FAILED", 409)
-        _, model = self.terms.model(conn, actor, data["model_selection"])
-        return selected, result, model
+        contents = {term["term_id"]: term["content"] for term in selected}
+        for item in result["executable"] + result["failed"]:
+            item["query"] = contents[item["term_id"]]["query"]
+        for item in result["failed"]:
+            refs = contents[item["term_id"]]["source_policy"].get("source_refs")
+            if refs and not any("config_id" in reason for reason in item["resolution"]["rejected"]):
+                item["source_refs"] = refs
+        return selected, result
 
     def publication_available(self, run: Any) -> bool:
         snapshot = run["input_snapshot"]
@@ -439,6 +453,8 @@ class RunStore:
                     "result_summary": {
                         "candidate_count": len(run["candidates"])
                         + run.get("cleaned_candidate_count", 0),
+                        "material_candidate_count": retrieved_materials.count_candidates(run)
+                        + run.get("cleaned_material_candidate_count", 0),
                         "sources": run["source_results"],
                         "resolution": run.get("resolution"),
                         "deduplication": dedup.summary(run),
@@ -675,7 +691,9 @@ class RunStore:
                             c["material_classification"] = state["sources"][c["id"]][
                                 "classification"
                             ]
-                    return paginate(values, run["revision"])
+                    return paginate(
+                        values + copy.deepcopy(run.get("retrieved_materials", [])), run["revision"]
+                    )
                 if operation == "input_revisions":
                     return paginate(
                         []
@@ -763,7 +781,10 @@ class RunStore:
                     else:
                         inputs.pop("model_selection", None)
                 else:
-                    self.resolve(conn, actor, project, inputs)
+                    _, resolution = self.resolve_sources(conn, actor, project, inputs)
+                    if not resolution["valid"]:
+                        raise AccountError("CONFIG_CONNECTION_FAILED", 409)
+                    self.terms.model(conn, actor, inputs["model_selection"])
                 # queued registrations may coexist; occupied writers may not.
                 for active in conn.execute(
                     sa.select(runs).where(
@@ -971,6 +992,7 @@ class RunStore:
                     from rpb.adapters.knowledge_baseline_papers import baseline_papers
 
                     dedup.initialize(run, baseline_papers(conn, run))
+                    retrieved_materials.initialize(conn, run)
                     transition(run, "waiting_user")
                 persist(conn, run)
                 value = {"run": self.view(run), "task": self.task(run)}

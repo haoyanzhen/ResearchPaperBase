@@ -1,0 +1,11 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "--junitxml=../docs/workorders/evidence/task065_mixed_retrieval/unit-local/tests.xml"
+  ],
+  "cwd": "backend",
+  "exit_code": 0
+}

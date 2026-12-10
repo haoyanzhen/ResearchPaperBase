@@ -1,0 +1,7 @@
+{
+  "backend/src/rpb/adapters/runs.py": "1d6312df11e9c6f4e06ba9753d2342de27befdd63ff16103b26cc4e024dd8cdd",
+  "backend/src/rpb/adapters/source_resolution.py": "a37b6aa13db95c4d205d1f300e7cc11f14ddc62bd63399d839635c87e6fba7ea",
+  "backend/tests/integration/test_mixed_material_retrieval.py": "55e6724e60a7258f229e767caf34f6059d20f399f1de55c5ea5e35d1802ac7ee",
+  "contracts/p0.openapi.json": "a9907e7a4c20c445e67544bcdd4d944618c85548f685af3c11b06726a902d3ca",
+  "frontend/src/RetrievalResults.tsx": "6b2c8f1b260f2d4f2c54ef92ebe1068fa088b41f357d8ceb89d67def6afba07a"
+}

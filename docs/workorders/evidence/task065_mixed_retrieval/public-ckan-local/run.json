@@ -1,0 +1,8 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "/tmp/rpb065_catalog_smoke.py"
+  ],
+  "cwd": "backend",
+  "exit_code": 0
+}

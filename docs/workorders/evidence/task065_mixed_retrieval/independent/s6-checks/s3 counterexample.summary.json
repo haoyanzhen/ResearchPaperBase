@@ -1,0 +1,11 @@
+{
+  "report": "/private/tmp/rpb-task065-independent/s6-checks/s3 counterexample.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 905,
+  "read_start_byte": 0,
+  "text": "limit-1: {'items': [{'title': 'Guide', 'content_format': 'pdf', 'external_id': None, 'url': 'https://catalog.invalid/guide.pdf', 'availability': 'download_hint', 'title_status': 'provided'}], 'limited': True, 'skipped_date': 0, 'skipped_invalid': 0, 'exhausted': False, 'diagnostics': {'unsupported_format': 1}, 'diagnostic_items': [{'title': 'Spread', 'content_format': 'csv', 'external_id': None, 'url': 'https://catalog.invalid/data.csv', 'availability': 'unsupported_format', 'title_status': 'provided'}]}\nmimetype: {'title': 'Opaque PDF', 'content_format': 'pdf', 'external_id': None, 'url': 'https://catalog.invalid/download', 'availability': 'download_hint', 'title_status': 'provided'}\nmime in format {'title': 'PDF with MIME label', 'content_format': 'pdf', 'external_id': None, 'url': 'https://catalog.invalid/download/document.pdf', 'availability': 'download_hint', 'title_status': 'provided'}\n",
+  "truncated": false
+}

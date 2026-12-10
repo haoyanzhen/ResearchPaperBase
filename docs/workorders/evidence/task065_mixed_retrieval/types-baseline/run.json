@@ -1,0 +1,15 @@
+{
+  "command": [
+    ".venv/bin/mypy",
+    "--shadow-file",
+    "src/rpb/adapters/runs.py",
+    "/tmp/rpb065-base-runs.py",
+    "--shadow-file",
+    "src/rpb/adapters/run_worker.py",
+    "/tmp/rpb065-base-run-worker.py",
+    "src/rpb/adapters/runs.py",
+    "src/rpb/adapters/run_worker.py"
+  ],
+  "cwd": "backend",
+  "exit_code": 1
+}
