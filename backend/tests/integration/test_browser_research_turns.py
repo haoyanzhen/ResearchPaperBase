@@ -15,6 +15,7 @@ from test_research_worker import QueryPort, Reply
 
 from rpb.adapters.first_publication_worker import FirstPublicationWorker
 from rpb.adapters.immutable_files import ImmutableFileStore
+from rpb.adapters.knowledge_tables import heads
 from rpb.adapters.research_turn_tables import turns
 from rpb.adapters.research_worker import ResearchWorker
 
@@ -47,6 +48,9 @@ def test_research_browser_turn_history_stream_restore_and_original_evidence(
     assert worker.run_once()
     expect(conversation.get_by_text(reply.text, exact=True)).to_be_visible(timeout=10000)
     expect(region.get_by_text("检测到知识库版本更新", exact=True)).to_be_visible(timeout=10000)
+    with subject[4].connect() as conn:
+        v2 = conn.scalar(sa.select(heads.c.version_id))
+    assert v2 is not None and v2 != v1
     reply.after = None
     conversation.get_by_role("button", name="证据 1（摘要）", exact=True).click()
     expect(conversation.get_by_role("complementary", name="引用定位")).to_contain_text("定位已核验")
@@ -91,11 +95,20 @@ def test_research_browser_turn_history_stream_restore_and_original_evidence(
         versions = list(
             conn.scalars(sa.select(turns.c.knowledge_version_id).order_by(turns.c.created_at))
         )
-    assert len(versions) == 2 and versions[0] == v1 and versions[1] != v1
+    assert versions == [v1, v2]
     question.fill("尚未发送的草稿")
     page.reload()
     expect(question).to_have_value("尚未发送的草稿", timeout=10000)
     expect(conversation.get_by_text(reply.text, exact=True)).to_have_count(2)
+    evidence_buttons = conversation.get_by_role("button", name="证据 1（摘要）", exact=True)
+    expect(evidence_buttons).to_have_count(2)
+    citation = conversation.get_by_role("complementary", name="引用定位")
+    evidence_buttons.last.click()
+    expect(citation).to_contain_text(str(v2))
+    expect(citation).to_contain_text("定位已核验")
+    evidence_buttons.first.click()
+    expect(citation).to_contain_text(str(v1))
+    expect(citation).to_contain_text("定位已核验")
     folder = (
         Path(__file__).resolve().parents[3]
         / "docs/workorders/evidence/task054_research_turns/browser"
@@ -163,6 +176,7 @@ def test_research_browser_unknown_send_reload_replays_same_command_then_cancel(
         page.route("**/cancel", lose_cancel)
     conversation.get_by_role("button", name="取消本次回复", exact=True).click()
     if lose_command:
+        expect(conversation.get_by_role("alert")).to_be_visible()
         conversation.get_by_role("button", name="恢复已保存状态", exact=True).click()
         assert len(cancellations) == 1
 
@@ -218,6 +232,7 @@ def test_research_browser_empty_requires_explicit_consent(
         page.route("**/continue-without-evidence", lose_continue)
     confirm.click()
     if lose_command:
+        expect(conversation.get_by_role("alert")).to_be_visible()
         conversation.get_by_role("button", name="恢复已保存状态", exact=True).click()
         assert len(confirmations) == 1
     expect(conversation.get_by_text("等待执行…", exact=True)).to_be_visible()

@@ -3,7 +3,12 @@ import { PublishedGraph } from './PublishedGraph';
 import { ResearchInputClassification } from './ResearchInputClassification';
 import { followResearch, terminal, type Buffer, type Evidence, type Output, type ResearchTask } from './researchStream';
 
-type Paper = {knowledge_version_id:string; asset_revision:string; title:string; metadata:{authors:string[]; abstract:string|null}; analysis:{one_sentence_summary?:string;methods?:string;highlights?:string[];relevance_points?:string[];innovations?:string[]}|null; processing:{text_source_kind:string}; document_refs:string[];graph_refs:string[]};
+type PublishedSource = {
+  id: string; project_id: string; knowledge_version_id: string; title: string;
+  metadata?: {authors: string[]; abstract: string | null};
+  analysis?: {one_sentence_summary?: string; methods?: string; highlights?: string[]; relevance_points?: string[]; innovations?: string[]} | null;
+  document_refs: string[]; graph_refs: string[];
+};
 type Preview = { confirmation_token: string; risks: {id: string; message: string}[]; blocked_reasons: string[] };
 type Attempt = { id: string; revision: string; status: string; accepted_text: string | null; partial_result_ref: string | null; retrieval_status: string; no_evidence: boolean; evidence: Evidence[]; error: {message: string} | null; task: ResearchTask; confirmations: Preview[] };
 type Turn = { id: string; knowledge_version_id: string; user_message: {id: string; text: string}; attempts: Attempt[] };
@@ -32,7 +37,7 @@ export function ResearchConversation({project, session, actor, api, envelope, wr
   const [evidence, setEvidence] = useState<(Evidence & {resolution: {integrity: string}}) | null>(null);
   const [graph, setGraph] = useState(false);
   const [file, setFile] = useState<{download_url:string;filename:string}|null>(null);
-  const [paper, setPaper] = useState<Paper | null>(null);
+  const [source, setSource] = useState<PublishedSource | null>(null);
   const evidenceGeneration = useRef(0);
   const mounted = useRef(true), loading = useRef(0);
   const pendingKey = draftKey + ":pending";
@@ -43,7 +48,7 @@ export function ResearchConversation({project, session, actor, api, envelope, wr
 
   function failure(error: unknown) {
     const code = (error as {code?: string}).code;
-    if (code?.startsWith('AUTH_') || code === 'PERMISSION_RESOURCE_UNAVAILABLE') { evidenceGeneration.current++; loading.current++; setTurns([]); setBuffers({}); setEvidence(null); setPaper(null); setFile(null); setGraph(false); setPreview(null); failed(error); }
+    if (code?.startsWith('AUTH_') || code === 'PERMISSION_RESOURCE_UNAVAILABLE') { evidenceGeneration.current++; loading.current++; setTurns([]); setBuffers({}); setEvidence(null); setSource(null); setFile(null); setGraph(false); setPreview(null); failed(error); }
     setMessage((error as {message?: string}).message ?? '操作未完成，草稿已保留。');
   }
   async function resourceFailure(error: unknown) {
@@ -157,25 +162,33 @@ export function ResearchConversation({project, session, actor, api, envelope, wr
   }
   async function openEvidence(ref: Pick<Evidence, "id" | "knowledge_version_id">, fromGraph = false) {
     const generation = ++evidenceGeneration.current;
-    if (!fromGraph) { setEvidence(null); setPaper(null); setGraph(false); }
+    if (!fromGraph) { setEvidence(null); setSource(null); setGraph(false); }
     setFile(null);
     try {
       const result = await api<Evidence & {resolution: {integrity: string}}>(`/api/v1/projects/${project.id}/evidence/${ref.id}?knowledge_version_id=${ref.knowledge_version_id}`, {headers});
       if (!mounted.current || generation !== evidenceGeneration.current) return;
       if (result.id !== ref.id || result.knowledge_version_id !== ref.knowledge_version_id ||
           (result.project_id && result.project_id !== project.id)) throw new Error('证据版本或归属不匹配');
-      const asset = await api<Paper>(`/api/v1/projects/${project.id}/papers/${result.asset_id}?knowledge_version_id=${result.knowledge_version_id}`, {headers});
+      const collection = result.asset_kind === 'material' ? 'materials' : 'papers';
+      const asset = await api<PublishedSource>(`/api/v1/projects/${project.id}/${collection}/${result.asset_id}?knowledge_version_id=${result.knowledge_version_id}`, {headers});
       if (!mounted.current || generation !== evidenceGeneration.current) return;
-      if (asset.knowledge_version_id && asset.knowledge_version_id !== ref.knowledge_version_id) throw new Error('论文版本不匹配');
+      if (asset.knowledge_version_id !== ref.knowledge_version_id || asset.project_id !== project.id ||
+          asset.id !== result.asset_id) throw new Error('来源版本或归属不匹配');
       setEvidence(result);
-      setPaper(asset);
+      setSource(asset);
     } catch (error) { if (mounted.current && generation === evidenceGeneration.current) resourceFailure(error); }
   }
 
   async function openFile(document: string) {
     if (!evidence) return;
     const generation = evidenceGeneration.current;
-    try {const result=await api<{download_url:string;filename:string}>(`/api/v1/projects/${project.id}/papers/${evidence.asset_id}/file-access?knowledge_version_id=${evidence.knowledge_version_id}&document_asset_id=${document}`,{headers});if(mounted.current&&generation===evidenceGeneration.current)setFile(result);}catch(error){if(mounted.current&&generation===evidenceGeneration.current)resourceFailure(error);}
+    const collection = evidence.asset_kind === 'material' ? 'materials' : 'papers';
+    const path = `/api/v1/projects/${project.id}/${collection}/${evidence.asset_id}/file-access`;
+    const query = new URLSearchParams({knowledge_version_id: evidence.knowledge_version_id, document_asset_id: document});
+    try {
+      const result = await api<{download_url:string;filename:string}>(path + '?' + query, {headers});
+      if (mounted.current && generation === evidenceGeneration.current) setFile(result);
+    } catch (error) { if (mounted.current && generation === evidenceGeneration.current) resourceFailure(error); }
   }
   function graphEvidence(id: string) {
     if (evidence) void openEvidence({id, knowledge_version_id: evidence.knowledge_version_id}, true);
@@ -220,6 +233,27 @@ export function ResearchConversation({project, session, actor, api, envelope, wr
     </form>
     <button onClick={() => {void refresh(); setStreamEpoch(v => v + 1);}}>恢复已保存状态</button>
     {message && <p role="alert">{message}</p>}
-    </div>{evidence !== null && <aside aria-label="引用定位"><h5>引用定位</h5><p>证据版本：{evidence.knowledge_version_id}</p><p>{evidence.text_source_kind === 'abstract_fallback' ? '摘要证据' : '正文证据'} · {evidence.resolution.integrity === 'verified' ? '定位已核验' : '尚未核验定位'}</p>{evidence.locator ? <p>文本范围：{evidence.locator.start_offset}–{evidence.locator.end_offset}</p> : <p>资产级依据，不表示精确文段支持。</p>}{evidence.target?.fragment_id && <p>来源片段：{evidence.target.fragment_id}</p>}{evidence.excerpt && <blockquote style={{whiteSpace:"pre-wrap"}}>{evidence.excerpt}</blockquote>}{evidence.endpoint_mentions?.map(m=><p key={m.endpoint+":"+m.mention_id}>{evidence.direction === "directed" ? (m.endpoint === "source" ? "关系起点" : "关系终点") : "关联实体"}：{m.quote}；原文位置 {m.start_offset}–{m.end_offset}。身份关联由模型提出。</p>)}<p>原版本论文：{paper?.title ?? "正在读取…"}</p>{paper && <><p>{paper.metadata.authors.join("、")}</p><p style={{whiteSpace:"pre-wrap"}}>{paper.metadata.abstract}</p>{paper.analysis&&<section aria-label="原版本论文分析"><h5>原版本论文分析</h5><p>{paper.analysis.one_sentence_summary}</p><p>{paper.analysis.methods}</p>{(["highlights","relevance_points","innovations"] as const).map(key=><div key={key}><h6>{{highlights:"亮点",relevance_points:"相关性",innovations:"创新点"}[key]}</h6><ul>{paper.analysis?.[key]?.map((text,i)=><li key={i}>{text}</li>)}</ul></div>)}</section>}{paper.document_refs.map(id=><button key={id} onClick={()=>void openFile(id)}>读取原版文件</button>)}{!paper.document_refs.length&&<p>该版本没有可下载的全文文件。</p>}{file&&<a href={file.download_url} download={file.filename}>下载已授权原版文件</a>}{paper.graph_refs.length>0&&<button onClick={()=>setGraph(true)}>查看原版图谱</button>}{graph&&paper.graph_refs[0]&&<PublishedGraph key={evidence.knowledge_version_id + ":" + evidence.asset_id} project={project.id} version={evidence.knowledge_version_id} focus={paper.graph_refs[0]} actor={actor} envelope={envelope} evidence={id=>void graphEvidence(id)} failed={resourceFailure}/>}</>}<button onClick={() => {evidenceGeneration.current++; setEvidence(null); setPaper(null);}}>关闭引用</button></aside>}
+    </div>{evidence !== null && <aside aria-label="引用定位"><h5>引用定位</h5><p>证据版本：{evidence.knowledge_version_id}</p><p>{evidence.text_source_kind === 'abstract_fallback' ? '摘要证据' : '正文证据'} · {evidence.resolution.integrity === 'verified' ? '定位已核验' : '尚未核验定位'}</p>{evidence.locator ? <p>文本范围：{evidence.locator.start_offset}–{evidence.locator.end_offset}</p> : <p>资产级依据，不表示精确文段支持。</p>}{evidence.target?.fragment_id && <p>来源片段：{evidence.target.fragment_id}</p>}{evidence.excerpt && <blockquote style={{whiteSpace:"pre-wrap"}}>{evidence.excerpt}</blockquote>}{evidence.endpoint_mentions?.map(m=><p key={m.endpoint+":"+m.mention_id}>{evidence.direction === "directed" ? (m.endpoint === "source" ? "关系起点" : "关系终点") : "关联实体"}：{m.quote}；原文位置 {m.start_offset}–{m.end_offset}。身份关联由模型提出。</p>)}<p>原版本{evidence.asset_kind === 'material' ? '资料' : '论文'}：{source?.title ?? '正在读取…'}</p>
+      {source && <>
+        {source.metadata && <>
+          <p>{source.metadata.authors.join('、')}</p>
+          <p style={{whiteSpace:'pre-wrap'}}>{source.metadata.abstract}</p>
+        </>}
+        {evidence.asset_kind !== 'material' && source.analysis && <section aria-label="原版本论文分析">
+          <h5>原版本论文分析</h5><p>{source.analysis.one_sentence_summary}</p><p>{source.analysis.methods}</p>
+          {(['highlights','relevance_points','innovations'] as const).map(key=><div key={key}>
+            <h6>{{highlights:'亮点',relevance_points:'相关性',innovations:'创新点'}[key]}</h6>
+            <ul>{source.analysis?.[key]?.map((text,i)=><li key={i}>{text}</li>)}</ul>
+          </div>)}
+        </section>}
+        {source.document_refs.map(id=><button key={id} onClick={()=>void openFile(id)}>读取原版文件</button>)}
+        {!source.document_refs.length && <p>该版本没有可下载的全文文件。</p>}
+        {file && <a href={file.download_url} download={file.filename}>下载已授权原版文件</a>}
+        {source.graph_refs.length > 0 && <button onClick={()=>setGraph(true)}>查看原版图谱</button>}
+        {graph && source.graph_refs[0] && <PublishedGraph key={evidence.knowledge_version_id + ':' + evidence.asset_id}
+          project={project.id} version={evidence.knowledge_version_id} focus={source.graph_refs[0]}
+          focusKind={evidence.asset_kind === 'material' ? 'material' : 'paper'}
+          actor={actor} envelope={envelope} evidence={id=>void graphEvidence(id)} failed={resourceFailure}/>}
+      </>}<button onClick={() => {evidenceGeneration.current++; setEvidence(null); setSource(null);}}>关闭引用</button></aside>}
   </div></section>;
 }

@@ -1,0 +1,79 @@
+{
+  "model": "qwen3.8-27b",
+  "session": "06ea425d-a409-44e1-a1b1-9cba612dc07c",
+  "versions": [
+    "3127ccb7-f223-4336-ab18-32e1c64ed230",
+    "f8d878e0-beec-4826-9a39-a6ef67eb51c6"
+  ],
+  "turns": [
+    {
+      "answer": "The recorded calibration of ALDER is 24 millivolts [1]",
+      "reference": {
+        "id": "869db127-5c7f-5432-bb11-8b5f4a77cc1d",
+        "target": {
+          "kind": "text",
+          "fragment_id": "8427e86f-b0bd-49f7-a299-c02c9a6791b0",
+          "graph_view_id": null,
+          "graph_edge_ids": [],
+          "text_revision_id": "197b4812-d6c5-5978-950e-e27b1dca0d3a"
+        },
+        "locator": {
+          "kind": "text_range",
+          "end_offset": 75,
+          "start_offset": 0
+        },
+        "asset_id": "386c116b-647b-57c1-bd82-59973ee95863",
+        "asset_kind": "material",
+        "project_id": "dd32410f-fb97-4d72-bd9c-e9ea681954a0",
+        "asset_revision": "010ac58a-40e6-4854-9b11-46e5429e59df",
+        "graph_node_ids": [],
+        "text_source_kind": "material_text",
+        "document_asset_id": "e4d17451-5d11-5af1-b97a-7d3fcf502b32",
+        "origin_evidence_id": "f58c7935-500e-5e5b-8f89-a0bff76dd555",
+        "knowledge_version_id": "3127ccb7-f223-4336-ab18-32e1c64ed230",
+        "excerpt": "The synthetic instrument ALDER has a recorded calibration of 24 millivolts.",
+        "resolution": {
+          "checked_at": "2026-12-10T04:11:37.307492Z",
+          "integrity": "verified",
+          "risk_notices": []
+        }
+      }
+    },
+    {
+      "answer": "The recorded calibration of BIRCH is 61 millivolts [1]",
+      "reference": {
+        "id": "aded10e6-698b-583e-834b-39b165d4ad4d",
+        "target": {
+          "kind": "text",
+          "fragment_id": "ca83b3e3-8384-4882-bddc-3cb9627ea0d8",
+          "graph_view_id": null,
+          "graph_edge_ids": [],
+          "text_revision_id": "45c69b73-e7f6-5e33-be4f-8860a857cd92"
+        },
+        "locator": {
+          "kind": "text_range",
+          "end_offset": 75,
+          "start_offset": 0
+        },
+        "asset_id": "35846e84-8f6a-5ee2-9130-aad298c19d0f",
+        "asset_kind": "material",
+        "project_id": "dd32410f-fb97-4d72-bd9c-e9ea681954a0",
+        "asset_revision": "94c04cfb-ba85-473f-8209-7cec3e5be2ce",
+        "graph_node_ids": [],
+        "text_source_kind": "material_text",
+        "document_asset_id": "30e0d316-d0c1-5a7a-8d6f-ebe009f58c5b",
+        "origin_evidence_id": "d6057699-5cc4-5cba-9346-c266d4d22f25",
+        "knowledge_version_id": "f8d878e0-beec-4826-9a39-a6ef67eb51c6",
+        "source_pages": [
+          1
+        ],
+        "excerpt": "The synthetic instrument BIRCH has a recorded calibration of 61 millivolts.",
+        "resolution": {
+          "checked_at": "2026-12-10T04:11:37.736898Z",
+          "integrity": "verified",
+          "risk_notices": []
+        }
+      }
+    }
+  ]
+}

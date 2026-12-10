@@ -1,0 +1,1 @@
+{"command": ["npm", "--prefix", "frontend", "test", "--", "--reporter=default", "--reporter=junit", "--outputFile=/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task068_knowledge_closure/frontend-final-supported/tests.xml"], "exit_code": 0}

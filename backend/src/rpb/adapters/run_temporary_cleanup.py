@@ -20,10 +20,12 @@ from rpb.adapters.knowledge_build_tables import (
     vector_views,
 )
 from rpb.adapters.knowledge_paper_tables import (
+    material_revisions,
     object_build_pins,
     object_lifecycle,
     objects,
     paper_revisions,
+    version_material_pins,
     version_object_pins,
     version_paper_pins,
 )
@@ -34,6 +36,10 @@ from rpb.adapters.search_terms import states
 from rpb.modules.account_config.application.ports import AccountError
 
 TERMINAL = ("cancelled", "failed", "succeeded")
+REVISION_TABLES = (
+    (paper_revisions, version_paper_pins, "paper_revision_id"),
+    (material_revisions, version_material_pins, "material_revision_id"),
+)
 
 
 def new_job() -> dict[str, Any]:
@@ -81,9 +87,32 @@ def used(table: Any, column: str, value: Any) -> Any:
     return sa.exists(sa.select(1).where(table.c[column] == value))
 
 
+def owned_by(project: UUID, run_id: UUID) -> Any:
+    return sa.or_(
+        *(
+            objects.c[column].in_(
+                sa.select(revisions.c.id).where(
+                    revisions.c.project_id == project, revisions.c.run_id == run_id
+                )
+            )
+            for revisions, _, column in REVISION_TABLES
+        )
+    )
+
+
+def unprotected(obj: Any, paper: Any, material: Any) -> tuple[Any, ...]:
+    return (
+        ~used(object_build_pins, "object_id", obj),
+        ~used(version_object_pins, "object_id", obj),
+        ~used(version_paper_pins, "paper_revision_id", paper),
+        ~used(version_material_pins, "material_revision_id", material),
+    )
+
+
 def staging_paths(run: Any) -> set[tuple[UUID, UUID]]:
     """Exact private names stage_objects can have installed before a DB rollback."""
-    selected = (run.get("ingestion_confirmation") or {}).get("preview", {}).get("valid_papers", [])
+    preview = (run.get("ingestion_confirmation") or {}).get("preview", {})
+    selected = preview.get("valid_papers", []) + preview.get("valid_materials", [])
     attempt = UUID(run["attempt_id"])
     return {
         (attempt, uuid5(attempt, f"{UUID(cid)}:{kind}"))
@@ -134,13 +163,15 @@ def prepare(conn: Any, run: Any, root: Path) -> None:
             ~used(graph_supports, "chunk_id", chunks.c.id),
         )
     )
-    owned_revisions = sa.select(paper_revisions.c.id).where(
-        paper_revisions.c.project_id == project, paper_revisions.c.run_id == identity
-    )
     owned_objects = conn.execute(
-        sa.select(objects.c.id, objects.c.attempt_id)
+        sa.select(
+            objects.c.id,
+            objects.c.attempt_id,
+            objects.c.paper_revision_id,
+            objects.c.material_revision_id,
+        )
         .join(object_lifecycle, object_lifecycle.c.object_id == objects.c.id)
-        .where(objects.c.project_id == project, objects.c.paper_revision_id.in_(owned_revisions))
+        .where(objects.c.project_id == project, owned_by(project, identity))
         .order_by(objects.c.id)
         .with_for_update(of=object_lifecycle)
     ).all()
@@ -156,10 +187,18 @@ def prepare(conn: Any, run: Any, root: Path) -> None:
     # A different terminal Run may have retained its own files for this
     # reader. Revisit its authorized job once the reader releases its pin.
     if released:
-        owners = (
-            sa.select(paper_revisions.c.run_id)
-            .join(objects, objects.c.paper_revision_id == paper_revisions.c.id)
-            .where(objects.c.id.in_(released), paper_revisions.c.run_id != identity)
+        owners = sa.union(
+            *(
+                sa.select(revisions.c.run_id)
+                .join(objects, objects.c[column] == revisions.c.id)
+                .where(
+                    objects.c.project_id == project,
+                    objects.c.id.in_(released),
+                    revisions.c.project_id == project,
+                    revisions.c.run_id != identity,
+                )
+                for revisions, _, column in REVISION_TABLES
+            )
         )
         for owner in conn.scalars(
             sa.select(runs.c.payload)
@@ -175,22 +214,14 @@ def prepare(conn: Any, run: Any, root: Path) -> None:
             owner["temporary_cleanup"]["state"] = "queued"
             save(conn, owner)
     pending = []
-    for obj, attempt in owned_objects:
+    for obj, attempt, paper, material in owned_objects:
         marked = conn.execute(
             object_lifecycle.update()
             .where(
                 object_lifecycle.c.object_id == obj,
                 object_lifecycle.c.project_id == project,
                 object_lifecycle.c.state == "ready",
-                ~used(object_build_pins, "object_id", obj),
-                ~used(version_object_pins, "object_id", obj),
-                ~used(
-                    version_paper_pins,
-                    "paper_revision_id",
-                    sa.select(objects.c.paper_revision_id)
-                    .where(objects.c.id == obj)
-                    .scalar_subquery(),
-                ),
+                *unprotected(obj, paper, material),
             )
             .values(state="reclaiming")
         )
@@ -310,18 +341,18 @@ def finish(engine: Any, root: Path, identity: UUID) -> None:
             if pending:
                 verified = conn.execute(
                     sa.select(objects.c.attempt_id, objects.c.id)
-                    .join(paper_revisions, paper_revisions.c.id == objects.c.paper_revision_id)
                     .join(object_lifecycle, object_lifecycle.c.object_id == objects.c.id)
                     .where(
                         objects.c.project_id == project,
-                        paper_revisions.c.project_id == project,
-                        paper_revisions.c.run_id == identity,
+                        owned_by(project, identity),
                         object_lifecycle.c.project_id == project,
                         object_lifecycle.c.state == "reclaiming",
                         objects.c.id.in_([obj for _, obj in pending]),
-                        ~used(object_build_pins, "object_id", objects.c.id),
-                        ~used(version_object_pins, "object_id", objects.c.id),
-                        ~used(version_paper_pins, "paper_revision_id", objects.c.paper_revision_id),
+                        *unprotected(
+                            objects.c.id,
+                            objects.c.paper_revision_id,
+                            objects.c.material_revision_id,
+                        ),
                     )
                     .order_by(objects.c.id)
                     .with_for_update(of=object_lifecycle)
@@ -349,14 +380,19 @@ def finish(engine: Any, root: Path, identity: UUID) -> None:
             conn.execute(
                 objects.delete().where(objects.c.project_id == project, objects.c.id.in_(removed))
             )
-            conn.execute(
-                paper_revisions.delete().where(
-                    paper_revisions.c.project_id == project,
-                    paper_revisions.c.run_id == identity,
-                    ~used(objects, "paper_revision_id", paper_revisions.c.id),
-                    ~used(version_paper_pins, "paper_revision_id", paper_revisions.c.id),
+            for revisions, pins, column in REVISION_TABLES:
+                conn.execute(
+                    revisions.delete().where(
+                        revisions.c.project_id == project,
+                        revisions.c.run_id == identity,
+                        ~used(objects, column, revisions.c.id),
+                        ~used(pins, column, revisions.c.id),
+                    )
                 )
-            )
+            if run["status"] == "failed":
+                from rpb.adapters.txt_supplements import release_failed_selection
+
+                release_failed_selection(conn, run)
             orphan_files = run.pop("cleanup_orphan_files", [])
             job.update(
                 state="completed",

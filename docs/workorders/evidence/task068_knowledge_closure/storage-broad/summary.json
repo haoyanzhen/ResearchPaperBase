@@ -1,0 +1,73 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task068_knowledge_closure/storage-broad/tests.xml",
+  "exit_code": 0,
+  "status": "incomplete",
+  "counts": {
+    "tests": 197,
+    "passed": 190,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 7
+  },
+  "issues": [
+    {
+      "test": "tests.integration.test_office_material_publication::test_real_office_material_publication_and_historical_evidence[doc-application/msword]",
+      "message": "real Office acceptance requires the explicitly supplied sample manifest\n/Users/qingyue/projects/ResearchPaperBase_codex/backend/tests/integration/test_office_material_publication.py:55: real Office acceptance requires the explicitly supplied sample manifest",
+      "file": "",
+      "line": "",
+      "kind": "skipped",
+      "truncated": false
+    },
+    {
+      "test": "tests.integration.test_office_material_publication::test_real_office_material_publication_and_historical_evidence[docx-application/vnd.openxmlformats-officedocument.wordprocessingml.document]",
+      "message": "real Office acceptance requires the explicitly supplied sample manifest\n/Users/qingyue/projects/ResearchPaperBase_codex/backend/tests/integration/test_office_material_publication.py:55: real Office acceptance requires the explicitly supplied sample manifest",
+      "file": "",
+      "line": "",
+      "kind": "skipped",
+      "truncated": false
+    },
+    {
+      "test": "tests.integration.test_office_material_publication::test_real_office_material_publication_and_historical_evidence[ppt-application/vnd.ms-powerpoint]",
+      "message": "real Office acceptance requires the explicitly supplied sample manifest\n/Users/qingyue/projects/ResearchPaperBase_codex/backend/tests/integration/test_office_material_publication.py:55: real Office acceptance requires the explicitly supplied sample manifest",
+      "file": "",
+      "line": "",
+      "kind": "skipped",
+      "truncated": false
+    },
+    {
+      "test": "tests.integration.test_office_material_publication::test_real_office_material_publication_and_historical_evidence[pptx-application/vnd.openxmlformats-officedocument.presentationml.presentation]",
+      "message": "real Office acceptance requires the explicitly supplied sample manifest\n/Users/qingyue/projects/ResearchPaperBase_codex/backend/tests/integration/test_office_material_publication.py:55: real Office acceptance requires the explicitly supplied sample manifest",
+      "file": "",
+      "line": "",
+      "kind": "skipped",
+      "truncated": false
+    },
+    {
+      "test": "tests.integration.test_office_material_publication::test_legacy_office_detects_the_original_encryption_indicator[doc-WordDocument-10-2]",
+      "message": "real Office acceptance requires the explicitly supplied sample manifest\n/Users/qingyue/projects/ResearchPaperBase_codex/backend/tests/integration/test_office_material_publication.py:274: real Office acceptance requires the explicitly supplied sample manifest",
+      "file": "",
+      "line": "",
+      "kind": "skipped",
+      "truncated": false
+    },
+    {
+      "test": "tests.integration.test_office_material_publication::test_legacy_office_detects_the_original_encryption_indicator[ppt-Current User-12-4]",
+      "message": "real Office acceptance requires the explicitly supplied sample manifest\n/Users/qingyue/projects/ResearchPaperBase_codex/backend/tests/integration/test_office_material_publication.py:274: real Office acceptance requires the explicitly supplied sample manifest",
+      "file": "",
+      "line": "",
+      "kind": "skipped",
+      "truncated": false
+    },
+    {
+      "test": "tests.integration.test_office_material_publication::test_real_office_formats_can_be_appended_together_to_existing_knowledge",
+      "message": "real Office acceptance requires the explicitly supplied sample manifest\n/Users/qingyue/projects/ResearchPaperBase_codex/backend/tests/integration/test_office_material_publication.py:344: real Office acceptance requires the explicitly supplied sample manifest",
+      "file": "",
+      "line": "",
+      "kind": "skipped",
+      "truncated": false
+    }
+  ],
+  "omitted": 0,
+  "notice": "Only this report/exit code; verify run identity, baseline and required coverage separately.",
+  "consistent": true
+}

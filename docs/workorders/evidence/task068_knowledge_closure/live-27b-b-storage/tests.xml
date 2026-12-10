@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="106.554" timestamp="2026-12-10T12:09:51.757518+08:00" hostname="qy.local"><testcase classname="tests.integration.test_live_research_cross_version" name="test_live_27b_research_cross_version" time="104.918" /></testsuite></testsuites>

@@ -1,0 +1,9 @@
+{
+  "head": "34e271f788acb920eaa99fa624a9b21986e904e3",
+  "sha256": {
+    "backend/src/rpb/adapters/knowledge_build_failure.py": "b78306a6fc1d2a16f1c1c36669b71dc128c931f2733a2c50423528a3104f20f6",
+    "backend/src/rpb/adapters/run_temporary_cleanup.py": "e70a5c72131a8c00b0e39c43f89e2481b596df1b76dbf7ed3147e931428aa959",
+    "backend/src/rpb/adapters/txt_supplements.py": "a99f88cc5d8168b3fb9516376812c44031b219c854941e7fa4e58996fe514073",
+    "backend/tests/integration/test_mixed_publication_failure.py": "8727c14c4d90d58b22db956b487f99bec2a1eb8273c46f56264ac87c8f601d4b"
+  }
+}

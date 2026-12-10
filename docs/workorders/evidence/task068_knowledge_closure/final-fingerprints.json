@@ -1,0 +1,22 @@
+{
+  "head": "34e271f788acb920eaa99fa624a9b21986e904e3",
+  "files": {
+    "backend/src/rpb/adapters/knowledge_build_failure.py": "b78306a6fc1d2a16f1c1c36669b71dc128c931f2733a2c50423528a3104f20f6",
+    "backend/src/rpb/adapters/knowledge_table_diagnostics.py": "8512bf710cfeb4ee3909a44917963af7d366548bb2e66a434a15cdcb77e07257",
+    "backend/src/rpb/adapters/run_temporary_cleanup.py": "e70a5c72131a8c00b0e39c43f89e2481b596df1b76dbf7ed3147e931428aa959",
+    "backend/src/rpb/adapters/runs.py": "bc6ae72ee65f926a55ba825cefbf05d156421806a3a6da41493d168882c8031d",
+    "backend/src/rpb/adapters/txt_supplements.py": "a99f88cc5d8168b3fb9516376812c44031b219c854941e7fa4e58996fe514073",
+    "backend/tests/integration/test_mixed_publication_failure.py": "b16efd600b4dbaabf299733a834a64380b9ffb1f07cc768a6db9e6a8b1120cd9",
+    "backend/tests/integration/test_browser_research_turns.py": "d676ef1b7990b1440ba71851f401aabed7527cb4776ed15df59e8978ffb605ec",
+    "backend/tests/integration/test_research_worker.py": "6d458fd0bf4bdfe96871143210963b9b313462488855157c8c0de649917573be",
+    "backend/tests/integration/test_table_publication_gate.py": "276733f81ded3ce3e878f795033704b95c8e9b7e612bd7794912a0e0c28cb0b2",
+    "backend/tests/integration/test_live_research_cross_version.py": "d22bbb8e23c756687cc95ed0766bb31c1b5a7d0c01af2f8b08863044dc9528d2",
+    "backend/tests/unit/test_knowledge_table_diagnostics.py": "80649149f287813e60e963b5c27927c848d95b5db45181791e828f67bbbbac56",
+    "frontend/src/ResearchConversation.tsx": "4a3b4cf2a05a5938ebc98e6bc605b605c010bbd030ada2730ea10f3f5fe101d0",
+    "frontend/src/ResearchConversation.test.tsx": "0477aaf4787a43759903c9232ce803b458dad56a039f781c4cb4053ce1623f43",
+    "frontend/src/PublishedGraph.tsx": "1913eb074a07778db929c452244410b127d963a76dfe9881d68d90aca3bc754a",
+    "frontend/src/PublishedGraph.test.tsx": "e1f57893624bf372d1b7b07f367c65cdbc922e55f759bacbc0149725d08ec8d0",
+    "docs/PROJECT_STATUS.md": "b94c7fb4a8e49a858084f67eb6ef4800fa634142b315ac90f82c18ab513508e6",
+    "tasks/068-knowledge-publication-and-version-acceptance.md": "8567985fa281db9e162dea40ebddd7f453a91960328fa024b3a96f82fcd3e61f"
+  }
+}

@@ -162,7 +162,7 @@ def transition(run: Any, status: str, error: str | None = None) -> None:
 
         run.setdefault("temporary_cleanup", new_job())
     if status == "cancelled":
-        for key in ("vector_build_claim", "graph_build_claim"):
+        for key in ("publication_claim", "vector_build_claim", "graph_build_claim"):
             claim = run.get(key)
             if claim and claim.get("state") in {"running", "unknown"}:
                 claim.update(state="cancelled", error=error)

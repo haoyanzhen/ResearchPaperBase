@@ -38,6 +38,12 @@ def enrich_pending_review(
         return
     for index, asset in enumerate(assets):
         material = next(m for m in materials if m["identity"]["asset_id"] == asset["asset_id"])
+        text_object = material["object"]
+        revision_column = (
+            objects.c.material_revision_id
+            if text_object["material_revision_id"] is not None
+            else objects.c.paper_revision_id
+        )
         report = {
             "status": "pending",
             "publication_allowed": False,
@@ -51,8 +57,7 @@ def enrich_pending_review(
                         conn.execute(
                             sa.select(objects).where(
                                 objects.c.project_id == project_id,
-                                objects.c.paper_revision_id
-                                == UUID(material["identity"]["asset_revision"]),
+                                revision_column == UUID(material["identity"]["asset_revision"]),
                                 objects.c.attempt_id == attempt_id,
                                 objects.c.kind == "file",
                             )
@@ -71,17 +76,17 @@ def enrich_pending_review(
                             run["lease_until"],
                         )
                         raw = files.read(project_id, attempt_id, obj["id"], obj["sha256"])
-                        if len(raw) != obj["size_bytes"]:
+                        if len(raw) != obj["size_bytes"] or not raw.startswith(b"%PDF-"):
                             raise ValueError("source size mismatch")
                         pages = [
                             dict(page=p["page"], start=p["start_offset"], end=p["end_offset"])
-                            for p in material["object"]["locators"]
+                            for p in text_object["locators"]
                         ]
                         report = inspect_isolated_tables(
                             raw,
                             material["text"],
                             pages,
-                            text_revision=str(material["object"]["id"]),
+                            text_revision=str(text_object["id"]),
                         )
             # A late result cannot authorize either diagnostics or publication.
             with permit():

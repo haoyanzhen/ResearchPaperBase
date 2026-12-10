@@ -1,0 +1,1 @@
+{"command": ["backend/.venv/bin/python", "scripts/run_storage_tests.py", "--postgres-bin", "/private/tmp/rpb-k3-toml-pg17-clean/bin", "--pgvector"], "addopts": "-k test_mixed_publication_cancellation_fences_dispatched_graph --junitxml=/private/tmp/rpb-task068-s6-publication.NGlTgF/tests.xml", "exit_code": 0}

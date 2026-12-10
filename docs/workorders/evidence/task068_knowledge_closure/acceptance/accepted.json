@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-10",
+  "milestone": "K3/task068",
+  "user_message": "ok，验收，然后检查一下当前知识库是否还有未完成项，若有的话则列出",
+  "scope": [
+    "旧版论文与新增资料的限定发布故障、补偿及回收",
+    "研究同会话真实 27B 跨版、资料引用及原件回源",
+    "非论文 PDF 原件布局诊断与未核验发布门禁"
+  ],
+  "parent": "34e271f788acb920eaa99fa624a9b21986e904e3",
+  "baseline": "docs/workorders/evidence/task068_knowledge_closure/final-fingerprints.json",
+  "reused_evidence": {
+    "mixed-release": 3,
+    "pdf-citation-final": 3,
+    "cancellation-final": 27,
+    "final-targets": 3,
+    "backend-final": 1732,
+    "live-27b-b-storage": 1,
+    "office-regression": 8,
+    "frontend-final-supported": 87,
+    "browser-verified": 7,
+    "independent/publication": 15,
+    "independent/publication-final": 1,
+    "independent/version-final": 2,
+    "independent/frontend-supported": 19
+  }
+}

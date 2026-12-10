@@ -88,6 +88,8 @@ def record_failure(
             transition(run, "cancelled", "PERMISSION_RESOURCE_UNAVAILABLE")
         elif datetime.fromisoformat(run["lease_until"]) <= datetime.now(UTC):
             claim.update(state="unknown", error="PROVIDER_RESULT_UNKNOWN")
+            if publication_claim_id is not None:
+                run["publication_claim"].update(state="unknown", error=claim["error"])
             transition(run, "running", "PROVIDER_RESULT_UNKNOWN")
         else:
             if (
@@ -109,6 +111,8 @@ def record_failure(
                     else fallback
                 ),
             )
+            if publication_claim_id is not None:
+                run["publication_claim"].update(state="failed", error=claim["error"])
             report = getattr(failure, "graph_validation_report", None)
             if claim_key == "graph_build_claim" and report is not None:
                 claim["validation_chunk_id"] = getattr(failure, "graph_validation_chunk_id", None)

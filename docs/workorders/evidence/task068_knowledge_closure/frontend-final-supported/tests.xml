@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="87" failures="0" errors="0" time="10.260228208">
+    <testsuite name="src/App.test.tsx" timestamp="2026-12-10T04:11:50.457Z" hostname="qy.local" tests="3" failures="0" errors="0" skipped="0" time="0.462446959">
+        <testcase classname="src/App.test.tsx" name="engineering preview scope &gt; Projects shows only the unconnected preview and cannot write" time="0.341157958">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="engineering preview scope &gt; 设置 shows only the unconnected preview and cannot write" time="0.110631792">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="engineering preview scope &gt; returns to Projects using local navigation" time="0.008236041">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/PublishedGraph.test.tsx" timestamp="2026-12-10T04:11:50.459Z" hostname="qy.local" tests="6" failures="0" errors="0" skipped="0" time="0.718211458">
+        <testcase classname="src/PublishedGraph.test.tsx" name="graph pagination preserves original version, merges unique edges and opens supporting evidence" time="0.453192958">
+        </testcase>
+        <testcase classname="src/PublishedGraph.test.tsx" name="partial graph warns about missing items even when the focused node has no edges" time="0.056029917">
+        </testcase>
+        <testcase classname="src/PublishedGraph.test.tsx" name="relation displays its own endpoint locations and model asserted identity" time="0.042470875">
+        </testcase>
+        <testcase classname="src/PublishedGraph.test.tsx" name="ordinary associations retain both fragment links while qualified directed assertions keep their roles" time="0.039864334">
+        </testcase>
+        <testcase classname="src/PublishedGraph.test.tsx" name="version overview can reach disconnected associations and restore the paper focus" time="0.063271958">
+        </testcase>
+        <testcase classname="src/PublishedGraph.test.tsx" name="version overview can reach disconnected associations and restore the material focus" time="0.060346208">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/ResearchConversation.test.tsx" timestamp="2026-12-10T04:11:50.462Z" hostname="qy.local" tests="13" failures="0" errors="0" skipped="0" time="1.24151325">
+        <testcase classname="src/ResearchConversation.test.tsx" name="opens a research material citation and its original version download" time="0.456331958">
+        </testcase>
+        <testcase classname="src/ResearchConversation.test.tsx" name="rejects a mismatched research material source { id: &apos;another-asset&apos; }" time="0.043368958">
+        </testcase>
+        <testcase classname="src/ResearchConversation.test.tsx" name="rejects a mismatched research material source { project_id: &apos;another-project&apos; }" time="0.031529625">
+        </testcase>
+        <testcase classname="src/ResearchConversation.test.tsx" name="rejects a mismatched research material source { knowledge_version_id: &apos;new-version&apos; }" time="0.021611792">
+        </testcase>
+        <testcase classname="src/ResearchConversation.test.tsx" name="missing original evidence preserves accessible session history" time="0.175523792">
+        </testcase>
+        <testcase classname="src/ResearchConversation.test.tsx" name="actual session revocation PERMISSION_RESOURCE_UNAVAILABLE clears retained conversation after resource failure" time="0.099897917">
+        </testcase>
+        <testcase classname="src/ResearchConversation.test.tsx" name="actual session revocation AUTH_SESSION_EXPIRED clears retained conversation after resource failure" time="0.044141583">
+        </testcase>
+        <testcase classname="src/ResearchConversation.test.tsx" name="late original-evidence denial after unmount cannot affect another session" time="0.016334583">
+        </testcase>
+        <testcase classname="src/ResearchConversation.test.tsx" name="late parent-session denial after unmount cannot clear a new session" time="0.076354042">
+        </testcase>
+        <testcase classname="src/ResearchConversation.test.tsx" name="reloaded numbered citation opens its pinned original source with preserved whitespace" time="0.038073833">
+        </testcase>
+        <testcase classname="src/ResearchConversation.test.tsx" name="a streaming insufficient-evidence reply clears retrieval references before reload" time="0.020529375">
+        </testcase>
+        <testcase classname="src/ResearchConversation.test.tsx" name="a literature reference inside the fallback original stays plain text" time="0.017469583">
+        </testcase>
+        <testcase classname="src/ResearchConversation.test.tsx" name="opens each overlap source at its own fragment without losing the pinned graph" time="0.197495625">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/ResearchInputClassification.test.tsx" timestamp="2026-12-10T04:11:50.464Z" hostname="qy.local" tests="1" failures="0" errors="0" skipped="0" time="0.26108875">
+        <testcase classname="src/ResearchInputClassification.test.tsx" name="old classification write must not notify a new session after unmount" time="0.260398875">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/ReviewOutlineActions.test.tsx" timestamp="2026-12-10T04:11:50.465Z" hostname="qy.local" tests="9" failures="0" errors="0" skipped="0" time="1.050885292">
+        <testcase classname="src/ReviewOutlineActions.test.tsx" name="独立审查仅为当前大纲修订提交审查，沿用所选模型" time="0.293777833">
+        </testcase>
+        <testcase classname="src/ReviewOutlineActions.test.tsx" name="整纲再生成先显示具体影响，逐项确认后才提交绑定的参数" time="0.181293792">
+        </testcase>
+        <testcase classname="src/ReviewOutlineActions.test.tsx" name="存在服务端阻断时不能授权整纲替换，即使已勾选风险" time="0.048972125">
+        </testcase>
+        <testcase classname="src/ReviewOutlineActions.test.tsx" name="局部修改、排序、新增和移除通过预览，提交保持已有章节身份" time="0.404834708">
+        </testcase>
+        <testcase classname="src/ReviewOutlineActions.test.tsx" name="预览后目标修订漂移禁止保存，取消预览保留局部编辑" time="0.02760025">
+        </testcase>
+        <testcase classname="src/ReviewOutlineActions.test.tsx" name="缺少模型允许人工编辑，禁止触发独立审查和整纲再生成" time="0.003680584">
+        </testcase>
+        <testcase classname="src/ReviewOutlineActions.test.tsx" name="只读工作台禁止三个写入口" time="0.003067792">
+        </testcase>
+        <testcase classname="src/ReviewOutlineActions.test.tsx" name="模型选项变化使整纲预览失效" time="0.04604125">
+        </testcase>
+        <testcase classname="src/ReviewOutlineActions.test.tsx" name="模型选项变化使整纲预览失效" time="0.040542625">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/ReviewReferences.test.tsx" timestamp="2026-12-10T04:11:50.473Z" hostname="qy.local" tests="14" failures="0" errors="0" skipped="0" time="0.838714375">
+        <testcase classname="src/ReviewReferences.test.tsx" name="current omissions follow saved assessment and open the original version" time="0.276036541">
+        </testcase>
+        <testcase classname="src/ReviewReferences.test.tsx" name="each finding opens its own evidence even for the same asset" time="0.066279834">
+        </testcase>
+        <testcase classname="src/ReviewReferences.test.tsx" name="chapter node navigation checks the original identity (valid)" time="0.084354375">
+        </testcase>
+        <testcase classname="src/ReviewReferences.test.tsx" name="chapter node navigation checks the original identity (wrong-version)" time="0.069320417">
+        </testcase>
+        <testcase classname="src/ReviewReferences.test.tsx" name="chapter node navigation checks the original identity (missing)" time="0.063737708">
+        </testcase>
+        <testcase classname="src/ReviewReferences.test.tsx" name="chapter node navigation checks the original identity (wrong-project)" time="0.069074042">
+        </testcase>
+        <testcase classname="src/ReviewReferences.test.tsx" name="chapter node navigation checks the original identity (denied)" time="0.081175125">
+        </testcase>
+        <testcase classname="src/ReviewReferences.test.tsx" name="close discards a late graph success" time="0.040889417">
+        </testcase>
+        <testcase classname="src/ReviewReferences.test.tsx" name="close discards a late graph denial" time="0.030743292">
+        </testcase>
+        <testcase classname="src/ReviewReferences.test.tsx" name="switch discards a late graph success" time="0.02205325">
+        </testcase>
+        <testcase classname="src/ReviewReferences.test.tsx" name="switch discards a late graph denial" time="0.017865083">
+        </testcase>
+        <testcase classname="src/ReviewReferences.test.tsx" name="leaving historical review discards late-success" time="0.0028975">
+        </testcase>
+        <testcase classname="src/ReviewReferences.test.tsx" name="leaving historical review discards late-denial" time="0.001951625">
+        </testcase>
+        <testcase classname="src/ReviewReferences.test.tsx" name="outline material opens its original graph and requests the material file separately" time="0.010538333">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/ReviewRuns.test.tsx" timestamp="2026-12-10T04:11:50.476Z" hostname="qy.local" tests="32" failures="0" errors="0" skipped="0" time="4.9816865">
+        <testcase classname="src/ReviewRuns.test.tsx" name="low-support confirmation precedes pending chapter and first generation uses the chapter revision" time="0.706516666">
+        </testcase>
+        <testcase classname="src/ReviewRuns.test.tsx" name="saved edits reopen and cancelling regeneration only previews the reviewed revision" time="0.354516042">
+        </testcase>
+        <testcase classname="src/ReviewRuns.test.tsx" name="explicit replacement shows the new draft and its latest modification record" time="0.194851458">
+        </testcase>
+        <testcase classname="src/ReviewRuns.test.tsx" name="confirm the saved revision while keeping its editor, review attribution and references" time="0.243234">
+        </testcase>
+        <testcase classname="src/ReviewRuns.test.tsx" name="stale confirmation opens the new revision without confirming it" time="0.115510917">
+        </testcase>
+        <testcase classname="src/ReviewRuns.test.tsx" name="apply submits the full reviewed editor text and preserves the advice under the prior revision" time="0.127305333">
+        </testcase>
+        <testcase classname="src/ReviewRuns.test.tsx" name="register and classify a saved revision before review without sending editor text" time="0.266626209">
+        </testcase>
+        <testcase classname="src/ReviewRuns.test.tsx" name="ignore sends no replacement and keeps the chapter revision and editor text" time="0.090521583">
+        </testcase>
+        <testcase classname="src/ReviewRuns.test.tsx" name="a stale apply keeps the replacement draft for comparison and disables the historical suggestion" time="0.14493175">
+        </testcase>
+        <testcase classname="src/ReviewRuns.test.tsx" name="citation reads the original asset version and opens its authorized PDF" time="0.107000833">
+        </testcase>
+        <testcase classname="src/ReviewRuns.test.tsx" name="an unavailable citation preserves accessible chapter and 412 preserves the unsaved edit" time="0.144531833">
+        </testcase>
+        <testcase classname="src/ReviewRuns.test.tsx" name="unsaved text restores only after the original chapter is authorized and can be discarded" time="0.051926584">
+        </testcase>
+        <testcase classname="src/ReviewRuns.test.tsx" name="draft remains hidden on archived recovery" time="0.081839125">
+        </testcase>
+        <testcase classname="src/ReviewRuns.test.tsx" name="draft remains hidden on unavailable recovery" time="0.037680167">
+        </testcase>
+        <testcase classname="src/ReviewRuns.test.tsx" name="draft remains hidden on other-actor recovery" time="0.092031666">
+        </testcase>
+        <testcase classname="src/ReviewRuns.test.tsx" name="a second window edits its own branch and cannot erase the first window draft" time="0.113198083">
+        </testcase>
+        <testcase classname="src/ReviewRuns.test.tsx" name="a duplicated tab with a cloned session pointer forks its text and leaves the original recoverable" time="0.128884667">
+        </testcase>
+        <testcase classname="src/ReviewRuns.test.tsx" name="finalization submits the exact preview, then rereview only adds advice" time="0.0893885">
+        </testcase>
+        <testcase classname="src/ReviewRuns.test.tsx" name="finalization preview prevents dispatch of restricted chapters" time="0.060403833">
+        </testcase>
+        <testcase classname="src/ReviewRuns.test.tsx" name="completion sends the current run and final revisions and preserves download in read-only mode" time="0.06279425">
+        </testcase>
+        <testcase classname="src/ReviewRuns.test.tsx" name="a stale nested download keeps the active chapter draft while refreshing the run" time="0.123408667">
+        </testcase>
+        <testcase classname="src/ReviewRuns.test.tsx" name="a cancelled switch keeps unsaved final edits in the current review" time="0.087284958">
+        </testcase>
+        <testcase classname="src/ReviewRuns.test.tsx" name="a stale save with an unreadable nested final keeps the current run and final input" time="0.073657333">
+        </testcase>
+        <testcase classname="src/ReviewRuns.test.tsx" name="opens the saved brief independently and refetches it on reopening (legacy false)" time="0.120554667">
+        </testcase>
+        <testcase classname="src/ReviewRuns.test.tsx" name="opens the saved brief independently and refetches it on reopening (legacy true)" time="0.079887708">
+        </testcase>
+        <testcase classname="src/ReviewRuns.test.tsx" name="refreshes the opened brief after the first outline completes and ignores the stale read" time="0.931864834">
+        </testcase>
+        <testcase classname="src/ReviewRuns.test.tsx" name="unavailable brief checks parent access and protects authorized drafts (revoked false)" time="0.051434917">
+        </testcase>
+        <testcase classname="src/ReviewRuns.test.tsx" name="unavailable brief checks parent access and protects authorized drafts (revoked true)" time="0.048902375">
+        </testcase>
+        <testcase classname="src/ReviewRuns.test.tsx" name="brief preview binds changed fields, affected confirmations, risk acknowledgements and save" time="0.064456375">
+        </testcase>
+        <testcase classname="src/ReviewRuns.test.tsx" name="brief conflict preserves the draft and rebases only explicitly edited fields" time="0.05283925">
+        </testcase>
+        <testcase classname="src/ReviewRuns.test.tsx" name="archived project brief remains readable without edit controls" time="0.032753333">
+        </testcase>
+        <testcase classname="src/ReviewRuns.test.tsx" name="a modified unsaved brief prevents completing the run and losing the local edit" time="0.098551459">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/TableReviewNotice.test.tsx" timestamp="2026-12-10T04:11:50.487Z" hostname="qy.local" tests="2" failures="0" errors="0" skipped="0" time="0.184599208">
+        <testcase classname="src/TableReviewNotice.test.tsx" name="table structure publication gate &gt; shows pending verification, retained evidence and blocked publication" time="0.182644459">
+        </testcase>
+        <testcase classname="src/TableReviewNotice.test.tsx" name="table structure publication gate &gt; does not certify table quality when no review record exists" time="0.000954625">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/parameterJson.test.ts" timestamp="2026-12-10T04:11:50.488Z" hostname="qy.local" tests="1" failures="0" errors="0" skipped="0" time="0.004118375">
+        <testcase classname="src/parameterJson.test.ts" name="duplicate and escaped-equivalent keys reject, nested distinct values preserve false and zero" time="0.002325083">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/researchStream.test.ts" timestamp="2026-12-10T04:11:50.488Z" hostname="qy.local" tests="6" failures="0" errors="0" skipped="0" time="0.516964041">
+        <testcase classname="src/researchStream.test.ts" name="restoration replaces Unicode buffer, duplicates are ignored and sequence gaps are allowed" time="0.001768334">
+        </testcase>
+        <testcase classname="src/researchStream.test.ts" name="wrong task, execution, project, target, version and citation cannot mutate buffer" time="0.001971042">
+        </testcase>
+        <testcase classname="src/researchStream.test.ts" name="stream resumes after snapshot cursor, handles split UTF8, duplicate frames, then terminal state" time="0.009621167">
+        </testcase>
+        <testcase classname="src/researchStream.test.ts" name="late snapshot after abandoning a session produces no output or subscription" time="0.000473833">
+        </testcase>
+        <testcase classname="src/researchStream.test.ts" name="disconnect restoration replaces partial text and never starts another generation" time="0.501069708">
+        </testcase>
+        <testcase classname="src/researchStream.test.ts" name="reviewed text replaces retrieval candidates, including when no fallback passage qualifies" time="0.001097833">
+        </testcase>
+    </testsuite>
+</testsuites>

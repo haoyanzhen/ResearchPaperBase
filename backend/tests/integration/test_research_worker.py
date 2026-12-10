@@ -8,7 +8,7 @@ from uuid import UUID, uuid4
 import pytest
 import sqlalchemy as sa
 from test_incremental_vector_view import EmptyGraph
-from test_ingestion_preview import FakePort, accepted_vector_run  # noqa: F401
+from test_ingestion_preview import FakePort, accepted_full_text_run, accepted_vector_run  # noqa: F401
 from test_paper_screening import classify
 from test_research_turns import send
 from test_search_terms import post, subject  # noqa: F401
@@ -292,21 +292,25 @@ def test_research_empty_requires_explicit_bound_confirmation(
 
 
 def test_research_evidence_immutable_resolution_keeps_original_published_version(
-    subject, accepted_vector_run, tmp_path
+    subject, accepted_full_text_run, tmp_path
 ):
     from sqlalchemy.exc import DBAPIError
     from test_incremental_vector_view import published_baseline_and_second_run
+    from test_project_commands import create
+    from test_project_maintenance import confirmed, delete, preview
 
+    from rpb.adapters.account import accounts
+    from rpb.adapters.knowledge_build_tables import chunks
     from rpb.adapters.knowledge_evidence_tables import evidence
+    from rpb.adapters.knowledge_paper_tables import objects
     from rpb.adapters.knowledge_tables import heads
 
     c, h, root, app, engine, _ = subject
-    base, _, _ = published_baseline_and_second_run(
-        subject, accepted_vector_run, tmp_path, EmptyGraph()
-    )
+    baseline, _, original_pdf = accepted_full_text_run
+    base, _, _ = published_baseline_and_second_run(subject, baseline, tmp_path, EmptyGraph())
     response = post(c, h, root + "/research-sessions", {}, str(uuid4()))
     url = response.headers["location"]
-    selection = accepted_vector_run[3]["request"]["model_selection"]
+    selection = baseline[3]["request"]["model_selection"]
     app.state.research_store.files = ImmutableFileStore(tmp_path)
     value = send(subject, url, selection).json()["data"]
     assert ResearchWorker(app.state.research_store, tmp_path, QueryPort, Reply()).run_once()
@@ -324,6 +328,14 @@ def test_research_evidence_immutable_resolution_keeps_original_published_version
         asset.status_code == 200
         and asset.json()["data"]["asset_revision"] == reference["asset_revision"]
     )
+    (document,) = asset.json()["data"]["document_refs"]
+    file_access = c.get(
+        root + "/papers/" + reference["asset_id"] + "/file-access",
+        params={"knowledge_version_id": str(base), "document_asset_id": document},
+    )
+    assert file_access.status_code == 200, file_access.text
+    download_url = file_access.json()["data"]["download_url"]
+    assert c.get(download_url).content == original_pdf
     assert FirstPublicationWorker(app.state.run_store, tmp_path, FakePort, EmptyGraph()).run_once()
     with engine.connect() as conn:
         latest = conn.scalar(sa.select(heads.c.version_id))
@@ -333,16 +345,65 @@ def test_research_evidence_immutable_resolution_keeps_original_published_version
     ] == str(base)
     assert c.get(path, params={"knowledge_version_id": str(latest)}).status_code == 404
     assert c.get(path).status_code == 422
+    assert c.get(download_url).content == original_pdf
+    other = create(c, h, key=str(uuid4())).json()["data"]["id"]
+    other_root = f"/api/v1/projects/{other}"
+    cross_project = other_root + f"/evidence/{reference['id']}"
+    denied = c.get(cross_project, params={"knowledge_version_id": str(base)})
+    assert denied.status_code == 404
+    assert denied.json()["error"]["code"] == "PERMISSION_RESOURCE_UNAVAILABLE"
+    assert c.get(download_url.replace(root, other_root)).status_code == 404
     with pytest.raises(DBAPIError, match="immutable"):
         with engine.begin() as conn:
             conn.execute(evidence.update().values(body={}))
 
-    class BrokenFiles:
-        def read(self, *args):
-            raise OSError("controlled missing original artifact")
+    text_revision = UUID(reference["target"]["text_revision_id"])
+    with engine.connect() as conn:
+        obj = conn.execute(sa.select(objects).where(objects.c.id == text_revision)).mappings().one()
+        assert (
+            conn.scalar(
+                sa.select(sa.func.count())
+                .select_from(chunks)
+                .where(chunks.c.text_revision_id == text_revision)
+            )
+            > 0
+        )
+    asset_file = tmp_path / str(obj["project_id"]) / str(obj["attempt_id"]) / str(text_revision)
+    original = asset_file.read_bytes()
+    asset_file.unlink()
+    missing = c.get(path, params={"knowledge_version_id": str(base)})
+    assert missing.status_code == 410
+    assert missing.json()["error"]["code"] == "STORAGE_FILE_UNAVAILABLE"
+    asset_file.write_bytes(original)
+    assert c.get(path, params={"knowledge_version_id": str(base)}).status_code == 200
+    with engine.connect() as conn:
+        attachment = (
+            conn.execute(sa.select(objects).where(objects.c.id == UUID(document))).mappings().one()
+        )
+    original_path = (
+        tmp_path / str(attachment["project_id"]) / str(attachment["attempt_id"]) / document
+    )
+    original_path.unlink()
+    unavailable = c.get(download_url)
+    assert unavailable.status_code == 410
+    assert unavailable.json()["error"]["code"] == "STORAGE_FILE_UNAVAILABLE"
+    original_path.write_bytes(original_pdf)
+    assert c.get(download_url).content == original_pdf
 
-    app.state.research_store.files = BrokenFiles()
-    assert c.get(path, params={"knowledge_version_id": str(base)}).status_code == 410
+    project = c.get(root).json()["data"]
+    delete_preview = preview(c, h, root, project, "delete")
+    assert delete_preview.status_code == 200
+    deleted = delete(c, h, root, confirmed(delete_preview.json()["data"]))
+    assert deleted.status_code == 204, deleted.text
+    assert c.get(other_root).status_code == 200
+    assert c.get(path, params={"knowledge_version_id": str(base)}).status_code == 404
+    assert c.get(download_url).status_code == 404
+
+    with engine.begin() as conn:
+        conn.execute(accounts.update().where(accounts.c.id == baseline[0]).values(enabled=False))
+    revoked = c.get(path, params={"knowledge_version_id": str(base)})
+    assert revoked.status_code == 401
+    assert revoked.json()["error"]["code"] == "AUTH_ACCOUNT_DISABLED"
 
 
 @pytest.mark.parametrize("suffix", ["", "/output", "/events", "/result"])

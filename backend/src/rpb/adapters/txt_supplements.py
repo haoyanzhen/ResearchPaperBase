@@ -827,3 +827,37 @@ def discard_cancelled_selection(conn: Any, run: Any) -> None:
                 payload={},
             )
         )
+
+
+def release_failed_selection(conn: Any, run: Any) -> None:
+    """After authorized cleanup, make the intact source uploads selectable again."""
+    selected = [UUID(pin["supplement_id"]) for pin in run.get("frozen_supplements", [])]
+    if not selected:
+        return
+    project = UUID(run["project_id"])
+    item = uploads.c.supplement
+    rows = conn.execute(
+        sa.select(uploads.c.id, item)
+        .where(
+            uploads.c.project_id == project,
+            uploads.c.id.in_(selected),
+            item["kind"].astext == "material",
+            item["assigned_run_id"].astext == run["id"],
+            item["inclusion_status"].astext == "processing",
+            item["published_version_id"].astext.is_(None),
+        )
+        .order_by(uploads.c.id)
+        .with_for_update()
+    ).all()
+    for identity, supplement in rows:
+        supplement.update(
+            inclusion_status="pending",
+            assigned_run_id=None,
+            revision=str(uuid4()),
+            updated_at=datetime.now(UTC).isoformat(),
+        )
+        conn.execute(
+            uploads.update()
+            .where(uploads.c.project_id == project, uploads.c.id == identity)
+            .values(supplement=supplement)
+        )

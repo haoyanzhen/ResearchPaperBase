@@ -1,0 +1,10 @@
+{
+  "path": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/design/README.md",
+  "start": 8,
+  "end": 18,
+  "sha256": "80602844cfc009768eafd54c3c0710477c1367d0f34f63068abf91b6d9caeb45",
+  "selected_sha256": "e93ca588ecc62c15c4ae7dde492c3427e55563143662186f59ec0b983d75c1bc",
+  "context": "kb-final-20261210",
+  "status": "complete",
+  "text": "## 1. 权威性规则\n\n1. `01_functional_requirements.md` 是需求含义、优先级和验收标准的最高依据。\n2. `00_layers.md` 是当前架构分层、依赖方向和横切约束的基础蓝本。\n3. `02_domain_core.md` 与 `02-02`、`02-03`、`02-04` 专题附录按相同设计规格共同展开领域规则，`03` 与 `03-01` 至 `03-04` 附录共同定义 UI，主文和附录具有相同 UI 规范效力，业务规则以 `01`、`02` 及其领域附录为准（02-02 第 10 章状态机已按 2026-10-16 人工决定转为现行规则；不表示相关代码已实现）；`04` 与 04-01/04-02 为本轮 P0 API 设计基线，05 衔接其已定执行约束，API-D01–D07 经 R1-A–R4-A 及用户补充收敛，E01–E04 已关闭，现行裁决见[决策记录](../proposals/api_boundary_redesign_2026-10-16.md)；05-01 明确模块所有权与内部执行契约，06 本轮仅细化端口及结果提交边界；06剩余工程细化继续跟踪；08已确认Provider校验与凭据简化规则；08-01独立维护资料读取策略，Q1–Q4已闭合，工程缺项另列；07已细化逻辑持久化与提交协议，09按架构/模块用例组织验收，10保留最小运行约束并补配置与交付证据。SQL草案已删除；Account、Project、配置、检索词及Run相关迁移与局部业务已有交付；其余物理约束与业务运行验收仍开放，当前手动检索及本Run去重的限定范围见[项目状态](../PROJECT_STATUS.md)及[task042](../../tasks/042-paper-deduplication-gate.md)。若发生冲突，按 `01_functional_requirements.md` 裁决，并回写修订到相关设计文件。\n4. 历史审计文件 `11_design_audit.md` 已废弃，不再迁入新版设计集。\n5. 旧式大接口清单、质量控制和数据模型仅保留在 `backup/` 目录作为参考，不作为权威契约。\n6. 11/12 不再作为现行设计入口；12 原文及 D-001–D-015 去向见[历史归档](../archive/design_retirement_2026-10-19/README.md)，开放项仍由 PROJECT_STATUS 跟踪。\n\n当前任务与人类审核流程见[实施入口](../IMPLEMENTATION_ENTRY.md)，具体工程选择见[00-01](00-01_engineering_baseline.md)。二者不覆盖01/02业务规则；精确核对范围与基线见[A01–A03记录](../workorders/a01_a03_design_closure_2026-10-21.md)。\n\n"
+}

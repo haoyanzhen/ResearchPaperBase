@@ -1,0 +1,1 @@
+{"command": ["backend/.venv/bin/python", "scripts/run_storage_tests.py", "--postgres-bin", "/private/tmp/rpb-k3-toml-pg17-clean/bin", "--pgvector"], "addopts": "-k \"test_mixed_publication_failure or test_run_temporary_cleanup\" --junitxml=/private/tmp/rpb-task068-s3-publication.CSTqMJ/tests.xml", "exit_code": 0}

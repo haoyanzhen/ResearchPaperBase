@@ -78,18 +78,19 @@ test('ordinary associations retain both fragment links while qualified directed 
   expect(denied).toHaveTextContent('signal → 不估计 → instrument');
 });
 
-test('version overview can reach disconnected associations and returning to the paper restores focus', async()=>{
-  const nodes = [{id:'paper',label:'Planet',kind:'paper',evidence_ids:[]}];
+test.each([['paper','论文'],['material','资料']] as const)(
+  'version overview can reach disconnected associations and restore the %s focus', async(kind,label)=>{
+  const nodes = [{id:'asset',label:'Planet',kind,evidence_ids:[]}];
   const envelope = vi.fn(async (url: string) => ({
     data:{project_id:'p',knowledge_version_id:'v',nodes,edges:[]},
     meta:{next_cursor:null,has_more:false}
   }));
-  render(<PublishedGraph project="p" version="v" focus="paper" actor="a" envelope={envelope as never} evidence={vi.fn()} failed={vi.fn()}/>);
+  render(<PublishedGraph project="p" version="v" focus="asset" focusKind={kind} actor="a" envelope={envelope as never} evidence={vi.fn()} failed={vi.fn()}/>);
   await screen.findByText('此节点没有已保存的关联边，不代表原文不存在相关信息。');
   fireEvent.click(screen.getByRole('button',{name:'查看本版全部关系'}));
   await screen.findByText('此版本没有已保存的关系。');
   expect(envelope.mock.calls[1][0]).toBe('/api/v1/projects/p/graph?knowledge_version_id=v');
-  fireEvent.click(screen.getByRole('button',{name:'返回论文节点'}));
+  fireEvent.click(screen.getByRole('button',{name:`返回${label}节点`}));
   await screen.findByText('此节点没有已保存的关联边，不代表原文不存在相关信息。');
-  expect(envelope.mock.calls[2][0]).toBe('/api/v1/projects/p/graph?knowledge_version_id=v&focus_node_id=paper');
+  expect(envelope.mock.calls[2][0]).toBe('/api/v1/projects/p/graph?knowledge_version_id=v&focus_node_id=asset');
 });

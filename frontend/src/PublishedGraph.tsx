@@ -22,7 +22,7 @@ type Edge = {
 type Quality = {accepted_mentions?:number;rejected_mentions?:number;status:"complete"|"partial"|"legacy";affected_chunks:number;legacy_chunks:number;accepted_entities:number;accepted_claims:number;rejected_entities:number;rejected_claims:number};
 type Graph = {quality?:Quality;project_id:string;knowledge_version_id:string;nodes:Node[];edges:Edge[]};
 type Page = {data:Graph;meta:{next_cursor:string|null}};
-type Props = {project:string;version:string;focus:string;actor:string;envelope:<T>(url:string,init?:RequestInit)=>Promise<{data:T;meta:{next_cursor:string|null;has_more:boolean}}>;evidence:(id:string)=>void;failed:(e:unknown)=>void};
+type Props = {project:string;version:string;focus:string;focusKind?:'paper'|'material';actor:string;envelope:<T>(url:string,init?:RequestInit)=>Promise<{data:T;meta:{next_cursor:string|null;has_more:boolean}}>;evidence:(id:string)=>void;failed:(e:unknown)=>void};
 function GraphRelation({edge, nodes, evidence}: {edge: Edge; nodes: Node[]; evidence: Props['evidence']}) {
   const source = nodes.find(n => n.id === edge.source)?.label;
   const target = nodes.find(n => n.id === edge.target)?.label;
@@ -53,7 +53,7 @@ function GraphRelation({edge, nodes, evidence}: {edge: Edge; nodes: Node[]; evid
   </li>;
 }
 
-export function PublishedGraph({project, version, focus, actor, envelope, evidence, failed}: Props) {
+export function PublishedGraph({project, version, focus, focusKind = 'paper', actor, envelope, evidence, failed}: Props) {
   const [node, setNode] = useState<string | null>(focus);
   const [value, setValue] = useState<Graph | null>(null);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -102,7 +102,7 @@ export function PublishedGraph({project, version, focus, actor, envelope, eviden
     {!!quality?.legacy_chunks && <p>部分旧片段未记录逐项校验统计。</p>}
     {node !== null
       ? <button disabled={busy} onClick={() => setNode(null)}>查看本版全部关系</button>
-      : <button disabled={busy} onClick={() => setNode(focus)}>返回论文节点</button>}
+      : <button disabled={busy} onClick={() => setNode(focus)}>返回{focusKind === 'material' ? '资料' : '论文'}节点</button>}
     {value?.nodes.map(n => <button key={n.id} onClick={() => setNode(n.id)} disabled={busy || node === n.id}>
       {n.label}（{n.kind}）
     </button>)}

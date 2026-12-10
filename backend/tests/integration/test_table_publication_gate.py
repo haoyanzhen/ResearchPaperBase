@@ -2,17 +2,23 @@
 
 # ruff: noqa: F811
 import json
+from io import BytesIO
 from pathlib import Path
 from uuid import UUID
 
 import pytest
 import sqlalchemy as sa
+from pypdf import PdfWriter
+from pypdf.generic import DecodedStreamObject
+from test_construction_runs import setup
 from test_ingestion_preview import accepted_vector_run  # noqa: F401
-from test_paper_analysis import Generated, generate
+from test_material_analysis import MANUAL, candidate, setup_txt, view
+from test_paper_analysis import Generated, generate, manual
 from test_paper_deduplication import candidates
 from test_paper_processing import Prepared, confirm, confirmed_score, pdf
 from test_paper_screening import classify
-from test_search_terms import subject  # noqa: F401
+from test_pdf_material import material_pdf_file
+from test_search_terms import post, subject  # noqa: F401
 
 from rpb.adapters.first_publication_worker import FirstPublicationWorker
 from rpb.adapters.immutable_files import ImmutableFileStore
@@ -68,6 +74,56 @@ def prepare_table_run(subject, text, raw):
     with engine.begin() as conn:
         accept_locked(conn, app.state.run_store, actor, project, identity, body)
     return url, text, raw, actor, project, identity
+
+
+def test_pdf_material_table_diagnostics_bind_original_pdf(subject, tmp_path):
+    c, h, root, app, engine, _ = subject
+    config, _ = setup(subject)
+    writer = PdfWriter(clone_from=BytesIO(material_pdf_file("Table 1: Calibration readings.")))
+    page = writer.pages[0]
+    contents = DecodedStreamObject()
+    contents.set_data(
+        page.get_contents().get_data()
+        + b"\n72 700 m 270 700 l 72 670 m 270 670 l 72 640 m 270 640 l "
+        + b"72 640 m 72 700 l 170 640 m 170 700 l 270 640 m 270 700 l S\n"
+        + b"BT /F1 12 Tf 80 680 Td (Condition) Tj 100 0 Td (Reading) Tj ET\n"
+        + b"BT /F1 12 Tf 80 650 Td (Cold) Tj 100 0 Td (42) Tj ET"
+    )
+    page.replace_contents(contents)
+    raw = BytesIO()
+    writer.write(raw)
+    store = app.state.run_store
+
+    def never_embed(*args):
+        pytest.fail("An unverified table may not trigger embedding")
+
+    publisher = FirstPublicationWorker(store, tmp_path, never_embed, object())
+    url, _, _ = setup_txt(
+        c, h, root, store, engine, config["model_selection"], extension="pdf", raw=raw.getvalue()
+    )
+    assert confirm(c, h, url)[0].status_code == 200
+    assert manual(c, h, url, MANUAL, candidate(c, url)).status_code == 200
+    for _ in range(2):
+        response, *_ = confirm(c, h, url)
+        assert response.status_code == 200, response.text
+
+    assert publisher.run_once()
+    failed = view(c, url)
+    assert failed["status"] == "failed"
+    assert view(c, root)["default_knowledge_version_id"] is None
+    with engine.connect() as conn:
+        run = conn.scalar(sa.select(runs.c.payload).where(runs.c.id == UUID(failed["id"])))
+        (asset,) = run["table_structure_review"]["assets"]
+        source = asset["layout_source"]
+        assert source["publication_allowed"] is False
+        assert source["text_revision"] == asset["text_revision_id"]
+        assert source["text_digest"] == asset["source_digest"]
+        assert source["pages_scanned"] == 1
+        assert any(
+            item["strategy"] == "lines"
+            and item["rows"] == [["Condition", "Reading"], ["Cold", "42"]]
+            for item in source["layout_candidates"]
+        )
 
 
 def test_unverified_table_keeps_source_and_diagnostics_without_model_or_publication(

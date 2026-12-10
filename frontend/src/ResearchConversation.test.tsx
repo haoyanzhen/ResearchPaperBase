@@ -5,25 +5,58 @@ import { ResearchConversation } from './ResearchConversation';
 
 const denied = () => Object.assign(new Error('unavailable'), { code: 'PERMISSION_RESOURCE_UNAVAILABLE' });
 const ref = {id:'e',asset_id:'p',knowledge_version_id:'v',text_source_kind:'abstract_fallback'};
-function setup(revoked: boolean | string = false, delayed = false, parentDelayed = false, numbered = false, state: 'regular' | 'running' | 'fallback' = 'regular') {
+function setup(
+  revoked: boolean | string = false,
+  delayed = false,
+  parentDelayed = false,
+  numbered = false,
+  state: 'regular' | 'running' | 'fallback' = 'regular',
+  material = false,
+  sourceOverrides: {id?: string; project_id?: string; knowledge_version_id?: string} = {},
+) {
  let reject!: (error: unknown) => void;
  const failed=vi.fn();
+ const sourceRef = material ? {...ref, asset_kind:'material', text_source_kind:'material_text'} : ref;
  const api=vi.fn(async (url: string) => {
   if(url.includes('/evidence/')) {
    if(delayed) return new Promise((_,r)=>{reject=r;});
-   if(numbered) return {...ref, origin_evidence_id:'parent', locator:{start_offset:18,end_offset:23},excerpt:'a\n  b',resolution:{integrity:'verified'}};
+   if(numbered) return {...sourceRef, origin_evidence_id:'parent', locator:{start_offset:18,end_offset:23},excerpt:'a\n  b',resolution:{integrity:'verified'}};
    throw denied();
   }
-  if(url.includes('/papers/')) return {title:'Pinned paper',metadata:{authors:[],abstract:''},document_refs:[],graph_refs:[]};
+  if(url.includes('/papers/')) return {id:'p',project_id:'p',knowledge_version_id:'v',title:'Pinned paper',metadata:{authors:[],abstract:''},document_refs:[],graph_refs:[]};
+  if(url.includes('/materials/') && url.includes('/file-access')) return {download_url:'/original-v',filename:'pinned.pdf'};
+  if(url.includes('/materials/')) return {id:'p',project_id:'p',knowledge_version_id:'v',title:'Pinned material',document_refs:['d'],graph_refs:[],...sourceOverrides};
   if(url.endsWith('/research-sessions/s')) { if(parentDelayed) return new Promise((_,r)=>{reject=r;}); if(revoked) throw Object.assign(denied(), {code: typeof revoked === 'string' ? revoked : 'PERMISSION_RESOURCE_UNAVAILABLE'}); return {id:'s'}; }
   if(url.endsWith('model-options')) return {items:[]};
   if(url.endsWith('model-selection')) return {selection:null,valid:false};
   return {classification:'public',confirmation_status:'confirmed',source:{content_revision:'c'},revision:'r'};
  });
- const envelope=vi.fn(async()=>({data:{items:[{id:'t',knowledge_version_id:'v',user_message:{id:'u',text:'retained question'},attempts:[{id:'a',revision:'r',status:state === 'running' ? 'running' : 'succeeded',accepted_text:state === 'running' ? null : state === 'fallback' ? '回答未通过科学关系核验。与本题直接相关的原文：\nSee [1] in the paper. [1]' : numbered ? 'Conclusion [1]' : 'retained answer',partial_result_ref:null,evidence:[numbered ? {...ref,origin_evidence_id:"parent"} : ref],task:{material_use_notices:[]},confirmations:[]}]}]},meta:{next_cursor:null,has_more:false}}));
+ const envelope=vi.fn(async()=>({data:{items:[{id:'t',knowledge_version_id:'v',user_message:{id:'u',text:'retained question'},attempts:[{id:'a',revision:'r',status:state === 'running' ? 'running' : 'succeeded',accepted_text:state === 'running' ? null : state === 'fallback' ? '回答未通过科学关系核验。与本题直接相关的原文：\nSee [1] in the paper. [1]' : numbered ? 'Conclusion [1]' : 'retained answer',partial_result_ref:null,evidence:[numbered ? {...sourceRef,origin_evidence_id:"parent"} : sourceRef],task:{material_use_notices:[]},confirmations:[]}]}]},meta:{next_cursor:null,has_more:false}}));
  const view=render(<ResearchConversation project={{id:'p',status:'active'}} session={{id:'s',revision:'r'}} actor="a" api={api as never} envelope={envelope as never} write={vi.fn() as never} failed={failed}/>);
  return {view,failed,api,reject:(error:unknown)=>reject(error)};
 }
+
+test('opens a research material citation and its original version download', async()=>{
+  const {api}=setup(false,false,false,true,'regular',true);
+  fireEvent.click(await screen.findByRole('button',{name:'查看引用 [1]'}));
+  expect(await screen.findByText('原版本资料：Pinned material')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button',{name:'读取原版文件'}));
+  expect(await screen.findByRole('link',{name:'下载已授权原版文件'})).toHaveAttribute('href','/original-v');
+  expect(api).toHaveBeenCalledWith('/api/v1/projects/p/materials/p?knowledge_version_id=v',expect.anything());
+  expect(api).toHaveBeenCalledWith('/api/v1/projects/p/materials/p/file-access?knowledge_version_id=v&document_asset_id=d',expect.anything());
+  expect(api.mock.calls.some(([url])=>url.includes('/papers/'))).toBe(false);
+});
+
+test.each([{id:'another-asset'},{project_id:'another-project'},{knowledge_version_id:'new-version'}])(
+  'rejects a mismatched research material source %o',
+  async (sourceOverrides) => {
+    setup(false,false,false,true,'regular',true,sourceOverrides);
+    fireEvent.click(await screen.findByRole('button',{name:'查看引用 [1]'}));
+    expect(await screen.findByRole('alert')).toHaveTextContent('来源版本或归属不匹配');
+    expect(screen.queryByRole('complementary',{name:'引用定位'})).not.toBeInTheDocument();
+    expect(screen.getByText(/Conclusion/)).toBeInTheDocument();
+  }
+);
 
 test('missing original evidence preserves accessible session history', async()=>{
  const {failed,api}=setup();
@@ -102,7 +135,7 @@ test('opens each overlap source at its own fragment without losing the pinned gr
         target:{fragment_id:index>=0 ? 'frag-'+(index+1) : null},
         endpoint_mentions:[{endpoint:'source',mention_id:'m',quote:'precision',start_offset:2,end_offset:11}]};
     }
-    if (url.includes('/papers/')) return {knowledge_version_id:version,title:'Transit',metadata:{authors:[],abstract:''},document_refs:[],graph_refs:['n']};
+    if (url.includes('/papers/')) return {id:paper,project_id:project,knowledge_version_id:version,title:'Transit',metadata:{authors:[],abstract:''},document_refs:[],graph_refs:['n']};
     if (url.endsWith('model-options')) return {items:[]};
     if (url.endsWith('model-selection')) return {selection:null,valid:false};
     return {classification:'public',confirmation_status:'confirmed',source:{content_revision:'c'},revision:'r'};
