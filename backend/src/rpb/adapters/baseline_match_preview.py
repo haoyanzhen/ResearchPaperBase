@@ -4,6 +4,7 @@ from collections import Counter
 from typing import Any
 from uuid import UUID
 
+from rpb.adapters.construction_append import effective_snapshot
 from rpb.adapters.knowledge_baseline_papers import content_digest, pinned_revisions
 from rpb.adapters.knowledge_paper_tables import paper_revisions
 from rpb.adapters.paper_screening import baseline_ready, proposal
@@ -11,7 +12,7 @@ from rpb.modules.construction.domain.runs import initial_screening, instant
 
 
 def _complete_retrieval(run: Any) -> bool:
-    snapshot = run["input_snapshot"]
+    snapshot = effective_snapshot(run)
     resolution = run["resolution"]
     terms = resolution["executable"]
     if (
@@ -104,6 +105,8 @@ def match_scope_digest(run: Any, scope: dict[str, Any]) -> str:
     )
     if "retrieval_proof_version" in run:
         keys += ("retrieval_proof_version",)
+    if "input_revisions" in run:
+        keys += ("input_revisions",)
     # The candidate state advances during verification; its revision is bound separately.
     return content_digest({"scope": scope, "facts": {key: run.get(key) for key in keys}})
 

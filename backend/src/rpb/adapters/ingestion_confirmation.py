@@ -49,6 +49,8 @@ def signature(run: Any, actor: str, expires: str) -> str:
         "candidates": run["candidates"],
         "expires_at": expires,
     }
+    if run.get("input_revisions"):
+        basis["input_revisions"] = run["input_revisions"]
     if run.get("material_candidates"):
         basis["material_candidates"] = run["material_candidates"]
         basis["frozen_supplements"] = run["frozen_supplements"]
@@ -208,6 +210,8 @@ def accept_locked(
         "candidate_snapshot": copy.deepcopy(run["candidates"]),
         "acknowledged_risk_ids": copy.deepcopy(body["acknowledged_risk_ids"]),
     }
+    if run.get("input_revisions"):
+        run["ingestion_confirmation"]["input_revisions"] = copy.deepcopy(run["input_revisions"])
     if retained_materials is not None:
         run["ingestion_confirmation"]["retained_materials"] = retained_materials
     if material_ids:

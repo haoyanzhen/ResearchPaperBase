@@ -1,0 +1,11 @@
+{
+  "report": "/private/tmp/rpb066-independent/s6/append-audit.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 172,
+  "read_start_byte": 0,
+  "text": "Append preserves frozen original input, consumes current allowance, rotates attempt, tracks affected candidates only, and binds repair history in publication confirmation.\n",
+  "truncated": false
+}

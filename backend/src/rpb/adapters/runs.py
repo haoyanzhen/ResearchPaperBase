@@ -13,12 +13,17 @@ from typing import Any
 from uuid import UUID, uuid4
 
 import sqlalchemy as sa
+from cryptography.fernet import InvalidToken
 
 from rpb.adapters import (
+    construction_append,
     construction_slots,
     ingestion_preview,
     material_candidates,
+    paper_reimport,
     retrieved_materials,
+    source_tables,
+    system_source_tables,
 )
 from rpb.adapters import paper_analysis as analysis
 from rpb.adapters import paper_deduplication as dedup
@@ -28,6 +33,7 @@ from rpb.adapters.baseline_match_preview import baseline_match_preview, match_sc
 from rpb.adapters.knowledge_rebuild import preview_dependency_digest, rebuild_requested
 from rpb.adapters.llm import event_record, require_revision, uuid_value
 from rpb.adapters.llm import public_error as config_error
+from rpb.adapters.llm_provider import ProviderFailure
 from rpb.adapters.run_tables import commands, runs
 from rpb.adapters.search_terms import TermStore, load, now, save, stable
 from rpb.modules.account_config.application.ports import AccountError
@@ -195,18 +201,56 @@ class RunStore:
     def __init__(self, terms: TermStore) -> None:
         self.terms, self.account = terms, terms.account
 
-    def resolve_sources(self, conn: Any, actor: Any, project: Any, data: Any) -> Any:
+    def retrieval_source(self, conn: Any, run: Any, ref: Any) -> Any:
+        table = source_tables.configs if ref["source"] == "user" else system_source_tables.configs
+        row = (
+            conn.execute(
+                sa.select(table).where(
+                    table.c.id == UUID(ref["config_id"]), table.c.deleted.is_(False)
+                )
+            )
+            .mappings()
+            .first()
+        )
+        if not row or (ref["source"] == "user" and str(row["owner_id"]) != run["owner_id"]):
+            raise ProviderFailure("CONFIG_CONNECTION_FAILED")
+        frozen = ref.get("config")
+        data = row["data"]
+        if not data["enabled"] or (
+            frozen and any(data[k] != frozen[k] for k in ("provider", "base_url", "access_mode"))
+        ):
+            raise ProviderFailure("CONFIG_CONNECTION_FAILED")
+        secret = ""
+        if data["access_mode"] == "api_key":
+            cipher = self.terms.sources.store.cipher
+            try:
+                if not cipher or not row["secret_ciphertext"]:
+                    raise ValueError("secret")
+                secret = cipher.decrypt(row["secret_ciphertext"]).decode()
+            except InvalidToken, ValueError, UnicodeError:
+                raise ProviderFailure("CONFIG_SECRET_UNAVAILABLE") from None
+        return dict(data), secret
+
+    def confirmed_terms(self, conn: Any, project: Any, refs: Any) -> list[dict[str, Any]]:
         state = load(conn, project)
-        selected, resolutions = [], []
-        for ref in data["selected_terms"]:
+        selected = []
+        for ref in refs:
             term = self.terms.term(state, ref["term_id"])
             if term["confirmed_revision"] is None:
                 raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
             require_revision(term["confirmed_revision"], ref["confirmed_revision"])
             if term["confirmed_revision"] != term["revision"]:
                 raise AccountError("STATE_REVISION_CONFLICT", 412)
-            content = copy.deepcopy(term["confirmation_history"][-1]["content"])
-            selected.append({**ref, "content": content})
+            selected.append(
+                {**ref, "content": copy.deepcopy(term["confirmation_history"][-1]["content"])}
+            )
+        return selected
+
+    def resolve_sources(self, conn: Any, actor: Any, project: Any, data: Any) -> Any:
+        selected = self.confirmed_terms(conn, project, data["selected_terms"])
+        resolutions = []
+        for ref in selected:
+            content = ref["content"]
             try:
                 resolution = self.terms.sources.resolve_on(conn, actor, content["source_policy"])
             except AccountError as exc:
@@ -430,6 +474,15 @@ class RunStore:
                 )
             },
             **({"rerun_of": run["rerun_of"]} if run.get("rerun_of") else {}),
+            **(
+                {
+                    "effective_selected_terms": construction_append.effective_snapshot(run)[
+                        "selected_terms"
+                    ]
+                }
+                if run.get("input_revisions")
+                else {}
+            ),
             "phase": run.get("phase", "retrieval"),
             "base_knowledge_version_id": (run.get("input_snapshot") or {}).get(
                 "base_knowledge_version_id"
@@ -458,6 +511,11 @@ class RunStore:
                         "sources": run["source_results"],
                         "resolution": run.get("resolution"),
                         "deduplication": dedup.summary(run),
+                        **(
+                            {"material_deduplication": material_deduplication}
+                            if (material_deduplication := retrieved_materials.summary(run))
+                            else {}
+                        ),
                         "screening": screening.summary(run),
                         "processing": processing.summary(run),
                         "analysis": analysis.summary(run),
@@ -502,7 +560,13 @@ class RunStore:
                     if run["status"] in ACTIVE
                     else "STATE_OPERATION_NOT_ALLOWED",
                 }
-            ],
+            ]
+            + (
+                [{"action": "append_search_terms", "enabled": True, "reason_code": None}]
+                if construction_append.can_append(run)
+                and any(construction_append.remaining_budget(run).values())
+                else []
+            ),
         }
 
     @contextmanager
@@ -696,17 +760,12 @@ class RunStore:
                     )
                 if operation == "input_revisions":
                     return paginate(
-                        []
-                        if not run["input_snapshot"]
-                        else [
-                            {
-                                "revision": run["effective_input_revision"],
-                                "source_revision": None,
-                                "created_at": run["input_snapshot"]["frozen_at"],
-                                "reason": "initial",
-                                "input_snapshot": run["input_snapshot"],
-                            }
-                        ],
+                        run.get("input_revisions")
+                        or (
+                            [construction_append.initial_revision(run)]
+                            if run["input_snapshot"]
+                            else []
+                        ),
                         run["revision"],
                     )
             request_id = data.get("_request_id", str(uuid4()))
@@ -839,6 +898,11 @@ class RunStore:
                         created_at=datetime.now(UTC),
                     )
                 )
+                value = {"run": self.view(run), "task": self.task(run)}
+            elif operation == "append_search_terms" and run:
+                construction_append.accept(conn, self, actor, project, run, body)
+                transition(run, "running")
+                persist(conn, run)
                 value = {"run": self.view(run), "task": self.task(run)}
             elif (
                 operation == "confirm_retrieval" and run and run.get("phase") == "ingestion_preview"
@@ -991,7 +1055,19 @@ class RunStore:
                     save(conn, project, state)
                     from rpb.adapters.knowledge_baseline_papers import baseline_papers
 
-                    dedup.initialize(run, baseline_papers(conn, run))
+                    if run.pop("append_retrieval", None):
+                        changed = dedup.extend(run, actor)
+                        record = run["input_revisions"][-1]
+                        record["affected_existing_candidate_ids"] = sorted(changed)
+                        related = [c for c in run["candidates"] if c["id"] in changed]
+                        record["affected_stages"].extend(
+                            phase
+                            for phase in ("processing", "analysis")
+                            if any(c.get(phase) for c in related)
+                        )
+                    else:
+                        dedup.initialize(run, baseline_papers(conn, run))
+                    paper_reimport.annotate(conn, run)
                     retrieved_materials.initialize(conn, run)
                     transition(run, "waiting_user")
                 persist(conn, run)
@@ -1016,8 +1092,24 @@ class RunStore:
                     transition(run, "waiting_user")
                     persist(conn, run)
             elif operation == "correct_deduplication" and run:
-                screening.writable(run)
-                value = copy.deepcopy(dedup.correct(run, body, actor))
+                material = next(
+                    (
+                        item
+                        for item in run.get("retrieved_materials", [])
+                        if item["id"] == body.get("candidate_id")
+                    ),
+                    None,
+                )
+                if material is not None:
+                    value = copy.deepcopy(retrieved_materials.separate(run, material, body, actor))
+                elif body.get("decision") == "reimport":
+                    reimport_payload = {
+                        key: field for key, field in body.items() if key != "decision"
+                    }
+                    value = copy.deepcopy(paper_reimport.accept(conn, run, reimport_payload, actor))
+                else:
+                    screening.writable(run)
+                    value = copy.deepcopy(dedup.correct(run, body, actor))
                 transition(run, "waiting_user")
                 persist(conn, run)
             elif operation == "temporary_cleanup" and run:

@@ -1,0 +1,8 @@
+{
+  "command": [
+    "contracts/.venv/bin/python",
+    "/tmp/rpb066_prepare_accept.py"
+  ],
+  "cwd": ".",
+  "exit_code": 0
+}

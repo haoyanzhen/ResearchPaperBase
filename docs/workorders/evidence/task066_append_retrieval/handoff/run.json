@@ -1,0 +1,8 @@
+{
+  "command": [
+    "python3",
+    "/tmp/rpb066_handoff.py"
+  ],
+  "cwd": ".",
+  "exit_code": 0
+}

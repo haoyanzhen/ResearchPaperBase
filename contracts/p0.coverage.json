@@ -608,6 +608,7 @@
     "Construction.SourceOptions",
     "Construction.ListRuns",
     "Construction.Start",
+    "Construction.AppendSearchTerms",
     "Construction.ReadRun",
     "Construction.ReadCandidates",
     "Construction.ReadInputRevisions",
@@ -648,7 +649,6 @@
     "Project.Archive",
     "Project.Cleanup",
     "Construction.ConfirmSupplement",
-    "Construction.AppendSearchTerms",
     "Construction.ReplaceCandidateSource",
     "Review.Create",
     "Review.ReviewOutline",
@@ -716,7 +716,7 @@
   ],
   "normative_fingerprints": {
     "04_api_contracts.md": "b89bb1c68f89a2191b643091ed0d1d8b7564892da530f3c447a3200ca1f98824",
-    "04-01_p0_operation_contracts.md": "7e524209f442cebfdb460f0d767f43e7223ead0645ea612752e6c548f56fbc3c",
+    "04-01_p0_operation_contracts.md": "9e01fdbb4815b76f714e72f78258b07e22dfb6e6d1d9a1895f2c81860ef03542",
     "04-02_transport_task_file_contracts.md": "ca1bde2b40cfb273741c805e38342a1df9679a817fa0a4eb54069a6fd2f70f01"
   },
   "operation_coverage": {
@@ -1107,11 +1107,10 @@
       ]
     },
     "Construction.AppendSearchTerms": {
-      "status": "request-only",
+      "status": "request-success-errors-partial",
+      "scope": "task066 existing manual Run, confirmed search terms, frozen source allowances and explicit input revisions",
       "gaps": [
-        "GAP-ERROR",
-        "GAP-RUNTIME",
-        "GAP-REMAINING"
+        "Full Construction and TaskView contract remaining coverage"
       ]
     },
     "Construction.ReplaceCandidateSource": {
@@ -2388,7 +2387,7 @@
       "source_row_index": 66,
       "status": "partial",
       "typed_operations": {
-        "Construction.AppendSearchTerms": "request-only"
+        "Construction.AppendSearchTerms": "request-success-errors-partial"
       },
       "remaining": []
     },

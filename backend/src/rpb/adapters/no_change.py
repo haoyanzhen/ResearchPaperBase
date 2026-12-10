@@ -11,6 +11,7 @@ import sqlalchemy as sa
 from rpb.adapters import ingestion_preview
 from rpb.adapters.auth import ACCOUNT_GOVERNANCE_LOCK
 from rpb.adapters.baseline_match_preview import match_scope_digest, matched_baseline_scope
+from rpb.adapters.construction_append import effective_snapshot
 from rpb.adapters.construction_slots import is_current
 from rpb.adapters.immutable_files import ImmutableFileStore
 from rpb.adapters.knowledge_baseline_papers import content_digest
@@ -65,6 +66,7 @@ def _check(conn: Any, proj: Any, run: Any, claim: str, candidate_state: str) -> 
         or confirmation["input_revision"] != run["effective_input_revision"]
         or confirmation["candidate_revision"] != run["candidate_revision"]
         or confirmation["input_snapshot"] != run["input_snapshot"]
+        or confirmation.get("input_revisions") != run.get("input_revisions")
         or confirmation["config_snapshot"] != run["config_snapshot"]
         or confirmation["model_config"] != run["model_config"]
         or confirmation["source_configs"] != run["source_configs"]
@@ -264,7 +266,7 @@ def commit_no_change(
             "outcome": "no_change",
             "verified_knowledge_version_id": str(base),
             "checked_at": proof["checked_at"],
-            "checked_scope": run["input_snapshot"],
+            "checked_scope": effective_snapshot(run),
         }
         run["candidate_version"].update(
             state="discarded", closing_reason={"code": "no_change", "message": "核验无变化"}

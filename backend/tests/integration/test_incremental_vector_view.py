@@ -86,7 +86,7 @@ def published_baseline_and_second_run(
     return base, manifest, second
 
 
-def second_preview(client, headers, root, store, engine, request):
+def second_preview(client, headers, root, store, engine, request, *, before_screening=None):
     path = root + "/construction-runs"
     start = post(client, headers, path, request, str(uuid4()))
     assert start.status_code == 202, start.text
@@ -98,6 +98,9 @@ def second_preview(client, headers, root, store, engine, request):
     assert RunWorker(store, Papers()).run_once()
     assert confirm(client, headers, url)[0].status_code == 200
     items = candidates(client, url)
+    if before_screening:
+        before_screening(url, items)
+        items = candidates(client, url)
     for item in items:
         classify(client, headers, root, item["id"])
     assert (

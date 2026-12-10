@@ -1,7 +1,7 @@
 # API 附录：P0 操作与数据契约
 
-文档版本：v1.71
-更新日期：2026-12-09
+文档版本：v1.72
+更新日期：2026-12-10
 依据：[需求基线](01_functional_requirements.md)、[领域核心](02_domain_core.md)、[API 主文](04_api_contracts.md)
 适用范围：P0 设计契约；不是实现或验收通过声明。
 
@@ -271,6 +271,10 @@ SupplementView 与 CandidateView 另返回只读 `document_refs:ID[]`，列出�
 | POST `CR/temporary-cleanup` | `Construction.CleanTemporaryAssets` / 015 | `{expected_revision!,explicit_confirmation:true!}` → CommandResult（202） | 失败构建的所有者可明确放弃恢复并回收可释放临时资产。清理失败可重试；Run 保留原业务终态、人工稿及诊断。详情 temporary_cleanup 展示排队、成功或失败、尝试次数及对象计数。 |
 
 输入冻结后新上传默认待下一轮；同 Run 返回检索只允许手动 retrieval Run 的筛选等待点追加已确认词，不允许其他阶段或 revision_only。保留原词、原解析来源集合、时间范围、每源总预算、模型、配置和知识基线；新词来源策略不得引入新来源，按剩余额度执行，额度已耗尽拒绝。只合并新增候选并重新去重/筛选，原人工决定及无关结果保留；受影响确认失效，旧执行资格撤销，迟到结果不得写入新输入修订。发布只由 Construction 内部执行。
+
+`ConstructionRunView.input_snapshot` 始终为初次冻结输入。`effective_selected_terms` 随显式输入修订投影当前检索词。输入修订列表 `CR/input-revisions` 的后继条目通过 `source_revision` 指向前一输入修订，并记录被换掉的等待项、受影响阶段和已有候选、新命中候选。追加派发和入库确认使用当前执行尝试及输入链，保留初始配置和基线。
+
+已移除论文在新候选中提供本 Project 的历史重导目标。通过同一候选的去重决定入口提交 `decision=reimport`、当前候选修订、完整历史目标和 `explicit_confirmation=true`。目标含旧论文 ID、内容修订、移除记录、移除版本与标题。确认绑定成功移除和本次候选，随后仍须完成本轮筛选、处理、分析及入库确认。发布新内容修订时保留原 ProjectPaper 与 PaperIdentity。资料检索候选可在内容未锁定的人工等待点以 `decision=distinct` 撤销误合并，候选来源与审核轨迹保留，无关论文工作继续使用原处理产物和新签发的等待确认。
 
 `AssociationSelection` 为封闭联合：`{scope:selected,targets:{kind:paper|material,id:ID}[]}` 或 `{scope:all,kind:paper|material|all}`；selected 非空去重，all 在预览时解析为准确集合，不能随排队扩大。`AssociationRemovalPreview=ConfirmationPreview+{targets:{kind,id,asset_revision:Revision}[],base_knowledge_version_id:ID,conflicting_runs:{run_id:ID,revision:Revision,reason:string}[],will_be_empty:boolean}`。基线无版本或无目标拒绝空操作；预览展示旧引用保留、未来范围减少及空库后果。确认 token 绑定全部字段；确认时/取得写槽时重新检查，基线、目标修订或冲突范围变化要求刷新预览，不能静默扩大取消范围。撤销列明冲突构建写资格后才能让槽；无关任务不终止。幂等重放返回同一移除 Run；自动发布只使用已持久化的风险确认，不再要求第二次手动入库确认。失败/取消默认版本不变；有意全移除产生 published 空版及一致空索引/图谱，不记为 no_change。
 

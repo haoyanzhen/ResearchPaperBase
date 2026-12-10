@@ -1,0 +1,10 @@
+{
+  "command": [
+    "contracts/.venv/bin/python",
+    "scripts/check_api_contracts.py",
+    "--baseline",
+    "/tmp/rpb066-contract-base.json"
+  ],
+  "cwd": ".",
+  "exit_code": 1
+}

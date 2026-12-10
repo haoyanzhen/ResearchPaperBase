@@ -19,6 +19,7 @@ from rpb.adapters.knowledge_build_tables import (
     publication_events,
     vector_members,
 )
+from rpb.adapters.knowledge_paper_tables import project_papers
 from rpb.adapters.knowledge_tables import heads, versions
 from rpb.adapters.run_tables import runs, slots
 
@@ -391,3 +392,76 @@ def test_removal_published_scope(subject, accepted_full_text_run, tmp_path, case
             assert conn.scalar(sa.select(runs.c.status).where(runs.c.id == rid)) == "failed"
             assert conn.scalar(sa.select(heads.c.version_id)) == latest
             assert not conn.scalar(sa.select(versions.c.id).where(versions.c.source_run_id == rid))
+
+        restored = {}
+
+        def authorize_reimport(run_url, items):
+            (candidate,) = items
+            (target,) = candidate["reimport_targets"]
+            restored.update(target)
+            command = run_url + "/candidates/" + candidate["id"] + "/deduplication-decision"
+            payload = {
+                "expected_revision": candidate["revision"],
+                "decision": "reimport",
+                "explicit_confirmation": True,
+                "target": target,
+            }
+            forged = payload | {"target": target | {"asset_revision": str(uuid4())}}
+            assert post(client, headers, command, forged, str(uuid4())).status_code == 409
+            stale = payload | {"expected_revision": str(uuid4())}
+            assert post(client, headers, command, stale, str(uuid4())).status_code == 412
+            key = str(uuid4())
+            confirmed = post(client, headers, command, payload, key)
+            assert confirmed.status_code == 200, confirmed.text
+            assert confirmed.json()["data"]["reimport_confirmation"]["target"] == target
+            assert (
+                post(client, headers, command, payload, key).json()["data"]
+                == confirmed.json()["data"]
+            )
+
+        url, rid = second_preview(
+            client,
+            headers,
+            root,
+            app.state.run_store,
+            engine,
+            second["request"],
+            before_screening=authorize_reimport,
+        )
+        asset_id = restored["asset_id"]
+        old = next(item for item in papers(base) if item["id"] == asset_id)
+        assert restored["asset_revision"] == old["asset_revision"]
+        assert restored["removed_in_version_id"] == str(latest)
+        with engine.connect() as conn:
+            same_project = sa.select(project_papers.c.identity_id).where(
+                project_papers.c.project_id == project,
+                project_papers.c.id == UUID(asset_id),
+            )
+            old_identity = conn.scalar(same_project)
+        wait = client.get(url + "/ingestion-preview").json()["data"]["waiting_item"]
+        proof = wait["confirmation"]
+        accepted = post(
+            client,
+            headers,
+            url + "/waiting-items/" + wait["id"] + "/confirm",
+            {
+                "expected_revision": wait["revision"],
+                "subject_revision": proof["subject_revision"],
+                "candidate_revision": proof["candidate_revision"],
+                "confirmation_token": proof["confirmation_token"],
+                "acknowledged_risk_ids": ["ABSTRACT_ONLY"],
+            },
+            str(uuid4()),
+        )
+        assert accepted.status_code == 200, accepted.text
+        assert worker.run_once()
+        with engine.connect() as conn:
+            assert conn.scalar(sa.select(runs.c.status).where(runs.c.id == rid)) == "succeeded"
+            new_version = conn.scalar(sa.select(heads.c.version_id))
+            assert new_version != latest
+            assert old_identity is not None and conn.scalar(same_project) == old_identity
+        (actual,) = papers(new_version)
+        assert actual["id"] == asset_id
+        assert actual["asset_revision"] != old["asset_revision"]
+        assert papers(latest) == []
+        assert next(item for item in papers(base) if item["id"] == asset_id) == old

@@ -4886,8 +4886,65 @@
           }
         ],
         "responses": {
-          "default": {
-            "description": "Success and error schema are not transcribed/closed. Request-only contract; see coverage. No response body is asserted here."
+          "202": {
+            "description": "Search terms accepted as a new input revision of the existing run.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Location": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RetrievalCommandResult"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/IdempotentMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/PublicError400"
+          },
+          "401": {
+            "$ref": "#/components/responses/PublicError401"
+          },
+          "403": {
+            "$ref": "#/components/responses/PublicError403"
+          },
+          "404": {
+            "$ref": "#/components/responses/PublicError404"
+          },
+          "409": {
+            "$ref": "#/components/responses/PublicError409"
+          },
+          "412": {
+            "$ref": "#/components/responses/PublicError412"
+          },
+          "422": {
+            "$ref": "#/components/responses/PublicError422"
+          },
+          "428": {
+            "$ref": "#/components/responses/PublicError428"
           }
         },
         "requestBody": {
@@ -4899,8 +4956,7 @@
               }
             }
           }
-        },
-        "x-coverage": "request-only"
+        }
       }
     },
     "/projects/{project_id}/construction-runs/{run_id}/candidates/{candidate_id}/replace-source": {
@@ -11704,13 +11760,22 @@
                                 "$ref": "#/components/schemas/Revision"
                               },
                               "source_revision": {
-                                "type": "null"
+                                "anyOf": [
+                                  {
+                                    "type": "null"
+                                  },
+                                  {
+                                    "$ref": "#/components/schemas/Revision"
+                                  }
+                                ]
                               },
                               "created_at": {
                                 "$ref": "#/components/schemas/Time"
                               },
                               "reason": {
-                                "const": "initial"
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 10000
                               },
                               "input_snapshot": {
                                 "oneOf": [
@@ -11724,6 +11789,32 @@
                                     "$ref": "#/components/schemas/MaterialInputSnapshot"
                                   }
                                 ]
+                              },
+                              "invalidated_waiting_item_id": {
+                                "$ref": "#/components/schemas/ID"
+                              },
+                              "affected_stages": {
+                                "type": "array",
+                                "items": {
+                                  "enum": [
+                                    "retrieval",
+                                    "screening",
+                                    "processing",
+                                    "analysis"
+                                  ]
+                                }
+                              },
+                              "new_candidate_ids": {
+                                "type": "array",
+                                "items": {
+                                  "$ref": "#/components/schemas/ID"
+                                }
+                              },
+                              "affected_existing_candidate_ids": {
+                                "type": "array",
+                                "items": {
+                                  "$ref": "#/components/schemas/ID"
+                                }
                               }
                             },
                             "required": [
@@ -11876,7 +11967,14 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/RetrievalCandidate"
+                      "oneOf": [
+                        {
+                          "$ref": "#/components/schemas/RetrievalCandidate"
+                        },
+                        {
+                          "$ref": "#/components/schemas/RetrievedMaterialCandidate"
+                        }
+                      ]
                     },
                     "meta": {
                       "$ref": "#/components/schemas/IdempotentMeta"
@@ -11930,12 +12028,41 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RunCandidateDeduplication"
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/RunCandidateDeduplication"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "expected_revision": {
+                        "$ref": "#/components/schemas/Revision"
+                      },
+                      "decision": {
+                        "const": "reimport"
+                      },
+                      "target": {
+                        "$ref": "#/components/schemas/MaterialReimportTarget"
+                      },
+                      "explicit_confirmation": {
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "expected_revision",
+                      "decision",
+                      "target",
+                      "explicit_confirmation"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
               }
             }
           }
         },
-        "x-coverage": "request-success-errors-partial"
+        "x-coverage": "request-success-errors-partial",
+        "summary": "Correct a candidate identity decision or explicitly reopen a previously removed paper"
       }
     },
     "/projects/{project_id}/construction-runs/{run_id}/screening/action-preview": {
@@ -24585,6 +24712,55 @@
           },
           "retained_analysis": {
             "$ref": "#/components/schemas/PaperAnalysis"
+          },
+          "reimport_targets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MaterialReimportTarget"
+            }
+          },
+          "reimport_confirmation": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "$ref": "#/components/schemas/MaterialReimportTarget"
+              },
+              "actor_id": {
+                "$ref": "#/components/schemas/ID"
+              },
+              "at": {
+                "$ref": "#/components/schemas/Time"
+              }
+            },
+            "required": [
+              "target",
+              "actor_id",
+              "at"
+            ],
+            "additionalProperties": false
+          },
+          "reimport_confirmation_history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "target": {
+                  "$ref": "#/components/schemas/MaterialReimportTarget"
+                },
+                "actor_id": {
+                  "$ref": "#/components/schemas/ID"
+                },
+                "at": {
+                  "$ref": "#/components/schemas/Time"
+                }
+              },
+              "required": [
+                "target",
+                "actor_id",
+                "at"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -25572,6 +25748,36 @@
                     "material_candidate_count": {
                       "type": "integer",
                       "minimum": 0
+                    },
+                    "material_deduplication": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "unique_count": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "duplicate_count": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "unresolved_count": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "unique_count",
+                            "duplicate_count",
+                            "unresolved_count"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -25840,6 +26046,29 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/RunMaterialCandidate"
+            }
+          },
+          "effective_selected_terms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "term_id": {
+                  "$ref": "#/components/schemas/ID"
+                },
+                "confirmed_revision": {
+                  "$ref": "#/components/schemas/Revision"
+                },
+                "content": {
+                  "$ref": "#/components/schemas/SearchTermWrite"
+                }
+              },
+              "required": [
+                "term_id",
+                "confirmed_revision",
+                "content"
+              ],
+              "additionalProperties": false
             }
           }
         },
@@ -31557,6 +31786,58 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "origin": {
+                    "const": "human"
+                  },
+                  "history": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "decision": {
+                          "const": "distinct"
+                        },
+                        "reason": {
+                          "type": "string"
+                        },
+                        "actor_id": {
+                          "$ref": "#/components/schemas/ID"
+                        },
+                        "at": {
+                          "$ref": "#/components/schemas/Time"
+                        },
+                        "matched_candidate_id": {
+                          "anyOf": [
+                            {
+                              "$ref": "#/components/schemas/ID"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "matched_project_asset_id": {
+                          "anyOf": [
+                            {
+                              "$ref": "#/components/schemas/ID"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "decision",
+                        "reason",
+                        "actor_id",
+                        "at",
+                        "matched_candidate_id",
+                        "matched_project_asset_id"
+                      ],
+                      "additionalProperties": false
+                    }
                   }
                 },
                 "required": [

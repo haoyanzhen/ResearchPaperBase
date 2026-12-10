@@ -1,0 +1,13 @@
+{
+  "command": [
+    "env",
+    "PYTEST_ADDOPTS=-k \"test_append_retrieval or test_cross_run_paper_identity or test_association_removal or test_construction_runs or test_mixed_material_retrieval or test_baseline_deduplication or test_incremental_publication or test_ingestion_preview or test_incremental_vector_view or test_browser_runs or test_paper_deduplication or test_material_review_publication\" --junitxml=/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task066_append_retrieval/regression-first/tests.xml",
+    "backend/.venv/bin/python",
+    "scripts/run_storage_tests.py",
+    "--postgres-bin",
+    "/private/tmp/rpb-k3-toml-pg17-clean/bin",
+    "--pgvector"
+  ],
+  "cwd": ".",
+  "exit_code": 0
+}

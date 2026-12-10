@@ -1,0 +1,19 @@
+{
+  "backend/src/rpb/adapters/construction_append.py": "5a34a0152c7aff7d16f1e3992d9c3ee472bd3641b2e3066ff482368c0900424d",
+  "backend/src/rpb/adapters/paper_reimport.py": "32d095335c3a6bf665df360577ac4103c104026040839efd31387f5c627113a7",
+  "backend/src/rpb/adapters/published_removals.py": "8b942f1a4f44b52ad8da0f83007fd013dfcff1ebc65ba6cca94f9a7169a1be70",
+  "backend/src/rpb/adapters/retrieved_materials.py": "cd7ef4a45499e121a712a3ef9723ad651eadde9b31a96cb246a4353e920d1127",
+  "backend/src/rpb/adapters/paper_deduplication.py": "46ca9d86c66ce95b6829b7c0dc7bf28410b68c214660ef6a2855839f320135ea",
+  "backend/src/rpb/adapters/run_worker.py": "149b652498079eb3bf64863c52f5fe7c6fd8fb5444401af024556b39ecc550be",
+  "backend/src/rpb/adapters/runs.py": "fbf66a9c849bb748e78f3d4fb2960a474addac4613cea9946c89d61588047e5b",
+  "backend/src/rpb/adapters/ingestion_confirmation.py": "5d9972f8aa4b2e71ba2e140ed9a5d125623ef48e9e0dc5fc959e5d8cffbdd513",
+  "backend/src/rpb/adapters/no_change.py": "ae7761a6187fddfb8eefab446a636fef8b78119cc134e5c67efb377d4bf85d38",
+  "backend/src/rpb/adapters/knowledge_paper_stage.py": "e1e710bad7a9a21051b78971d9e93ad08fdaf31953f915e9486b7d6fbf7dc88e",
+  "frontend/src/ConstructionRuns.tsx": "7c0e529ba594d90fcbf6eb881a0a9f719b6186b4bf3be1de90064aaa5fc81e67",
+  "frontend/src/RetrievalResults.tsx": "fd13ff5ebd325952b6691f4e821a3bcff02620d689add2bb5314ed5ab6580265",
+  "contracts/p0.openapi.json": "6bafa95c25996c79f94b303a614e03e2faeae91107085f290cda05d30ffc7945",
+  "contracts/p0.coverage.json": "1d3f1a048dd484868eb7ed71004e06ee6a30977aa83de9e94afeebfe4aaef081",
+  "backend/tests/integration/test_append_retrieval.py": "13e284b2289e5c613a1257f86d5811d478e89a3242aeff0ad7fb7dc3c5cd9c0b",
+  "backend/tests/integration/test_cross_run_paper_identity.py": "21b4b85510b51a3737e92821856f060ab448645d51e45081dda96dc29c253e23",
+  "backend/tests/integration/test_association_removal.py": "772de88fe73b976b9a21792b6c28eee2654fd3a0f4d9f9a2a7d570790c77e95e"
+}

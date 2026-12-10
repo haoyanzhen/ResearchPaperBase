@@ -12,6 +12,28 @@ from rpb.modules.construction.domain.paper_identity import normalized_paper_titl
 from rpb.modules.construction.domain.runs import RunInputError
 
 
+def title_key(candidate: Any) -> str | None:
+    try:
+        return normalized_paper_title(candidate["metadata"]["title"])
+    except RunInputError:
+        return None
+
+
+def set_decision(candidate: Any, title: str | None, group: str | None, baseline: Any) -> None:
+    candidate["deduplication"] = {
+        "normalized_title": title,
+        "group_id": group,
+        "origin": "automatic",
+        "history": [],
+        "baseline_matches": [item for item in baseline if item["normalized_title"] == title]
+        if title is not None
+        else [],
+        "baseline_resolution": None,
+        "matched_project_asset_id": None,
+    }
+    candidate["revision"] = str(uuid4())
+
+
 def initialize(run: Any, baseline: list[dict[str, str]]) -> None:
     if not isinstance(baseline, list):
         raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
@@ -19,28 +41,49 @@ def initialize(run: Any, baseline: list[dict[str, str]]) -> None:
     run["baseline_loaded_version_id"] = run["input_snapshot"]["base_knowledge_version_id"]
     groups: dict[str, str] = {}
     for candidate in run["candidates"]:
-        try:
-            title = normalized_paper_title(candidate["metadata"]["title"])
-        except RunInputError:
-            title = None
+        title = title_key(candidate)
         group = groups.setdefault(title, str(uuid4())) if title is not None else None
-        candidate["deduplication"] = {
-            "normalized_title": title,
-            "group_id": group,
-            "origin": "automatic",
-            "history": [],
-            "baseline_matches": [
-                item for item in run["baseline_papers"] if item["normalized_title"] == title
-            ]
-            if title is not None
-            else [],
-            "baseline_resolution": None,
-            "matched_project_asset_id": None,
-        }
-        candidate["revision"] = str(uuid4())
+        set_decision(candidate, title, group, run["baseline_papers"])
     run["phase"] = "screening"
     run["dedup_group_leaders"] = {}
     refresh(run)
+
+
+def extend(run: Any, actor: Any) -> set[str]:
+    old = [candidate for candidate in run["candidates"] if "deduplication" in candidate]
+    groups: dict[str, set[str]] = {}
+    human_groups = set()
+    for candidate in old:
+        decision = candidate["deduplication"]
+        title, group = decision["normalized_title"], decision["group_id"]
+        if title and group:
+            groups.setdefault(title, set()).add(group)
+        if decision["origin"] == "human":
+            human_groups.add(group)
+    additions: dict[str, str] = {}
+    affected_groups = set()
+    for candidate in run["candidates"]:
+        if "deduplication" in candidate:
+            continue
+        title = title_key(candidate)
+        group = None
+        if title:
+            previous = groups.get(title, set())
+            reusable = len(previous) == 1 and not previous.intersection(human_groups)
+            group = additions.setdefault(title, next(iter(previous)) if reusable else str(uuid4()))
+            affected_groups.add(group)
+        set_decision(candidate, title, group, run["baseline_papers"])
+    affected_ids = set()
+    for candidate in old:
+        if candidate["deduplication"]["group_id"] in affected_groups:
+            if any(candidate["screening"][key] is not None for key in ("score", "valid")):
+                screening.archive(candidate, "retrieval_sources_changed", str(actor))
+                candidate["screening_stale"] = True
+            candidate["revision"] = str(uuid4())
+            affected_ids.add(candidate["id"])
+    refresh(run)
+    screening.bump(run, affected_ids)
+    return affected_ids
 
 
 def refresh(run: Any) -> None:
@@ -171,6 +214,10 @@ def correct(run: Any, body: Any, actor: Any) -> Any:
     # A group correction is a content change for every source in either affected group.
     for item in run["candidates"]:
         if item["id"] == candidate["id"] or item["deduplication"]["group_id"] in {previous, group}:
+            if item["id"] == candidate["id"]:
+                confirmation = item.pop("reimport_confirmation", None)
+                if confirmation:
+                    item.setdefault("reimport_confirmation_history", []).append(confirmation)
             if item["screening"]["score"] is not None or item["screening"]["valid"] is not None:
                 screening.archive(item, "deduplication_dependency_changed", str(actor))
                 item["screening_stale"] = True

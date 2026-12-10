@@ -1,0 +1,20 @@
+{
+  "command": [
+    ".venv/bin/mypy",
+    "src/rpb/adapters/construction_append.py",
+    "src/rpb/adapters/paper_reimport.py",
+    "src/rpb/adapters/published_removals.py",
+    "src/rpb/adapters/runs.py",
+    "src/rpb/adapters/run_worker.py",
+    "src/rpb/adapters/paper_deduplication.py",
+    "src/rpb/adapters/retrieved_materials.py",
+    "src/rpb/adapters/knowledge_paper_stage.py",
+    "src/rpb/adapters/ingestion_confirmation.py",
+    "src/rpb/adapters/baseline_match_preview.py",
+    "src/rpb/adapters/no_change.py",
+    "src/rpb/adapters/first_publication.py",
+    "src/rpb/api/runs.py"
+  ],
+  "cwd": "backend",
+  "exit_code": 1
+}

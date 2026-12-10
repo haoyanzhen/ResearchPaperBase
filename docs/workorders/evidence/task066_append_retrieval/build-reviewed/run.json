@@ -1,0 +1,11 @@
+{
+  "command": [
+    "env",
+    "PATH=/Applications/ChatGPT.app/Contents/Resources:/Applications/ChatGPT.app/Contents/Resources/codex-cli/codex-path:/opt/homebrew/bin:/opt/homebrew/sbin:/Library/Frameworks/Python.framework/Versions/3.10/bin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/pkg/env/global/bin:/usr/local/share/dotnet:~/.dotnet/tools:/Users/qingyue/.codex/tmp/arg0-macos/codex-arg02xo4JV:/Applications/ChatGPT.app/Contents/Resources/codex-cli/codex-path:/Users/qingyue/.cache/codex-runtimes/codex-primary-runtime/dependencies/bin/override:/Users/Shared/Applications/Anaconda/anaconda3/bin:/Users/Shared/Applications/Anaconda/anaconda3/condabin:/opt/homebrew/bin:/opt/homebrew/sbin:/Library/Frameworks/Python.framework/Versions/3.10/bin:/Users/qingyue/.cache/codex-runtimes/codex-primary-runtime/dependencies/bin/fallback:/Applications/ChatGPT.app/Contents/Resources:/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS",
+    "npm",
+    "run",
+    "build"
+  ],
+  "cwd": "frontend",
+  "exit_code": 0
+}

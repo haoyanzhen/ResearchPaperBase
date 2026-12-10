@@ -186,6 +186,18 @@ def router_for(service: TermService) -> APIRouter:
             raise AccountError("VALIDATION_UNKNOWN_FIELD", 422)
         return call(request, project_id, "temporary_cleanup", {**body, "run_id": str(run_id)}, True)
 
+    @router.post("/{run_id}/append-search-terms", status_code=202)
+    def append_search_terms(
+        request: Request, response: Response, project_id: UUID, run_id: UUID, body: dict[str, Any]
+    ) -> Any:
+        if "run_id" in body:
+            raise AccountError("VALIDATION_UNKNOWN_FIELD", 422)
+        value = call(
+            request, project_id, "append_search_terms", {**body, "run_id": str(run_id)}, True
+        )
+        response.headers["Location"] = value["data"]["task"]["status_url"]
+        return value
+
     @router.post("/{run_id}/cancel")
     def cancel(request: Request, project_id: UUID, run_id: UUID, body: dict[str, Any]) -> Any:
         if "run_id" in body:

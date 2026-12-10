@@ -1,0 +1,5 @@
+{
+  "contracts/p0.openapi.json": "da7e3954aab21360e041ed49935e66381ed8a7198062d62c5470d2c73bdc2683",
+  "contracts/p0.coverage.json": "6dda1412363fb0ce2baf673f4d4d679e11a69ce404c0a54978b584d1b2d414fa",
+  "docs/design/04-01_p0_operation_contracts.md": "f9cfba23b108352b52813f9cbb445e73c1504acc67de2ad85abfbe7d306471c4"
+}

@@ -7,6 +7,7 @@ from uuid import UUID, uuid4
 
 import sqlalchemy as sa
 
+from rpb.adapters.construction_append import effective_snapshot
 from rpb.adapters.immutable_files import ImmutableFileStore
 from rpb.adapters.knowledge_baseline_papers import content_digest
 from rpb.adapters.knowledge_build_failure import BuildClaimChanged, require_publication_claim
@@ -610,7 +611,7 @@ def persist_version(
         "outcome": "published",
         "verified_knowledge_version_id": None,
         "checked_at": at.isoformat().replace("+00:00", "Z"),
-        "checked_scope": run["input_snapshot"],
+        "checked_scope": effective_snapshot(run),
     }
     run["candidate_version"]["state"] = "published"
     run["finished_at"] = at.isoformat().replace("+00:00", "Z")

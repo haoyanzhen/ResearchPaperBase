@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task066_append_retrieval/mypy-baseline/output.log",
+  "exit_code": 1,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 634,
+  "read_start_byte": 0,
+  "text": "src/rpb/adapters/runs.py:509: error: Function is missing a type annotation  [no-untyped-def]\nsrc/rpb/adapters/runs.py:517: error: Call to untyped function \"record\" in typed context  [no-untyped-call]\nsrc/rpb/adapters/run_worker.py:214: error: Call to untyped function \"record\" in typed context  [no-untyped-call]\nsrc/rpb/adapters/first_publication.py:444: error: Function is missing a type annotation for one or more parameters  [no-untyped-def]\nsrc/rpb/adapters/first_publication.py:538: error: Call to untyped function \"record_candidate_source\" in typed context  [no-untyped-call]\nFound 5 errors in 3 files (checked 3 source files)\n",
+  "truncated": false
+}

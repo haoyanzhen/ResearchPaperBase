@@ -24,6 +24,7 @@ type SourceRef = { source: 'user' | 'system'; config_id: string };
 export type RetrievalSummary = {
   candidate_count: number;
   material_candidate_count?: number;
+  material_deduplication?: { unique_count: number; duplicate_count: number; unresolved_count: number };
   sources: SourceResult[];
   resolution: {
     executable: { term_id: string; query?: string; rejected: RejectedSource[] }[];
@@ -32,6 +33,7 @@ export type RetrievalSummary = {
 };
 export type RetrievedMaterial = {
   id: string;
+  revision: string;
   title: string | null;
   title_status: 'provided' | 'needs_title';
   content_format: string | null;
@@ -39,6 +41,8 @@ export type RetrievedMaterial = {
   source: Basis & { url: string | null };
   deduplication: {
     state: 'distinct' | 'match' | 'match_existing' | 'needs_existing_resolution';
+    origin?: 'human';
+    history?: { reason: string }[];
   } | null;
 };
 
@@ -79,6 +83,9 @@ export function RetrievalResultsSidebar({ summary, terms, groups }: {
     <h4>检索结果</h4>
     <p>{groups.paper ? <a href={'#' + groups.paper}>候选论文</a> : '候选论文'}：{summary.candidate_count}</p>
     <p>{groups.material ? <a href={'#' + groups.material}>候选资料</a> : '候选资料'}：{summary.material_candidate_count ?? 0}</p>
+    {summary.material_deduplication && <p>
+      独立资料 {summary.material_deduplication.unique_count} · 重复 {summary.material_deduplication.duplicate_count} · 待核对 {summary.material_deduplication.unresolved_count}
+    </p>}
     {anyFailure && <p role="status">{sources.some(source => source.status === 'succeeded')
       ? '部分来源未完成，可继续核对成功结果。'
       : '本轮没有成功的来源。请检查来源配置或检索词，再重新运行。'}</p>}
@@ -106,11 +113,12 @@ export function RetrievalResultsSidebar({ summary, terms, groups }: {
   </aside>;
 }
 
-export function RetrievedMaterials({ items, groupId, terms, sources }: {
+export function RetrievedMaterials({ items, groupId, terms, sources, onSeparate }: {
   items: RetrievedMaterial[];
   groupId: string;
   terms: Map<string, string>;
   sources: SourceResult[];
+  onSeparate?: (item: RetrievedMaterial, reason: string) => void;
 }) {
   return <section aria-label="资料检索结果" id={groupId} tabIndex={-1}>
     <h4>资料检索结果</h4>
@@ -120,6 +128,18 @@ export function RetrievedMaterials({ items, groupId, terms, sources }: {
       <p>{item.content_format?.toUpperCase() ?? '格式未提供'} · {materialAvailability[item.availability]}
         {item.deduplication && ` · ${materialMatch[item.deduplication.state]}`}</p>
       {item.source.url && <a href={item.source.url} target="_blank" rel="noreferrer">查看来源链接</a>}
+      {item.deduplication?.origin === 'human' && item.deduplication.history?.map((decision, index) =>
+        <p key={index}>人工独立保留 · {decision.reason}</p>
+      )}
+      {onSeparate && item.deduplication && item.deduplication.state !== 'distinct' &&
+        <form onSubmit={event => {
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          onSeparate(item, String(data.get('reason')));
+        }}>
+          <label>撤销理由<input name="reason" required maxLength={10000} /></label>
+          <button>撤销资料合并</button>
+        </form>}
     </li>)}</ul>
   </section>;
 }

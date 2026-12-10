@@ -1,0 +1,19 @@
+{
+  "backend/src/rpb/adapters/construction_append.py": "28058325b2678dc0c08ee773080b33277b0b8149bb1c2d1b9a0f2e971c93e6eb",
+  "backend/src/rpb/adapters/paper_reimport.py": "32d095335c3a6bf665df360577ac4103c104026040839efd31387f5c627113a7",
+  "backend/src/rpb/adapters/published_removals.py": "8b942f1a4f44b52ad8da0f83007fd013dfcff1ebc65ba6cca94f9a7169a1be70",
+  "backend/src/rpb/adapters/retrieved_materials.py": "db0ef1f799a753e315a62484691bf6e7c15e2e88c81b4f0f6a50154019cfaf05",
+  "backend/src/rpb/adapters/paper_deduplication.py": "88b531ee9a9ae40aa013ecc8d5b3389aaca263047491d49855c153766910ce99",
+  "backend/src/rpb/adapters/run_worker.py": "72557efdace44c2024b210cbc713934dd2a6e28bba091f931005dad38f29fd95",
+  "backend/src/rpb/adapters/runs.py": "a334dce7f3e1a60559b0a695de6e4053df9470d224f9d18b02f0e590ae265d7b",
+  "backend/src/rpb/adapters/ingestion_confirmation.py": "5d9972f8aa4b2e71ba2e140ed9a5d125623ef48e9e0dc5fc959e5d8cffbdd513",
+  "backend/src/rpb/adapters/no_change.py": "ae7761a6187fddfb8eefab446a636fef8b78119cc134e5c67efb377d4bf85d38",
+  "backend/src/rpb/adapters/knowledge_paper_stage.py": "e1e710bad7a9a21051b78971d9e93ad08fdaf31953f915e9486b7d6fbf7dc88e",
+  "frontend/src/ConstructionRuns.tsx": "36bd03332e22b4833cddcb881eeae0e123661552bcc91a83916ba0af3c6de60a",
+  "frontend/src/RetrievalResults.tsx": "fd13ff5ebd325952b6691f4e821a3bcff02620d689add2bb5314ed5ab6580265",
+  "contracts/p0.openapi.json": "da7e3954aab21360e041ed49935e66381ed8a7198062d62c5470d2c73bdc2683",
+  "contracts/p0.coverage.json": "1d3f1a048dd484868eb7ed71004e06ee6a30977aa83de9e94afeebfe4aaef081",
+  "backend/tests/integration/test_append_retrieval.py": "25aa9acb2d726b831c55dac85242b0abc2d0fb913160d8934c63c76d2121f865",
+  "backend/tests/integration/test_cross_run_paper_identity.py": "21b4b85510b51a3737e92821856f060ab448645d51e45081dda96dc29c253e23",
+  "backend/tests/integration/test_association_removal.py": "772de88fe73b976b9a21792b6c28eee2654fd3a0f4d9f9a2a7d570790c77e95e"
+}

@@ -7,9 +7,8 @@ from typing import Any
 from uuid import UUID, uuid4
 
 import sqlalchemy as sa
-from cryptography.fernet import InvalidToken
 
-from rpb.adapters import source_tables, system_source_tables
+from rpb.adapters import construction_append, source_tables
 from rpb.adapters.auth import ACCOUNT_GOVERNANCE_LOCK
 from rpb.adapters.construction_slots import acquire
 from rpb.adapters.knowledge_tables import heads
@@ -38,36 +37,6 @@ class RunWorker:
             sa.text("SELECT pg_advisory_xact_lock(:key)"), {"key": ACCOUNT_GOVERNANCE_LOCK}
         )
 
-    def source(self, conn: Any, run: Any, ref: Any) -> Any:
-        table = source_tables.configs if ref["source"] == "user" else system_source_tables.configs
-        row = (
-            conn.execute(
-                sa.select(table).where(
-                    table.c.id == UUID(ref["config_id"]), table.c.deleted.is_(False)
-                )
-            )
-            .mappings()
-            .first()
-        )
-        if not row or (ref["source"] == "user" and str(row["owner_id"]) != run["owner_id"]):
-            raise ProviderFailure("CONFIG_CONNECTION_FAILED")
-        frozen = ref.get("config")
-        data = row["data"]
-        if not data["enabled"] or (
-            frozen and any(data[k] != frozen[k] for k in ("provider", "base_url", "access_mode"))
-        ):
-            raise ProviderFailure("CONFIG_CONNECTION_FAILED")
-        secret = ""
-        if data["access_mode"] == "api_key":
-            cipher = self.store.terms.sources.store.cipher
-            try:
-                if not cipher or not row["secret_ciphertext"]:
-                    raise ValueError("secret")
-                secret = cipher.decrypt(row["secret_ciphertext"]).decode()
-            except InvalidToken, ValueError, UnicodeError:
-                raise ProviderFailure("CONFIG_SECRET_UNAVAILABLE") from None
-        return dict(data), secret
-
     @contextmanager
     def dispatch(self, run_id: str, attempt: str, ref: Any, secret: str) -> Any:
         with self.store.account.engine.begin() as conn:
@@ -95,7 +64,7 @@ class RunWorker:
                 raise ProviderFailure("PERMISSION_RESOURCE_UNAVAILABLE")
             if datetime.fromisoformat(run["lease_until"]) <= datetime.now(UTC):
                 raise ProviderFailure("PROVIDER_RESULT_UNKNOWN")
-            _, current_secret = self.source(conn, run, ref)
+            _, current_secret = self.store.retrieval_source(conn, run, ref)
             if current_secret != secret:
                 raise ProviderFailure("CONFIG_SECRET_UNAVAILABLE")
             # Shared provider pacing also covers configuration tests.
@@ -218,6 +187,15 @@ class RunWorker:
                     return True
                 if run.get("phase", "retrieval") != "retrieval":
                     continue
+                append = run.get("append_retrieval")
+                if run["status"] == "running" and append and append["state"] == "queued":
+                    if selected:
+                        continue
+                    append["state"] = "running"
+                    run["lease_until"] = (datetime.now(UTC) + timedelta(minutes=30)).isoformat()
+                    persist(conn, run)
+                    selected = copy.deepcopy(run)
+                    continue
                 if run["status"] == "running" and datetime.fromisoformat(
                     run["lease_until"]
                 ) <= datetime.now(UTC):
@@ -242,7 +220,7 @@ class RunWorker:
                     for term in resolution["executable"]:
                         for ref in term["sources"]:
                             binding = ref["source"] + ":" + ref["config_id"]
-                            config, _ = self.source(conn, run, ref)
+                            config, _ = self.store.retrieval_source(conn, run, ref)
                             source_configs[binding] = {**ref, "config": config}
                     run["source_configs"] = source_configs
                     run["model_config"] = copy.deepcopy(model["data"])
@@ -341,16 +319,23 @@ class RunWorker:
             return False
         candidates, results = [], []
         exhausted_sources = []
-        budgets = {
-            k: selected["request"]["result_limit_per_source"] for k in selected["source_configs"]
-        }
+        budgets = construction_append.remaining_budget(selected)
+        append = selected.get("append_retrieval")
+        resolution = append["resolution"] if append else selected["resolution"]
         diagnostic_budgets = {
             k: MAX_DIAGNOSTIC_LEADS
             for k, ref in selected["source_configs"].items()
             if ref["provider"] == MATERIAL_PROVIDER
         }
-        terms = {t["term_id"]: t["content"] for t in selected["input_snapshot"]["selected_terms"]}
-        for term in selected["resolution"]["executable"]:
+        for material in selected.get("retrieved_materials", []):
+            if material["availability"] != "download_hint":
+                binding = construction_append.source_key(material["source"]["provider_config_ref"])
+                diagnostic_budgets[binding] = max(0, diagnostic_budgets[binding] - 1)
+        terms = {
+            t["term_id"]: t["content"]
+            for t in construction_append.effective_snapshot(selected)["selected_terms"]
+        }
+        for term in resolution["executable"]:
             for ref in term["sources"]:
                 binding = ref["source"] + ":" + ref["config_id"]
                 source = selected["source_configs"][binding]
@@ -375,7 +360,9 @@ class RunWorker:
 
                     def credential() -> str:
                         with self.store.account.engine.connect() as current_connection:
-                            return str(self.source(current_connection, selected, source)[1])
+                            return str(
+                                self.store.retrieval_source(current_connection, selected, source)[1]
+                            )
 
                     provider = self.material_provider if is_material else self.provider
                     response = provider.search(
@@ -476,7 +463,7 @@ class RunWorker:
                 for result in results:
                     binding = result["source"] + ":" + result["config_id"]
                     try:
-                        self.source(conn, run, selected["source_configs"][binding])
+                        self.store.retrieval_source(conn, run, selected["source_configs"][binding])
                     except ProviderFailure as exc:
                         result.update(status="failed", error=exc.code, count=0)
                         for field in ("limited", "skipped_date", "skipped_invalid", "diagnostics"):
@@ -490,13 +477,21 @@ class RunWorker:
                     + candidate["source"]["provider_config_ref"]["config_id"]
                     not in rejected_bindings
                 ]
-                run["candidates"] = [c for c in candidates if c["kind"] == "paper"]
-                run["retrieved_materials"] = [c for c in candidates if c["kind"] == "material"]
-                run["source_results"] = results
-                run["exhausted_sources"] = exhausted_sources
-                # Earlier workers did not check providers' partial-page/continuation markers.
-                run["retrieval_proof_version"] = 2
-                if any(r["status"] == "succeeded" for r in results):
+                run["candidates"].extend(c for c in candidates if c["kind"] == "paper")
+                run.setdefault("retrieved_materials", []).extend(
+                    c for c in candidates if c["kind"] == "material"
+                )
+                run["source_results"].extend(results)
+                run.setdefault("exhausted_sources", []).extend(exhausted_sources)
+                if append:
+                    run["append_retrieval"]["state"] = "waiting_confirmation"
+                    run["input_revisions"][-1]["new_candidate_ids"] = [c["id"] for c in candidates]
+                    for key in ("executable", "failed"):
+                        run["resolution"][key].extend(resolution[key])
+                else:
+                    # Earlier workers did not check providers' partial-page/continuation markers.
+                    run["retrieval_proof_version"] = 2
+                if append or any(r["status"] == "succeeded" for r in results):
                     revision = str(uuid4())
                     run["candidate_revision"] = revision
                     run["candidate_version"] = {

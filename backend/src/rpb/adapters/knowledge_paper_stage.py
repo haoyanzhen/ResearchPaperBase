@@ -20,6 +20,7 @@ from rpb.adapters.knowledge_paper_tables import (
     version_paper_pins,
 )
 from rpb.adapters.knowledge_tables import heads, versions
+from rpb.adapters.paper_reimport import history as reimport_history
 from rpb.adapters.processing_tables import objects
 from rpb.adapters.run_tables import runs, slots
 from rpb.adapters.search_terms import load
@@ -69,6 +70,7 @@ def locked_build_run(
         or confirmation.get("candidate_revision") != run["candidate_revision"]
         or confirmation.get("input_revision") != run["effective_input_revision"]
         or confirmation.get("input_snapshot") != run["input_snapshot"]
+        or confirmation.get("input_revisions") != run.get("input_revisions")
         or confirmation.get("config_snapshot") != run["config_snapshot"]
         or confirmation.get("model_config") != run["model_config"]
         or confirmation.get("source_configs") != run["source_configs"]
@@ -149,6 +151,15 @@ def stage_paper(
         "processing": copy.deepcopy(processing),
         "source": copy.deepcopy(candidate["source"]),
     }
+    reimport = candidate.get("reimport_confirmation")
+    target = reimport["target"] if reimport else None
+    reimport_asset = UUID(target["asset_id"]) if target else None
+    if target:
+        if reimport["actor_id"] != str(actor) or target not in reimport_history(conn, run).get(
+            title_key, []
+        ):
+            raise AccountError("STATE_CONFIRMATION_STALE", 409)
+        content["reimport"] = copy.deepcopy(reimport)
     digest = content_digest(content)
     published_identities = (
         sa.select(paper_identity_titles.c.identity_id)
@@ -227,7 +238,7 @@ def stage_paper(
     if retained != confirmation.get("retained_papers", [] if latest is None else None):
         raise AccountError("STATE_REVISION_CONFLICT", 409)
     active_papers = {UUID(item["project_paper_id"]) for item in retained}
-    if own_papers - active_papers or (own_papers and not distinct):
+    if reimport_asset is None and (own_papers - active_papers or (own_papers and not distinct)):
         raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
     unresolved = not distinct and not own_identities and len(identities) > 1
     if existing:
@@ -241,7 +252,10 @@ def stage_paper(
                 project_papers.c.id == existing["project_paper_id"],
             )
         ).one()
-        if bool(saved.unresolved_project_id) != unresolved or (
+        if reimport_asset is not None:
+            if existing["project_paper_id"] != reimport_asset:
+                raise AccountError("STATE_REVISION_CONFLICT", 409)
+        elif bool(saved.unresolved_project_id) != unresolved or (
             not distinct and len(identities) == 1 and saved.identity_id != identities[0]
         ):
             raise AccountError("STATE_REVISION_CONFLICT", 409)
@@ -249,25 +263,29 @@ def stage_paper(
             "project_paper_id": str(existing["project_paper_id"]),
             "paper_revision_id": str(existing["id"]),
         }
-    create_identity = distinct or (not own_identities and (not identities or unresolved))
-    identity = (
-        uuid4() if create_identity else own_identities[0] if own_identities else identities[0]
-    )
-    if create_identity:
-        conn.execute(
-            paper_identities.insert().values(
-                id=identity, unresolved_project_id=project_id if unresolved else None
+    project_paper = reimport_asset
+    if project_paper is None:
+        create_identity = distinct or (not own_identities and (not identities or unresolved))
+        identity = (
+            uuid4() if create_identity else own_identities[0] if own_identities else identities[0]
+        )
+        if create_identity:
+            conn.execute(
+                paper_identities.insert().values(
+                    id=identity, unresolved_project_id=project_id if unresolved else None
+                )
+            )
+            conn.execute(
+                paper_identity_titles.insert().values(
+                    identity_id=identity, normalized_title=title_key
+                )
+            )
+        project_paper = conn.scalar(
+            sa.select(project_papers.c.id).where(
+                project_papers.c.project_id == project_id,
+                project_papers.c.identity_id == identity,
             )
         )
-        conn.execute(
-            paper_identity_titles.insert().values(identity_id=identity, normalized_title=title_key)
-        )
-    project_paper = conn.scalar(
-        sa.select(project_papers.c.id).where(
-            project_papers.c.project_id == project_id,
-            project_papers.c.identity_id == identity,
-        )
-    )
     if project_paper in active_papers:
         raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
     if project_paper is None:

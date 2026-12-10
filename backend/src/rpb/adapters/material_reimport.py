@@ -7,8 +7,7 @@ from uuid import UUID
 import sqlalchemy as sa
 
 from rpb.adapters.knowledge_paper_tables import material_revisions, version_material_pins
-from rpb.adapters.knowledge_tables import heads, versions
-from rpb.adapters.run_tables import runs
+from rpb.adapters.knowledge_tables import heads
 from rpb.modules.account_config.application.ports import AccountError
 from rpb.modules.construction.domain.material_identity import (
     MATERIAL_MEDIA_TYPES,
@@ -50,34 +49,9 @@ def active_materials(conn: Any, project: UUID) -> list[Any]:
 
 
 def removed_materials(conn: Any, project: UUID, active: list[Any]) -> dict[str, RemovedMaterial]:
-    active_ids = {str(row.asset_id) for row in active}
-    retired = {}
-    rows = conn.execute(
-        sa.select(versions.c.id, versions.c.base_version_id, runs.c.payload["removal"]["revisions"])
-        .join(
-            runs,
-            sa.and_(
-                runs.c.project_id == versions.c.project_id, runs.c.id == versions.c.source_run_id
-            ),
-        )
-        .where(
-            versions.c.project_id == project,
-            versions.c.sealed,
-            runs.c.status == "succeeded",
-            runs.c.payload["phase"].astext == "association_removal",
-        )
-        .order_by(versions.c.published_at.desc(), versions.c.id.desc())
-    )
-    for version, base, revisions in rows:
-        for revision in revisions:
-            asset = revision["target_id"]
-            if (
-                revision["target_kind"] == "material"
-                and revision["inclusion_status"] == "published"
-                and revision["published_version_id"] == str(version)
-                and asset not in active_ids
-            ):
-                retired.setdefault(asset, (revision, version, base))
+    from rpb.adapters.published_removals import removed_associations
+
+    retired = removed_associations(conn, project, "material", {str(row.asset_id) for row in active})
     if not retired:
         return {}
     bases = {(base, UUID(r["base_asset_revision"])) for r, _, base in retired.values()}
