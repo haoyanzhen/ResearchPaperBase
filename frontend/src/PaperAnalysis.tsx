@@ -2,12 +2,13 @@ import { useState } from 'react';
 
 export type Analysis = { one_sentence_summary: string; highlights: string[]; relevance_points: string[]; methods: string; innovations: string[] };
 type Candidate = { id: string; revision: string; analysis?: Analysis; retained_analysis?: Analysis; analysis_state?: string; analysis_error?: string | null; analysis_modified_at?: string; analysis_modified_by?: string; analysis_current?: boolean };
-type Props = { candidate: Candidate; disabled: boolean; save: (analysis: Analysis) => void; generate: () => void };
+type Props = { candidate: Candidate; abstractFallback?: boolean; disabled: boolean; save: (analysis: Analysis) => void; generate: () => void };
 const arrays = { highlights: '亮点解析', relevance_points: 'Project相关性要点', innovations: '创新点' };
-export function PaperAnalysis({ candidate, disabled, save, generate }: Props) {
+export function PaperAnalysis({ candidate, abstractFallback, disabled, save, generate }: Props) {
   const [draft, setDraft] = useState<Analysis>(() => structuredClone(candidate.analysis ?? candidate.retained_analysis ?? { one_sentence_summary: '', methods: '', highlights: [], relevance_points: [], innovations: [] }));
   return <section aria-label={'论文分析 ' + candidate.id}>
     <h4>论文 AI 分析</h4>
+    {abstractFallback && <p><strong>摘要降级</strong> · 本轮分析依据为论文摘要。</p>}
     <p>{candidate.analysis_current === false && candidate.retained_analysis ? '处理依据已变，保留旧稿供核对；不可作为当前分析确认。' : candidate.analysis_state === 'manual_edit' ? '人工修改' : candidate.analysis_state === 'confirmed' ? '人工确认' : candidate.analysis ? '模型草稿，待确认' : '尚无有效分析，可生成或人工补全。'}</p>
     {candidate.analysis_modified_at && <p>最后修改：{candidate.analysis_modified_by} · {candidate.analysis_modified_at}</p>}
     {candidate.analysis_error && <p role="alert">分析失败：{candidate.analysis_error}。已有稿件保留，可重新生成或人工补全。</p>}

@@ -1,0 +1,70 @@
+{
+  "commands": {
+    "create": {
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "scripts/delivery_snapshot.py",
+        "create",
+        "--directory",
+        "/tmp/rpb-task067-snapshot-5a10e95b9a8f479bb22b800c40d25b84"
+      ],
+      "exit_code": 0,
+      "result": "Verified complete snapshot: 864 files, including empty files."
+    },
+    "verify": {
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "scripts/delivery_snapshot.py",
+        "verify",
+        "--directory",
+        "/tmp/rpb-task067-snapshot-5a10e95b9a8f479bb22b800c40d25b84"
+      ],
+      "exit_code": 0,
+      "result": "Verified complete snapshot: 864 files, including empty files."
+    },
+    "diff": {
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "scripts/delivery_snapshot.py",
+        "diff",
+        "--directory",
+        "/tmp/rpb-task067-snapshot-5a10e95b9a8f479bb22b800c40d25b84",
+        "--limit",
+        "5"
+      ],
+      "exit_code": 0,
+      "result": {
+        "baseline": "/private/tmp/rpb-task067-snapshot-5a10e95b9a8f479bb22b800c40d25b84",
+        "root": "/Users/qingyue/projects/ResearchPaperBase_codex",
+        "counts": {
+          "added": 0,
+          "deleted": 0,
+          "modified": 0
+        },
+        "paths": {
+          "added": [],
+          "deleted": [],
+          "modified": []
+        },
+        "omitted": {
+          "added": 0,
+          "deleted": 0,
+          "modified": 0
+        },
+        "full_report": null,
+        "notice": "File differences only; unchanged dependencies may still be affected. Increase --limit or use --report for omitted paths."
+      }
+    }
+  },
+  "primary_file_sha256": {
+    "backend/src/rpb/adapters/paper_supplement_metadata.py": "16110a75596fcc818f4d8d360b84f795d5b6deef0022bfe343faffe23b697c59",
+    "backend/src/rpb/adapters/paper_supplements.py": "77178a291f485e947a5786a46683c55b572c73675cdf66b315f34f3d65296078",
+    "backend/src/rpb/adapters/paper_supplement_run.py": "3e7273a5d2caa3432e3ebf60a61b73000fbbc383e5a21bf2b4c8b8342aad92c0",
+    "backend/tests/integration/test_paper_supplements.py": "771a8aaf1ceb9c3865ad1e675156b7ad09891f127e1823625226c36d76d790dd",
+    "frontend/src/PaperSupplements.tsx": "31d62beacc65ebfc82cf919762077794d814b37468cd0da571f1cceedb75125d",
+    "frontend/src/PaperProcessingRecovery.tsx": "f01dfdccaa71de68f0c51da8b83e237d5113defb74779b99e6be90c8b51cfb88",
+    "frontend/src/ConstructionRuns.tsx": "ffd07d5a32bf8d450cf6b5dabc7abc0eb94cfff86068aa81f3e3a04a5653566c",
+    "contracts/p0.openapi.json": "7caac68e599eaa5190a3ad4d0254b3c1c42353db565ff2aca7170c78cc9221b8",
+    "tasks/067-paper-supplements.md": "4559e12783c14cee18618ec5c6c969ea0f04663c4a12b0526893b07ab66909b6"
+  }
+}

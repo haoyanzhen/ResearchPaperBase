@@ -52,6 +52,9 @@ def accept(run: Any, actor: Any) -> None:
     groups = []
     for c in chosen:
         sources = screening.members(run, c)
+        replacement = run.get("paper_replacements", {}).get(c["id"])
+        if replacement:
+            sources.insert(0, replacement)
         reuse = bool(
             c.get("processing")
             and not c.get("processing_stale")
@@ -269,6 +272,7 @@ class ProcessingWorker:
             persist(conn, run)
 
     def run_once(self) -> bool:
+        from rpb.adapters.paper_supplement_run import processing_sources
         from rpb.adapters.runs import persist, transition
 
         chosen = None
@@ -314,13 +318,13 @@ class ProcessingWorker:
         job = chosen["processing_job"]
         for index, group in enumerate(job["groups"]):
             try:
-                result = (
-                    None
-                    if group["reuse"]
-                    else self.provider.prepare(
-                        group["sources"], lambda: self.dispatch(chosen["id"], job["id"])
+                result = None
+                if not group["reuse"]:
+                    with self.store.account.engine.connect() as conn:
+                        sources = processing_sources(conn, chosen, group["sources"])
+                    result = self.provider.prepare(
+                        sources, lambda: self.dispatch(chosen["id"], job["id"])
                     )
-                )
             except Exception:
                 result = {
                     "text": None,

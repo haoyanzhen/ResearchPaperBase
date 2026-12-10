@@ -1,0 +1,22 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> rpb-workspace@1.0.0 check
+> tsc --noEmit
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> rpb-workspace@1.0.0 test
+> vitest run
+
+
+ RUN  v5.0.5 /Users/qingyue/projects/ResearchPaperBase_codex/frontend
+
+
+ Test Files  10 passed (10)
+      Tests  82 passed (82)
+   Start at  11:36:05
+   Duration  3.62s (tests 46%, environment 44%, setup 7%, transform 1%, import 1%, worker 1%)
+
+    Isolate  10 workers spawned · ~660ms startup each (spawn + environment, per file)
+             at least ~283ms faster with isolate: false — reuses workers across files instead of one per file
+

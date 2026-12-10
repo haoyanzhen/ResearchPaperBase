@@ -40,14 +40,20 @@ def register(conn: Any, actor: UUID, project: Any, key: str, data: Any, request_
     # Caller's transaction already holds the Project row lock and current authorization.
     if not key or not 16 <= len(key) <= 128 or not all(32 <= ord(c) <= 126 for c in key):
         raise AccountError("VALIDATION_BAD_REQUEST", 400)
-    content = data["content"]
-    content_format = material_suffix(data["filename"])
-    if content_format not in MATERIAL_MEDIA_TYPES:
+    kind = data.get("kind", "material")
+    submitted_source = data.get("source")
+    filename = data.get("filename", "")
+    title = data.get("title")
+    content = data.get("content", b"")
+    content_format = material_suffix(filename)
+    if kind == "material" and content_format not in MATERIAL_MEDIA_TYPES:
         raise AccountError("VALIDATION_UNSUPPORTED_FORMAT", 415)
     digest = hashlib.sha256(content).hexdigest()
     # Preserve stored TXT upload and cancellation receipts across upgrades.
-    basis = ["material", data["title"], digest]
-    if content_format != "txt":
+    basis = [kind, title, digest]
+    if kind == "paper":
+        basis.extend([filename if content else None, submitted_source])
+    elif content_format != "txt":
         basis.append(content_format)
     fingerprint = hashlib.sha256(json.dumps(basis).encode()).hexdigest()
     retired = conn.scalar(
@@ -93,9 +99,9 @@ def register(conn: Any, actor: UUID, project: Any, key: str, data: Any, request_
     event = event_record("queued", revision, now)
     path = f"/api/v1/projects/{project['id']}/construction-workspace/supplements/{identity}"
     source = dict(
-        source_kind="upload",
+        source_kind="url" if submitted_source else "upload",
         supplement_id=str(identity),
-        url=None,
+        url=submitted_source["url"] if submitted_source else None,
         provider_config_ref=None,
         search_term_id=None,
         retrieved_at=stamp,
@@ -105,9 +111,10 @@ def register(conn: Any, actor: UUID, project: Any, key: str, data: Any, request_
         revision=str(uuid4()),
         created_at=stamp,
         updated_at=stamp,
-        kind="material",
+        kind=kind,
         source=source,
-        title=data["title"],
+        title=title,
+        **({"submitted_source": submitted_source, "metadata": None} if kind == "paper" else {}),
         content_format=None,
         metadata_candidates=[],
         resolution_status="pending",
@@ -117,7 +124,7 @@ def register(conn: Any, actor: UUID, project: Any, key: str, data: Any, request_
         published_version_id=None,
         error=None,
         confirmations=[],
-        document_refs=[str(uuid4())],
+        document_refs=[str(uuid4())] if content else [],
         input_revision=str(uuid4()),
         selected_candidate_id=None,
         processing_basis=None,
@@ -134,7 +141,9 @@ def register(conn: Any, actor: UUID, project: Any, key: str, data: Any, request_
     task = dict(
         task_id=str(task_id),
         attempt_id=str(uuid4()),
-        operation_id="Construction.UploadSupplement",
+        operation_id="Construction.SubmitSupplement"
+        if submitted_source
+        else "Construction.UploadSupplement",
         project_id=str(project["id"]),
         knowledge_version_id=None,
         target=dict(type="supplement", id=str(identity)),
@@ -173,7 +182,7 @@ def register(conn: Any, actor: UUID, project: Any, key: str, data: Any, request_
             signing_key=secrets.token_hex(32),
             content=content,
             digest=digest,
-            filename=data["filename"],
+            filename=filename,
             supplement=item,
             task=task,
             events=[event],
@@ -237,10 +246,19 @@ def prepare_one(engine: Any) -> bool:
     queued = uploads.c.task["execution_status"].astext == "queued"
     with engine.begin() as conn:
         target = conn.execute(
-            sa.select(uploads.c.id, uploads.c.filename).where(queued).limit(1)
+            sa.select(
+                uploads.c.id, uploads.c.filename, uploads.c.supplement["kind"].astext.label("kind")
+            )
+            .where(queued)
+            .limit(1)
         ).first()
         if target is None:
             return False
+        if target.kind == "paper":
+            from rpb.adapters.paper_supplements import prepare
+
+            return prepare(conn, engine, target.id)
+        queued = sa.and_(queued, uploads.c.supplement["kind"].astext == "material")
         derived_job = None
         target_format = material_suffix(target.filename)
         prepare_derived = target_format in DERIVED_MATERIAL_LOCATIONS
@@ -520,7 +538,8 @@ def read_file(conn: Any, project: UUID, supplement: UUID, document: UUID, *, dow
     media_type = MATERIAL_MEDIA_TYPES.get(content_format)
     if not media_type:
         raise AccountError("STORAGE_FILE_UNAVAILABLE", 410)
-    filename = f"material-{document}.{content_format}"
+    kind = conn.scalar(sa.select(uploads.c.supplement["kind"].astext).where(*match))
+    filename = f"{kind}-{document}.{content_format}"
     if download:
         raw = conn.scalar(sa.select(uploads.c.content).where(*match))
         if raw is None or hashlib.sha256(raw).hexdigest() != row["digest"]:
@@ -536,7 +555,9 @@ def read_file(conn: Any, project: UUID, supplement: UUID, document: UUID, *, dow
     )
 
 
-def listing(conn: Any, project: UUID, actor: UUID, size: int, cursor: str | None) -> Any:
+def listing(
+    conn: Any, project: UUID, actor: UUID, size: int, cursor: str | None, kind: str | None = None
+) -> Any:
     """Keyset pagination over upload metadata; neither file bytes nor prepared text are loaded."""
     import hmac
     import time
@@ -546,6 +567,9 @@ def listing(conn: Any, project: UUID, actor: UUID, size: int, cursor: str | None
         uploads.c.project_id == project
     )
     scope = f"list_supplements:{project}:{actor}"
+    if kind is not None:
+        query = query.where(uploads.c.supplement["kind"].astext == kind)
+        scope += f":{kind}"
     if cursor:
         try:
             identity, expiry, signature = cursor.split(".")
@@ -655,6 +679,11 @@ def selected_rows(
         row["supplement"]["confirmed_revision"] for row in ordered
     ]:
         raise AccountError("STATE_REVISION_CONFLICT", 412)
+    kinds = {row["supplement"]["kind"] for row in ordered}
+    if kinds == {"paper"}:
+        return ordered
+    if kinds != {"material"}:
+        raise AccountError("VALIDATION_FIELD_INVALID", 422)
     from rpb.adapters.material_reimport import active_materials, reimport_target, removed_materials
 
     active = active_materials(conn, project)
@@ -755,6 +784,7 @@ def discard_cancelled_selection(conn: Any, run: Any) -> None:
                 uploads.c.project_id == project,
                 uploads.c.id.in_([UUID(value) for value in selected]),
                 record["published_version_id"].astext.is_(None),
+                record["kind"].astext == "material",
                 sa.or_(
                     sa.and_(
                         record["inclusion_status"].astext == "processing",

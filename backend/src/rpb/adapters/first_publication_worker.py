@@ -44,12 +44,18 @@ class FirstPublicationWorker:
                         snapshot["base_knowledge_version_id"].astext.is_(None),
                         sa.and_(
                             snapshot["mode"].astext == "revision_only",
-                            sa.func.jsonb_array_length(
-                                runs.c.payload["ingestion_confirmation"]["preview"][
-                                    "valid_materials"
-                                ]
-                            )
-                            > 0,
+                            sa.or_(
+                                sa.func.jsonb_array_length(
+                                    runs.c.payload["ingestion_confirmation"]["preview"][
+                                        "valid_materials"
+                                    ]
+                                )
+                                > 0,
+                                sa.and_(
+                                    runs.c.payload["paper_supplement_run"].astext == "true",
+                                    sa.func.jsonb_array_length(selected) > 0,
+                                ),
+                            ),
                         ),
                         sa.and_(
                             snapshot["mode"].astext == "retrieval",

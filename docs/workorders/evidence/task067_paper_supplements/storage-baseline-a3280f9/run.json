@@ -1,0 +1,12 @@
+{
+  "command": [
+    "backend/.venv/bin/python",
+    "scripts/run_storage_tests.py",
+    "--postgres-bin",
+    "/private/tmp/rpb-k3-toml-pg17-clean/bin",
+    "--pgvector"
+  ],
+  "cwd": ".",
+  "exit_code": 1,
+  "PYTEST_ADDOPTS": "-k \"test_txt_registration or test_pp11_real_pdf_pipeline_file_read_ownership_and_classification\" --junitxml=/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task067_paper_supplements/storage-baseline-a3280f9/tests.xml"
+}

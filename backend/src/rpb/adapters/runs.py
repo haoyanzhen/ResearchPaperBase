@@ -130,6 +130,7 @@ def persist(conn: Any, run: Any) -> None:
         previous == "queued"
         and run["status"] in {"running", "waiting_user"}
         and snapshot.get("supplement_ids")
+        and not run.get("paper_supplement_run")
     ):
         from rpb.adapters.txt_supplements import freeze_selected
 
@@ -140,6 +141,10 @@ def persist(conn: Any, run: Any) -> None:
 
         discard_cancelled_selection(conn, previous_row["payload"])
     if run["status"] in {"failed", "cancelled", "succeeded"}:
+        if run.get("paper_supplement_ids") and previous in ACTIVE:
+            from rpb.adapters.paper_supplement_run import finalize
+
+            finalize(conn, run)
         construction_slots.release(conn, run)
     conn.execute(
         runs.update()
@@ -280,7 +285,7 @@ class RunStore:
 
     def publication_available(self, run: Any) -> bool:
         snapshot = run["input_snapshot"]
-        if run.get("frozen_supplements"):
+        if run.get("paper_supplement_run") or run.get("frozen_supplements"):
             return bool(
                 getattr(self, "first_publication_enabled", False)
                 and run.get("analysis_confirmation")
@@ -499,6 +504,8 @@ class RunStore:
                     "id": run["task_id"],
                     "kind": "association_removal"
                     if run.get("removal")
+                    else "paper_supplement"
+                    if run.get("paper_supplement_run")
                     else "material_processing"
                     if run.get("accepted_supplement_revisions")
                     else "retrieval",
@@ -735,18 +742,21 @@ class RunStore:
                     values = copy.deepcopy(run["candidates"])
                     errors = analysis.latest_errors(run)
                     for c in values:
-                        c["analysis_current"] = analysis.valid(c)
+                        analysis.project_current(c)
                         c["analysis_error"] = errors.get(c["id"])
-                        if c.get("analysis") and not c["analysis_current"]:
-                            c["retained_analysis"] = c["analysis"]
-                            c["analysis"] = None
-                            c["analysis_basis"] = None
                         pending = c.get("cleanup_pending")
                         if pending and pending["document_asset_id"] in state["sources"]:
                             pending["material_classification"] = state["sources"][
                                 pending["document_asset_id"]
                             ]["classification"]
                         doc = c.get("processing", {}).get("basis", {}).get("document_asset_id")
+                        selected_source = c.get("processing", {}).get("selected_source_id")
+                        if selected_source and selected_source == c.get(
+                            "replacement_supplement_id"
+                        ):
+                            c["processing"]["replacement_classification"] = state["sources"][
+                                selected_source
+                            ]["classification"]
                         if doc in state["sources"]:
                             c["processing"]["material_classification"] = state["sources"][doc][
                                 "classification"
@@ -828,12 +838,14 @@ class RunStore:
                 except RunInputError:
                     raise AccountError("VALIDATION_FIELD_INVALID", 422) from None
                 selected_revisions = None
+                paper_supplement_run = False
                 if inputs["mode"] == "revision_only":
                     from rpb.adapters.txt_supplements import selected_rows
 
                     selected = selected_rows(conn, project["id"], inputs["supplement_ids"])
                     selected_revisions = [r["supplement"]["confirmed_revision"] for r in selected]
-                    if any(
+                    paper_supplement_run = selected[0]["supplement"]["kind"] == "paper"
+                    if paper_supplement_run or any(
                         r["supplement"]["processing"]["status"] == "available" for r in selected
                     ):
                         self.terms.model(conn, actor, inputs.get("model_selection"))
@@ -872,6 +884,7 @@ class RunStore:
                         if selected_revisions
                         else {}
                     ),
+                    **({"paper_supplement_run": True} if paper_supplement_run else {}),
                     **({"rerun_of": source_id} if source_id else {}),
                     "input_snapshot": None,
                     "config_snapshot": None,
@@ -1091,6 +1104,23 @@ class RunStore:
                     )
                     transition(run, "waiting_user")
                     persist(conn, run)
+            elif operation in {"replace_candidate_source", "retry_candidate_processing"} and run:
+                from rpb.adapters.paper_supplement_run import recovery_candidate, replace
+
+                if operation == "replace_candidate_source":
+                    candidate = replace(conn, run, state, body)
+                    save(conn, project, state)
+                    transition(run, "waiting_user")
+                else:
+                    if set(body) != {"run_id", "candidate_id", "expected_revision"}:
+                        raise AccountError("VALIDATION_FIELD_INVALID", 422)
+                    candidate = recovery_candidate(run, body)
+                    candidate["revision"] = str(uuid4())
+                    screening.bump(run, {candidate["id"]})
+                    processing.accept(run, actor)
+                value = copy.deepcopy(candidate)
+                analysis.project_current(value)
+                persist(conn, run)
             elif operation == "correct_deduplication" and run:
                 material = next(
                     (

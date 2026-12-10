@@ -175,9 +175,12 @@ def accept_locked(
         latest
         and not material_ids
         and (
-            run["input_snapshot"].get("mode") != "retrieval"
-            or run["input_snapshot"].get("pending_revision_ids") != []
-            or run["input_snapshot"].get("supplement_ids") != []
+            run["input_snapshot"].get("pending_revision_ids") != []
+            or (
+                run["input_snapshot"].get("mode") != "retrieval"
+                or run["input_snapshot"].get("supplement_ids") != []
+            )
+            and not (run.get("paper_supplement_run") and selected)
         )
     ):
         raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)

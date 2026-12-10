@@ -458,6 +458,8 @@ def test_pp22_processing_projection_schema_and_migration_refusal(subject, db):
             {"$ref": "#/components/schemas/" + name, "components": spec["components"]}
         ).validate(value)
     _, cfg = db
+    with engine.connect() as conn:
+        original_head = conn.scalar(sa.text("SELECT version_num FROM alembic_version"))
     with pytest.raises(
         RuntimeError, match="cannot downgrade while a Construction slot is occupied"
     ):
@@ -480,10 +482,7 @@ def test_pp22_processing_projection_schema_and_migration_refusal(subject, db):
             cfg.attributes["connection"] = conn
             command.downgrade(cfg, "0014_construction_runs")
     with engine.connect() as conn:
-        assert (
-            conn.scalar(sa.text("SELECT version_num FROM alembic_version"))
-            == "0019_run_temporary_cleanup"
-        )
+        assert conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == original_head
 
 
 def test_pp25_duplicate_group_commit_is_idempotent(subject):

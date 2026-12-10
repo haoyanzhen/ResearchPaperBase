@@ -75,30 +75,36 @@ def writable(run: Any) -> None:
 
 
 def register_sources(run: Any, state: Any) -> None:
-    for c in run["candidates"]:
-        source = {
-            "project_id": run["project_id"],
-            "source_id": c["id"],
-            "content_revision": c["revision"],
-        }
-        state["sources"].setdefault(
-            c["id"],
-            {
-                "content": {},
-                "classification": {
-                    "source": source,
-                    "classification": "public",
-                    "confirmation_status": "unconfirmed",
-                    "revision": str(uuid4()),
-                    "confirmation": None,
-                    "provenance": {
-                        "kind": "retrieved_content",
-                        "submission_scope_id": None,
-                        "dependency_status": "complete",
-                    },
+    for candidate in run["candidates"]:
+        register_source(run, state, candidate)
+
+
+def register_source(run: Any, state: Any, candidate: Any) -> None:
+    source = {
+        "project_id": run["project_id"],
+        "source_id": candidate["id"],
+        "content_revision": candidate["revision"],
+    }
+    state["sources"].setdefault(
+        candidate["id"],
+        {
+            "content": {},
+            "classification": {
+                "source": source,
+                "classification": "private"
+                if candidate["source"]["source_kind"] == "upload"
+                else "public",
+                "confirmation_status": "unconfirmed",
+                "revision": str(uuid4()),
+                "confirmation": None,
+                "provenance": {
+                    "kind": "retrieved_content",
+                    "submission_scope_id": None,
+                    "dependency_status": "complete",
                 },
             },
-        )
+        },
+    )
 
 
 def targets(run: Any, body: Any) -> list[Any]:

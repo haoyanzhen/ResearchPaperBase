@@ -98,7 +98,7 @@ class RunWorker:
                     )
             yield
 
-    def start_material(self, conn: Any, run: Any, project: Any) -> None:
+    def start_supplements(self, conn: Any, run: Any, project: Any) -> None:
         selection = run["request"].get("model_selection")
         model = (
             self.store.terms.model(conn, UUID(run["owner_id"]), selection)[1] if selection else None
@@ -132,6 +132,20 @@ class RunWorker:
             },
             waiting={"id": str(uuid4()), "revision": str(uuid4())},
         )
+        if run.get("paper_supplement_run"):
+            from rpb.adapters.paper_supplement_run import initialize
+            from rpb.adapters.search_terms import load, save
+            from rpb.adapters.txt_supplements import selected_rows
+
+            rows = selected_rows(
+                conn,
+                project["id"],
+                run["request"]["supplement_ids"],
+                run["accepted_supplement_revisions"],
+            )
+            state = load(conn, project)
+            initialize(conn, run, state, rows)
+            save(conn, project, state)
         transition(run, "waiting_user")
         persist(conn, run)
 
@@ -175,7 +189,7 @@ class RunWorker:
                     # Discard the slot and every partial claim together on a stale input.
                     try:
                         with conn.begin_nested():
-                            self.start_material(conn, run, project)
+                            self.start_supplements(conn, run, project)
                     except (AccountError, ParameterError) as exc:
                         from rpb.adapters.txt_supplements import PublishedMaterialMatch
 

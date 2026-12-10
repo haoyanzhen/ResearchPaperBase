@@ -73,11 +73,12 @@ class HTTPProvider:
         url = urlsplit(base_url)
         host = url.hostname or ""
         port = url.port or (443 if url.scheme == "https" else 80)
-        internal = (host, port) in self.allowed_internal and response_format != "pdf"
+        public_document = response_format in {"pdf", "citation_html"}
+        internal = (host, port) in self.allowed_internal and not public_document
         if (
             url.scheme != "https"
             and not internal
-            and not (response_format == "pdf" and url.scheme == "http")
+            and not (public_document and url.scheme == "http")
         ):
             raise ProviderFailure("CONFIG_CONNECTION_FAILED")
         try:
@@ -135,6 +136,8 @@ class HTTPProvider:
                 headers["Authorization"] = "Bearer " + secret
             if response_format == "pdf":
                 headers = {"Accept": "application/pdf"}
+            if response_format == "citation_html":
+                headers = {"Accept": "text/html"}
             if response_format == "xml":
                 headers["Accept"] = "application/atom+xml"
             expired = Event()
@@ -165,7 +168,7 @@ class HTTPProvider:
                         headers=headers,
                     )
                 response = connection.getresponse()
-                if response_format == "pdf" and response.status in {301, 302, 303, 307, 308}:
+                if public_document and response.status in {301, 302, 303, 307, 308}:
                     location = response.getheader("Location")
                     if not location or len(location) > 8192:
                         raise ProviderFailure("CONFIG_CONNECTION_FAILED")
@@ -184,7 +187,7 @@ class HTTPProvider:
                     raise ProviderFailure("PROVIDER_RESPONSE_INVALID")
                 if expired.is_set():
                     raise ProviderFailure("PROVIDER_TIMEOUT")
-                if response_format in {"xml", "pdf"}:
+                if response_format in {"xml", "pdf", "citation_html"}:
                     return raw
                 value = json.loads(raw)
                 if not isinstance(value, dict):

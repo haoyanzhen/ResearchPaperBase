@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { AssociationRemoval } from './AssociationRemoval';
 import { TableReviewNotice, type TableReview } from './TableReviewNotice';
+import type { PaperSupplement } from './PaperSupplements';
+import { PaperProcessingRecovery } from './PaperProcessingRecovery';
 import { PaperAnalysis, type Analysis } from './PaperAnalysis';
 import { candidateBasis, RetrievalResultsSidebar, RetrievedMaterials, type RetrievalSummary, type RetrievedMaterial } from './RetrievalResults';
 
 type Term = { id: string; revision: string; confirmed_revision: string | null; query: string };
 type Model = { source: string; config_id: string; model_id: string };
-type Processing = { cleanup?: { output_tokens: number; output_defaulted: boolean; raw_text_preview: string }; source_attempts: { source_id: string; state: string }[]; status: string; text_source_kind: string | null; failure_reason: string | null; selected_source_id: string | null; source_ids: string[]; text_preview: string | null; text_length_chars?: number; diagnostics: { source_id: string | null; reason: string }[]; basis: { confirmed_revision: string | null; document_asset_id: string | null }; material_classification?: Classification };
+type Processing = { cleanup?: { output_tokens: number; output_defaulted: boolean; raw_text_preview: string }; source_attempts: { source_id: string; state: string }[]; status: string; text_source_kind: string | null; failure_reason: string | null; selected_source_id: string | null; source_ids: string[]; text_preview: string | null; text_length_chars?: number; diagnostics: { source_id: string | null; reason: string }[]; basis: { confirmed_revision: string | null; document_asset_id: string | null }; material_classification?: Classification; replacement_classification?: Classification };
 type MaterialAnalysis = {important_summary:string; relevance_points:string[]; tags?:string[]};
 type MaterialCandidate = {id:string; revision:string; title:string; state:string; supplement_ids:string[]; source_supplement_id:string|null; analysis:MaterialAnalysis | null; analysis_confirmed_revision:string|null; analysis_state?:string; analysis_error?:string|null};
 type MaterialInput = { processing_basis:{document_asset_id:string}; supplement_id: string; title: string; processing: { status: string; failure_reason: string | null } };
@@ -16,7 +18,7 @@ type Classification = { revision: string; source: { source_id: string; content_r
 type ScorePreview = { confirmation_token: string; risks: { id: string; message: string }[]; affected_items: { object: { id: string }; reason: string }[] };
 type IngestionPreview = { base_knowledge_version_id: string | null; valid_papers: string[]; valid_materials: string[]; skipped: { candidate_id?: string; term_id?: string; config_id?: string | null; reason: string }[]; failed: { candidate_id?: string; term_id?: string; config_id?: string | null; reason: string }[]; degraded: { candidate_id?: string; reason: string }[]; risks: { id: string; message: string }[] };
 type PaperReimportTarget = { asset_id: string; asset_revision: string; removal_id: string; removed_in_version_id: string; title: string };
-type Candidate = { reimport_targets?: PaperReimportTarget[]; reimport_confirmation?: { target: PaperReimportTarget }; analysis?: Analysis; retained_analysis?: Analysis; analysis_current?: boolean; analysis_state?: string; analysis_error?: string | null; analysis_modified_by?: string; analysis_modified_at?: string; cleanup_pending?: { document_asset_id: string; source_id: string; material_classification: Classification }; processing_stale?: boolean; processing_history?: Processing[]; processing?: Processing; document_refs?: string[]; material_classification?: Classification; screening: { score: number | null; valid: boolean | null; reason: string | null; threshold_source: string | null }; screening_modified_by?: string; screening_modified_at?: string; screening_history?: { screening: { score: number | null; valid: boolean | null; reason: string | null }; state: string; actor_id: string; at: string }[]; screening_state?: string; screening_stale?: boolean; screening_error?: string | null; screening_basis?: { threshold: number; reasons: { theoretical: string; technical: string; relevance: string }; model_selection: Model }; revision: string; deduplication?: { state: string; group_id: string | null; origin: string; matched_candidate_id: string | null; matched_project_asset_id?: string | null; baseline_matches?: { project_paper_id: string; paper_revision_id: string; normalized_title: string }[]; history: { decision: string; reason: string; at: string }[] }; id: string; metadata: { title: string; authors: string[]; year: number | null; abstract: string | null }; source: { search_term_id: string; provider_config_ref: { config_id: string } } };
+type Candidate = { replacement_supplement_id?: string; reimport_targets?: PaperReimportTarget[]; reimport_confirmation?: { target: PaperReimportTarget }; analysis?: Analysis; retained_analysis?: Analysis; analysis_current?: boolean; analysis_state?: string; analysis_error?: string | null; analysis_modified_by?: string; analysis_modified_at?: string; cleanup_pending?: { document_asset_id: string; source_id: string; material_classification: Classification }; processing_stale?: boolean; processing_history?: Processing[]; processing?: Processing; document_refs?: string[]; material_classification?: Classification; screening: { score: number | null; valid: boolean | null; reason: string | null; threshold_source: string | null }; screening_modified_by?: string; screening_modified_at?: string; screening_history?: { screening: { score: number | null; valid: boolean | null; reason: string | null }; state: string; actor_id: string; at: string }[]; screening_state?: string; screening_stale?: boolean; screening_error?: string | null; screening_basis?: { threshold: number; reasons: { theoretical: string; technical: string; relevance: string }; model_selection: Model }; revision: string; deduplication?: { state: string; group_id: string | null; origin: string; matched_candidate_id: string | null; matched_project_asset_id?: string | null; baseline_matches?: { project_paper_id: string; paper_revision_id: string; normalized_title: string }[]; history: { decision: string; reason: string; at: string }[] }; id: string; metadata: { title: string; authors: string[]; year: number | null; abstract: string | null }; source: { search_term_id: string; provider_config_ref: { config_id: string } } | { supplement_id: string; source_kind: string; url?: string | null } };
 type Props = {
   project: { id: string; status: string }; actor: string;
   envelope: <T>(path: string, init?: RequestInit) => Promise<{ data: T; meta: { next_cursor: string | null; has_more: boolean } }>;
@@ -25,7 +27,18 @@ type Props = {
   onAuthFailure: (e: unknown) => void;
 };
 const labels: Record<string, string> = { queued: '排队中', running: '检索中', waiting_user: '检索结果待确认', failed: '失败', cancelled: '已取消', succeeded: '已发布' };
-function runLabel(run: Run) { if (run.steps.some(step => step.result_summary.table_structure_review?.status === 'pending')) return '表格结构待核验（未发布）'; return run.completion?.outcome === "no_change" ? "检查成功，无知识变化" : labels[run.status] ?? run.status; }
+function runLabel(run: Run) {
+  if (run.steps.some(step => step.result_summary.table_structure_review?.status === 'pending')) return '表格结构待核验（未发布）';
+  if (run.completion?.outcome === 'no_change') return '检查成功，无知识变化';
+  if (run.steps.some(step => step.kind === 'paper_supplement')) {
+    if (run.status === 'running') return run.phase === 'processing' ? '论文处理中' : '知识版本构建中';
+    if (run.status === 'waiting_user') return ({
+      screening: '补充论文待筛选', processing: '处理待确认',
+      analysis: '分析待确认', ingestion_preview: '入库待确认',
+    } as Record<string, string>)[run.phase] ?? '补充论文待确认';
+  }
+  return labels[run.status] ?? run.status;
+}
 export function ConstructionRuns({ project, actor, api, envelope, write, onAuthFailure }: Props) {
   const base = `/api/v1/projects/${project.id}`;
   const [cleanupReview, setCleanupReview] = useState<string | null>(null);
@@ -42,10 +55,12 @@ export function ConstructionRuns({ project, actor, api, envelope, write, onAuthF
   const [candidatePage, setCandidates] = useState<(Candidate | MaterialCandidate | RetrievedMaterial)[]>([]);
   const candidates = candidatePage.filter((item): item is Candidate => 'metadata' in item);
   const retrieved = candidatePage.filter((item): item is RetrievedMaterial => 'availability' in item);
-  const [published, setPublished] = useState<{version: string; papers: {title: string; analysis?: {one_sentence_summary?: string}}[]; materials: {id:string; title:string; analysis:MaterialAnalysis}[]} | null>(null);
+  const [published, setPublished] = useState<{version: string; papers: {title: string; processing?: {text_source_kind: string}; analysis?: {one_sentence_summary?: string}}[]; materials: {id:string; title:string; analysis:MaterialAnalysis}[]} | null>(null);
   const [ingestionPreview, setIngestionPreview] = useState<IngestionPreview | null>(null);
   const [from, setFrom] = useState(''); const [until, setUntil] = useState(''); const [limit, setLimit] = useState(100);
   const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
+  const [paperSupplements, setPaperSupplements] = useState<PaperSupplement[]>([]);
+  const [chosenPaper, setChosenPaper] = useState('');
   const [scorePreview, setScorePreview] = useState<{ proof: ScorePreview; path: string; body: Record<string, unknown> } | null>(null);
   const [pending, setPending] = useState<{ path: string; key: string; body: unknown; method?: string } | null>(null);
   const epoch = useRef(0); const mounted = useRef(true);
@@ -60,10 +75,15 @@ export function ConstructionRuns({ project, actor, api, envelope, write, onAuthF
     return { items };
   }
 
+  async function availablePapers() {
+    const list = await all<PaperSupplement>(base + '/construction-workspace/supplements?kind=paper');
+    return list.items.filter(item => item.confirmation_status === 'confirmed' && item.inclusion_status === 'pending');
+  }
+
   function failed(e: unknown) {
     const value = e as { status?: number; code?: string; reason?: string };
     if ([401, 403, 404].includes(value.status ?? 0)) { setTerms([]); setRuns([]); setCurrent(null); setCandidates([]); setIngestionPreview(null); setPending(null); onAuthFailure(e); }
-    else setError(value.reason === 'material_already_published' ? '当前知识版本已包含这份资料。如需重新导入，请先移除已有资料。' : value.code === 'LOCK_CONSTRUCTION_OCCUPIED' ? '当前构建占用项目，请查看或取消该运行。' : value.status === 412 ? '运行或检索词已变化，请刷新并核对后提交。' : '操作未完成，请检查输入、模型和数据源。若提交结果未知，可用原请求核查重试。');
+    else setError(value.reason === 'replacement_title_mismatch' ? '替换 PDF 的已确认标题与当前论文不一致。请核对论文元数据。' : value.reason === 'replacement_identifier_mismatch' ? '替换 PDF 的标识与当前论文冲突。请核对文件和元数据。' : value.reason === 'material_already_published' ? '当前知识版本已包含这份资料。如需重新导入，请先移除已有资料。' : value.code === 'LOCK_CONSTRUCTION_OCCUPIED' ? '当前构建占用项目，请查看或取消该运行。' : value.status === 412 ? '运行或检索词已变化，请刷新并核对后提交。' : '操作未完成，请检查输入、模型和数据源。若提交结果未知，可用原请求核查重试。');
   }
   async function refresh() {
     const version = ++epoch.current;
@@ -120,6 +140,7 @@ export function ConstructionRuns({ project, actor, api, envelope, write, onAuthF
   const analyzing = current?.analysis_tasks?.some(t => ['queued', 'running'].includes(t.execution_status)) ?? false;
   const rebuild = current?.input_snapshot?.graph_mode === 'rebuild';
   const materialRun = current?.steps.some(step => step.kind === "material_processing");
+  const paperRun = current?.steps.some(step => step.kind === "paper_supplement");
   const removing = current?.phase === 'association_removal';
   const retrievalStep = current?.steps[0];
   const retrievalSummary = retrievalStep?.result_summary;
@@ -128,6 +149,13 @@ export function ConstructionRuns({ project, actor, api, envelope, write, onAuthF
   const appendableTerms = terms.filter(term => term.confirmed_revision === term.revision && !frozenTerms.has(term.id));
   const paperGroup = current && candidates.length ? `retrieval-papers-${current.id}` : undefined;
   const materialGroup = current && retrieved.length ? `retrieval-materials-${current.id}` : undefined;
+  const processingStats = retrievalSummary?.processing;
+  const analysisStats = current && ['analysis', 'ingestion_preview', 'knowledge_build'].includes(current.phase)
+    ? retrievalSummary?.analysis : null;
+  const recoverable = candidates.filter(candidate => candidate.deduplication?.state === 'distinct'
+    && !candidate.processing_stale && ['failed', 'unsupported', 'degraded'].includes(candidate.processing?.status ?? ''));
+  const recoveryPhase = current?.status === 'waiting_user'
+    && ['processing', 'analysis', 'ingestion_preview'].includes(current.phase);
   const active = project.status === 'active';
   const scoring = analyzing || current?.scoring_tasks.some(t => ['queued', 'running'].includes(t.execution_status)) || false;
   return <section aria-label="构建运行" className="maintenance" aria-busy={busy}>
@@ -156,7 +184,7 @@ export function ConstructionRuns({ project, actor, api, envelope, write, onAuthF
     <fieldset disabled={busy || !active || !!pending}><legend>从已确认资料启动构建</legend>
       <button type="button" onClick={async () => {
         try {
-          const list = await all<MaterialOption>(base + '/construction-workspace/supplements');
+          const list = await all<MaterialOption>(base + '/construction-workspace/supplements?kind=material');
           if (!mounted.current) return;
           const available = list.items.filter(i => i.confirmation_status === 'confirmed' && i.inclusion_status === 'pending');
           setMaterials(available); setChosenMaterials(ids => ids.filter(id => available.some(i => i.id === id)));
@@ -164,6 +192,26 @@ export function ConstructionRuns({ project, actor, api, envelope, write, onAuthF
       }}>加载可选资料</button>
       {materials.map(i => <label key={i.id}><input type="checkbox" checked={chosenMaterials.includes(i.id)} onChange={e => setChosenMaterials(ids => e.target.checked ? [...ids, i.id] : ids.filter(id => id !== i.id))} />{i.title}</label>)}
       <button disabled={!chosenMaterials.length || (!model && materials.some(i => chosenMaterials.includes(i.id) && i.processing.status === "available"))} onClick={() => void submit({path: base + '/construction-runs', key: crypto.randomUUID(), body: {mode: 'revision_only', supplement_ids: chosenMaterials, ...(model ? {model_selection: model} : {})}})}>启动资料构建</button>
+    </fieldset>
+    <fieldset disabled={busy || !active || !!pending}>
+      <legend>从已确认的补充论文启动构建</legend>
+      <button type="button" onClick={async () => {
+        try {
+          const items = await availablePapers();
+          if (mounted.current) {
+            setPaperSupplements(items);
+            setChosenPaper(id => items.some(item => item.id === id) ? id : '');
+          }
+        } catch (error) { if (mounted.current) failed(error); }
+      }}>加载可选论文</button>
+      <label>待纳入论文<select value={chosenPaper} onChange={event => setChosenPaper(event.target.value)}>
+        <option value="">选择论文</option>
+        {paperSupplements.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
+      </select></label>
+      <button disabled={!chosenPaper || !model} onClick={() => void submit({
+        path: base + '/construction-runs', key: crypto.randomUUID(),
+        body: { mode: 'revision_only', supplement_ids: [chosenPaper], model_selection: model },
+      })}>启动补充论文构建</button>
     </fieldset>
     <AssociationRemoval key={project.id + actor} disabled={busy || !active || !!pending || !runs.some(run => run.published_knowledge_version_id)}
       load={async kind => {
@@ -206,7 +254,7 @@ export function ConstructionRuns({ project, actor, api, envelope, write, onAuthF
         try {
           const query = '?knowledge_version_id=' + encodeURIComponent(version);
           const [papers, materials] = await Promise.all([
-            all<{title: string; analysis?: {one_sentence_summary?: string}}>(base + '/papers' + query),
+            all<{title: string; processing?: {text_source_kind: string}; analysis?: {one_sentence_summary?: string}}>(base + '/papers' + query),
             all<{id: string; title: string; analysis: MaterialAnalysis}>(base + '/materials' + query),
           ]);
           if (mounted.current) setPublished({version, papers: papers.items, materials: materials.items});
@@ -215,7 +263,7 @@ export function ConstructionRuns({ project, actor, api, envelope, write, onAuthF
       {published && published.version === current.published_knowledge_version_id && <section aria-label="已发布版本">
         <h4>知识版本 {published.version}</h4>
         {published.papers.length === 0 && <p>此版本没有论文证据。</p>}
-        {published.papers.map((p,i) => <p key={i}>{p.title} {p.analysis?.one_sentence_summary}</p>)}
+        {published.papers.map((p,i) => <p key={i}>{p.title} {p.processing?.text_source_kind === 'abstract_fallback' && <strong>摘要降级</strong>} {p.analysis?.one_sentence_summary}</p>)}
         {published.materials.map(item => <details key={item.id}>
           <summary>{item.title}</summary>
           <p>{item.analysis.important_summary}</p>
@@ -252,7 +300,7 @@ export function ConstructionRuns({ project, actor, api, envelope, write, onAuthF
         </section>;
       })}
       {current.material_inputs && <ul>{current.material_inputs.map(input => <li key={input.supplement_id}>{input.title} · {input.processing.status === 'available' ? '正文可用' : '准备失败'} {input.processing.failure_reason}</li>)}</ul>}
-      {current.status === 'waiting_user' && current.phase !== 'ingestion_preview' && current.waiting_items.map(wait => wait.confirmation && <button key={wait.id} disabled={busy || !active || !!pending} onClick={() => { void submit({ path: base + '/construction-runs/' + current.id + '/waiting-items/' + wait.id + '/confirm', key: crypto.randomUUID(), body: { expected_revision: wait.revision, subject_revision: wait.confirmation!.subject_revision, candidate_revision: wait.confirmation!.candidate_revision, confirmation_token: wait.confirmation!.confirmation_token, acknowledged_risk_ids: [] } }); }}>{current.phase === 'screening' ? (current.baseline_match_preview?.candidate_count === 0 ? '确认检索零条，查看核验范围' : current.baseline_match_preview?.excluded_paper_count ? '确认筛选排除，查看核验范围' : current.baseline_match_preview ? '确认全部匹配，查看核验范围' : '确认筛选并下载解析') : current.phase === 'processing' ? '确认处理结果' : current.phase === 'analysis' ? '确认有效分析（失败项不纳入）' : '确认检索并去重'}</button>)}
+      {current.status === 'waiting_user' && current.phase !== 'ingestion_preview' && current.waiting_items.map(wait => wait.confirmation && <button key={wait.id} disabled={busy || !active || !!pending} onClick={() => { void submit({ path: base + '/construction-runs/' + current.id + '/waiting-items/' + wait.id + '/confirm', key: crypto.randomUUID(), body: { expected_revision: wait.revision, subject_revision: wait.confirmation!.subject_revision, candidate_revision: wait.confirmation!.candidate_revision, confirmation_token: wait.confirmation!.confirmation_token, acknowledged_risk_ids: [] } }); }}>{current.phase === 'screening' ? (current.baseline_match_preview?.candidate_count === 0 ? '确认检索零条，查看核验范围' : current.baseline_match_preview?.excluded_paper_count ? '确认筛选排除，查看核验范围' : current.baseline_match_preview ? '确认全部匹配，查看核验范围' : candidates.some(candidate => candidate.processing_stale && candidate.replacement_supplement_id) ? '确认替换并重新处理' : '确认筛选并下载解析') : current.phase === 'processing' ? '确认处理结果' : current.phase === 'analysis' ? '确认有效分析（失败项不纳入）' : '确认检索并去重'}</button>)}
       <button disabled={busy} onClick={() => { void inspect(current); }}>刷新本次结果</button>
       {current.available_actions?.some(action => action.action === 'append_search_terms' && action.enabled) && appendableTerms.length > 0 &&
         <form onSubmit={event => {
@@ -303,46 +351,94 @@ export function ConstructionRuns({ project, actor, api, envelope, write, onAuthF
       </>}
       {current.phase === 'screening' && <p>仅处理本轮有效且依据未失效的论文；重复、无效、未判定或失败项保留在列表中，不会作为有效论文下载。</p>}
       {current.status === 'running' && current.phase === 'processing' && <p role="status">正在获取并解析论文。处理期间不能修改候选；可刷新结果或取消。</p>}
-      {current.steps[0]?.result_summary.processing && <p aria-label="处理统计">全文 {current.steps[0].result_summary.processing.available} · 摘要降级 {current.steps[0].result_summary.processing.degraded} · 失败 {current.steps[0].result_summary.processing.failed} · 待处理 {current.steps[0].result_summary.processing.pending} · 未纳入处理 {current.steps[0].result_summary.processing.excluded}</p>}
       {current.steps[0]?.result_summary.screening && <p aria-label="筛选统计">有效 {current.steps[0].result_summary.screening.valid_count} · 无效 {current.steps[0].result_summary.screening.invalid_count} · 待判定 {current.steps[0].result_summary.screening.pending_count} · 评分失败 {current.steps[0].result_summary.screening.failed_count}</p>}
-      {current.steps[0]?.result_summary.analysis && <p aria-label="分析统计">有效分析 {current.steps[0].result_summary.analysis.completed} · 失败 {current.steps[0].result_summary.analysis.failed} · 待完成 {current.steps[0].result_summary.analysis.pending} · 人工修改 {current.steps[0].result_summary.analysis.manual}</p>}
+      {materialRun && analysisStats && <p aria-label="分析统计">有效分析 {analysisStats.completed} · 失败 {analysisStats.failed} · 待完成 {analysisStats.pending} · 人工修改 {analysisStats.manual}</p>}
       {current.analysis_tasks?.map(t => <p key={t.task_id}>分析任务：{t.execution_status}{t.error && ` · ${t.error.code}`}</p>)}
       {scoring && <p role="status">{analyzing ? '分析任务处理中，可刷新查看进度；此时不能修改候选。' : '评分任务处理中，可刷新查看进度；此时不能修改候选。'}</p>}
       {current.scoring_tasks.map(t => <p key={t.task_id}>评分任务：{t.execution_status}{t.error && ` · ${t.error.code}`}</p>)}
       {scorePreview && <section aria-label="评分确认"><h4>{scorePreview.path.endsWith('/generate') ? '分析生成范围确认' : '评分范围确认'}</h4><p>{scorePreview.path.endsWith('/generate') ? (current.material_inputs ? '使用本轮模型和已确认正文生成重要摘要、相关性要点和可选标签。失败保留原稿。' : '使用本轮模型及已确认最终文本生成五字段分析；失败保留原稿。') : '使用本轮模型和各来源原始内容评分，默认有效阈值为7/10。失败保留原判断。'}</p>{scorePreview.proof.risks.map(r => <p key={r.id}>{r.message}</p>)}<ul>{scorePreview.proof.affected_items.map(i => <li key={i.object.id}>{i.object.id}：{i.reason}</li>)}</ul><button disabled={busy || !active || scoring} onClick={() => void submit({ path: scorePreview.path, key: crypto.randomUUID(), body: { ...scorePreview.body, confirmation_token: scorePreview.proof.confirmation_token, acknowledged_risk_ids: scorePreview.proof.risks.map(r => r.id) } })}>{scorePreview.path.endsWith('/generate') ? '确认生成分析' : '确认评分'}</button><button disabled={busy} onClick={() => setScorePreview(null)}>{scorePreview.path.endsWith('/generate') ? '取消分析确认' : '取消评分确认'}</button></section>}
       <details><summary>本轮输入与模型</summary>
         {current.config_snapshot?.pdf_cleanup && <p>引擎：LLM文本整理 · 冻结上下文容量 {current.config_snapshot.pdf_cleanup.context_window_tokens} tokens · 输出上限 {current.config_snapshot.pdf_cleanup.output_tokens} tokens（{current.config_snapshot.pdf_cleanup.output_defaulted ? '整理引擎默认' : '用户显式设置'}）</p>}
-        {current.material_inputs ? <p>资料输入已于 {current.input_snapshot?.frozen_at} 冻结。</p> : removing ? <p>仅移除已确认的知识成员。成功发布后生效，历史版本仍可读取。</p> : current.input_snapshot ? <><p>冻结于 {current.input_snapshot.frozen_at}；每源上限 {current.input_snapshot.result_limit_per_source}</p><p>时间范围：{current.input_snapshot.retrieval_range.published_from ?? '不限'} 至 {current.input_snapshot.retrieval_range.published_until ?? '不限'}（不含结束时刻）</p><ul>{effectiveTerms?.map(t => <li key={t.term_id}>{t.content.query}</li>)}</ul></> : <p>尚未取得构建资格，输入未冻结。</p>}
+        {current.material_inputs ? <p>资料输入已于 {current.input_snapshot?.frozen_at} 冻结。</p> : paperRun && current.input_snapshot ? <p>补充论文输入已于 {current.input_snapshot.frozen_at} 冻结。</p> : removing ? <p>仅移除已确认的知识成员。成功发布后生效，历史版本仍可读取。</p> : current.input_snapshot ? <><p>冻结于 {current.input_snapshot.frozen_at}；每源上限 {current.input_snapshot.result_limit_per_source}</p><p>时间范围：{current.input_snapshot.retrieval_range.published_from ?? '不限'} 至 {current.input_snapshot.retrieval_range.published_until ?? '不限'}（不含结束时刻）</p><ul>{effectiveTerms?.map(t => <li key={t.term_id}>{t.content.query}</li>)}</ul></> : <p>尚未取得构建资格，输入未冻结。</p>}
         {!removing && current.config_snapshot?.model_selection && <><p>本轮模型：{current.config_snapshot.model_selection.source} / {current.config_snapshot.model_selection.model_id}</p><dl>{Object.entries(current.config_snapshot.parameters).map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{JSON.stringify(value)}</dd></div>)}</dl></>}
       </details>
       {!removing && !materialRun && retrievalSummary && <div className="retrieval-results-layout">
-        <RetrievalResultsSidebar summary={retrievalSummary} terms={frozenTerms} groups={{ paper: paperGroup, material: materialGroup }} />
+          {(!paperRun && !processingStats && !analysisStats) && <RetrievalResultsSidebar summary={retrievalSummary} terms={frozenTerms} groups={{ paper: paperGroup, material: materialGroup }} />}
+          {(processingStats || analysisStats) && <aside aria-label="处理与分析侧栏" className="retrieval-results-sidebar">
+            {processingStats && <section aria-label="处理统计">
+              <h4>文件获取与文本解析</h4>
+              <p>全文 {processingStats.available} · 摘要降级 {processingStats.degraded} · 失败 {processingStats.failed}</p>
+              <p>待处理 {processingStats.pending} · 未纳入处理 {processingStats.excluded} · 可重试 {recoveryPhase ? recoverable.length : 0}</p>
+              {recoveryPhase && !!recoverable.length && <ul>{recoverable.map(candidate =>
+                <li key={candidate.id}><a href={'#paper-processing-' + candidate.id}>{candidate.metadata.title}</a></li>
+              )}</ul>}
+            </section>}
+            {analysisStats && <section aria-label="分析统计">
+              <h4>论文分析</h4>
+              <p>有效 {analysisStats.completed} · 失败 {analysisStats.failed} · 待完成 {analysisStats.pending} · 人工修改 {analysisStats.manual}</p>
+              <p>{analysisStats.confirmed ? '已确认分析范围' : '待确认分析范围'}</p>
+            </section>}
+          </aside>}
         <div>
         {materialGroup && <RetrievedMaterials items={retrieved} groupId={materialGroup} terms={frozenTerms} sources={retrievalSummary.sources}
           onSeparate={active && !busy && !pending && !scoring && current.status === 'waiting_user' && ['screening', 'processing', 'analysis', 'ingestion_preview'].includes(current.phase)
             ? (item, reason) => void submit({ path: base + '/construction-runs/' + current.id + '/candidates/' + item.id + '/deduplication-decision',
                 key: crypto.randomUUID(), body: { expected_revision: item.revision, decision: 'distinct', reason } })
             : undefined} />}
-        {paperGroup && <section id={paperGroup} tabIndex={-1} aria-label="论文检索结果">
-        <h4>论文检索结果</h4>
+        {paperGroup && <section id={paperGroup} tabIndex={-1} aria-label={paperRun ? '补充论文候选' : '论文检索结果'}>
+        <h4>{paperRun ? '补充论文候选' : '论文检索结果'}</h4>
         <ul>{candidates.map(candidate => <li key={candidate.id}><strong>{candidate.metadata.title}</strong><p>{candidate.metadata.authors.join('、')} · {candidate.metadata.year ?? '年份未知'}</p><p>{candidate.metadata.abstract}</p><p>{candidateBasis(candidate.source, frozenTerms, retrievalSummary.sources)}</p>
         {candidate.cleanup_pending && <section aria-label={'全文分类等待 ' + candidate.id}><p>待整理全文来源：{candidate.cleanup_pending.source_id}。摘要公开不代表此文件公开；保存分类后自动继续原作业。</p><a href={base + '/construction-runs/' + current.id + '/candidates/' + candidate.id + '/files/' + candidate.cleanup_pending.document_asset_id + '/download'}>核对待整理的PDF</a>
           {candidate.cleanup_pending.material_classification.confirmation_status === 'confirmed' ? <p>全文分类已保存，原作业将自动重验权限和预算后继续。</p> : <form aria-label={'全文分类 ' + candidate.id} onSubmit={event => { event.preventDefault(); const form = new FormData(event.currentTarget); const v = candidate.cleanup_pending!.material_classification; void submit({ path: base + '/material-sources/' + v.source.source_id + '/classification/confirm', key: crypto.randomUUID(), body: { expected_revision: v.revision, content_revision: v.source.content_revision, classification: String(form.get('classification')), basis: String(form.get('basis')), explicit_confirmation: true } }); }}><fieldset disabled={busy || !active || !!pending || current.status !== 'waiting_user'}><legend>实际PDF文件分类</legend><label>全文分类<select aria-label="全文分类" name="classification" defaultValue="private"><option value="private">私人</option><option value="public">公开</option></select></label><label>全文分类依据<input name="basis" required maxLength={2000} /></label><button>保存全文分类并继续</button></fieldset></form>}
         </section>}
-        {candidate.processing && <section aria-label={'论文处理 ' + candidate.id}>
+        {candidate.processing && <section id={'paper-processing-' + candidate.id} aria-label={'论文处理 ' + candidate.id}>
           <p>{candidate.processing_stale ? '此前处理结果，当前依据已变化，需重新处理确认' : '当前处理结果'}</p><h4>{candidate.processing.status === 'available' ? '全文解析' : candidate.processing.status === 'degraded' ? '摘要降级（不是全文）' : '处理失败'}</h4>
           {candidate.processing.cleanup && <><p>仅整理已有文字层，图片中的文字未识别。模型仅建议换行，原始文件和提取文本均保留。</p><button disabled={busy} onClick={async () => { const version = epoch.current; try { const result = await api<{raw_text: string; text: string}>(base + '/construction-runs/' + current.id + '/candidates/' + candidate.id + '/processing-text', { headers }); if (mounted.current && epoch.current === version) setComparison(old => ({ ...old, [candidate.id]: result })); } catch (e) { if (mounted.current && epoch.current === version) failed(e); } }}>核对原始与整理全文</button>{comparison[candidate.id] && <div><h5>原始提取全文</h5><pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{comparison[candidate.id].raw_text}</pre><h5>整理后全文</h5><pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{comparison[candidate.id].text}</pre></div>}</>}
           <p>{candidate.processing.failure_reason} · {candidate.processing.basis.confirmed_revision ? '已确认处理结果' : '处理结果未确认'}</p>
-          <p>本轮所用来源：{candidate.processing.selected_source_id ?? '无可用来源'}。选择顺序：{candidate.processing.source_ids.join(' → ')}。不表示所选版本最新或其他来源无效。</p>
+          <p>本轮所用来源：{candidate.processing.selected_source_id
+            ? (candidate.processing.selected_source_id === candidate.replacement_supplement_id ? '替换 PDF · ' : '') + candidate.processing.selected_source_id
+            : '无可用来源'}。选择顺序：{candidate.processing.source_ids.join(' → ')}。不表示所选版本最新或其他来源无效。</p>
           {candidate.processing.text_preview && <details><summary>查看所用文本节选（前2000字符，共{candidate.processing.text_length_chars}字符）</summary><p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{candidate.processing.text_preview}</p></details>}
           <ul>{candidate.processing.source_attempts.map(a => <li key={a.source_id}>{a.source_id}：{{ selected_full_text: '已选择全文', selected_abstract: '已选择摘要降级', failed: '未取得可用全文', not_attempted: '未尝试（请结合最终来源和预算状态核对）' }[a.state]}</li>)}</ul><ul>{candidate.processing.diagnostics.map((d, i) => <li key={i}>来源 {d.source_id ?? '未知'}：{{ source_unavailable: '文件不可获取', corrupt_content: '文件不可解析', encrypted_content: '文件已加密', no_usable_text: '没有可提取文字', safety_limit: '超过安全解析限制', parser_unavailable: '解析能力不可用', cleanup_failed: '模型整理未产生完整可用结果', capacity_exceeded: '文本超出当前容量或调用次数限制', budget_exhausted: '整理预算耗尽' }[d.reason] ?? '处理失败'}</li>)}</ul>
           {candidate.document_refs?.map(id => <a key={id} href={base + '/construction-runs/' + current.id + '/candidates/' + candidate.id + '/files/' + id + '/download'}>下载本轮保存的PDF（实际使用文本以上方来源为准）</a>)}
+          {recoveryPhase && candidate.deduplication?.state === 'distinct' && !candidate.processing_stale
+            && ['failed', 'unsupported', 'degraded'].includes(candidate.processing.status)
+            && <PaperProcessingRecovery key={candidate.revision} title={candidate.metadata.title}
+              disabled={busy || !active || !!pending || scoring} load={availablePapers}
+              retry={() => void submit({
+                path: base + '/construction-runs/' + current.id + '/candidates/' + candidate.id + '/retry-processing',
+                key: crypto.randomUUID(), body: { expected_revision: candidate.revision },
+              })}
+              replace={item => void submit({
+                path: base + '/construction-runs/' + current.id + '/candidates/' + candidate.id + '/replace-source',
+                key: crypto.randomUUID(), body: { expected_revision: candidate.revision,
+                  supplement_id: item.id, supplement_confirmed_revision: item.confirmed_revision },
+              })} />}
+          {candidate.processing.replacement_classification && <form onSubmit={event => {
+            event.preventDefault();
+            const values = new FormData(event.currentTarget);
+            const classification = candidate.processing!.replacement_classification!;
+            void submit({
+              path: base + '/material-sources/' + classification.source.source_id + '/classification/'
+                + (classification.confirmation_status === 'confirmed' ? 'correct' : 'confirm'),
+              key: crypto.randomUUID(),
+              body: { expected_revision: classification.revision, content_revision: classification.source.content_revision,
+                classification: values.get('classification'), basis: values.get('basis'), explicit_confirmation: true },
+            });
+          }}><fieldset disabled={busy || !active || !!pending}>
+            <legend>替换 PDF 来源分类</legend>
+            <label>分类<select name="classification" defaultValue={candidate.processing.replacement_classification.classification}>
+              <option value="private">私人</option><option value="public">公开</option>
+            </select></label>
+            <label>分类依据<input name="basis" required maxLength={2000} /></label>
+            <button>保存替换来源分类</button>
+          </fieldset></form>}
           {candidate.processing.material_classification && <form aria-label={'解析全文分类 ' + candidate.id} onSubmit={event => { event.preventDefault(); const form = new FormData(event.currentTarget); const v = candidate.processing!.material_classification!; void submit({ path: base + '/material-sources/' + v.source.source_id + '/classification/' + (v.confirmation_status === 'confirmed' ? 'correct' : 'confirm'), key: crypto.randomUUID(), body: { expected_revision: v.revision, content_revision: v.source.content_revision, classification: String(form.get('classification')), basis: String(form.get('basis')), explicit_confirmation: true } }); }}><fieldset disabled={busy || !active || !!pending}><legend>实际解析全文分类</legend><label>文件分类<select name="classification" defaultValue="private"><option value="private">私人</option><option value="public">公开</option></select></label><label>文件分类依据<input name="basis" required maxLength={2000} /></label><button>保存解析全文分类</button></fieldset></form>}
           {candidate.processing.material_classification && <p>全文分类：{candidate.processing.material_classification.confirmation_status === 'confirmed' ? candidate.processing.material_classification.classification : '尚未确认；摘要公开不代表全文公开'}。后续AI使用前仍须确认全文分类及当前权限。</p>}
         </section>}
-        {(candidate.analysis || candidate.retained_analysis || (candidate.deduplication?.state === 'distinct' && candidate.processing?.basis.confirmed_revision)) && <PaperAnalysis key={candidate.id + candidate.revision} candidate={candidate} disabled={busy || !active || !!pending || scoring || current.status !== 'waiting_user' || !['analysis', 'ingestion_preview'].includes(current.phase) || !candidate.processing?.basis.confirmed_revision || !!candidate.processing_stale} generate={() => void prepareAnalysis(candidate)} save={analysis => void submit({ path: base + '/construction-runs/' + current.id + '/candidates/' + candidate.id, method: 'PATCH', key: crypto.randomUUID(), body: { expected_revision: candidate.revision, analysis } })} />}
+        {(candidate.analysis || candidate.retained_analysis || (candidate.deduplication?.state === 'distinct' && candidate.processing?.basis.confirmed_revision)) && <PaperAnalysis key={candidate.id + candidate.revision} candidate={candidate} abstractFallback={!candidate.processing_stale && candidate.processing?.text_source_kind === 'abstract_fallback'} disabled={busy || !active || !!pending || scoring || current.status !== 'waiting_user' || !['analysis', 'ingestion_preview'].includes(current.phase) || !candidate.processing?.basis.confirmed_revision || !!candidate.processing_stale} generate={() => void prepareAnalysis(candidate)} save={analysis => void submit({ path: base + '/construction-runs/' + current.id + '/candidates/' + candidate.id, method: 'PATCH', key: crypto.randomUUID(), body: { expected_revision: candidate.revision, analysis } })} />}
         {!!candidate.processing_history?.length && <details><summary>保留的处理记录</summary><ul>{candidate.processing_history.map((entry, index) => <li key={index}>来源 {entry.selected_source_id ?? '无'} · {entry.text_source_kind === 'abstract_fallback' ? '摘要降级' : entry.text_source_kind === 'full_text' ? '全文' : '无可用文本'} · {entry.basis.confirmed_revision ? '曾确认' : '未确认'}<p style={{ whiteSpace: 'pre-wrap' }}>{entry.text_preview}</p></li>)}</ul></details>}
-        {candidate.material_classification && <form aria-label={'来源分类 ' + candidate.id} onSubmit={event => { event.preventDefault(); const form = new FormData(event.currentTarget); const v = candidate.material_classification!; void submit({ path: base + '/material-sources/' + v.source.source_id + '/classification/' + (v.confirmation_status === 'confirmed' ? 'correct' : 'confirm'), key: crypto.randomUUID(), body: { expected_revision: v.revision, content_revision: v.source.content_revision, classification: String(form.get('classification')), basis: String(form.get('basis')), explicit_confirmation: true } }); }}><fieldset disabled={busy || !active || !!pending}><legend>本来源标题与摘要分类</legend><p>{candidate.material_classification.confirmation_status === 'confirmed' ? '已确认：' + candidate.material_classification.classification : '建议公开，尚未确认'}</p><label>分类<select name="classification" defaultValue={candidate.material_classification.classification}><option value="public">公开</option><option value="private">私人</option></select></label><label>实际内容依据<input name="basis" required maxLength={2000} /></label><button>确认来源分类</button></fieldset></form>}
+        {candidate.material_classification && <form aria-label={'来源分类 ' + candidate.id} onSubmit={event => { event.preventDefault(); const form = new FormData(event.currentTarget); const v = candidate.material_classification!; void submit({ path: base + '/material-sources/' + v.source.source_id + '/classification/' + (v.confirmation_status === 'confirmed' ? 'correct' : 'confirm'), key: crypto.randomUUID(), body: { expected_revision: v.revision, content_revision: v.source.content_revision, classification: String(form.get('classification')), basis: String(form.get('basis')), explicit_confirmation: true } }); }}><fieldset disabled={busy || !active || !!pending}><legend>本来源标题与摘要分类</legend><p>{candidate.material_classification.confirmation_status === 'confirmed' ? '已确认：' + candidate.material_classification.classification : '建议' + (candidate.material_classification.classification === 'private' ? '私人' : '公开') + '，尚未确认'}</p><label>分类<select name="classification" defaultValue={candidate.material_classification.classification}><option value="public">公开</option><option value="private">私人</option></select></label><label>实际内容依据<input name="basis" required maxLength={2000} /></label><button>确认来源分类</button></fieldset></form>}
         {candidate.deduplication && <section aria-label={'论文评分 ' + candidate.id}><p>评分：{candidate.screening.score ?? '未判定'} / 10 · {candidate.screening_stale ? '依据已变化，待复核' : candidate.screening.valid === null ? '待判定' : candidate.screening.valid ? '有效' : '无效'} · {candidate.screening_state === 'manual_edit' ? '人工修改' : candidate.screening_state === 'manual_confirm' ? '人工确认' : candidate.screening.score === null && candidate.screening.valid === null ? '尚无判断' : '模型草稿'}</p>{candidate.screening.reason && <p>{candidate.screening.reason}</p>}<p>默认评分阈值：7 / 10（系统默认）</p>{candidate.screening_modified_at && <p>最后人工修改：{candidate.screening_modified_by} · {candidate.screening_modified_at}</p>}{!!candidate.screening_history?.length && <details><summary>保留的判断记录</summary><ul>{candidate.screening_history.map((entry, index) => <li key={index}>{entry.at} · {entry.actor_id} · {entry.state === 'manual_edit' ? '人工修改' : entry.state === 'manual_confirm' ? '人工确认' : '模型草稿'} · 评分 {entry.screening.score ?? '未判定'} · {entry.screening.valid === null ? '待判定' : entry.screening.valid ? '有效' : '无效'} · {entry.screening.reason}</li>)}</ul></details>}{candidate.screening_error && <p role="alert">评分失败：{candidate.screening_error}；已有判断保留。</p>}{candidate.screening_basis && <details><summary>{candidate.screening_state === 'manual_edit' ? '原机器评分依据（当前以人工判断为准）' : '评分依据'}</summary><p>阈值：{candidate.screening_basis.threshold}（系统默认）；模型：{candidate.screening_basis.model_selection.model_id}</p><p>理论价值：{candidate.screening_basis.reasons.theoretical}</p><p>技术价值：{candidate.screening_basis.reasons.technical}</p><p>Project相关性：{candidate.screening_basis.reasons.relevance}</p></details>}
           {candidate.deduplication.state === 'distinct' && <><button disabled={busy || !active || !!pending || scoring || current.status !== 'waiting_user'} onClick={() => void prepareScore(candidate)}>评分或重新评分</button>
           <form aria-label={'调整评分 ' + candidate.id} onSubmit={event => { event.preventDefault(); const form = new FormData(event.currentTarget); const score = String(form.get('score') ?? '').trim(); const valid = String(form.get('valid') ?? ''); if (!score && !valid) { setError('请填写评分或选择有效性。'); return; } void submit({ path: base + '/construction-runs/' + current.id + '/candidates/' + candidate.id, method: 'PATCH', key: crypto.randomUUID(), body: { expected_revision: candidate.revision, screening: { ...(score ? { score: Number(score) } : {}), ...(valid ? { valid: valid === 'true' } : {}), reason: String(form.get('reason')) } } }); }}><fieldset disabled={busy || !active || !!pending || scoring || current.status !== 'waiting_user'}><legend>人工调整评分和有效性</legend><label>评分<input name="score" type="number" min={0} max={10} step="any" placeholder="留空则不修改评分" /></label><label>有效性<select name="valid" aria-label="有效性" defaultValue=""><option value="">随新评分判断；无新评分则保持</option><option value="true">有效</option><option value="false">无效</option></select></label><label>判断理由<input name="reason" required maxLength={10000} /></label><button>保存人工评分</button></fieldset></form></>}

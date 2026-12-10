@@ -236,6 +236,26 @@ def router_for(service: TermService) -> APIRouter:
             True,
         )
 
+    @router.post("/{run_id}/candidates/{candidate_id}/replace-source")
+    @router.post("/{run_id}/candidates/{candidate_id}/retry-processing")
+    def recover_processing(
+        request: Request, project_id: UUID, run_id: UUID, candidate_id: UUID, body: dict[str, Any]
+    ) -> Any:
+        if {"run_id", "candidate_id", "_request_id"} & body.keys():
+            raise AccountError("VALIDATION_UNKNOWN_FIELD", 422)
+        operation = (
+            "replace_candidate_source"
+            if request.url.path.endswith("/replace-source")
+            else "retry_candidate_processing"
+        )
+        return call(
+            request,
+            project_id,
+            operation,
+            {**body, "run_id": str(run_id), "candidate_id": str(candidate_id)},
+            True,
+        )
+
     @router.post("/{run_id}/screening/action-preview")
     def score_preview(
         request: Request, project_id: UUID, run_id: UUID, body: dict[str, Any]

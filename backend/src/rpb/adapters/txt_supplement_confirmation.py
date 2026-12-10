@@ -88,14 +88,19 @@ def signed(row: Any, actor: Any, project: Any, expires: int, target: Any = None)
 
 
 def detail(conn: Any, row: Any, actor: Any, project: Any) -> dict[str, Any]:
+    from rpb.adapters.paper_supplements import ready
+
     item = dict(row["supplement"], confirmations=[])
-    if project["status"] == "active" and eligible(item):
-        active = active_materials(conn, project["id"])
-        try:
-            target = reimport_target(item, removed_materials(conn, project["id"], active))
-        except AccountError:
-            item["reimport_selection_required"] = True
-            return item
+    paper = item["kind"] == "paper"
+    if project["status"] == "active" and (ready(item) if paper else eligible(item)):
+        target = None
+        if not paper:
+            active = active_materials(conn, project["id"])
+            try:
+                target = reimport_target(item, removed_materials(conn, project["id"], active))
+            except AccountError:
+                item["reimport_selection_required"] = True
+                return item
         expires = int(datetime.now(UTC).timestamp()) + 900
         token = signed(row, actor, project, expires, target)
         if target:
@@ -153,7 +158,10 @@ def act(
         raise AccountError("PERMISSION_RESOURCE_UNAVAILABLE", 404)
     if operation == "read_supplement":
         return detail(conn, row, actor, project)
+    from rpb.adapters import paper_supplements
+
     item = row["supplement"]
+    paper = item["kind"] == "paper"
     decisions = row["decisions"]
     if operation == "confirm_supplement":
         if not key or not 16 <= len(key) <= 128 or not all(32 <= ord(c) <= 126 for c in key):
@@ -179,10 +187,12 @@ def act(
             "acknowledged_risk_ids",
         } or not isinstance(body["acknowledged_risk_ids"], list):
             raise AccountError("VALIDATION_FIELD_INVALID", 422)
-        if not eligible(item):
+        if not (paper_supplements.ready(item) if paper else eligible(item)):
             raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
-        active = active_materials(conn, project["id"])
-        target = reimport_target(item, removed_materials(conn, project["id"], active))
+        active = [] if paper else active_materials(conn, project["id"])
+        target = (
+            None if paper else reimport_target(item, removed_materials(conn, project["id"], active))
+        )
         token = body["confirmation_token"]
         try:
             expires = int(token.split(".", 1)[0])
@@ -199,7 +209,8 @@ def act(
                 if target
                 else AccountError("VALIDATION_FIELD_INVALID", 422)
             )
-        require_consistent_title(conn, project["id"], identity, item, active)
+        if not paper:
+            require_consistent_title(conn, project["id"], identity, item, active)
         if target:
             item["confirmed_reimport"] = target
         item.update(
@@ -217,56 +228,59 @@ def act(
         )
         decisions[receipt_key] = dict(fingerprint=digest, result=result)
     else:
-        if (
-            set(body)
-            - {
-                "expected_revision",
-                "title",
-                "source_note",
-                "selected_candidate_id",
-                "reimport_asset_id",
-            }
-            or len(body) == 1
-        ):
-            raise AccountError("VALIDATION_FIELD_INVALID", 422)
-        for field, limit in (("title", 500), ("source_note", 10000)):
-            if field in body and (
-                not isinstance(body[field], str)
-                or not body[field].strip()
-                or len(body[field]) > limit
-                or "\x00" in body[field]
+        if paper:
+            paper_supplements.correct(item, body)
+        else:
+            if (
+                set(body)
+                - {
+                    "expected_revision",
+                    "title",
+                    "source_note",
+                    "selected_candidate_id",
+                    "reimport_asset_id",
+                }
+                or len(body) == 1
             ):
                 raise AccountError("VALIDATION_FIELD_INVALID", 422)
-        if "selected_candidate_id" in body:
-            candidate = next(
-                (
-                    c
-                    for c in item["metadata_candidates"]
-                    if c["id"] == body["selected_candidate_id"]
-                ),
-                None,
-            )
-            if not candidate:
-                raise AccountError("VALIDATION_FIELD_INVALID", 422)
-            item["selected_candidate_id"] = candidate["id"]
-            if candidate["metadata"]["title"]:
-                item["title"] = candidate["metadata"]["title"]
-        item.update({k: body[k] for k in ("title", "source_note") if k in body})
-        if "reimport_asset_id" in body:
-            try:
-                target_id = (
-                    str(UUID(body["reimport_asset_id"]))
-                    if body["reimport_asset_id"] is not None
-                    else None
+            for field, limit in (("title", 500), ("source_note", 10000)):
+                if field in body and (
+                    not isinstance(body[field], str)
+                    or not body[field].strip()
+                    or len(body[field]) > limit
+                    or "\x00" in body[field]
+                ):
+                    raise AccountError("VALIDATION_FIELD_INVALID", 422)
+            if "selected_candidate_id" in body:
+                candidate = next(
+                    (
+                        c
+                        for c in item["metadata_candidates"]
+                        if c["id"] == body["selected_candidate_id"]
+                    ),
+                    None,
                 )
-            except ValueError, TypeError, AttributeError:
-                raise AccountError("VALIDATION_FIELD_INVALID", 422) from None
-            if target_id:
-                active = active_materials(conn, project["id"])
-                if target_id not in removed_materials(conn, project["id"], active):
-                    raise AccountError("STATE_CONFIRMATION_STALE", 409)
-            item["reimport_asset_id"] = target_id
-        item.pop("confirmed_reimport", None)
+                if not candidate:
+                    raise AccountError("VALIDATION_FIELD_INVALID", 422)
+                item["selected_candidate_id"] = candidate["id"]
+                if candidate["metadata"]["title"]:
+                    item["title"] = candidate["metadata"]["title"]
+            item.update({k: body[k] for k in ("title", "source_note") if k in body})
+            if "reimport_asset_id" in body:
+                try:
+                    target_id = (
+                        str(UUID(body["reimport_asset_id"]))
+                        if body["reimport_asset_id"] is not None
+                        else None
+                    )
+                except ValueError, TypeError, AttributeError:
+                    raise AccountError("VALIDATION_FIELD_INVALID", 422) from None
+                if target_id:
+                    active = active_materials(conn, project["id"])
+                    if target_id not in removed_materials(conn, project["id"], active):
+                        raise AccountError("STATE_CONFIRMATION_STALE", 409)
+                item["reimport_asset_id"] = target_id
+            item.pop("confirmed_reimport", None)
         item.update(
             confirmation_status="unconfirmed",
             confirmed_revision=None,

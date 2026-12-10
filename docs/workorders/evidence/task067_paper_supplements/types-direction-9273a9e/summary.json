@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task067_paper_supplements/types-direction-9273a9e/output.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 89,
+  "read_start_byte": 0,
+  "text": "{\n  \"baseline_diagnostics\": 689,\n  \"current_diagnostics\": 689,\n  \"new_diagnostics\": []\n}\n",
+  "truncated": false
+}

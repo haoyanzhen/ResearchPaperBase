@@ -259,6 +259,14 @@ def valid(c: Any) -> bool:
     )
 
 
+def project_current(candidate: Any) -> None:
+    candidate["analysis_current"] = valid(candidate)
+    if candidate.get("analysis") and not candidate["analysis_current"]:
+        candidate["retained_analysis"] = candidate["analysis"]
+        candidate["analysis"] = None
+        candidate["analysis_basis"] = None
+
+
 def save_content(
     run: Any, c: Any, value: Any, actor: str, source: str, lineage: Any = None
 ) -> None:

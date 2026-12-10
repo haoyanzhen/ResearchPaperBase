@@ -416,10 +416,45 @@ class TermStore:
             project = self.project(conn, actor, uuid_value(str(target)), csrf is not None)
             if operation == "list_supplements":
                 return txt_supplements.listing(
-                    conn, project["id"], actor, data["page_size"], data["cursor"]
+                    conn, project["id"], actor, data["page_size"], data["cursor"], data.get("kind")
                 )
             if operation == "authorize_upload":
                 return None
+            if operation == "submit_supplement":
+                from urllib.parse import quote
+
+                from rpb.adapters.paper_supplement_metadata import normalize_source
+
+                if set(data) - {"kind", "source", "title"} or data.get("kind") != "paper":
+                    raise AccountError("VALIDATION_FIELD_INVALID", 422)
+                title = data.get("title")
+                if title is not None and (
+                    not isinstance(title, str)
+                    or not title.strip()
+                    or len(title) > 500
+                    or "\x00" in title
+                ):
+                    raise AccountError("VALIDATION_FIELD_INVALID", 422)
+                identifier_type, identifier = normalize_source(data.get("source"))
+                url = (
+                    "https://doi.org/" + quote(identifier, safe="/")
+                    if identifier_type == "doi"
+                    else "https://arxiv.org/abs/" + identifier
+                    if identifier_type == "arxiv_id"
+                    else identifier
+                )
+                return txt_supplements.register(
+                    conn,
+                    actor,
+                    project,
+                    key or "",
+                    {
+                        "kind": "paper",
+                        "title": title,
+                        "source": {"type": identifier_type, "value": identifier, "url": url},
+                    },
+                    request_id,
+                )
             if operation == "register_txt":
                 return txt_supplements.register(conn, actor, project, key or "", data, request_id)
             if operation in {"supplement_file_access", "supplement_file_download"}:

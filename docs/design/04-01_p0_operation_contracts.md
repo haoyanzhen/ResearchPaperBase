@@ -1,6 +1,6 @@
 # API 附录：P0 操作与数据契约
 
-文档版本：v1.72
+文档版本：v1.73
 更新日期：2026-12-10
 依据：[需求基线](01_functional_requirements.md)、[领域核心](02_domain_core.md)、[API 主文](04_api_contracts.md)
 适用范围：P0 设计契约；不是实现或验收通过声明。
@@ -260,6 +260,7 @@ SupplementView 与 CandidateView 另返回只读 `document_refs:ID[]`，列出�
 | GET `CR/input-revisions` | `Construction.ReadInputRevisions` / 022 | 分页 → List<InputRevisionView> | 同 Run 初始及显式修订记录，按 created_at ASC；只读，不创建输入修订 |
 | POST `CR/append-search-terms` | `Construction.AppendSearchTerms` / 022 | `{expected_revision!,selected_terms:{term_id:ID,confirmed_revision:Revision}[]!,reason:string!}` → `{run:ConstructionRunView,task:TaskRef}`（202） | 非空且仅追加新已确认词；筛选等待阶段、剩余预算及冻结来源检查；建立输入修订，保留原人工选择 |
 | POST `CR/candidates/{candidate_id}/replace-source` | `Construction.ReplaceCandidateSource` / 023–025 | `{expected_revision!,supplement_id:ID!,supplement_confirmed_revision:Revision!}` → CandidateView | 仅入库确认前；同Project同kind已确认补充及其不可变来源；原子核验确认修订，拒绝已发布或被其他Run占用的补充，互斥处理；替换重新核验身份/元数据/去重并使依赖处理及确认失效，不直接接收路径或已发布资产修改 |
+| POST `CR/candidates/{candidate_id}/retry-processing` | `Construction.RetryCandidateProcessing` / 024 | RevCommand → CandidateView | 仅失败、不可用或摘要降级且候选未锁定时；按当前来源重试，生成新处理修订，处理确认与受影响的分析须重新确认 |
 | GET `CR/candidates`、`CR/candidates/{candidate_id}` | `Construction.ReadCandidates` / 022–025 | 分页/无 → List<CandidateView>/CandidateView | 只读本 Run 候选；禁止传给正式研究 |
 | PATCH `CR/candidates/{candidate_id}` | `Construction.EditCandidate` / 017,022,025 | CandidatePatch → CandidateView | expected_revision 校验；计算中冲突拒绝；改变范围使相关确认失效 |
 | POST `CR/candidates/{candidate_id}/deduplication-decision` | `Construction.CorrectDeduplication` / 022 | `{expected_revision!,decision:distinct\|match!,matched_project_asset_id?:ID,matched_candidate_id?:ID,matched_candidate_revision?:Revision,reason:string!}` → CandidateView | match目标二选一：同Run候选（同时必须提交matched_candidate_revision，原子校验目标当前修订）或同Project资产；distinct不带匹配目标，可撤销误合并，保留原决定追溯。当前运行切片仅支持同Run候选；资产目标待发布能力实现 |
@@ -621,3 +622,5 @@ PDF下载每跳独立校验公开HTTP/HTTPS目标，最多4次请求、每次30�
 confirm_analysis确认当前有效子集并进入ingestion_preview等待；失败项保留诊断/人工补全机会，不自动变为持久排除。此阶段尚无入库确认按钮，不写正式Project资产/向量/图谱或知识版本。机器投影包含分析任务、完成/失败/待完成/人工修改统计及保留稿。成功人工补全后，历史失败作业仍可查询，但不再覆盖当前候选错误或计入当前失败数。非论文资料、正式发布和自动Run仍未接入；工程与验收事实见[task048](../../tasks/048-paper-analysis.md)。
 
 2026-11-01：Construction.Start 支持以失败记录重新运行。POST P/construction-runs 的请求可为 {rerun_of, expected_revision}，与直接启动输入互斥。成功返回新的排队 Run，详情以 rerun_of 标识来源；鉴权、词修订、配置、槽和幂等规则沿用新建入口。
+
+本次修订 v1.73（2026-12-10）：task067 的补充列表支持可选 kind 筛选。具名 paper 补充经公开 DOI/arXiv 元数据或论文页面引用标签准备，PDF 元数据在本地隔离提取。确认后的同类论文补充可启动 revision_only 构建，沿既有论文去重、筛选、处理、分析与发布。失败、不可用或摘要降级的独立论文候选可改用同一项目已确认的同身份 PDF，并再次确认处理。处理保留此前来源和修订，上传来源及解析文件单独核对分类。文档更新不表示人工验收。

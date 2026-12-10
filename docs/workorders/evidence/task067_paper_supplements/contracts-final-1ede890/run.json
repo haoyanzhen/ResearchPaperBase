@@ -1,0 +1,8 @@
+{
+  "command": [
+    "contracts/.venv/bin/python",
+    "scripts/check_api_contracts.py"
+  ],
+  "cwd": ".",
+  "exit_code": 0
+}

@@ -1,0 +1,29 @@
+{
+  "command": [
+    "backend/.venv/bin/ruff",
+    "check",
+    "backend/src/rpb/adapters/paper_supplements.py",
+    "backend/src/rpb/adapters/paper_supplement_run.py",
+    "backend/src/rpb/adapters/paper_supplement_metadata.py",
+    "backend/src/rpb/adapters/paper_analysis.py",
+    "backend/src/rpb/adapters/paper_processing.py",
+    "backend/src/rpb/adapters/paper_screening.py",
+    "backend/src/rpb/adapters/pdf_processing.py",
+    "backend/src/rpb/adapters/pdf_cleanup_worker.py",
+    "backend/src/rpb/adapters/run_worker.py",
+    "backend/src/rpb/adapters/runs.py",
+    "backend/src/rpb/adapters/txt_supplements.py",
+    "backend/src/rpb/adapters/txt_supplement_confirmation.py",
+    "backend/src/rpb/adapters/first_publication_worker.py",
+    "backend/src/rpb/adapters/ingestion_confirmation.py",
+    "backend/src/rpb/adapters/material_text.py",
+    "backend/src/rpb/adapters/llm_provider.py",
+    "backend/src/rpb/adapters/search_terms.py",
+    "backend/src/rpb/api/search_terms.py",
+    "backend/src/rpb/api/runs.py",
+    "backend/tests/integration/test_paper_supplements.py",
+    "backend/tests/integration/test_paper_processing.py"
+  ],
+  "cwd": ".",
+  "exit_code": 0
+}

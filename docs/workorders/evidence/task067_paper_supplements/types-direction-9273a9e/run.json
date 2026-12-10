@@ -1,0 +1,8 @@
+{
+  "command": [
+    "python3",
+    "/tmp/rpb067-compare-types.py"
+  ],
+  "cwd": ".",
+  "exit_code": 0
+}

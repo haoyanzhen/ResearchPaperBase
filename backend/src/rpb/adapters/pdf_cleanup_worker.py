@@ -75,6 +75,7 @@ class CleanupWorker:
             raise ProviderFailure("STATE_REVISION_CONFLICT")
         group = job["groups"][job.get("group_index", 0)]
         current = {c["id"]: c for c in run["candidates"]}
+        current.update({s["id"]: s for s in run.get("paper_replacements", {}).values()})
         if not group["reuse"] and any(
             source["id"] not in current
             or any(
@@ -513,8 +514,12 @@ class CleanupWorker:
         started = monotonic()
         try:
             if batch is None:
+                from rpb.adapters.paper_supplement_run import processing_sources
+
+                with self.store.account.engine.connect() as conn:
+                    sources = processing_sources(conn, run, [group["sources"][job["source_index"]]])
                 result = self.pdf.prepare(
-                    [group["sources"][job["source_index"]]],
+                    sources,
                     lambda: self.dispatch(run["id"], job["id"], job["attempt"]),
                 )
             else:
@@ -526,7 +531,7 @@ class CleanupWorker:
                     timeout,
                     lambda: self.dispatch(run["id"], job["id"], job["attempt"], secret),
                 )
-        except (ProviderFailure, CleanupInvalid, ParameterError) as exc:
+        except (ProviderFailure, AccountError, CleanupInvalid, ParameterError) as exc:
             error = exc
         elapsed = monotonic() - started
         with self.store.account.engine.begin() as conn:

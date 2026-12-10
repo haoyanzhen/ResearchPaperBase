@@ -167,6 +167,12 @@ def prepare_notebook(raw: bytes) -> NotebookText:
 def validate_material_upload(kind: str, filename: str, content: bytes) -> None:
     """Check the received format before the registration transaction."""
     suffix = material_suffix(filename)
+    if kind == "paper":
+        if suffix != "pdf" or not content.startswith(b"%PDF-"):
+            raise AccountError("VALIDATION_UNSUPPORTED_FORMAT", 415)
+        if b"%%EOF" not in content[-1024:]:
+            raise AccountError("VALIDATION_FILE_UNREADABLE", 422)
+        return
     if kind != "material" or suffix not in MATERIAL_MEDIA_TYPES:
         raise AccountError("VALIDATION_UNSUPPORTED_FORMAT", 415)
     if suffix == "pdf":

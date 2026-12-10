@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/task067_paper_supplements/snapshot-verified-337d324/output.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 86,
+  "read_start_byte": 0,
+  "text": "Verified worktree snapshot; no changed, added or removed source files during capture.\n",
+  "truncated": false
+}

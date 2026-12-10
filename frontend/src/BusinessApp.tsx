@@ -1,3 +1,4 @@
+import { PaperSupplements } from './PaperSupplements';
 import { TxtSupplements } from './TxtSupplements';
 import { ReviewRuns } from './ReviewRuns';
 import { ResearchSessions } from './ResearchSessions';
@@ -401,6 +402,7 @@ export function BusinessApp() {
         <p className="knowledge-state">{project.default_knowledge_version_id ? '已有知识版本' : '尚未构建知识版本'}</p>
         <a href={`/workspace?project=${encodeURIComponent(project.id)}`}>项目链接</a>
         <SearchTerms envelope={envelope} key={user.id + project.id} project={project} actor={user.id} api={json} write={post} onAuthFailure={explain} />
+        <PaperSupplements key={"paper-" + user.id + project.id} root={`/api/v1/projects/${project.id}`} actor={user.id} readonly={project.status !== "active"} api={json} envelope={envelope} write={post} onAuthFailure={explain} />
         <TxtSupplements key={"txt-" + user.id + project.id} root={`/api/v1/projects/${project.id}`} actor={user.id} readonly={project.status !== "active"} api={json} envelope={envelope} write={post} onAuthFailure={explain} />
         <ConstructionRuns envelope={envelope} key={"runs-" + user.id + project.id} project={project} actor={user.id} api={json} write={post} onAuthFailure={explain} />
         <ResearchSessions key={"research-" + user.id + project.id} project={project} actor={user.id} api={json} envelope={envelope} write={post} onAuthFailure={explain} />

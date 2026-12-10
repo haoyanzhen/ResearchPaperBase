@@ -1,0 +1,8 @@
+{
+  "command": [
+    "python3",
+    "/tmp/rpb067-snapshot-final.py"
+  ],
+  "cwd": ".",
+  "exit_code": 0
+}

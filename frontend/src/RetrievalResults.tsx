@@ -63,7 +63,11 @@ function sourceLabel(source?: SourceResult) {
   return [source.provider, source.source_name, source.config_id.slice(0, 8)].filter(Boolean).join(' · ');
 }
 
-export function candidateBasis(basis: Basis, terms: Map<string, string>, sources: SourceResult[]) {
+export function candidateBasis(basis: Basis | { supplement_id: string; source_kind: string; url?: string | null }, terms: Map<string, string>, sources: SourceResult[]) {
+  if ('supplement_id' in basis && basis.supplement_id) {
+    return basis.source_kind === 'upload' ? '手动补充 · PDF 上传' : '手动补充 · ' + (basis.url ?? '论文标识');
+  }
+  if (!('provider_config_ref' in basis) || !basis.provider_config_ref) return '来源未记录';
   const config = basis.provider_config_ref;
   const hit = sources.find(item => item.config_id === config.config_id && item.term_id === basis.search_term_id
     && (!item.source || !config.source || item.source === config.source));

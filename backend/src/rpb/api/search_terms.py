@@ -1,6 +1,6 @@
 """Project-scoped search term and existing material-policy transport."""
 
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Query, Request, Response
@@ -49,16 +49,30 @@ def router_for(service: TermService, validate_upload: UploadValidator) -> APIRou
         project_id: UUID,
         page_size: Annotated[int, Query(ge=1, le=100)] = 20,
         cursor: Annotated[str | None, Query(min_length=1, max_length=2048)] = None,
+        kind: Literal["paper", "material"] | None = None,
     ) -> Any:
-        if set(request.query_params) - {"page_size", "cursor"}:
+        if set(request.query_params) - {"page_size", "cursor", "kind"}:
             raise AccountError("VALIDATION_BAD_REQUEST", 400)
         result = call(
-            request, project_id, "list_supplements", {"page_size": page_size, "cursor": cursor}
+            request,
+            project_id,
+            "list_supplements",
+            {"page_size": page_size, "cursor": cursor, "kind": kind},
         )
         next_cursor = result["data"].pop("next_cursor")
         result["meta"].update(
             next_cursor=next_cursor, has_more=next_cursor is not None, page_size=page_size
         )
+        return result
+
+    @router.post(cw + "/supplements", status_code=202)
+    def submit_supplement(
+        request: Request, response: Response, project_id: UUID, body: dict[str, Any]
+    ) -> Any:
+        if "_request_id" in body:
+            raise AccountError("VALIDATION_UNKNOWN_FIELD", 422)
+        result = call(request, project_id, "submit_supplement", body, True, True)
+        response.headers["Location"] = result["data"]["task"]["status_url"]
         return result
 
     @router.post(cw + "/supplements/upload", status_code=202)
@@ -70,7 +84,12 @@ def router_for(service: TermService, validate_upload: UploadValidator) -> APIRou
             request,
             project_id,
             "register_txt",
-            {"filename": item.filename, "content": item.content, "title": item.title},
+            {
+                "filename": item.filename,
+                "content": item.content,
+                "title": item.title,
+                "kind": item.kind,
+            },
             True,
             True,
         )

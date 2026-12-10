@@ -1,0 +1,11 @@
+{
+  "backend/src/rpb/adapters/paper_supplement_run.py": "3e7273a5d2caa3432e3ebf60a61b73000fbbc383e5a21bf2b4c8b8342aad92c0",
+  "backend/src/rpb/adapters/paper_supplements.py": "77178a291f485e947a5786a46683c55b572c73675cdf66b315f34f3d65296078",
+  "backend/src/rpb/adapters/paper_supplement_metadata.py": "16110a75596fcc818f4d8d360b84f795d5b6deef0022bfe343faffe23b697c59",
+  "backend/tests/integration/test_paper_supplements.py": "771a8aaf1ceb9c3865ad1e675156b7ad09891f127e1823625226c36d76d790dd",
+  "backend/src/rpb/adapters/paper_analysis.py": "cf24679052f3aa83b8cb4877cca5df114397175b74372cc37f1394b7f3b1c2f1",
+  "backend/src/rpb/adapters/runs.py": "56de1236db52716015b4249bedc18fe8717ee1021fd69616c74dd267cefdf33c",
+  "contracts/p0.openapi.json": "7caac68e599eaa5190a3ad4d0254b3c1c42353db565ff2aca7170c78cc9221b8",
+  "frontend/src/PaperSupplements.tsx": "31d62beacc65ebfc82cf919762077794d814b37468cd0da571f1cceedb75125d",
+  "frontend/src/ConstructionRuns.tsx": "ffd07d5a32bf8d450cf6b5dabc7abc0eb94cfff86068aa81f3e3a04a5653566c"
+}

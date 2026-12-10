@@ -1,0 +1,33 @@
+2026-12-10 11:23:51.691 CST [82729] FATAL:  could not create shared memory segment: Operation not permitted
+2026-12-10 11:23:51.691 CST [82729] DETAIL:  Failed system call was shmget(key=64112894, size=56, 03600).
+child process exited with exit code 1
+initdb: removing data directory "/private/tmp/rpb-db-gpymfwdn/data"
+{"run_id": "rpb_test_b9474fd95ab0487e841e35ff2ced4532", "server_stopped": true, "root_removed": true}
+Traceback (most recent call last):
+  File "/Users/qingyue/projects/ResearchPaperBase_codex/scripts/run_storage_tests.py", line 191, in <module>
+    run_tests(args.postgres_bin, demo=args.demo, pgvector=args.pgvector)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/qingyue/projects/ResearchPaperBase_codex/scripts/run_storage_tests.py", line 53, in run_tests
+    pg(
+    ~~^
+        "initdb",
+        ^^^^^^^^^
+    ...<10 lines>...
+        "UTF8",
+        ^^^^^^^
+    )
+    ^
+  File "/Users/qingyue/projects/ResearchPaperBase_codex/scripts/run_storage_tests.py", line 43, in pg
+    subprocess.run(
+    ~~~~~~~~~~~~~~^
+        [str(binary_dir / args[0]), *args[1:]],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        start_new_session=True,  # PostgreSQL cleanup is owned by this supervisor.
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/private/tmp/rpb-k3-toml-pg17-clean/bin/initdb', '-D', '/private/tmp/rpb-db-gpymfwdn/data', '-U', 'fixture_admin', '-A', 'scram-sha-256', '--pwfile', '/private/tmp/rpb-db-gpymfwdn/admin-password', '--no-locale', '-E', 'UTF8']' returned non-zero exit status 1.

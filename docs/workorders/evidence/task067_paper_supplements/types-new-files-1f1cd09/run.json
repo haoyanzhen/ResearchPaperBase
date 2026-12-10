@@ -1,0 +1,13 @@
+{
+  "command": [
+    "backend/.venv/bin/mypy",
+    "--config-file",
+    "backend/pyproject.toml",
+    "--follow-imports=silent",
+    "backend/src/rpb/adapters/paper_supplement_metadata.py",
+    "backend/src/rpb/adapters/paper_supplement_run.py",
+    "backend/src/rpb/adapters/paper_supplements.py"
+  ],
+  "cwd": ".",
+  "exit_code": 0
+}

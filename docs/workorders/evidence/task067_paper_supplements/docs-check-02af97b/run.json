@@ -1,0 +1,8 @@
+{
+  "command": [
+    "python3",
+    "/tmp/rpb-task067-doc-check.py"
+  ],
+  "cwd": ".",
+  "exit_code": 0
+}

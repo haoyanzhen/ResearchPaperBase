@@ -64,7 +64,7 @@ export function TxtSupplements({ root, actor, readonly, api, envelope, write, on
   }
   async function load(after?: string) {
     const epoch = generation.current;
-    const page = await envelope<{items: Item[]}>(path + (after ? '?cursor=' + encodeURIComponent(after) : ''), { headers });
+    const page = await envelope<{items: Item[]}>(path + '?kind=material' + (after ? '&cursor=' + encodeURIComponent(after) : ''), { headers });
     if (generation.current !== epoch) return;
     setItems(old => after ? [...old, ...page.data.items] : page.data.items);
     setCursor(page.meta.next_cursor);

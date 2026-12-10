@@ -177,12 +177,17 @@ class PDFProvider:
         diagnostics = []
         fallback_file = None
         for source in sources:
-            links = urls(source["metadata"])
+            uploaded = source.get("uploaded_pdf")
+            links = [None] if uploaded is not None else urls(source["metadata"])
             if not links:
                 diagnostics.append({"source_id": source["id"], "reason": "source_unavailable"})
             for link in links:
                 try:
-                    raw = self.download(link, authorize)
+                    if link is None:
+                        with authorize():
+                            raw = uploaded
+                    else:
+                        raw = self.download(link, authorize)
                     parsed = parse_pdf(raw, engine=self.engine, runner=self.runner)
                 except ProviderFailure, ValueError:
                     diagnostics.append({"source_id": source["id"], "reason": "source_unavailable"})
