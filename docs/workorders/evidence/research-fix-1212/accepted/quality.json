@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-12",
+  "scope": "指定光学干涉课题的综述稿件质量",
+  "user_decision": "质量通过",
+  "source": "docs/workorders/evidence/review071/live/optical-interferometry-review.md",
+  "revision": "e265d242-ea33-4e5e-afeb-5c818046ab85",
+  "sha256": "71423f5d57b1fd0f6b7ad08c2a83a9f685030712a1e897ca2cc420ada8cbb390",
+  "bytes": 5719,
+  "evidence_by_version": {
+    "89b9aede-ed76-4f85-8535-51493ed4b1d1": 6,
+    "852e7161-e009-4675-99e4-dc753dae56ec": 14
+  }
+}
