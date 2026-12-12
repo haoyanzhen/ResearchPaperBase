@@ -1,0 +1,27 @@
+双场 ['dual-field mode stellar phase correction science channel integration time limit', None] [['a'], ['a', 'b']] In dual-field mode, stellar phase corrects atmospheric disturbances. [1]
+Science-channel integration times can exceed 100 seconds. [1]
+存储 ['quantum memory interferometry device limitations long-baseline optical', None] [['a'], ['a', 'b']] The quantum memory interferometry design is a proposal, not an astronomical observation. [1]
+Quantum memory devices have narrow bandwidth and limited storage time. [2]
+织女星 ['Vega uniform disk diameter 2.97 mas measurement campaign dates', 'Vega uniform disk diameter 2.97 mas interferometry observation dates'] [['a'], ['a', 'b'], ['a', 'b']] Traceback (most recent call last):
+  File "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/agent-core-1212/optical.py", line 126, in <module>
+    run(q, a, b)
+    ~~~^^^^^^^^^
+  File "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/agent-core-1212/optical.py", line 93, in run
+    result = agent.generate(
+        cfg,
+    ...<7 lines>...
+        record_capacity=record["audit"].append,
+    )
+  File "/Users/qingyue/projects/ResearchPaperBase_codex/backend/src/rpb/adapters/research_agent.py", line 194, in generate
+    issues.extend(audit({**task, "scope": "answer", "draft": draft}, packet))
+                  ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/qingyue/projects/ResearchPaperBase_codex/backend/src/rpb/adapters/research_agent.py", line 169, in audit
+    return [plain(issue, 1200) for issue in result["issues"]]
+            ~~~~~^^^^^^^^^^^^^
+  File "/Users/qingyue/projects/ResearchPaperBase_codex/backend/src/rpb/modules/research/domain/agent.py", line 20, in plain
+    require(type(text) is str and text.strip() and len(text) <= limit and text.isprintable())
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/qingyue/projects/ResearchPaperBase_codex/backend/src/rpb/modules/research/domain/agent.py", line 12, in require
+    raise ValueError("invalid research proposal")
+ValueError: invalid research proposal
+

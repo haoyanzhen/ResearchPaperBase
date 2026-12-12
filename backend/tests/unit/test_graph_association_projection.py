@@ -56,7 +56,7 @@ def test_distinct_fragments_same_asserted_occurrences_form_one_neutral_observati
         RetrievalNode(i, "concept", None, None, ("seed",)) for i in kinds([first, second])
     )
     chunks = tuple(RetrievalChunk(c, "paper", "text") for c in ("c1", "c2"))
-    hits, stats = retrieve_graph("seed", chunks, [], nodes, edges)
+    hits, stats = retrieve_graph("seed", chunks, ["c1", "c2"], nodes, edges)
     assert stats["graph_edge_count"] == 1
     assert len(hits) == 2 and all(
         len(hit.paths) == 1 and hit.paths[0].edges == ("a",) for hit in hits

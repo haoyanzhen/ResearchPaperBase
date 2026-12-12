@@ -708,7 +708,17 @@ def test_mixed_citation_repair_retains_all_requested_results_and_their_condition
             task = json.loads(args[5]["messages"][-1]["content"])
             if not self.calls:
                 result = draft
-            elif task["question"] == question:
+            elif task["evidence"][0]["evidence"]["id"] == "source-passages":
+                if corrected_requests:
+                    assert task["question"]["original_question"] == question
+                    assert task["question"]["draft"] == repaired
+                    assert task["question"]["issues"] == [
+                        "Wrong passage."
+                        if repair == "misbound"
+                        else "Missing or unsupported conclusion."
+                    ]
+                else:
+                    assert task["question"] == question
                 corrected_requests.append(task)
                 packet = task["evidence"][0]["excerpt"]
                 assert len(task["evidence"]) == 1
@@ -771,11 +781,12 @@ def test_mixed_citation_repair_retains_all_requested_results_and_their_condition
         with pytest.raises(ProviderFailure):
             provider.generate(*args, record_capacity=audit.append)
         assert not shown
-    assert len(corrected_requests) == 1
+    corrections = 2 if repair in {"misbound", "omits_parts", "unsupported"} else 1
+    assert len(corrected_requests) == corrections
     reviews = {"wrong_quote": 0, "complete": 3, "missing_anchor": 3, "misbound": 2}.get(repair, 1)
-    assert [a["stage"] for a in audit] == ["final", "citation_correction"] + [
-        "scientific_review"
-    ] * reviews
+    assert [a["stage"] for a in audit] == ["final"] + (
+        ["citation_correction"] + ["scientific_review"] * reviews
+    ) * corrections
 
 
 def test_numbered_repair_cannot_silently_drop_requested_assumption_and_fraction():
@@ -783,6 +794,8 @@ def test_numbered_repair_cannot_silently_drop_requested_assumption_and_fraction(
     item = {"evidence": {"id": "p", "locator": {"start_offset": 20}}, "excerpt": excerpt}
     responses = [
         f"Preamble.\nScaling yields half detectable and twelve per year [p] «{excerpt}»",
+        '[{"answer":"The annual forecast is twelve.","passage":"P2"}]',
+        '{"issues":["The question also asks for the assumption and detectable fraction."]}',
         '[{"answer":"The annual forecast is twelve.","passage":"P2"}]',
         '{"issues":["The question also asks for the assumption and detectable fraction."]}',
     ]
@@ -807,7 +820,10 @@ def test_numbered_repair_cannot_silently_drop_requested_assumption_and_fraction(
             record_capacity=audit.append,
         )
     assert not shown
-    assert [a["stage"] for a in audit] == ["final", "citation_correction", "scientific_review"]
+    assert [a["stage"] for a in audit] == ["final"] + [
+        "citation_correction",
+        "scientific_review",
+    ] * 2
 
 
 def test_numbered_sources_keep_pdf_spelling_and_bind_multiple_continuous_slices():
@@ -862,8 +878,11 @@ def test_numbered_repeated_source_does_not_select_an_ambiguous_text_range():
 
     evidence = [{"evidence": {"id": "a"}, "excerpt": "Repeated. Repeated."}]
     choices = source_passages(evidence)
-    draft = bind_passage_answers('[{"answer":"A claim","passage":"P2"}]', choices)
-    assert citation_issues(draft, evidence)
+    assert choices == [("a", "Repeated. Repeated.")]
+    draft = bind_passage_answers('[{"answer":"A claim","passage":"P1"}]', choices)
+    assert not citation_issues(draft, evidence)
+    with pytest.raises(ProviderFailure):
+        bind_passage_answers('[{"answer":"A claim","passage":"P2"}]', choices)
 
 
 def test_numbered_repair_charges_its_actual_evidence_envelope_to_the_call_budget():
@@ -919,3 +938,286 @@ def test_numbered_labels_cannot_refer_to_a_source_group_or_bare_position(wrong):
         bind_passage_answers(
             json.dumps([{"answer": "A claim", "passage": wrong}]), [("one", "A."), ("two", "B.")]
         )
+
+
+@pytest.mark.parametrize("initial", ["old_answer", "uncited", "refusal", "correct"])
+def test_ordinary_evidence_checks_current_question_despite_citable_history(initial):
+    old = "The first study measured visibility."
+    current = "The second study measured delay."
+    excerpt = old + " " + current
+    query = "What did the second study measure?"
+    history = (HistoricalMessage("h", "user", "What did the first study measure?", "v1"),)
+    responses = {
+        "old_answer": f"Visibility. [asset] «{old}»",
+        "uncited": "Visibility.",
+        "refusal": "I cannot answer from the available sources.",
+        "correct": f"Delay. [asset] «{current}»",
+    }
+    seen = []
+
+    class Provider(ResearchProvider):
+        def _complete(
+            self, config, model, secret, past, payload, sources, permit, audit, system, stage
+        ):
+            seen.append(stage)
+            assert past == history
+            if stage == "final":
+                assert payload == query
+                return responses[initial]
+            if stage == "citation_correction":
+                if initial == "old_answer":
+                    assert (
+                        payload["original_question"] == query
+                        and payload["draft"] == responses[initial]
+                    )
+                    assert payload["issues"] == ["This answers the first question, not the second."]
+                else:
+                    assert payload == query
+                return '[{"answer":"Delay.","passage":"P2"}]'
+            assert stage == "scientific_review" and payload["original_question"] == query
+            if "Visibility." in payload.get("draft", ""):
+                return '{"issues":["This answers the first question, not the second."]}'
+            return '{"issues":[]}'
+
+    published = []
+    result = Provider(None, proof).generate(
+        {},
+        "model",
+        "",
+        history,
+        query,
+        [{"evidence": {"id": "asset", "locator": {"start_offset": 3}}, "excerpt": excerpt}],
+        nullcontext,
+        published.append,
+    )
+    assert published == [result] and result == "Delay. [1]"
+    assert result.citations[0]["excerpt"] == current
+    assert seen.count("citation_correction") == (0 if initial == "correct" else 1)
+    assert seen.count("scientific_review") >= 2
+
+
+def test_numbered_repair_only_offers_round_trippable_unique_local_candidates():
+    from rpb.adapters.research_provider import source_passages
+    from rpb.adapters.research_scientific_review import resolve_anchor
+
+    text = "Repeated. Repeated.\n\nAn exact summary. Quoting «unsafe».\n\nRepeated."
+    item = {"evidence": {"id": "s"}, "excerpt": text}
+    choices = source_passages([item])
+    assert ("s", "An exact summary.") in choices
+    assert ("s", "Repeated.") not in choices
+    assert all(resolve_anchor(item, quote) is not None and "«" not in quote for _, quote in choices)
+
+
+def test_ordinary_review_withholds_repaired_off_topic_answer():
+    excerpt = "The star was observed for one hundred seconds."
+    query = "Which limitations does the quantum memory proposal report?"
+    published, stages = [], []
+
+    class Provider(ResearchProvider):
+        def _complete(
+            self, config, model, secret, past, payload, sources, permit, audit, system, stage
+        ):
+            stages.append(stage)
+            if stage == "final":
+                return "One hundred seconds. [star] «" + excerpt + "»"
+            if stage == "citation_correction":
+                return (
+                    '[{"answer":"The phase was followed for one hundred seconds.","passage":"P1"}]'
+                )
+            assert payload["original_question"] == query
+            return '{"issues":["Historical exposure is unrelated to the requested limitations."]}'
+
+    with pytest.raises(ProviderFailure, match="PROVIDER_RESPONSE_INVALID"):
+        Provider(None, proof).generate(
+            {},
+            "model",
+            "",
+            (),
+            query,
+            [{"evidence": {"id": "star", "locator": {"start_offset": 0}}, "excerpt": excerpt}],
+            nullcontext,
+            published.append,
+        )
+    assert not published and stages == [
+        "final",
+        "scientific_review",
+        "citation_correction",
+        "scientific_review",
+    ]
+
+
+def test_evidence_insufficiency_can_be_qualified_by_a_relevant_source():
+    source = "The device is proposed; no observations with it are reported."
+    query = "What observed accuracy does the device achieve?"
+    published = []
+
+    class Provider(ResearchProvider):
+        def _complete(
+            self, config, model, secret, past, payload, sources, permit, audit, system, stage
+        ):
+            if stage == "final":
+                return f"The proposed device has unknown measured accuracy. [x] «{source}»"
+            assert stage == "scientific_review" and payload["original_question"] == query
+            return '{"issues":[]}'
+
+    answer = Provider(None, proof).generate(
+        {},
+        "model",
+        "",
+        (),
+        query,
+        [{"evidence": {"id": "x", "locator": {"start_offset": 16}}, "excerpt": source}],
+        nullcontext,
+        published.append,
+    )
+    assert published == [answer]
+    assert answer.citations[0]["excerpt"] == source and "unknown" in answer
+
+
+def test_numbered_revision_receives_specific_scope_feedback_and_rechecks_each_claim():
+    first = "Single-field astrometry has limited contrast."
+    scope = "In high contrast systems the phase accuracy is insufficient for planet detection."
+    source = first + " " + scope
+    question = "When is the mode impractical?"
+    issue = "The draft omits the high contrast condition; it claims impracticality for all systems."
+    bad = "Single-field astrometry is impractical for all planets."
+    good = (
+        "Single-field astrometry lacks the accuracy for planet detection in high contrast systems."
+    )
+    stages, packets, published = [], [], []
+
+    class Provider(ResearchProvider):
+        def _complete(
+            self, config, model, secret, past, payload, sources, permit, audit, system, stage
+        ):
+            stages.append(stage)
+            if stage == "final":
+                return "An uncited draft."
+            if stage == "citation_correction":
+                packets.append(sources)
+                if len(packets) == 1:
+                    assert payload == question
+                    claim = bad
+                else:
+                    assert payload["original_question"] == question and payload["issues"] == [issue]
+                    assert payload["draft"] == f"{bad} [study] «{scope}»"
+                    assert packets[0] == packets[1]
+                    claim = good
+                return json.dumps([{"answer": claim, "passage": "P2"}])
+            assert payload["original_question"] == question
+            return json.dumps({"issues": [issue] if bad in payload.get("draft", "") else []})
+
+    answer = Provider(None, proof).generate(
+        {},
+        "model",
+        "",
+        (),
+        question,
+        [{"evidence": {"id": "study", "locator": {"start_offset": 0}}, "excerpt": source}],
+        nullcontext,
+        published.append,
+    )
+    assert published == [good + " [1]"] and answer.citations[0]["excerpt"] == scope
+    assert stages == [
+        "final",
+        "citation_correction",
+        "scientific_review",
+        "citation_correction",
+        "scientific_review",
+        "scientific_review",
+    ]
+
+
+@pytest.mark.parametrize(
+    "protocol", ["openai_chat", "openai_responses", "gemini_content", "anthropic_messages"]
+)
+def test_numbered_repair_requests_valid_json_object_and_binds_its_only_rows(protocol):
+    from rpb.adapters.research_provider import NUMBERED_ANSWER, bind_passage_answers, request
+
+    _, body = request(config(protocol), "custom-model", (), "current", [], system=NUMBERED_ANSWER)
+    if protocol == "openai_chat":
+        assert body["response_format"] == {"type": "json_object"}
+    elif protocol == "openai_responses":
+        assert body["text"]["format"] == {"type": "json_object"}
+    elif protocol == "gemini_content":
+        assert body["generationConfig"]["responseMimeType"] == "application/json"
+    assert '{"answers":' in NUMBERED_ANSWER
+    choices = [("a", "Known source.")]
+    row = {"answer": "Supported.", "passage": "P1"}
+    assert (
+        bind_passage_answers(json.dumps({"answers": [row]}), choices)
+        == "Supported. [a] «Known source.»"
+    )
+    for bad in [
+        '{"answers":[{"answer":"A","passage":["P1"]]]}',
+        json.dumps({"answers": [row], "extra": 1}),
+    ]:
+        with pytest.raises(ProviderFailure):
+            bind_passage_answers(bad, choices)
+
+
+def test_compound_claim_review_checks_the_asserted_links_and_requested_comparands():
+    from rpb.adapters.research_provider import NUMBERED_ANSWER
+    from rpb.adapters.research_scientific_review import CITATION_REVIEW, REVIEW
+
+    for instruction in [REVIEW, CITATION_REVIEW]:
+        assert "independent interventions" in instruction and "causal link" in instruction
+        assert "A improves X" in instruction and "B improves X" in instruction
+    assert "both requested comparands" in REVIEW
+    assert "one independently supported conclusion per row" in NUMBERED_ANSWER
+    assert "both requested comparands" in NUMBERED_ANSWER
+
+
+@pytest.mark.parametrize("verdict", ["supported", "missing_link", "foreign_link", "empty_checks"])
+def test_multisource_claim_requires_comparisons_with_named_source_relations(verdict):
+    from rpb.adapters.research_scientific_review import MULTI_PASSAGE_REVIEW
+
+    text = "Increasing detector area raised the signal. A new coating also lowered thermal noise."
+    first, second = text.split(". ")
+    first += "."
+    refs = [{"evidence": {"id": "p", "locator": {"start_offset": 1}}, "excerpt": text}]
+    good = "Area increases signal, and coating reduces noise."
+    bad = "Area or coating increases signal."
+    pending = good if verdict == "supported" else bad
+    claim = f"{pending} [p] «{first}» [p] «{second}»"
+    shown, audits = [], []
+
+    class Provider(ResearchProvider):
+        def _complete(
+            self, config, model, secret, past, payload, sources, permit, audit, system, stage
+        ):
+            if stage == "final":
+                return claim
+            if stage == "citation_correction":
+                assert verdict == "missing_link" and "coating increases signal" in str(
+                    payload["issues"]
+                )
+                return json.dumps({"answers": [{"answer": good, "passage": ["P1", "P2"]}]})
+            if system != MULTI_PASSAGE_REVIEW:
+                return '{"issues":[]}'
+            audits.append(payload["claims"])
+            assert [s["excerpt"] for s in sources] == [first, second]
+            clauses = [{"relation": "area increases signal", "support": first}]
+            if verdict == "empty_checks":
+                clauses = []
+            elif verdict == "foreign_link":
+                clauses.append(
+                    {"relation": "coating increases signal", "support": "an invented source"}
+                )
+            elif verdict == "missing_link" and len(audits) == 1:
+                clauses.append({"relation": "coating increases signal", "support": None})
+            else:
+                clauses.append({"relation": "coating reduces noise", "support": second})
+            return json.dumps(
+                {"source_relations": [first, second], "answer_relations": clauses, "issues": []}
+            )
+
+    args = ({}, "model", "", (), "Compare the changes.", refs, nullcontext, shown.append)
+    if verdict in {"empty_checks", "foreign_link"}:
+        with pytest.raises(ProviderFailure):
+            Provider(None, proof).generate(*args)
+        assert not shown
+    else:
+        result = Provider(None, proof).generate(*args)
+        assert result == good + " [1] [2]" and shown == [result]
+    assert audits

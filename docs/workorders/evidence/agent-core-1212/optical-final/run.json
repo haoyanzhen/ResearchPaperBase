@@ -1,0 +1,1 @@
+{"command": ["backend/.venv/bin/python", "docs/workorders/evidence/agent-core-1212/optical.py", "docs/workorders/evidence/agent-core-1212/optical-final", "E"], "exit_code": 1}

@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/agent-core-integration/final2/run.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 942,
+  "read_start_byte": 0,
+  "text": "{\"postgres\": \"postgres (PostgreSQL) 17.11\", \"run_id\": \"rpb_test_1d33c0a458884a77b642ea91f4742460\", \"root\": \"/private/tmp/rpb-db-ct53jp71\", \"tcp\": false, \"role_superuser\": false}\n.........................................................................................\n=============================== warnings summary ===============================\n.venv/lib/python3.14/site-packages/fastapi/testclient.py:1\n  /Users/qingyue/projects/ResearchPaperBase_codex/backend/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n89 passed, 1165 deselected, 1 warning in 119.51s (0:01:59)\n{\"run_id\": \"rpb_test_1d33c0a458884a77b642ea91f4742460\", \"server_stopped\": true, \"root_removed\": true}\n",
+  "truncated": false
+}

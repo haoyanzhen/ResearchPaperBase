@@ -10,6 +10,7 @@ from rpb.adapters.knowledge_baseline_papers import content_digest
 from rpb.adapters.knowledge_read import latest_published
 from rpb.adapters.llm import event_record, require_revision
 from rpb.adapters.research_confirmation import previews, verify
+from rpb.adapters.research_dispatch import close_unknown, policy
 from rpb.adapters.research_tables import catalogs, sessions
 from rpb.adapters.research_turn_tables import receipts, turns
 from rpb.adapters.runs import page
@@ -247,6 +248,7 @@ def invoke(
             payload={
                 "revision": str(revision),
                 "updated_at": stamp(now),
+                **policy(),
                 "execution_attempt_id": str(uuid4()),
                 "authority_epoch": project["authority_epoch"],
                 "model_selection": body["model_selection"],
@@ -328,6 +330,7 @@ def invoke(
 
 def cancel_turn(conn: Any, row: Any, now: datetime, *, governance: bool = False) -> dict[str, Any]:
     """Caller holds the authorized Project lock; revoke before releasing the slot."""
+    close_unknown(row["payload"])
     row = dict(row)
     payload = dict(row["payload"])
     revision = uuid4()

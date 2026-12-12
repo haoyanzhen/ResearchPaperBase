@@ -1,0 +1,150 @@
+{
+  "name": "跨语言",
+  "question": "星光仪 LUMA 的最长相干积分时间是多少？",
+  "expected": "87",
+  "inputs": [
+    [
+      "a"
+    ],
+    [
+      "a",
+      "b"
+    ]
+  ],
+  "calls": [
+    {
+      "output": "{\"query\":\"LUMA instrument longest coherent integration time\"}",
+      "usage": {
+        "prompt_tokens": 163,
+        "total_tokens": 175,
+        "completion_tokens": 12,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"query\": null}",
+      "usage": {
+        "prompt_tokens": 202,
+        "total_tokens": 208,
+        "completion_tokens": 6,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\n  \"claims\": [\n    {\n      \"qid\": \"q1\",\n      \"kind\": \"direct\",\n      \"text\": \"星光仪 LUMA 的最长相干积分时间是 87 秒。\",\n      \"sources\": [\n        {\n          \"span\": \"s2\",\n          \"quote\": \"The maximum coherent integration time of LUMA was 87 seconds.\"\n        }\n      ]\n    }\n  ]\n}",
+      "usage": {
+        "prompt_tokens": 420,
+        "total_tokens": 523,
+        "completion_tokens": 103,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"issues\":[]}",
+      "usage": {
+        "prompt_tokens": 351,
+        "total_tokens": 356,
+        "completion_tokens": 5,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"issues\":[]}",
+      "usage": {
+        "prompt_tokens": 387,
+        "total_tokens": 392,
+        "completion_tokens": 5,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    }
+  ],
+  "decisions": [
+    "LUMA instrument longest coherent integration time",
+    null
+  ],
+  "published": [
+    "星光仪 LUMA 的最长相干积分时间是 87 秒。 [1]"
+  ],
+  "audit": [
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "followup",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 163,
+      "evidence_tokens": 32
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "followup",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 202,
+      "evidence_tokens": 71
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_synthesis",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 420,
+      "evidence_tokens": 67
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 351,
+      "evidence_tokens": 25
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 387,
+      "evidence_tokens": 67
+    }
+  ],
+  "answer": "星光仪 LUMA 的最长相干积分时间是 87 秒。 [1]",
+  "citations": [
+    "The maximum coherent integration time of LUMA was 87 seconds."
+  ],
+  "seconds": 4.85
+}

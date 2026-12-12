@@ -1,0 +1,1 @@
+{"command": ["backend/.venv/bin/python", "docs/workorders/evidence/agent-core-1212/probe.py", "docs/workorders/evidence/agent-core-1212/plus1", "B+"], "exit_code": 0}

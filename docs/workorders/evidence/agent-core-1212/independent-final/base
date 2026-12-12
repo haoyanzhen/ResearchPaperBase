@@ -1,0 +1,3 @@
+f44c4fba065d1b9625444691e86f046562f5f887d45e183998f4627aa0e3f2fa  backend/src/rpb/adapters/research_agent.py
+b2609a0a0673da46ab0d79c611d077edc1f31afacecf70b474a0d5387122f964  backend/src/rpb/adapters/research_dispatch.py
+f4658fde0f7b5f02eddb824d964ca3e9c6031922b2d0211f31bcdf6071c40d85  backend/src/rpb/modules/research/domain/agent.py

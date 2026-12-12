@@ -1,0 +1,12 @@
+backend/src/rpb/adapters/research_worker.py: OK
+backend/src/rpb/adapters/research_dispatch.py: OK
+backend/src/rpb/adapters/research_agent.py: OK
+backend/src/rpb/adapters/research_agent_prompts.py: OK
+backend/src/rpb/adapters/research_provider.py: OK
+backend/src/rpb/adapters/research_turns.py: OK
+backend/src/rpb/modules/research/domain/agent.py: OK
+backend/tests/unit/test_research_agent.py: OK
+backend/tests/integration/test_browser_research_agent.py: OK
+backend/tests/integration/test_research_agent_core.py: OK
+docs/design/06-01_research_agent.md: OK
+docs/workorders/evidence/agent-core-1212/REPORT.md: OK

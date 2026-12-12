@@ -1,0 +1,13 @@
+日期是哪天？ 关于“日期是哪天？”，本轮摘录不足以回答。
+测量日期 本轮摘录不足以回答。
+伪造结论100% 本轮摘录不足以回答。
+结果是哪天 本轮摘录不足以回答。
+冲突 7 ['Group A measured a KX9 efficiency of 72 percent.', 'Group B measured a KX9 efficiency of 61 percent.']
+多跳 6 ['The SORA instrument uses the NEX7 sensor.', 'The NEX7 sensor has a read noise of 3.2 electrons.']
+不可信文本 4 ['The measured VORI latency was 14 ms.']
+跨语言 5 ['The maximum coherent integration time of LUMA was 87 seconds.']
+无答案 4 []
+存储 6 ['Quantum memory devices have narrow bandwidth and limited storage time.', 'Our quantum memory interferometry design is a proposal, not an astronomical observation.']
+双场 6 ['In dual-field mode, stellar phase corrects atmospheric disturbances, enabling science-channel integration times above 100 seconds.']
+条件 4 ['MIRA achieved a precision of 0.2 nm only at 4 K.']
+织女星 5 ['Combining two measurement campaigns gave a uniform disk diameter of 2.97 +/- 0.23 mas for Vega.']

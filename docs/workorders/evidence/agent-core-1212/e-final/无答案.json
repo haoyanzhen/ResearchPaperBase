@@ -1,0 +1,128 @@
+{
+  "name": "无答案",
+  "question": "ORLA 的测量日期是哪一天？",
+  "expected": "date unknown from passages",
+  "inputs": [
+    [
+      "a"
+    ],
+    [
+      "a",
+      "b"
+    ],
+    [
+      "a",
+      "b"
+    ]
+  ],
+  "calls": [
+    {
+      "output": "{\n  \"questions\": [\n    {\n      \"id\": \"q1\",\n      \"need\": \"task\",\n      \"gap\": \"The specific measurement date for ORLA is not provided in the evidence.\"\n    }\n  ],\n  \"links\": [\n    {\n      \"qid\": \"q1\",\n      \"claim\": \"ORLA measured a diameter of 4 mas.\",\n      \"span\": \"s1\",\n      \"role\": \"qualifies\"\n    }\n  ],\n  \"action\": {\n    \"kind\": \"search\",\n    \"query\": \"ORLA measurement date\"\n  }\n}",
+      "usage": {
+        "prompt_tokens": 311,
+        "total_tokens": 453,
+        "completion_tokens": 142,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\n  \"questions\": [\n    {\n      \"id\": \"q1\",\n      \"need\": \"task\",\n      \"gap\": \"The specific measurement date for ORLA is not provided in the evidence.\"\n    }\n  ],\n  \"links\": [\n    {\n      \"qid\": \"q1\",\n      \"claim\": \"ORLA measured a diameter of 4 mas.\",\n      \"span\": \"s1\",\n      \"role\": \"qualifies\"\n    }\n  ],\n  \"action\": {\n    \"kind\": \"search\",\n    \"query\": \"ORLA measurement date observation date\"\n  }\n}",
+      "usage": {
+        "prompt_tokens": 414,
+        "total_tokens": 558,
+        "completion_tokens": 144,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\n  \"claims\": [\n    {\n      \"qid\": \"q1\",\n      \"kind\": \"gap\",\n      \"text\": \"The specific measurement date for ORLA is not provided in the evidence.\",\n      \"sources\": []\n    }\n  ]\n}",
+      "usage": {
+        "prompt_tokens": 494,
+        "total_tokens": 556,
+        "completion_tokens": 62,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\n\"issues\": []\n}",
+      "usage": {
+        "prompt_tokens": 433,
+        "total_tokens": 442,
+        "completion_tokens": 9,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    }
+  ],
+  "decisions": [
+    "ORLA measurement date",
+    "ORLA measurement date observation date"
+  ],
+  "published": [
+    "本轮摘录不足以回答。"
+  ],
+  "audit": [
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_plan",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 311,
+      "evidence_tokens": 32
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_plan",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 414,
+      "evidence_tokens": 64
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_synthesis",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 494,
+      "evidence_tokens": 64
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 433,
+      "evidence_tokens": 64
+    }
+  ],
+  "answer": "本轮摘录不足以回答。",
+  "citations": [],
+  "seconds": 8.92
+}

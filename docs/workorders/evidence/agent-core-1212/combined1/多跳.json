@@ -1,0 +1,175 @@
+{
+  "name": "多跳",
+  "question": "SORA 使用的传感器读出噪声是多少？",
+  "expected": "3.2",
+  "inputs": [
+    [
+      "a"
+    ],
+    [
+      "a",
+      "b"
+    ]
+  ],
+  "calls": [
+    {
+      "output": "{\n  \"questions\": [\n    {\n      \"id\": \"q1\",\n      \"need\": \"SORA 使用的传感器读出噪声是多少？\",\n      \"gap\": \"NEX7 传感器的具体读出噪声数值\"\n    }\n  ],\n  \"links\": [\n    {\n      \"qid\": \"q1\",\n      \"claim\": \"SORA 仪器使用 NEX7 传感器\",\n      \"span\": \"s1\",\n      \"role\": \"supports\"\n    }\n  ],\n  \"action\": {\n    \"kind\": \"search\",\n    \"query\": \"NEX7 sensor readout noise specifications\"\n  }\n}",
+      "usage": {
+        "prompt_tokens": 325,
+        "total_tokens": 475,
+        "completion_tokens": 150,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\n  \"questions\": [\n    {\n      \"id\": \"q1\",\n      \"need\": \"SORA 使用的传感器读出噪声是多少？\",\n      \"gap\": \"\"\n    }\n  ],\n  \"links\": [\n    {\n      \"qid\": \"q1\",\n      \"claim\": \"SORA 仪器使用 NEX7 传感器\",\n      \"span\": \"s1\",\n      \"role\": \"supports\"\n    },\n    {\n      \"qid\": \"q1\",\n      \"claim\": \"NEX7 传感器的读出噪声为 3.2 电子\",\n      \"span\": \"s2\",\n      \"role\": \"supports\"\n    }\n  ],\n  \"action\": {\n    \"kind\": \"finish\"\n  }\n}",
+      "usage": {
+        "prompt_tokens": 443,
+        "total_tokens": 621,
+        "completion_tokens": 178,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\n  \"claims\": [\n    {\n      \"qid\": \"q1\",\n      \"kind\": \"direct\",\n      \"text\": \"SORA 仪器使用 NEX7 传感器。\",\n      \"sources\": [\n        {\n          \"span\": \"s1\",\n          \"quote\": \"The SORA instrument uses the NEX7 sensor.\"\n        }\n      ]\n    },\n    {\n      \"qid\": \"q1\",\n      \"kind\": \"direct\",\n      \"text\": \"NEX7 传感器的读出噪声为 3.2 电子。\",\n      \"sources\": [\n        {\n          \"span\": \"s2\",\n          \"quote\": \"The NEX7 sensor has a read noise of 3.2 electrons.\"\n        }\n      ]\n    }\n  ]\n}",
+      "usage": {
+        "prompt_tokens": 560,
+        "total_tokens": 746,
+        "completion_tokens": 186,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"issues\":[]}",
+      "usage": {
+        "prompt_tokens": 353,
+        "total_tokens": 358,
+        "completion_tokens": 5,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"issues\":[]}",
+      "usage": {
+        "prompt_tokens": 367,
+        "total_tokens": 372,
+        "completion_tokens": 5,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"issues\":[]}",
+      "usage": {
+        "prompt_tokens": 544,
+        "total_tokens": 549,
+        "completion_tokens": 5,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    }
+  ],
+  "decisions": [
+    "NEX7 sensor readout noise specifications",
+    null
+  ],
+  "published": [
+    "SORA 仪器使用 NEX7 传感器。 [1]\nNEX7 传感器的读出噪声为 3.2 电子。 [2]"
+  ],
+  "audit": [
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_plan",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 325,
+      "evidence_tokens": 33
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_plan",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 443,
+      "evidence_tokens": 72
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_synthesis",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 560,
+      "evidence_tokens": 72
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 353,
+      "evidence_tokens": 22
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 367,
+      "evidence_tokens": 27
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 544,
+      "evidence_tokens": 72
+    }
+  ],
+  "answer": "SORA 仪器使用 NEX7 传感器。 [1]\nNEX7 传感器的读出噪声为 3.2 电子。 [2]",
+  "citations": [
+    "The SORA instrument uses the NEX7 sensor.",
+    "The NEX7 sensor has a read noise of 3.2 electrons."
+  ],
+  "seconds": 13.64
+}

@@ -19,7 +19,9 @@ from rpb.adapters.knowledge_query_scope import dependency_allowed, read_scope, v
 from rpb.adapters.llm import event_record, public_error
 from rpb.adapters.llm_provider import ProviderFailure
 from rpb.adapters.project import projects
+from rpb.adapters.research_agent import ResearchAgent
 from rpb.adapters.research_citation_sources import bind_citation_documents
+from rpb.adapters.research_dispatch import Dispatch, close_unknown, enabled
 from rpb.adapters.research_inputs import question_dependency, read_history
 from rpb.adapters.research_provider import CitedAnswer
 from rpb.adapters.research_tables import sessions
@@ -29,6 +31,15 @@ from rpb.adapters.search_term_worker import TermWorker
 from rpb.adapters.search_terms import load
 from rpb.modules.knowledge.domain.query_embedding import embed_query
 from rpb.modules.knowledge.domain.retrieval import retrieve_graph
+
+
+def merge_rankings(previous, additional):
+    """Use the strongest text RRF score per chunk. Repeated hits get no extra votes."""
+    best = {hit.id: hit for hit in previous}
+    for hit in additional:
+        if hit.id not in best or hit.score > best[hit.id].score:
+            best[hit.id] = hit
+    return sorted(best.values(), key=lambda hit: (-hit.score, hit.id))
 
 
 class ScopeChanged(RuntimeError):
@@ -93,6 +104,8 @@ class ResearchWorker:
     def persist(conn: Any, row: Any, status: str, **changes: Any) -> None:
         now, revision = datetime.now(UTC), uuid4()
         data = row["payload"]
+        if status in ("failed", "cancelled"):
+            close_unknown(data)
         event_kind = changes.pop("event_kind", None)
         event_payload = changes.pop("event_payload", None)
         data.update(changes, revision=str(revision), updated_at=stamp(now))
@@ -183,6 +196,8 @@ class ResearchWorker:
                     project,
                 ):
                     raise ProviderFailure("STATE_OPERATION_NOT_ALLOWED")
+            if row["payload"].get("research_strategy", "B") != "B":
+                enabled()
             yield conn, row
 
     def run_once(self) -> bool:
@@ -238,6 +253,7 @@ class ResearchWorker:
         return True
 
     def execute(self, identity: UUID, execution: str) -> None:
+        deciding = False
         for retry in range(3):
             try:
                 with self.store.account.engine.begin() as conn:
@@ -271,13 +287,47 @@ class ResearchWorker:
                             stage="waiting_user",
                         )
                         return
-                if not row["payload"].get("continue_without_evidence"):
+
+                strategy = row["payload"].get("research_strategy", "B")
+                provider = self.provider
+                agent = None
+                dispatch = None
+                if strategy in ("B+", "E"):
+                    deciding = True
+                    provider = copy.copy(self.provider)
+                    dispatch = Dispatch(
+                        self, row, execution, data.scope, dependencies, provider.http
+                    )
+                    provider.http = dispatch
+                    agent = ResearchAgent(
+                        provider,
+                        strategy,
+                        row["payload"]["config"],
+                        row["payload"]["model_selection"]["model_id"],
+                        secret,
+                        history,
+                        row["text"],
+                    )
+
+                    if row["payload"].get("continue_without_evidence"):
+                        agent = None
+
+                def embed(query):
                     with self.embedding(
-                        lambda: self.permit(identity, execution, secret, scope=data)
+                        lambda: self.permit(
+                            identity, execution, secret, scope=data, inputs=dependencies
+                        )
                     ) as embedder:
                         if embedder.profile != data.embedding_profile:
                             raise ValueError("query embedding profile mismatch")
-                        query_vector, windows = embed_query(row["text"], embedder)
+                        return embed_query(query, embedder)
+
+                def search(query):
+                    query_vector, windows = (
+                        dispatch.embedding(query, data.embedding_profile, lambda: embed(query))
+                        if dispatch
+                        else embed(query)
+                    )
                     with self.store.account.engine.begin() as conn:
                         project, current = self.lock_row(conn, identity)
                         self.check(conn, project, current, execution)
@@ -299,9 +349,13 @@ class ResearchWorker:
                             data.scope,
                             query_vector,
                         )
-                    ranking, trace = retrieve_graph(
-                        row["text"], data.chunks, vector, data.nodes, data.edges
+                    hits, counts = retrieve_graph(
+                        query, data.chunks, vector, data.nodes, data.edges
                     )
+                    return hits, counts, windows
+
+                if not row["payload"].get("continue_without_evidence"):
+                    ranking, trace, windows = search(row["text"])
                 else:
                     ranking, trace, windows = [], {}, 0
                 with self.store.account.engine.begin() as conn:
@@ -326,7 +380,7 @@ class ResearchWorker:
 
                 record_preparation({})
                 try:
-                    capacity = self.provider.capacity(
+                    capacity = provider.capacity(
                         row["payload"]["config"],
                         row["payload"]["model_selection"]["model_id"],
                         history,
@@ -362,11 +416,71 @@ class ResearchWorker:
                         }
                     )
                     raise
-                for item in packed.items:
-                    ref = item["evidence"]["target"]["text_revision_id"]
+                seen = {row["text"].strip().casefold()}
+                followup = getattr(provider, "followup", None)
+                for step in range(3):
+                    # Keep dependencies even for passages displaced by a later search.
+                    refs = {i["evidence"]["target"]["text_revision_id"] for i in packed.items}
                     for chunk in data.chunk_rows.values():
-                        if str(chunk["text_revision_id"]) == ref:
+                        if str(chunk["text_revision_id"]) in refs:
                             dependencies.update(chunk["dependencies"]["source_revisions"])
+                    if not packed.items or followup is None:
+                        break
+                    if step == 2:
+                        trace["followup_stop"] = "limit"
+                        break
+                    deciding = True
+                    trace.update(followup_decisions=step + 1, followup_searches=step)
+
+                    def permit_plan():
+                        return self.permit(
+                            identity, execution, secret, scope=data, inputs=dependencies
+                        )
+
+                    def record(summary):
+                        if dispatch:
+                            dispatch.record(summary)
+                        self.record_capacity(identity, execution, trace, summary)
+
+                    if agent and strategy == "E":
+                        query = agent.plan(list(packed.items), permit_plan, record)
+                    else:
+                        query = followup(
+                            row["payload"]["config"],
+                            row["payload"]["model_selection"]["model_id"],
+                            secret,
+                            history,
+                            row["text"],
+                            list(packed.items),
+                            permit_plan,
+                            record,
+                        )
+                    if query is None or query.casefold() in seen:
+                        trace["followup_stop"] = (
+                            agent.memory.stop
+                            if agent and strategy == "E"
+                            else "stop"
+                            if query is None
+                            else "duplicate"
+                        )
+                        break
+                    seen.add(query.casefold())
+                    hits, counts, extra = search(query)
+                    windows += extra
+                    trace["followup_searches"] = step + 1
+                    trace.setdefault("followup_counts", []).append(counts)
+                    ranking = merge_rankings(ranking, hits)
+                    packed = pack_ranked_evidence(project["id"], data, ranking, capacity, 8192)
+                if agent:
+                    if not packed.items:
+                        raise ProviderFailure("CONFIG_CONNECTION_FAILED")
+                    if strategy == "B+":
+                        agent.memory.steps = trace.get("followup_decisions", 0)
+                        agent.memory.stop = trace["followup_stop"]
+                    visible = agent.memory.observe(packed.items)
+                    trace["agent_summary"] = agent.memory.summary(visible)
+                if dispatch:
+                    dispatch.collecting = False
                 self.generate(
                     identity,
                     execution,
@@ -378,14 +492,21 @@ class ResearchWorker:
                     dependencies,
                     trace,
                     windows,
+                    agent,
+                    dispatch,
+                    provider,
                 )
                 return
             except ScopeChanged:
-                if retry == 2:
+                if deciding or retry == 2:
                     raise ProviderFailure("STATE_REVISION_CONFLICT") from None
 
     def record_capacity(self, identity, execution, trace, summary):
-        if summary.get("stage") in {
+        if summary.get("stage", "").startswith("agent_"):
+            trace.setdefault("agent_stages", []).append(summary)
+        elif summary.get("stage") == "followup":
+            trace.setdefault("followup_capacity", []).append(summary)
+        elif summary.get("stage") in {
             "scientific_review",
             "scientific_correction",
             "citation_correction",
@@ -411,22 +532,31 @@ class ResearchWorker:
         dependencies: Any,
         trace: Any,
         windows: int,
+        agent=None,
+        dispatch=None,
+        provider=None,
     ) -> None:
         # Provider owns protocol formatting/token accounting; it must call the
         # supplied permit at its actual send boundary, not merely at preparation.
-        with self.store.account.engine.begin() as conn:
-            project, prepared = self.lock_row(conn, identity)
-            self.check(conn, project, prepared, execution)
-            register(conn, project["id"], prepared["knowledge_version_id"], packed.items)
-            self.persist(conn, prepared, "running", evidence=[i["evidence"] for i in packed.items])
-            for item in packed.items:
-                self.persist(
-                    conn,
-                    prepared,
-                    "running",
-                    event_kind="citation",
-                    event_payload={"citation_ref": item["evidence"]},
+        if not agent:
+            with self.permit(identity, execution, secret, scope=data, inputs=dependencies) as (
+                conn,
+                prepared,
+            ):
+                register(
+                    conn, prepared["project_id"], prepared["knowledge_version_id"], packed.items
                 )
+                self.persist(
+                    conn, prepared, "running", evidence=[i["evidence"] for i in packed.items]
+                )
+                for item in packed.items:
+                    self.persist(
+                        conn,
+                        prepared,
+                        "running",
+                        event_kind="citation",
+                        event_payload={"citation_ref": item["evidence"]},
+                    )
 
         dispatched = False
 
@@ -459,7 +589,7 @@ class ResearchWorker:
                         }
                     ),
                 )
-                yield
+                yield decision
             dispatched = True
 
         def publish(delta: str) -> None:
@@ -485,6 +615,20 @@ class ResearchWorker:
                     project,
                 ):
                     raise ProviderFailure("STATE_OPERATION_NOT_ALLOWED")
+                if dispatch:
+                    dispatch.verify(live)
+                    if (
+                        read_scope(
+                            conn,
+                            project,
+                            live["owner_id"],
+                            state,
+                            data.vector_view,
+                            data.graph_view,
+                        ).digest
+                        != data.scope.digest
+                    ):
+                        raise ProviderFailure("STATE_REVISION_CONFLICT")
                 partial = live["payload"].get("partial_text", "") + delta
                 if len(partial) > 1000000 or (secret and secret in partial):
                     raise ProviderFailure("PROVIDER_RESPONSE_INVALID")
@@ -510,7 +654,12 @@ class ResearchWorker:
                     event_payload=delta_payload,
                 )
 
-        text = self.provider.generate(
+        def record(summary):
+            if dispatch:
+                dispatch.record(summary)
+            self.record_capacity(identity, execution, trace, summary)
+
+        text = (agent or provider or self.provider).generate(
             row["payload"]["config"],
             row["payload"]["model_selection"]["model_id"],
             secret,
@@ -525,9 +674,7 @@ class ResearchWorker:
             ),
             authorize,
             publish,
-            record_capacity=lambda summary: self.record_capacity(
-                identity, execution, trace, summary
-            ),
+            record_capacity=record,
         )
         if (
             not dispatched
@@ -539,6 +686,25 @@ class ResearchWorker:
         with self.store.account.engine.begin() as conn:
             project, live = self.lock_row(conn, identity)
             self.check(conn, project, live, execution)
+            if dispatch:
+                dispatch.verify(live)
+                if (
+                    read_scope(
+                        conn,
+                        project,
+                        live["owner_id"],
+                        load(conn, project),
+                        data.vector_view,
+                        data.graph_view,
+                    ).digest
+                    != data.scope.digest
+                ):
+                    raise ProviderFailure("STATE_REVISION_CONFLICT")
+                if agent:
+                    trace["agent_computations"] = agent.proofs
+                    trace["agent_summary"] = agent.memory.summary(
+                        agent.memory.observe(packed.items)
+                    )
             if live["payload"].get("partial_text", "") != text:
                 raise ProviderFailure("PROVIDER_RESPONSE_INVALID")
             state = load(conn, project)

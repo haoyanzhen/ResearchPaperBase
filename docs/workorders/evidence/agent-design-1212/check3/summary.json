@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/agent-design-1212/check3/run.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 713,
+  "read_start_byte": 0,
+  "text": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/agent-design-1212/v1.0.md aedf32fc8245eedcbd2d7d0b3af9b3091b1ede33e538be5fd7cbd9aea3198fd4\n/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/agent-design-1212/v1.1.md 793131f6d8ffa05927709377cd5beb959867e8eff940d7776ac1e177093d84b1\n/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/agent-design-1212/v1.2.md a3198f617c44e3f26d3cd2398ea32ed27ed1cc247ae4a382f0e1a1d46285c1fc\n/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/agent-design-1212/v1.3.md 510e810ffaa399ce38dd53ea58f2f4e41539bf0c383ddd9702f67a2eb4ecc567\nVersion, structure, reference and snapshot checks passed\n",
+  "truncated": false
+}

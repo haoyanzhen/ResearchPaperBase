@@ -414,8 +414,9 @@ def test_research_task_invalid_id_is_client_error(subject, suffix):
     assert result.json()["error"]["code"] == "VALIDATION_BAD_REQUEST"
 
 
+@pytest.mark.parametrize("answers_previous_question", [False, True])
 def test_research_B_actual_local_http_bytes_include_failed_cancelled_questions(
-    subject, accepted_vector_run, tmp_path
+    subject, accepted_vector_run, tmp_path, answers_previous_question
 ):
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
     from threading import Thread
@@ -466,8 +467,27 @@ def test_research_B_actual_local_http_bytes_include_failed_cancelled_questions(
         def do_POST(self):
             raw = self.rfile.read(int(self.headers["Content-Length"]))
             received.append(raw)
+            messages = json.loads(raw)["messages"]
+            current_input = json.loads(messages[-1]["content"])
+            question = current_input["question"]
+            evidence = current_input["evidence"]
+            if messages[0]["content"].startswith("Decide whether to search"):
+                reply = '{"query":null}'
+            elif evidence[0]["evidence"]["id"] == "source-passages":
+                if answers_previous_question:
+                    assert question["original_question"] == "U4 current"
+                    assert "This answers U1 instead of U4." in question["issues"]
+                reply = json.dumps([{"answer": "A4", "passage": "P1"}])
+            elif isinstance(question, dict) and ("draft" in question or "claims" in question):
+                draft = question.get("draft", "")
+                findings = ["This answers U1 instead of U4."] if draft.startswith("A1 ") else []
+                reply = json.dumps({"issues": findings})
+            else:
+                item = evidence[0]
+                claim = "A1" if answers_previous_question else "A4"
+                reply = f"{claim} [{item['evidence']['id']}] «{item['excerpt']}»"
             data = json.dumps(
-                {"choices": [{"message": {"content": "A4"}, "finish_reason": "stop"}]}
+                {"choices": [{"message": {"content": reply}, "finish_reason": "stop"}]}
             ).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
@@ -515,14 +535,32 @@ def test_research_B_actual_local_http_bytes_include_failed_cancelled_questions(
             )
             audit = attempt["payload"]["retrieval_trace"]["generation_capacity"]
             assert audit["stage"] == "final" and audit["status"] == "allowed"
-            assert audit["input_tokens"] == len(received[0])
+            decision = json.loads(received[0])["messages"]
+            assert decision[0]["content"].startswith("Decide whether to search")
+            assert audit["input_tokens"] == len(received[1])
             assert audit["output_reserve"] > 0
-        assert len(received) == 1
-        body = json.loads(received[0])
+        saved = current()
+        assert saved["accepted_text"] == "A4 [1]"
+        assert len(saved["evidence"]) == 1
+        snapshot = c.get(fourth.json()["data"]["task"]["status_url"] + "/output").json()["data"]
+        assert (
+            snapshot["text"] == saved["accepted_text"]
+            and snapshot["citations"] == saved["evidence"]
+        )
+        checks = [
+            json.loads(json.loads(raw)["messages"][-1]["content"])["question"]
+            for raw in received[1:]
+        ]
+        drafts = [check for check in checks if isinstance(check, dict) and "draft" in check]
+        assert drafts and all(check["original_question"] == "U4 current" for check in drafts)
+        if answers_previous_question:
+            assert any(check["draft"].startswith("A1 ") for check in drafts)
+        body = json.loads(received[1])
         messages = body["messages"]
         assert [m["content"] for m in messages[1:-1]] == ["U1", "A1", "U2 failed", "U3 cancelled"]
         assert json.loads(messages[-1]["content"])["question"] == "U4 current"
-        assert "F2" not in received[0].decode()
+        assert decision[1:-1] == messages[1:-1]
+        assert all("F2" not in raw.decode() for raw in received[:2])
     finally:
         server.shutdown()
         server.server_close()

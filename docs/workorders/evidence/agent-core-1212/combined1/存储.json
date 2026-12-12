@@ -1,0 +1,175 @@
+{
+  "name": "存储",
+  "question": "量子存储与纠缠的长基线光学干涉方案有哪些器件局限，是已完成的天文观测吗？",
+  "expected": "带宽/存储时间/方案",
+  "inputs": [
+    [
+      "a"
+    ],
+    [
+      "a",
+      "b"
+    ]
+  ],
+  "calls": [
+    {
+      "output": "{\n  \"questions\": [\n    {\n      \"id\": \"q1\",\n      \"need\": \"量子存储与纠缠的长基线光学干涉方案有哪些器件局限\",\n      \"gap\": \"missing\"\n    },\n    {\n      \"id\": \"q2\",\n      \"need\": \"是已完成的天文观测吗？\",\n      \"gap\": \"resolved\"\n    }\n  ],\n  \"links\": [\n    {\n      \"qid\": \"q2\",\n      \"claim\": \"Our quantum memory interferometry design is a proposal, not an astronomical observation.\",\n      \"span\": \"s1\",\n      \"role\": \"supports\"\n    }\n  ],\n  \"action\": {\n    \"kind\": \"search\",\n    \"query\": \"quantum memory interferometry device limitations long baseline optical\"\n  }\n}",
+      "usage": {
+        "prompt_tokens": 342,
+        "total_tokens": 532,
+        "completion_tokens": 190,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\n  \"questions\": [\n    {\n      \"id\": \"q1\",\n      \"need\": \"量子存储与纠缠的长基线光学干涉方案有哪些器件局限\",\n      \"gap\": \"missing\"\n    },\n    {\n      \"id\": \"q2\",\n      \"need\": \"是已完成的天文观测吗？\",\n      \"gap\": \"resolved\"\n    }\n  ],\n  \"links\": [\n    {\n      \"qid\": \"q2\",\n      \"claim\": \"Our quantum memory interferometry design is a proposal, not an astronomical observation.\",\n      \"span\": \"s1\",\n      \"role\": \"supports\"\n    },\n    {\n      \"qid\": \"q1\",\n      \"claim\": \"Quantum memory devices have narrow bandwidth and limited storage time.\",\n      \"span\": \"s2\",\n      \"role\": \"supports\"\n    }\n  ],\n  \"action\": {\n    \"kind\": \"search\",\n    \"query\": \"quantum memory interferometry device limitations long baseline optical\"\n  }\n}",
+      "usage": {
+        "prompt_tokens": 484,
+        "total_tokens": 724,
+        "completion_tokens": 240,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\n  \"claims\": [\n    {\n      \"qid\": \"q1\",\n      \"kind\": \"direct\",\n      \"text\": \"量子存储器件存在带宽窄和存储时间有限的局限。\",\n      \"sources\": [\n        {\n          \"span\": \"s2\",\n          \"quote\": \"Quantum memory devices have narrow bandwidth and limited storage time.\"\n        }\n      ]\n    },\n    {\n      \"qid\": \"q2\",\n      \"kind\": \"direct\",\n      \"text\": \"该量子存储干涉仪设计是一项提案，而非已完成的天文观测。\",\n      \"sources\": [\n        {\n          \"span\": \"s1\",\n          \"quote\": \"Our quantum memory interferometry design is a proposal, not an astronomical observation.\"\n        }\n      ]\n    }\n  ]\n}",
+      "usage": {
+        "prompt_tokens": 608,
+        "total_tokens": 795,
+        "completion_tokens": 187,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"issues\":[]}",
+      "usage": {
+        "prompt_tokens": 369,
+        "total_tokens": 374,
+        "completion_tokens": 5,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"issues\":[]}",
+      "usage": {
+        "prompt_tokens": 378,
+        "total_tokens": 383,
+        "completion_tokens": 5,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"issues\": []}",
+      "usage": {
+        "prompt_tokens": 593,
+        "total_tokens": 599,
+        "completion_tokens": 6,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    }
+  ],
+  "decisions": [
+    "quantum memory interferometry device limitations long baseline optical",
+    null
+  ],
+  "published": [
+    "量子存储器件存在带宽窄和存储时间有限的局限。 [1]\n该量子存储干涉仪设计是一项提案，而非已完成的天文观测。 [2]"
+  ],
+  "audit": [
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_plan",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 342,
+      "evidence_tokens": 37
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_plan",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 484,
+      "evidence_tokens": 72
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_synthesis",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 608,
+      "evidence_tokens": 72
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 369,
+      "evidence_tokens": 23
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 378,
+      "evidence_tokens": 26
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 593,
+      "evidence_tokens": 72
+    }
+  ],
+  "answer": "量子存储器件存在带宽窄和存储时间有限的局限。 [1]\n该量子存储干涉仪设计是一项提案，而非已完成的天文观测。 [2]",
+  "citations": [
+    "Quantum memory devices have narrow bandwidth and limited storage time.",
+    "Our quantum memory interferometry design is a proposal, not an astronomical observation."
+  ],
+  "seconds": 15.34
+}

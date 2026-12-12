@@ -1,7 +1,7 @@
 # Research Paper Base 设计文档集
 
-文档版本：v1.21
-更新日期：2026-10-27
+文档版本：v1.25
+更新日期：2026-12-12
 适用项目大版本：v1  
 权威基线：`01_functional_requirements.md`、`00_layers.md`
 
@@ -44,6 +44,7 @@
 | [04-04_llm_parameter_contracts.md](04-04_llm_parameter_contracts.md) | LLM参数扩展 | 已接受方案的类型、协议映射、显式测试和保护边界 |
 | [05_application_use_cases.md](05_application_use_cases.md) | Application Use Cases | P0 命令受理、执行、结果提交与类型化状态边界；未决分支和后续能力不冒充定稿 |
 | [05-01_internal_module_contracts.md](05-01_internal_module_contracts.md) | 内部模块与执行契约 | 模块写入归属、类型化调用、内部事件与事务/重试/取消责任 |
+| [06-01](06-01_research_agent.md) | 深度研究 Agent | 按版决策、证据记忆、受控计算、预算与审读 |
 | `06_agent_knowledge_services.md` | Agent & Knowledge Services | Construction、Research、Review Agent 与 Knowledge 能力边界 |
 | `07_data_persistence.md` | Infrastructure / Data | 关系库、文件、向量、图谱、版本和同步状态的持久化设计 |
 | [08_security_permissions.md](08_security_permissions.md) | AuthZ 横切约束 | 授权矩阵、校验时机、数据流及不可信内容；SEC-D01/03已决 |

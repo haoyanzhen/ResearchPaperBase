@@ -122,7 +122,10 @@ def pack_evidence(
         for path in candidate.paths:
             supports = path.get("support_evidence_ids")
             assert isinstance(supports, list)
-            trial = include(selected, supports)
+            if any(identity not in selected for identity in supports):
+                limited = True
+                continue
+            trial = dict(selected)
             item = trial[candidate.id]
             trial[candidate.id] = {**item, "graph_paths": [*item["graph_paths"], path]}
             if len(trial) <= 12 and count(trial) <= budget:

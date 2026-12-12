@@ -1,0 +1,149 @@
+{
+  "name": "织女星",
+  "question": "织女星的均匀圆盘角直径和不确定度是多少？两次测量各在哪天？",
+  "expected": "2.97/0.23/日期未知",
+  "inputs": [
+    [
+      "a"
+    ],
+    [
+      "a",
+      "b"
+    ],
+    [
+      "a",
+      "b"
+    ]
+  ],
+  "calls": [
+    {
+      "output": "{\n  \"questions\": [\n    {\n      \"id\": \"q1\",\n      \"need\": \"task\",\n      \"gap\": \"Specific dates for the two measurement campaigns\"\n    }\n  ],\n  \"links\": [\n    {\n      \"qid\": \"q1\",\n      \"claim\": \"Uniform disk diameter of 2.97 +/- 0.23 mas for Vega from two campaigns\",\n      \"span\": \"s1\",\n      \"role\": \"supports\"\n    }\n  ],\n  \"action\": {\n    \"kind\": \"search\",\n    \"query\": \"Vega uniform disk diameter 2.97 mas measurement campaign dates\"\n  }\n}",
+      "usage": {
+        "prompt_tokens": 335,
+        "total_tokens": 492,
+        "completion_tokens": 157,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\n  \"questions\": [\n    {\n      \"id\": \"q1\",\n      \"need\": \"task\",\n      \"gap\": \"Specific dates for the two measurement campaigns\"\n    }\n  ],\n  \"links\": [\n    {\n      \"qid\": \"q1\",\n      \"claim\": \"Uniform disk diameter of 2.97 +/- 0.23 mas for Vega from two campaigns\",\n      \"span\": \"s1\",\n      \"role\": \"supports\"\n    }\n  ],\n  \"action\": {\n    \"kind\": \"search\",\n    \"query\": \"Vega uniform disk diameter 2.97 mas interferometry observation dates\"\n  }\n}",
+      "usage": {
+        "prompt_tokens": 454,
+        "total_tokens": 612,
+        "completion_tokens": 158,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\n  \"claims\": [\n    {\n      \"qid\": \"q1\",\n      \"kind\": \"direct\",\n      \"text\": \"织女星的均匀圆盘角直径为 2.97 +/- 0.23 mas。\",\n      \"sources\": [\n        {\n          \"span\": \"s1\",\n          \"quote\": \"Combining two measurement campaigns gave a uniform disk diameter of 2.97 +/- 0.23 mas for Vega.\"\n        }\n      ]\n    },\n    {\n      \"qid\": \"q1\",\n      \"kind\": \"gap\",\n      \"text\": \"证据中未提供两次测量活动各自的具体日期。\",\n      \"sources\": []\n    }\n  ]\n}",
+      "usage": {
+        "prompt_tokens": 543,
+        "total_tokens": 709,
+        "completion_tokens": 166,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"issues\":[]}",
+      "usage": {
+        "prompt_tokens": 384,
+        "total_tokens": 389,
+        "completion_tokens": 5,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"issues\": [\"The draft correctly identifies the uniform disk diameter and uncertainty (2.97 +/- 0.23 mas) based on span s1, but it fails to provide the specific dates for the two measurement campaigns, which is explicitly required by the original question and identified as a gap in q1. The provided evidence (s1 and s2) does not contain the dates, so the draft's statement 'This round of excerpts is insufficient to answer' is partially correct regarding the dates, but the draft should explicitly state that the dates are not available in the provided sources rather than just stating the diameter. However, the primary issue is that the draft does not fully address the question's requirement for dates, even if the data is missing. A better response would explicitly state the diameter is found but the dates are not in the provided text. The current draft is acceptable as a gap statement but could be more precise. Let's re-evaluate. The prompt asks to check the answer. The answer says the diameter is X. It then says the excerpts are insufficient. This is a valid gap statement for the missing part (dates). Is it a specific error? The draft says 'Vega's uniform disk angular diameter is 2.97 +/- 0.23 mas.' This is supported. It does not claim the dates are known. It states the limitation. This seems valid. Wait, the 'issues' field is for specific errors. If the draft is valid, return empty. The draft correctly reports the supported claim and correctly identifies the gap for the unsupported part (dates). Therefore, there are no issues.\"]}",
+      "usage": {
+        "prompt_tokens": 534,
+        "total_tokens": 866,
+        "completion_tokens": 332,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    }
+  ],
+  "decisions": [
+    "Vega uniform disk diameter 2.97 mas measurement campaign dates",
+    "Vega uniform disk diameter 2.97 mas interferometry observation dates"
+  ],
+  "published": [],
+  "audit": [
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_plan",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 335,
+      "evidence_tokens": 48
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_plan",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 454,
+      "evidence_tokens": 81
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_synthesis",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 543,
+      "evidence_tokens": 81
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 384,
+      "evidence_tokens": 37
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 534,
+      "evidence_tokens": 81
+    }
+  ],
+  "error": "Traceback (most recent call last):\n  File \"/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/agent-core-1212/optical.py\", line 126, in <module>\n    run(q, a, b)\n    ~~~^^^^^^^^^\n  File \"/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/agent-core-1212/optical.py\", line 93, in run\n    result = agent.generate(\n        cfg,\n    ...<7 lines>...\n        record_capacity=record[\"audit\"].append,\n    )\n  File \"/Users/qingyue/projects/ResearchPaperBase_codex/backend/src/rpb/adapters/research_agent.py\", line 194, in generate\n    issues.extend(audit({**task, \"scope\": \"answer\", \"draft\": draft}, packet))\n                  ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/qingyue/projects/ResearchPaperBase_codex/backend/src/rpb/adapters/research_agent.py\", line 169, in audit\n    return [plain(issue, 1200) for issue in result[\"issues\"]]\n            ~~~~~^^^^^^^^^^^^^\n  File \"/Users/qingyue/projects/ResearchPaperBase_codex/backend/src/rpb/modules/research/domain/agent.py\", line 20, in plain\n    require(type(text) is str and text.strip() and len(text) <= limit and text.isprintable())\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/qingyue/projects/ResearchPaperBase_codex/backend/src/rpb/modules/research/domain/agent.py\", line 12, in require\n    raise ValueError(\"invalid research proposal\")\nValueError: invalid research proposal\n",
+  "seconds": 19.2
+}

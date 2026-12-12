@@ -165,20 +165,14 @@ def retrieve_graph(
             adjacent[member.source].append((edge, member))
             if member.target != member.source:
                 adjacent[member.target].append((edge, member))
-    asset_chunks: dict[str, list[str]] = defaultdict(list)
-    for chunk in chunks:
-        asset_chunks[chunk.asset_id].append(chunk.id)
-    candidates: dict[str, tuple[int, int, str]] = {}
+    ranked_ids = {identity for identity, _, _ in merged}
     paths: dict[str, list[RetrievalPath]] = defaultdict(list)
-    queue = deque(
-        (identity, seeds[identity], RetrievalPath((identity,), (), (), True))
-        for identity in seed_ids
-    )
+    queue = deque((identity, RetrievalPath((identity,), (), (), True)) for identity in seed_ids)
     visited: set[tuple[str, tuple[str, ...]]] = set()
     neutral_paths = set()
     expanded = 0
     while queue and expanded < 200:
-        identity, rank, path = queue.popleft()
+        identity, path = queue.popleft()
         if len(path.edges) >= 2:
             continue
         for edge, member in adjacent[identity][:20]:
@@ -205,30 +199,29 @@ def retrieve_graph(
                 path.text_supported and edge.text_supported,
                 (*path.member_ids, member.id),
             )
-            node = by_node[target]
+            queue.append((target, trail))
             hits = set(trail.supports)
-            if node.chunk_id in by_chunk:
+            # Keep walking the authorized graph, but only present a text-supported
+            # path when all of its source passages already qualify on their own.
+            if trail.text_supported and not hits.issubset(ranked_ids):
+                continue
+            node = by_node[target]
+            if not trail.text_supported and node.chunk_id in by_chunk:
                 hits.add(node.chunk_id)
-            if node.asset_id:
-                hits.update(asset_chunks[node.asset_id])
-            for chunk_id in sorted(hits):
-                priority = (len(trail.edges), rank, chunk_id)
-                candidates[chunk_id] = min(candidates.get(chunk_id, priority), priority)
+            for chunk_id in sorted(hits & ranked_ids):
                 if edge.undirected and any(p.edges == trail.edges for p in paths[chunk_id]):
                     continue
                 if trail not in paths[chunk_id]:
                     paths[chunk_id].append(trail)
-            queue.append((target, rank, trail))
-    graph_ids = sorted(candidates, key=lambda identity: candidates[identity])
-    ranking = rrf({"vector": vector, "lexical": lexical_ids, "graph": graph_ids})
+    # Graph paths describe provenance for text hits. They never contribute a vote.
     result = [
-        RankedChunk(identity, score, channels, tuple(paths[identity]))
-        for identity, score, channels in ranking
+        RankedChunk(identity, score, channels, tuple(paths.get(identity, ())))
+        for identity, score, channels in merged
     ]
     return result, {
         "vector_count": len(vector),
         "lexical_count": len(lexical_ids),
         "graph_seed_count": len(seed_ids),
         "graph_edge_count": expanded,
-        "graph_chunk_count": len(graph_ids),
+        "graph_chunk_count": len(paths),
     }

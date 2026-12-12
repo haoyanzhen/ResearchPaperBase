@@ -1,0 +1,11 @@
+{
+  "report": "/private/tmp/core1212reviewS6-rd2stswy/run.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 593,
+  "read_start_byte": 0,
+  "text": "accepted A efficiency was 72%. ('11', [(17, 20), (13, 16)])\naccepted A efficiency increased by 72%. ('11', [(26, 29), (13, 16)])\naccepted A efficiency decreased by 72%. ('11', [(26, 29), (13, 16)])\naccepted A efficiency rose by 72%. ('11', [(21, 24), (13, 16)])\naccepted A efficiency was nearly 72%. ('11', [(24, 27), (13, 16)])\nrejected A efficiency was 72‰.\naccepted A efficiency was 72%%. ('11', [(17, 20), (13, 16)])\nrejected A efficiency was - 72%.\nrejected A efficiency improved by 72 percent.\nrejected A efficiency was 72 percent points.\nrejected A efficiency was 72% and error 5 mg.\n",
+  "truncated": false
+}

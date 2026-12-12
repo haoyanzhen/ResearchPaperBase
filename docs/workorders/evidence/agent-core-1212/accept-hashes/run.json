@@ -1,0 +1,1 @@
+{"command": ["shasum", "-a", "256", "-c", "docs/workorders/evidence/agent-core-1212/final.sha256"], "exit_code": 0}

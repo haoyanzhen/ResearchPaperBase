@@ -28,15 +28,16 @@ def graph():
 
 def test_shared_method_reverse_navigation_keeps_original_edge_identity():
     chunks, nodes, edges = graph()
-    actual, trace = retrieve_graph("A", chunks, ["ca"], nodes, edges)
+    actual, trace = retrieve_graph("A", chunks, ["ca", "cb"], nodes, edges)
     result = next(item for item in actual if item.id == "cb")
-    assert "graph" in result.channels
+    assert result.channels == ("vector",)
     assert any(
         path.nodes == ("a", "m", "b") and path.edges == ("am", "bm") for path in result.paths
     )
     assert trace["graph_edge_count"] <= 200
-    without, _ = retrieve_graph("A", chunks, ["ca"], nodes, ())
-    assert "cb" not in [item.id for item in without]
+    without, _ = retrieve_graph("A", chunks, ["ca", "cb"], nodes, ())
+    assert [(h.id, h.score) for h in actual] == [(h.id, h.score) for h in without]
+    assert not any(hit.paths for hit in without)
     assert edges[1].source == "b" and edges[1].target == "m"
 
 
@@ -70,8 +71,8 @@ def test_graph_metadata_navigation_does_not_claim_text_support():
         nodes,
         (RetrievalEdge("am", "a", "m", (), False), RetrievalEdge("bm", "b", "m", (), False)),
     )
-    neighbor = next(item for item in actual if item.id == "cb")
-    assert all(not path.text_supported for path in neighbor.paths)
+    assert [item.id for item in actual] == ["ca"]
+    assert not actual[0].paths
 
 
 def test_graph_limits_cycles_degree_and_total_expansion():
@@ -115,3 +116,28 @@ def test_lexical_weights_document_frequency_within_current_scope():
     )
     assert lexical("alpha beta", chunks) == ["b", "a", "c"]
     assert lexical("alpha beta", chunks[:2]) == ["a", "b"]
+
+
+def test_document_membership_cannot_promote_or_admit_unrelated_paragraphs():
+    chunks = (
+        RetrievalChunk("answer", "short", "quantum memory bandwidth"),
+        RetrievalChunk("neighbor", "long", "interferometry calibration"),
+        RetrievalChunk("sibling", "long", "instrument overview"),
+    )
+    nodes = (
+        RetrievalNode("method", "method", None, None, ("quantum",)),
+        RetrievalNode("paper", "paper", "long", None, ()),
+    )
+    edges = (RetrievalEdge("mentions", "method", "paper", ("neighbor",), True),)
+    vector = ["answer", "neighbor"]
+    baseline, _ = retrieve_graph("quantum", chunks, vector, nodes, ())
+    actual, trace = retrieve_graph("quantum", chunks, vector, nodes, edges)
+    assert [(h.id, h.score) for h in actual] == [(h.id, h.score) for h in baseline]
+    assert [h.id for h in actual] == ["answer", "neighbor"]
+    assert actual[1].channels == ("vector",)
+    assert actual[1].paths and trace["graph_edge_count"] > 0
+    assert not actual[0].paths
+    # Even a text-ranked sibling cannot inherit a passage's supporting edge.
+    all_hits, _ = retrieve_graph("quantum", chunks, [*vector, "sibling"], nodes, edges)
+    sibling = next(h for h in all_hits if h.id == "sibling")
+    assert not sibling.paths and sibling.channels == ("vector",)

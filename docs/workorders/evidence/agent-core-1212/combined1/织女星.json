@@ -1,0 +1,154 @@
+{
+  "name": "织女星",
+  "question": "织女星的均匀圆盘角直径和不确定度是多少？两次测量各在哪天？",
+  "expected": "2.97/0.23/日期未知",
+  "inputs": [
+    [
+      "a"
+    ],
+    [
+      "a",
+      "b"
+    ],
+    [
+      "a",
+      "b"
+    ]
+  ],
+  "calls": [
+    {
+      "output": "{\n  \"questions\": [\n    {\n      \"id\": \"q1\",\n      \"need\": \"织女星的均匀圆盘角直径和不确定度是多少？\",\n      \"gap\": \"s1 provides 2.97 +/- 0.23 mas\"\n    },\n    {\n      \"id\": \"q2\",\n      \"need\": \"两次测量各在哪天？\",\n      \"gap\": \"s1 mentions two campaigns but does not specify dates\"\n    }\n  ],\n  \"links\": [\n    {\n      \"qid\": \"q1\",\n      \"claim\": \"Uniform disk diameter of 2.97 +/- 0.23 mas for Vega\",\n      \"span\": \"s1\",\n      \"role\": \"supports\"\n    }\n  ],\n  \"action\": {\n    \"kind\": \"search\",\n    \"query\": \"Vega uniform disk diameter measurement dates campaigns\"\n  }\n}",
+      "usage": {
+        "prompt_tokens": 348,
+        "total_tokens": 559,
+        "completion_tokens": 211,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\n  \"questions\": [\n    {\n      \"id\": \"q1\",\n      \"need\": \"织女星的均匀圆盘角直径和不确定度是多少？\",\n      \"gap\": \"s1 provides 2.97 +/- 0.23 mas\"\n    },\n    {\n      \"id\": \"q2\",\n      \"need\": \"两次测量各在哪天？\",\n      \"gap\": \"s1 mentions two campaigns but does not specify dates\"\n    }\n  ],\n  \"links\": [\n    {\n      \"qid\": \"q1\",\n      \"claim\": \"Uniform disk diameter of 2.97 +/- 0.23 mas for Vega\",\n      \"span\": \"s1\",\n      \"role\": \"supports\"\n    }\n  ],\n  \"action\": {\n    \"kind\": \"search\",\n    \"query\": \"Vega interferometry campaign dates 2005 2006\"\n  }\n}",
+      "usage": {
+        "prompt_tokens": 509,
+        "total_tokens": 728,
+        "completion_tokens": 219,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\n  \"claims\": [\n    {\n      \"qid\": \"q1\",\n      \"kind\": \"direct\",\n      \"text\": \"织女星的均匀圆盘角直径为 2.97 +/- 0.23 mas。\",\n      \"sources\": [\n        {\n          \"span\": \"s1\",\n          \"quote\": \"Combining two measurement campaigns gave a uniform disk diameter of 2.97 +/- 0.23 mas for Vega.\"\n        }\n      ]\n    },\n    {\n      \"qid\": \"q2\",\n      \"kind\": \"gap\",\n      \"text\": \"两次测量各在哪天？\",\n      \"sources\": []\n    }\n  ]\n}",
+      "usage": {
+        "prompt_tokens": 615,
+        "total_tokens": 776,
+        "completion_tokens": 161,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"issues\":[]}",
+      "usage": {
+        "prompt_tokens": 400,
+        "total_tokens": 405,
+        "completion_tokens": 5,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"issues\":[]}",
+      "usage": {
+        "prompt_tokens": 602,
+        "total_tokens": 607,
+        "completion_tokens": 5,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    }
+  ],
+  "decisions": [
+    "Vega uniform disk diameter measurement dates campaigns",
+    "Vega interferometry campaign dates 2005 2006"
+  ],
+  "published": [
+    "织女星的均匀圆盘角直径为 2.97 +/- 0.23 mas。 [1]\n关于“两次测量各在哪天？”，本轮摘录不足以回答。"
+  ],
+  "audit": [
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_plan",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 348,
+      "evidence_tokens": 48
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_plan",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 509,
+      "evidence_tokens": 81
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_synthesis",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 615,
+      "evidence_tokens": 81
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 400,
+      "evidence_tokens": 37
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 602,
+      "evidence_tokens": 81
+    }
+  ],
+  "answer": "织女星的均匀圆盘角直径为 2.97 +/- 0.23 mas。 [1]\n关于“两次测量各在哪天？”，本轮摘录不足以回答。",
+  "citations": [
+    "Combining two measurement campaigns gave a uniform disk diameter of 2.97 +/- 0.23 mas for Vega."
+  ],
+  "seconds": 14.57
+}

@@ -255,7 +255,14 @@ def test_nonrepresentative_traversal_uses_its_own_occurrences_in_evidence():
         RetrievalNode(n, "concept", None, None, ("alias",) if n == "xb" else ())
         for n in ("x", "y", "xb", "yb")
     )
-    hits, _ = retrieve_graph("alias", data.chunks, [], nodes, data.edges)
+    # Text retrieval includes both supporting chunks below the top-20 graph seeds.
+    # Only the alias label starts the traversal, through the nonrepresentative edge.
+    seed_chunks = tuple(RetrievalChunk(f"seed-{i}", "other", "other") for i in range(20))
+    ranked_supports = data.chunks[:2]
+    corpus = (*seed_chunks, *ranked_supports)
+    ranked, _ = retrieve_graph("alias", corpus, [c.id for c in corpus], nodes, data.edges)
+    hits = [hit for hit in ranked if hit.paths]
+    assert {hit.id for hit in hits} == {c.id for c in ranked_supports}
     (candidate,) = evidence_candidates(project, data, hits)
     (path,) = candidate.paths
     assert path["node_ids"] == ["xb", "yb"] and path["edge_ids"] == ["0"]
@@ -350,3 +357,19 @@ def test_material_evidence_preserves_version_text_range_and_pinned_original():
     data.chunk_rows[next(iter(data.chunk_rows))]["document_asset_id"] = str(uuid4())
     with pytest.raises(ValueError, match="one pinned original"):
         evidence_candidates(project, data, ranking)
+
+
+def test_text_hit_packs_when_an_authorized_graph_support_is_outside_text_results():
+    from rpb.modules.knowledge.domain.retrieval import RetrievalNode, retrieve_graph
+
+    project, data, _ = fixture()
+    first, second, _ = data.chunks
+    nodes = (
+        RetrievalNode("n1", "concept", None, None, ("alias",)),
+        RetrievalNode("n2", "concept", None, first.id, ()),
+    )
+    hits, _ = retrieve_graph("alias", data.chunks, [first.id], nodes, data.edges)
+    (candidate,) = evidence_candidates(project, data, hits)
+    assert candidate.item["excerpt"] == first.text
+    assert candidate.paths == () and candidate.item["channels"] == ["vector"]
+    assert second.id not in [hit.id for hit in hits]

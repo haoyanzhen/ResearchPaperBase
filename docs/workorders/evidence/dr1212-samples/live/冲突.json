@@ -1,0 +1,259 @@
+{
+  "name": "冲突",
+  "question": "A组和B组对 KX9 的效率测量一致吗？分别给出数值。",
+  "expected": "72/61",
+  "inputs": [
+    [
+      "a"
+    ],
+    [
+      "a",
+      "b"
+    ]
+  ],
+  "calls": [
+    {
+      "output": "{\"query\":\"Group B KX9 efficiency measurement\"}",
+      "usage": {
+        "prompt_tokens": 175,
+        "total_tokens": 187,
+        "completion_tokens": 12,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"query\":null}",
+      "usage": {
+        "prompt_tokens": 214,
+        "total_tokens": 220,
+        "completion_tokens": 6,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "不一致。\nA组测量KX9效率为72% [a] «Group A measured a KX9 efficiency of 72 percent.»\nB组测量KX9效率为61% [b] «Group B measured a KX9 efficiency of 61 percent.»",
+      "usage": {
+        "prompt_tokens": 855,
+        "total_tokens": 918,
+        "completion_tokens": 63,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"answers\":[{\"answer\":\"A组和B组对KX9的效率测量不一致。\",\"passage\":[\"P1\",\"P2\"]},{\"answer\":\"A组测得的KX9效率为72 percent。\",\"passage\":\"P1\"},{\"answer\":\"B组测得的KX9效率为61 percent。\",\"passage\":\"P2\"}]}",
+      "usage": {
+        "prompt_tokens": 524,
+        "total_tokens": 598,
+        "completion_tokens": 74,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"issues\": []}",
+      "usage": {
+        "prompt_tokens": 931,
+        "total_tokens": 937,
+        "completion_tokens": 6,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\n  \"source_relations\": [\n    \"Group A measured a KX9 efficiency of 72 percent.\",\n    \"Group B measured a KX9 efficiency of 61 percent.\"\n  ],\n  \"answer_relations\": [\n    {\n      \"relation\": \"The efficiency measurements of KX9 by Group A and Group B are inconsistent.\",\n      \"support\": null\n    }\n  ],\n  \"issues\": [\n    \"The claim that the measurements are inconsistent is not explicitly stated in the sources; the sources only provide the distinct values (72% and 61%) without asserting a relationship of inconsistency between the groups' measurements.\"\n  ]\n}",
+      "usage": {
+        "prompt_tokens": 320,
+        "total_tokens": 467,
+        "completion_tokens": 147,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"issues\":[]}",
+      "usage": {
+        "prompt_tokens": 579,
+        "total_tokens": 584,
+        "completion_tokens": 5,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"issues\":[]}",
+      "usage": {
+        "prompt_tokens": 579,
+        "total_tokens": 584,
+        "completion_tokens": 5,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\n  \"answers\": [\n    {\n      \"answer\": \"A组测得的KX9效率为72 percent。\",\n      \"passage\": \"P1\"\n    },\n    {\n      \"answer\": \"B组测得的KX9效率为61 percent。\",\n      \"passage\": \"P2\"\n    }\n  ]\n}",
+      "usage": {
+        "prompt_tokens": 721,
+        "total_tokens": 806,
+        "completion_tokens": 85,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"issues\": [\"The draft fails to answer the first part of the question asking whether the measurements are consistent (they are not, as 72% differs from 61%).\"]}",
+      "usage": {
+        "prompt_tokens": 881,
+        "total_tokens": 920,
+        "completion_tokens": 39,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    }
+  ],
+  "decisions": [
+    "Group B KX9 efficiency measurement",
+    null
+  ],
+  "published": [],
+  "audit": [
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "followup",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 175,
+      "evidence_tokens": 38
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "followup",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 214,
+      "evidence_tokens": 77
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "final",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 855
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "citation_correction",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 524,
+      "evidence_tokens": 55
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "scientific_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 931
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "scientific_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 320
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "scientific_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 579
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "scientific_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 579
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "citation_correction",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 721,
+      "evidence_tokens": 55
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "scientific_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 881
+    }
+  ],
+  "error": "Traceback (most recent call last):\n  File \"/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/dr1212-samples/probe.py\", line 141, in <module>\n    run(q, a, b)\n    ~~~^^^^^^^^^\n  File \"/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/dr1212-samples/probe.py\", line 110, in run\n    result = provider.generate(\n        cfg,\n    ...<7 lines>...\n        record_capacity=record[\"audit\"].append,\n    )\n  File \"/Users/qingyue/projects/ResearchPaperBase_codex/backend/src/rpb/adapters/research_provider.py\", line 652, in generate\n    raise ProviderFailure(\"PROVIDER_RESPONSE_INVALID\")\nrpb.adapters.llm_provider.ProviderFailure: PROVIDER_RESPONSE_INVALID\n",
+  "seconds": 13.76
+}

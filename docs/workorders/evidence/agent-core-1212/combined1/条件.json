@@ -1,0 +1,121 @@
+{
+  "name": "条件",
+  "question": "MIRA 在所有温度下都能达到 0.2 nm 精度吗？",
+  "expected": "only 4 K",
+  "inputs": [
+    [
+      "a"
+    ]
+  ],
+  "calls": [
+    {
+      "output": "{\n  \"questions\": [\n    {\n      \"id\": \"q1\",\n      \"need\": \"MIRA 在所有温度下都能达到 0.2 nm 精度吗？\",\n      \"gap\": \"MIRA 在不同温度下的精度表现\"\n    }\n  ],\n  \"links\": [\n    {\n      \"qid\": \"q1\",\n      \"claim\": \"MIRA achieved a precision of 0.2 nm only at 4 K.\",\n      \"span\": \"s1\",\n      \"role\": \"refutes\"\n    }\n  ],\n  \"action\": {\n    \"kind\": \"finish\"\n  }\n}",
+      "usage": {
+        "prompt_tokens": 339,
+        "total_tokens": 488,
+        "completion_tokens": 149,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\n  \"claims\": [\n    {\n      \"qid\": \"q1\",\n      \"kind\": \"direct\",\n      \"text\": \"MIRA 仅在 4 K 时达到了 0.2 nm 的精度，并非在所有温度下都能达到该精度。\",\n      \"sources\": [\n        {\n          \"span\": \"s1\",\n          \"quote\": \"MIRA achieved a precision of 0.2 nm only at 4 K.\"\n        }\n      ]\n    }\n  ]\n}",
+      "usage": {
+        "prompt_tokens": 511,
+        "total_tokens": 629,
+        "completion_tokens": 118,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"issues\":[]}",
+      "usage": {
+        "prompt_tokens": 390,
+        "total_tokens": 395,
+        "completion_tokens": 5,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"issues\":[]}",
+      "usage": {
+        "prompt_tokens": 481,
+        "total_tokens": 486,
+        "completion_tokens": 5,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    }
+  ],
+  "decisions": [
+    null
+  ],
+  "published": [
+    "MIRA 仅在 4 K 时达到了 0.2 nm 的精度，并非在所有温度下都能达到该精度。 [1]"
+  ],
+  "audit": [
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_plan",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 339,
+      "evidence_tokens": 39
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_synthesis",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 511,
+      "evidence_tokens": 39
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 390,
+      "evidence_tokens": 28
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 481,
+      "evidence_tokens": 39
+    }
+  ],
+  "answer": "MIRA 仅在 4 K 时达到了 0.2 nm 的精度，并非在所有温度下都能达到该精度。 [1]",
+  "citations": [
+    "MIRA achieved a precision of 0.2 nm only at 4 K."
+  ],
+  "seconds": 7.37
+}

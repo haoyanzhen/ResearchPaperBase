@@ -1,0 +1,177 @@
+{
+  "name": "双场",
+  "question": "双场模式用恒星相位校正什么？科学通道积分时间可超过多少秒？",
+  "expected": "大气扰动/超过100秒",
+  "inputs": [
+    [
+      "a"
+    ],
+    [
+      "a"
+    ],
+    [
+      "a",
+      "b"
+    ]
+  ],
+  "calls": [
+    {
+      "output": "{\n  \"questions\": [\n    {\n      \"id\": \"q1\",\n      \"need\": \"双场模式用恒星相位校正什么？\",\n      \"gap\": \"missing\"\n    },\n    {\n      \"id\": \"q2\",\n      \"need\": \"科学通道积分时间可超过多少秒？\",\n      \"gap\": \"missing\"\n    }\n  ],\n  \"links\": [],\n  \"action\": {\n    \"kind\": \"search\",\n    \"query\": \"双场模式 恒星相位 校正 科学通道 积分时间 秒\"\n  }\n}",
+      "usage": {
+        "prompt_tokens": 331,
+        "total_tokens": 468,
+        "completion_tokens": 137,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\n  \"questions\": [\n    {\n      \"id\": \"q1\",\n      \"need\": \"双场模式用恒星相位校正什么？\",\n      \"gap\": \"missing\"\n    },\n    {\n      \"id\": \"q2\",\n      \"need\": \"科学通道积分时间可超过多少秒？\",\n      \"gap\": \"missing\"\n    }\n  ],\n  \"links\": [],\n  \"action\": {\n    \"kind\": \"search\",\n    \"query\": \"dual-field mode stellar phase correction science channel integration time seconds\"\n  }\n}",
+      "usage": {
+        "prompt_tokens": 402,
+        "total_tokens": 535,
+        "completion_tokens": 133,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\n  \"claims\": [\n    {\n      \"qid\": \"q1\",\n      \"kind\": \"direct\",\n      \"text\": \"双场模式用恒星相位校正大气扰动。\",\n      \"sources\": [\n        {\n          \"span\": \"s2\",\n          \"quote\": \"In dual-field mode, stellar phase corrects atmospheric disturbances, enabling science-channel integration times above 100 seconds.\"\n        }\n      ]\n    },\n    {\n      \"qid\": \"q2\",\n      \"kind\": \"direct\",\n      \"text\": \"科学通道积分时间可超过100秒。\",\n      \"sources\": [\n        {\n          \"span\": \"s2\",\n          \"quote\": \"In dual-field mode, stellar phase corrects atmospheric disturbances, enabling science-channel integration times above 100 seconds.\"\n        }\n      ]\n    }\n  ]\n}",
+      "usage": {
+        "prompt_tokens": 551,
+        "total_tokens": 753,
+        "completion_tokens": 202,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"issues\":[]}",
+      "usage": {
+        "prompt_tokens": 387,
+        "total_tokens": 392,
+        "completion_tokens": 5,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"issues\":[]}",
+      "usage": {
+        "prompt_tokens": 388,
+        "total_tokens": 393,
+        "completion_tokens": 5,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"issues\":[]}",
+      "usage": {
+        "prompt_tokens": 551,
+        "total_tokens": 556,
+        "completion_tokens": 5,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    }
+  ],
+  "decisions": [
+    "双场模式 恒星相位 校正 科学通道 积分时间 秒",
+    "dual-field mode stellar phase correction science channel integration time seconds"
+  ],
+  "published": [
+    "双场模式用恒星相位校正大气扰动。 [1]\n科学通道积分时间可超过100秒。 [1]"
+  ],
+  "audit": [
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_plan",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 331,
+      "evidence_tokens": 30
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_plan",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 402,
+      "evidence_tokens": 30
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_synthesis",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 551,
+      "evidence_tokens": 77
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 387,
+      "evidence_tokens": 35
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 388,
+      "evidence_tokens": 35
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 551,
+      "evidence_tokens": 77
+    }
+  ],
+  "answer": "双场模式用恒星相位校正大气扰动。 [1]\n科学通道积分时间可超过100秒。 [1]",
+  "citations": [
+    "In dual-field mode, stellar phase corrects atmospheric disturbances, enabling science-channel integration times above 100 seconds."
+  ],
+  "seconds": 12.44
+}

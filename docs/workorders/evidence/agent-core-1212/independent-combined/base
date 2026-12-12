@@ -1,0 +1,3 @@
+a3ab2263d8981f5a3614d90be8ffb89a59f7f00323cb81ba9262b2bc841b9d0d  backend/src/rpb/adapters/research_agent.py
+692b1665d0177ec5e1d4523817500d00dadf2b35c699e1763483962698c0c40c  backend/src/rpb/adapters/research_agent_prompts.py
+4a76379e2a1ed59f6b06b6ae549dc3aea2b630c32f56d3653f8c993543f69088  docs/workorders/evidence/agent-core-1212/combined.py

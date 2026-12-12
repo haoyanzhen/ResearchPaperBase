@@ -1,0 +1,119 @@
+{
+  "name": "条件",
+  "question": "MIRA 在所有温度下都能达到 0.2 nm 精度吗？",
+  "expected": "only 4 K",
+  "inputs": [
+    [
+      "a"
+    ]
+  ],
+  "calls": [
+    {
+      "output": "{\"query\": null}",
+      "usage": {
+        "prompt_tokens": 177,
+        "total_tokens": 183,
+        "completion_tokens": 6,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "不能。MIRA 仅在 4 K 时达到 0.2 nm 精度 [a] «MIRA achieved a precision of 0.2 nm only at 4 K.»",
+      "usage": {
+        "prompt_tokens": 818,
+        "total_tokens": 859,
+        "completion_tokens": 41,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"answers\":[{\"answer\":\"MIRA 仅在 4 K 时达到 0.2 nm 精度，并非在所有温度下都能达到。\",\"passage\":\"P1\"}]}",
+      "usage": {
+        "prompt_tokens": 506,
+        "total_tokens": 545,
+        "completion_tokens": 39,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"issues\": []}",
+      "usage": {
+        "prompt_tokens": 826,
+        "total_tokens": 832,
+        "completion_tokens": 6,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    }
+  ],
+  "decisions": [
+    null
+  ],
+  "published": [
+    "MIRA 仅在 4 K 时达到 0.2 nm 精度，并非在所有温度下都能达到。 [1]"
+  ],
+  "audit": [
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "followup",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 177,
+      "evidence_tokens": 41
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "final",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 818
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "citation_correction",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 506,
+      "evidence_tokens": 38
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "scientific_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 826
+    }
+  ],
+  "answer": "MIRA 仅在 4 K 时达到 0.2 nm 精度，并非在所有温度下都能达到。 [1]",
+  "citations": [
+    "MIRA achieved a precision of 0.2 nm only at 4 K."
+  ],
+  "seconds": 3.77
+}

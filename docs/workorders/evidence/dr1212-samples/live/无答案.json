@@ -1,0 +1,146 @@
+{
+  "name": "无答案",
+  "question": "ORLA 的测量日期是哪一天？",
+  "expected": "date unknown from passages",
+  "inputs": [
+    [
+      "a"
+    ],
+    [
+      "a",
+      "b"
+    ]
+  ],
+  "calls": [
+    {
+      "output": "{\"query\":\"ORLA measurement date\"}",
+      "usage": {
+        "prompt_tokens": 162,
+        "total_tokens": 171,
+        "completion_tokens": 9,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"query\":\"ORLA measurement date\"}",
+      "usage": {
+        "prompt_tokens": 196,
+        "total_tokens": 205,
+        "completion_tokens": 9,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "未确定：提供的证据中未包含 ORLA 的测量日期。\nORLA measured a diameter of 4 mas. [a] «ORLA measured a diameter of 4 mas.»\nThe ORLA camera uses a blue filter. [b] «The ORLA camera uses a blue filter.»",
+      "usage": {
+        "prompt_tokens": 837,
+        "total_tokens": 901,
+        "completion_tokens": 64,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"insufficient\": true}",
+      "usage": {
+        "prompt_tokens": 506,
+        "total_tokens": 513,
+        "completion_tokens": 7,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"issues\": []}",
+      "usage": {
+        "prompt_tokens": 808,
+        "total_tokens": 814,
+        "completion_tokens": 6,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    }
+  ],
+  "decisions": [
+    "ORLA measurement date",
+    "ORLA measurement date"
+  ],
+  "published": [
+    "本轮检索到的摘录不足以回答该问题。"
+  ],
+  "audit": [
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "followup",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 162,
+      "evidence_tokens": 34
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "followup",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 196,
+      "evidence_tokens": 68
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "final",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 837
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "citation_correction",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 506,
+      "evidence_tokens": 46
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "scientific_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 808
+    }
+  ],
+  "answer": "本轮检索到的摘录不足以回答该问题。",
+  "citations": [],
+  "seconds": 4.08
+}

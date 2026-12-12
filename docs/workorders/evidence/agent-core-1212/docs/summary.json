@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/agent-core-1212/docs/run.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 494,
+  "read_start_byte": 0,
+  "text": "integration sources unchanged 32\ndocs/PROJECT_STATUS.md 1.355 3\ndocs/design/README.md 1.25 1\ndocs/design/06_agent_knowledge_services.md 1.60 1\ndocs/design/06-01_research_agent.md 1.4 12\ndocs/design/01_functional_requirements.md 1.83 1\ntasks/054-research-turns.md 1.12 2\ndocs/proposals/research_agent_design_2026-12-12.md 1.4 1\ndocs/proposals/research_agent_discussion_2026-12-12.md 1.2 1\n/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/agent-core-1212/REPORT.md 1.0 36\n",
+  "truncated": false
+}

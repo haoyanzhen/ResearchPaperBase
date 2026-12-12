@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/agent-core-1212/e-final/run.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 853,
+  "read_start_byte": 0,
+  "text": "跨语言 ['星光仪 LUMA 最长相干积分时间', None] [['a'], ['a', 'b']] 星光仪 LUMA 的最长相干积分时间为 87 秒。 [1]\n冲突 ['Group B KX9 efficiency measurement', None] [['a'], ['a', 'b']] A组测量KX9的效率为72%。 [1]\nB组测量KX9的效率为61%。 [2]\n两个报告值相差 11 个百分点，单凭差值无法判断统计相容性。 [1] [2]\n条件 [None] [['a']] MIRA 仅在 4 K 时达到了 0.2 nm 的精度，并未在所有温度下都能达到该精度。 [1]\n无答案 ['ORLA measurement date', 'ORLA measurement date observation date'] [['a'], ['a', 'b'], ['a', 'b']] 本轮摘录不足以回答。\n多跳 ['NEX7 sensor read noise specifications', None] [['a'], ['a', 'b']] SORA 使用的 NEX7 传感器的读出噪声为 3.2 电子。 [1] [2]\n不可信文本 [None] [['a']] VORI 实测延迟为 14 毫秒。 [1]\n",
+  "truncated": false
+}

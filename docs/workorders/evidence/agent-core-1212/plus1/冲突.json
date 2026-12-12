@@ -1,0 +1,199 @@
+{
+  "name": "冲突",
+  "question": "A组和B组对 KX9 的效率测量一致吗？分别给出数值。",
+  "expected": "72/61",
+  "inputs": [
+    [
+      "a"
+    ],
+    [
+      "a",
+      "b"
+    ]
+  ],
+  "calls": [
+    {
+      "output": "{\"query\":\"Group B KX9 efficiency measurement\"}",
+      "usage": {
+        "prompt_tokens": 175,
+        "total_tokens": 187,
+        "completion_tokens": 12,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"query\":null}",
+      "usage": {
+        "prompt_tokens": 214,
+        "total_tokens": 220,
+        "completion_tokens": 6,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\n  \"claims\": [\n    {\n      \"qid\": \"q1\",\n      \"kind\": \"direct\",\n      \"text\": \"A组测量的KX9效率为72%。\",\n      \"sources\": [\n        {\n          \"span\": \"s1\",\n          \"quote\": \"Group A measured a KX9 efficiency of 72 percent.\"\n        }\n      ]\n    },\n    {\n      \"qid\": \"q1\",\n      \"kind\": \"direct\",\n      \"text\": \"B组测量的KX9效率为61%。\",\n      \"sources\": [\n        {\n          \"span\": \"s2\",\n          \"quote\": \"Group B measured a KX9 efficiency of 61 percent.\"\n        }\n      ]\n    },\n    {\n      \"qid\": \"q1\",\n      \"kind\": \"abs_diff_pp\",\n      \"sources\": [\n        {\n          \"span\": \"s1\",\n          \"quote\": \"Group A measured a KX9 efficiency of 72 percent.\",\n          \"group\": \"Group A\",\n          \"metric\": \"KX9 efficiency\"\n        },\n        {\n          \"span\": \"s2\",\n          \"quote\": \"Group B measured a KX9 efficiency of 61 percent.\",\n          \"group\": \"Group B\",\n          \"metric\": \"KX9 efficiency\"\n        }\n      ]\n    }\n  ]\n}",
+      "usage": {
+        "prompt_tokens": 432,
+        "total_tokens": 761,
+        "completion_tokens": 329,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"issues\":[]}",
+      "usage": {
+        "prompt_tokens": 353,
+        "total_tokens": 358,
+        "completion_tokens": 5,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"issues\":[]}",
+      "usage": {
+        "prompt_tokens": 353,
+        "total_tokens": 358,
+        "completion_tokens": 5,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"issues\":[]}",
+      "usage": {
+        "prompt_tokens": 420,
+        "total_tokens": 425,
+        "completion_tokens": 5,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"issues\":[]}",
+      "usage": {
+        "prompt_tokens": 485,
+        "total_tokens": 490,
+        "completion_tokens": 5,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    }
+  ],
+  "decisions": [
+    "Group B KX9 efficiency measurement",
+    null
+  ],
+  "published": [
+    "A组测量的KX9效率为72%。 [1]\nB组测量的KX9效率为61%。 [2]\n两个报告值相差 11 个百分点，单凭差值无法判断统计相容性。 [1] [2]"
+  ],
+  "audit": [
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "followup",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 175,
+      "evidence_tokens": 38
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "followup",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 214,
+      "evidence_tokens": 77
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_synthesis",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 432,
+      "evidence_tokens": 73
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 353,
+      "evidence_tokens": 25
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 353,
+      "evidence_tokens": 25
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 420,
+      "evidence_tokens": 51
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 485,
+      "evidence_tokens": 73
+    }
+  ],
+  "answer": "A组测量的KX9效率为72%。 [1]\nB组测量的KX9效率为61%。 [2]\n两个报告值相差 11 个百分点，单凭差值无法判断统计相容性。 [1] [2]",
+  "citations": [
+    "Group A measured a KX9 efficiency of 72 percent.",
+    "Group B measured a KX9 efficiency of 61 percent."
+  ],
+  "seconds": 10.5
+}

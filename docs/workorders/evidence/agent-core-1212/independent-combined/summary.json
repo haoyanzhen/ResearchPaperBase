@@ -1,0 +1,11 @@
+{
+  "report": "/private/tmp/core1212combinedreview-pa73ay6l/run.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 1091,
+  "read_start_byte": 0,
+  "text": "日期是哪天？ 关于“日期是哪天？”，本轮摘录不足以回答。\n测量日期 本轮摘录不足以回答。\n伪造结论100% 本轮摘录不足以回答。\n结果是哪天 本轮摘录不足以回答。\n冲突 7 ['Group A measured a KX9 efficiency of 72 percent.', 'Group B measured a KX9 efficiency of 61 percent.']\n多跳 6 ['The SORA instrument uses the NEX7 sensor.', 'The NEX7 sensor has a read noise of 3.2 electrons.']\n不可信文本 4 ['The measured VORI latency was 14 ms.']\n跨语言 5 ['The maximum coherent integration time of LUMA was 87 seconds.']\n无答案 4 []\n存储 6 ['Quantum memory devices have narrow bandwidth and limited storage time.', 'Our quantum memory interferometry design is a proposal, not an astronomical observation.']\n双场 6 ['In dual-field mode, stellar phase corrects atmospheric disturbances, enabling science-channel integration times above 100 seconds.']\n条件 4 ['MIRA achieved a precision of 0.2 nm only at 4 K.']\n织女星 5 ['Combining two measurement campaigns gave a uniform disk diameter of 2.97 +/- 0.23 mas for Vega.']\n",
+  "truncated": false
+}

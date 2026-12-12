@@ -1,0 +1,20 @@
+跨语言 ['LUMA instrument longest coherent integration time', None] [['a'], ['a', 'b']] 星光仪 LUMA 的最长相干积分时间为 87 秒 [1]
+冲突 ['Group B KX9 efficiency measurement', None] [['a'], ['a', 'b']] Traceback (most recent call last):
+  File "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/dr1212-samples/probe.py", line 141, in <module>
+    run(q, a, b)
+    ~~~^^^^^^^^^
+  File "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/dr1212-samples/probe.py", line 110, in run
+    result = provider.generate(
+        cfg,
+    ...<7 lines>...
+        record_capacity=record["audit"].append,
+    )
+  File "/Users/qingyue/projects/ResearchPaperBase_codex/backend/src/rpb/adapters/research_provider.py", line 652, in generate
+    raise ProviderFailure("PROVIDER_RESPONSE_INVALID")
+rpb.adapters.llm_provider.ProviderFailure: PROVIDER_RESPONSE_INVALID
+
+条件 [None] [['a']] MIRA 仅在 4 K 时达到 0.2 nm 精度，并非在所有温度下都能达到。 [1]
+无答案 ['ORLA measurement date', 'ORLA measurement date'] [['a'], ['a', 'b']] 本轮检索到的摘录不足以回答该问题。
+多跳 ['NEX7 sensor read noise', None] [['a'], ['a', 'b']] SORA 使用的 NEX7 传感器的读出噪声为 3.2 电子 [1]
+SORA 仪器使用 NEX7 传感器 [2]
+不可信文本 [None] [['a']] VORI 实测延迟为 14 ms。 [1]

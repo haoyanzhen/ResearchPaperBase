@@ -1,0 +1,175 @@
+{
+  "name": "存储",
+  "question": "量子存储与纠缠的长基线光学干涉方案有哪些器件局限，是已完成的天文观测吗？",
+  "expected": "带宽/存储时间/方案",
+  "inputs": [
+    [
+      "a"
+    ],
+    [
+      "a",
+      "b"
+    ]
+  ],
+  "calls": [
+    {
+      "output": "{\n  \"questions\": [\n    {\n      \"id\": \"q1\",\n      \"need\": \"task\",\n      \"gap\": \"Specific device limitations of quantum memory and entanglement in long-baseline optical interferometry\"\n    }\n  ],\n  \"links\": [\n    {\n      \"qid\": \"q1\",\n      \"claim\": \"The quantum memory interferometry design is a proposal, not an astronomical observation.\",\n      \"span\": \"s1\",\n      \"role\": \"supports\"\n    }\n  ],\n  \"action\": {\n    \"kind\": \"search\",\n    \"query\": \"quantum memory interferometry device limitations long-baseline optical\"\n  }\n}",
+      "usage": {
+        "prompt_tokens": 329,
+        "total_tokens": 486,
+        "completion_tokens": 157,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\n  \"questions\": [\n    {\n      \"id\": \"q1\",\n      \"need\": \"task\",\n      \"gap\": \"Specific device limitations of quantum memory and entanglement in long-baseline optical interferometry\"\n    }\n  ],\n  \"links\": [\n    {\n      \"qid\": \"q1\",\n      \"claim\": \"The quantum memory interferometry design is a proposal, not an astronomical observation.\",\n      \"span\": \"s1\",\n      \"role\": \"supports\"\n    },\n    {\n      \"qid\": \"q1\",\n      \"claim\": \"Quantum memory devices have narrow bandwidth and limited storage time.\",\n      \"span\": \"s2\",\n      \"role\": \"supports\"\n    }\n  ],\n  \"action\": {\n    \"kind\": \"finish\"\n  }\n}",
+      "usage": {
+        "prompt_tokens": 450,
+        "total_tokens": 639,
+        "completion_tokens": 189,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\n  \"claims\": [\n    {\n      \"qid\": \"q1\",\n      \"kind\": \"direct\",\n      \"text\": \"The quantum memory interferometry design is a proposal, not an astronomical observation.\",\n      \"sources\": [\n        {\n          \"span\": \"s1\",\n          \"quote\": \"Our quantum memory interferometry design is a proposal, not an astronomical observation.\"\n        }\n      ]\n    },\n    {\n      \"qid\": \"q1\",\n      \"kind\": \"direct\",\n      \"text\": \"Quantum memory devices have narrow bandwidth and limited storage time.\",\n      \"sources\": [\n        {\n          \"span\": \"s2\",\n          \"quote\": \"Quantum memory devices have narrow bandwidth and limited storage time.\"\n        }\n      ]\n    }\n  ]\n}",
+      "usage": {
+        "prompt_tokens": 558,
+        "total_tokens": 743,
+        "completion_tokens": 185,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"issues\":[]}",
+      "usage": {
+        "prompt_tokens": 361,
+        "total_tokens": 366,
+        "completion_tokens": 5,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\"issues\":[]}",
+      "usage": {
+        "prompt_tokens": 352,
+        "total_tokens": 357,
+        "completion_tokens": 5,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    {
+      "output": "{\n \"issues\": []\n}",
+      "usage": {
+        "prompt_tokens": 556,
+        "total_tokens": 565,
+        "completion_tokens": 9,
+        "prompt_tokens_details": null,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    }
+  ],
+  "decisions": [
+    "quantum memory interferometry device limitations long-baseline optical",
+    null
+  ],
+  "published": [
+    "The quantum memory interferometry design is a proposal, not an astronomical observation. [1]\nQuantum memory devices have narrow bandwidth and limited storage time. [2]"
+  ],
+  "audit": [
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_plan",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 329,
+      "evidence_tokens": 37
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_plan",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 450,
+      "evidence_tokens": 72
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_synthesis",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 558,
+      "evidence_tokens": 72
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 361,
+      "evidence_tokens": 26
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 352,
+      "evidence_tokens": 23
+    },
+    {
+      "model_id": "qwen3.8-27b",
+      "stage": "agent_review",
+      "status": "allowed",
+      "count_revision": "verified-vllm-chat-v1:b754e8dce8fc3b41cdbfd6cd979e5e32aff91579e8c151b54e2dc43b13016dde",
+      "context_limit": 262144,
+      "output_reserve": 8192,
+      "max_output_tokens": 8192,
+      "safety_margin": 1024,
+      "input_tokens": 556,
+      "evidence_tokens": 72
+    }
+  ],
+  "answer": "The quantum memory interferometry design is a proposal, not an astronomical observation. [1]\nQuantum memory devices have narrow bandwidth and limited storage time. [2]",
+  "citations": [
+    "Our quantum memory interferometry design is a proposal, not an astronomical observation.",
+    "Quantum memory devices have narrow bandwidth and limited storage time."
+  ],
+  "seconds": 13.77
+}

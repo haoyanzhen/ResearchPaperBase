@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/agent-core-1212/assess/run.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 185,
+  "read_start_byte": 0,
+  "text": "跨语言 1 5 9.17 1\n冲突 1 7 17.34 2\n条件 0 4 7.37 1\n无答案 2 4 8.82 0\n多跳 1 6 13.64 2\n不可信文本 0 4 6.42 1\n双场 2 6 12.44 1\n存储 1 6 15.34 2\n织女星 2 5 14.57 1\n",
+  "truncated": false
+}
