@@ -1,0 +1,162 @@
+[
+  {
+    "metadata": {
+      "title": "Stellar Temporal Intensity Interferometry with Adaptive Optics at the Palomar Observatory",
+      "doi": null,
+      "arxiv_id": "2611.30257v1",
+      "year": 2026
+    },
+    "source": {
+      "url": "http://arxiv.org/abs/2611.30257v1"
+    },
+    "screening": {
+      "valid": false,
+      "score": 3,
+      "reason": "未纳入本次固定五篇文献范围"
+    }
+  },
+  {
+    "metadata": {
+      "title": "Sub 35-ps Single-Photon Stellar Intensity Interferometry of Vega",
+      "doi": null,
+      "arxiv_id": "2610.06335v1",
+      "year": 2026
+    },
+    "source": {
+      "url": "http://arxiv.org/abs/2610.06335v1"
+    },
+    "screening": {
+      "valid": true,
+      "score": 9,
+      "reason": "本次五篇核心文献，按摘要或原文选页核对"
+    }
+  },
+  {
+    "metadata": {
+      "title": "The information content of optical intensity interferometry",
+      "doi": null,
+      "arxiv_id": "2609.05602v1",
+      "year": 2026
+    },
+    "source": {
+      "url": "http://arxiv.org/abs/2609.05602v1"
+    },
+    "screening": {
+      "valid": false,
+      "score": 3,
+      "reason": "未纳入本次固定五篇文献范围"
+    }
+  },
+  {
+    "metadata": {
+      "title": "Measuring Extragalactic Microlens Masses and Motions in Strongly Lensed Quasar Systems with Intensity Interferometry",
+      "doi": null,
+      "arxiv_id": "2608.27577v1",
+      "year": 2026
+    },
+    "source": {
+      "url": "http://arxiv.org/abs/2608.27577v1"
+    },
+    "screening": {
+      "valid": false,
+      "score": 3,
+      "reason": "未纳入本次固定五篇文献范围"
+    }
+  },
+  {
+    "metadata": {
+      "title": "Eliminating photon transport in long-baseline optical interferometry using quantum memories",
+      "doi": null,
+      "arxiv_id": "2608.10078v1",
+      "year": 2026
+    },
+    "source": {
+      "url": "http://arxiv.org/abs/2608.10078v1"
+    },
+    "screening": {
+      "valid": true,
+      "score": 9,
+      "reason": "本次五篇核心文献，按摘要或原文选页核对"
+    }
+  },
+  {
+    "metadata": {
+      "title": "Astrometry of directly imaged exoplanets with optical interferometry",
+      "doi": "https://doi.org/10.5802/crphys.144",
+      "arxiv_id": null,
+      "year": 2024
+    },
+    "source": {
+      "url": "https://openalex.org/W4366985478"
+    },
+    "screening": {
+      "valid": true,
+      "score": 9,
+      "reason": "本次五篇核心文献，按摘要或原文选页核对"
+    }
+  },
+  {
+    "metadata": {
+      "title": "Modern optical astronomy: technology and impact of interferometry",
+      "doi": "https://doi.org/10.1103/revmodphys.74.551",
+      "arxiv_id": null,
+      "year": 2002
+    },
+    "source": {
+      "url": "https://openalex.org/W2017017339"
+    },
+    "screening": {
+      "valid": true,
+      "score": 9,
+      "reason": "本次五篇核心文献，按摘要或原文选页核对"
+    }
+  },
+  {
+    "metadata": {
+      "title": "Astrometry and geodesy with radio interferometry: experiments, models, results",
+      "doi": "https://doi.org/10.1103/revmodphys.70.1393",
+      "arxiv_id": null,
+      "year": 1998
+    },
+    "source": {
+      "url": "https://openalex.org/W2050667159"
+    },
+    "screening": {
+      "valid": false,
+      "score": 3,
+      "reason": "未纳入本次固定五篇文献范围"
+    }
+  },
+  {
+    "metadata": {
+      "title": "First light for GRAVITY: Phase referencing optical interferometry for the Very Large Telescope Interferometer",
+      "doi": "https://doi.org/10.1051/0004-6361/201730838",
+      "arxiv_id": null,
+      "year": 2017
+    },
+    "source": {
+      "url": "https://openalex.org/W2612686510"
+    },
+    "screening": {
+      "valid": true,
+      "score": 9,
+      "reason": "本次五篇核心文献，按摘要或原文选页核对"
+    }
+  },
+  {
+    "metadata": {
+      "title": "High resolution radio astronomy using very long baseline interferometry",
+      "doi": "https://doi.org/10.1088/0034-4885/71/6/066901",
+      "arxiv_id": null,
+      "year": 2008
+    },
+    "source": {
+      "url": "https://openalex.org/W2040336856"
+    },
+    "screening": {
+      "valid": false,
+      "score": 3,
+      "reason": "未纳入本次固定五篇文献范围"
+    }
+  }
+]

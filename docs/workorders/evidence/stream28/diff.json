@@ -1,0 +1,16 @@
+{
+  "added": [],
+  "deleted": [],
+  "modified": [
+    "backend/src/rpb/adapters/local_stream.py",
+    "backend/src/rpb/adapters/research_delivery.py",
+    "backend/src/rpb/adapters/research_worker.py",
+    "backend/tests/integration/test_research_agent_core.py",
+    "backend/tests/integration/test_research_worker.py",
+    "backend/tests/unit/test_research_light.py",
+    "docs/PROJECT_STATUS.md",
+    "docs/reports/research_v1_readiness.md",
+    "tasks/054-research-turns.md",
+    "tasks/071-mac-lan-first-release.md"
+  ]
+}
