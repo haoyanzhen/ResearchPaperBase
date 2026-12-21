@@ -114,6 +114,7 @@ export function ResearchSessions({ project, actor, api, envelope, write, onAuthF
 
   return <section aria-label="研究会话">
     <h3>研究会话</h3>
+    <p>深度研究使用提问时最新发布的知识版本。可在同一会话追问，点击回答中的引用查看原版证据。</p>
     {!project.default_knowledge_version_id ? <p>发布知识版本后可创建研究会话。</p> : <>
       <form onSubmit={event => { event.preventDefault(); void create(); }}>
         <label>研究会话标题<input maxLength={200} value={title} disabled={busy || !!pending.current} onChange={event => setTitle(event.target.value)} /></label>

@@ -1,5 +1,6 @@
 """Research-owned atomic acceptance and reads under the shared Project lock."""
 
+import os
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import UUID, uuid4
@@ -17,6 +18,10 @@ from rpb.adapters.runs import page
 from rpb.modules.account_config.application.ports import AccountError
 
 ACTIVE = ("queued", "running", "waiting_user")
+
+
+# Only previously accepted turns may still use the retired guided path.
+NEW_CONSTRAINTS = ("free", "strict")
 
 
 def stamp(value: datetime) -> str:
@@ -97,6 +102,60 @@ def task_view(row: Any) -> dict[str, Any]:
     }
 
 
+def research_report(row: Any) -> dict[str, Any]:
+    """Only expose fixed categories and bounded, reviewed counts from accepted E turns."""
+    data = row["payload"]
+    if (
+        row["status"] != "succeeded"
+        or data.get("research_strategy") != "E"
+        or not data.get("accepted_text")
+        or data.get("no_evidence")
+    ):
+        return {}
+    trace = data.get("retrieval_trace", {})
+    summary = trace.get("agent_summary", {})
+    stop = summary.get("stop")
+    if stop not in ("stop", "limit", "duplicate"):
+        return {}
+    counts = {
+        "searches": trace.get("followup_searches"),
+        "questions": summary.get("questions"),
+        "unresolved": summary.get("unresolved"),
+    }
+    if not all(type(n) is int for n in counts.values()) or not (
+        0 <= counts["searches"] <= 2
+        and 1 <= counts["questions"] <= 8
+        and 0 <= counts["unresolved"] <= counts["questions"]
+    ):
+        return {}
+    return {"research_report": {**counts, "stop": stop}}
+
+
+def retrieval_sources(row: Any) -> dict[str, list[str]]:
+    """Show only the kinds of context packed for a successful reply."""
+    data = row["payload"]
+    items = data.get("evidence_items")
+    if (
+        row["status"] != "succeeded"
+        or not data.get("accepted_text")
+        or data.get("no_evidence")
+        or not isinstance(items, list)
+    ):
+        return {}
+    found: set[str] = set()
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        channels = item.get("channels")
+        if isinstance(channels, list):
+            found.update(key for key in ("vector", "lexical") if key in channels)
+        paths = item.get("graph_paths")
+        if isinstance(paths, list) and any(isinstance(path, dict) and path for path in paths):
+            found.add("graph")
+    ordered = [key for key in ("vector", "lexical", "graph") if key in found]
+    return {"retrieval_sources": ordered} if ordered else {}
+
+
 def attempt_view(row: Any) -> dict[str, Any]:
     data = row["payload"]
     return {
@@ -106,6 +165,9 @@ def attempt_view(row: Any) -> dict[str, Any]:
         "partial_result_ref": f"/api/v1/tasks/{row['task_id']}/output"
         if "partial_text" in data
         else None,
+        **research_report(row),
+        **retrieval_sources(row),
+        **({"agent_constraint": data["agent_constraint"]} if "agent_constraint" in data else {}),
         "accepted_text": data.get("accepted_text"),
         "evidence": data.get("evidence", []),
         "retrieval_status": data.get("retrieval_status", "pending"),
@@ -151,6 +213,10 @@ def history_ids(conn: Any, session_id: UUID) -> list[str]:
     return result
 
 
+def advisory_enabled(strategy: object) -> bool:
+    return strategy == "E" and os.getenv("RPB_RESEARCH_DELIVERY") == "advisory"
+
+
 def invoke(
     store: Any,
     conn: Any,
@@ -180,12 +246,19 @@ def invoke(
         secret = conn.scalar(
             sa.select(catalogs.c.cursor_secret).where(catalogs.c.project_id == project["id"])
         )
-        return page(
+        result = page(
             [turn_view(row) for row in rows],
             data,
             secret,
             [str(actor), str(project["id"]), str(session_id), "turns"],
         )
+        try:
+            if advisory_enabled(policy()["research_strategy"]):
+                result["agent_constraint_available"] = True
+        except AccountError:
+            # Misconfiguration must not block reading history.
+            pass
+        return result
     row = None
     if operation in {"attempt", "cancel_response", "continue_without_evidence"}:
         row = (
@@ -224,6 +297,9 @@ def invoke(
     if session["status"] != "active":
         raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
     if operation == "send_message":
+        # Match old receipts first, including retries from pre-upgrade clients.
+        if body.get("agent_constraint", "free") not in NEW_CONSTRAINTS:
+            raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
         require_revision(session["revision"], body.get("expected_revision"))
         if conn.scalar(sa.select(turns.c.id).where(scope, turns.c.status.in_(ACTIVE))):
             raise AccountError("LOCK_CONTENT_BUSY", 409)
@@ -258,6 +334,11 @@ def invoke(
                 "events": [event_record("queued", revision, now)],
             },
         )
+        if advisory_enabled(row["payload"]["research_strategy"]):
+            row["payload"]["delivery_mode"] = "advisory"
+            row["payload"]["agent_constraint"] = body.get("agent_constraint", "free")
+        elif "agent_constraint" in body:
+            raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
         conn.execute(turns.insert().values(**row))
         from rpb.adapters.research_inputs import register_question
 
@@ -331,8 +412,8 @@ def invoke(
 def cancel_turn(conn: Any, row: Any, now: datetime, *, governance: bool = False) -> dict[str, Any]:
     """Caller holds the authorized Project lock; revoke before releasing the slot."""
     close_unknown(row["payload"])
-    row = dict(row)
-    payload = dict(row["payload"])
+    updated = dict(row)
+    payload = dict(updated["payload"])
     revision = uuid4()
     payload.update(
         revision=str(revision),
@@ -345,16 +426,18 @@ def cancel_turn(conn: Any, row: Any, now: datetime, *, governance: bool = False)
         payload["warnings"] = [
             {"code": "execution_authority_revoked", "message": "项目或账号状态变化，回复已取消。"}
         ]
-    row.update(status="cancelled", payload=payload)
+    updated.update(status="cancelled", payload=payload)
     conn.execute(
-        turns.update().where(turns.c.id == row["id"]).values(status="cancelled", payload=payload)
+        turns.update()
+        .where(turns.c.id == updated["id"])
+        .values(status="cancelled", payload=payload)
     )
     conn.execute(
         sessions.update()
-        .where(sessions.c.id == row["session_id"])
+        .where(sessions.c.id == updated["session_id"])
         .values(revision=uuid4(), updated_at=now)
     )
-    return row
+    return updated
 
 
 def cancel_project_research(conn: Any, project_id: UUID) -> None:

@@ -70,10 +70,12 @@ def read_scope(
 ) -> QueryScope:
     project_id = project["id"]
     limited = False
+    dependencies: set[str] = set()
 
     def permit(row: Any) -> bool:
         nonlocal limited
         value = dependency_allowed(row["dependencies"], state, actor, project)
+        dependencies.update(row["dependencies"]["source_ids"])
         limited |= not value
         return value
 
@@ -177,6 +179,7 @@ def read_scope(
         "classification_revisions": sorted(
             (identity, value["classification"]["revision"])
             for identity, value in state["sources"].items()
+            if identity in dependencies
         ),
     }
     return QueryScope(

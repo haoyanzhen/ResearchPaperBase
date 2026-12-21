@@ -62,3 +62,13 @@ test('reviewed text replaces retrieval candidates, including when no fallback pa
  buffer.apply('delta',event('final',3,{text:'证据不足',answer_citations:[]}),'final');
  expect(buffer.value.citations).toEqual([]);
 });
+
+test('restores stage and advances only on matching status events', () => {
+ const buffer = new ResearchBuffer({...task,stage:'planning'},snapshot);
+ expect(buffer.value.stage).toBe('planning');
+ const next = event('s',3,{execution_status:'running',stage:'followup'});
+ expect(buffer.apply('status',next,'s')).toBe(true);
+ expect(buffer.value.stage).toBe('followup');
+ expect(() => buffer.apply('status',{...event('x',4,{execution_status:'running',stage:'reviewing'}),project_id:'other'},'x')).toThrow();
+ expect(buffer.value.stage).toBe('followup');
+});

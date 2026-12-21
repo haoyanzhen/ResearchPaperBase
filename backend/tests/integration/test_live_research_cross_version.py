@@ -41,15 +41,35 @@ def test_live_27b_research_cross_version(monkeypatch, request, tmp_path):
     monkeypatch.setattr(real_runtime, "START", time() - 1)
     monkeypatch.setattr(real_runtime, "DEADLINE", time() + 600)
     monkeypatch.setattr(real_runtime, "OUT", output)
+    local = os.getenv("LOCAL_RESEARCH_E") == "1"
+    if local:
+        from rpb.adapters.research_local import (
+            FREE_TARIFF,
+            LocalHTTP,
+            LocalResearchProvider,
+            enable_local_research,
+        )
+
+        monkeypatch.setenv("RPB_EMBEDDING_PYTHON", os.environ["E5_TEST_PYTHON"])
+        monkeypatch.setenv("RPB_EMBEDDING_MODEL_DIR", os.environ["E5_TEST_MODEL_DIR"])
+        monkeypatch.setenv("RPB_RESEARCH_STRATEGY", "E")
+        monkeypatch.setenv("RPB_RESEARCH_TARIFF", json.dumps(FREE_TARIFF))
+        enable_local_research()
     model = real_runtime.MODEL
     page, _, app, c, h, root = configured_browser(monkeypatch, request)
     engine = request.getfixturevalue("browser_app")[2]
 
-    class PublishAfterReply(real_runtime.BudgetHTTP):
+    class PublishAfterReply(LocalHTTP if local else real_runtime.BudgetHTTP):
         after_reply = None
 
         def request(self, base_url, path, *args, **kwargs):
             result = super().request(base_url, path, *args, **kwargs)
+            if local and path == "/chat/completions":
+                with (output / "model.jsonl").open("a") as stream:
+                    stream.write(
+                        json.dumps(result["choices"][0]["message"]["content"], ensure_ascii=False)
+                        + "\n"
+                    )
             if self.after_reply is not None and path == "/chat/completions":
                 publish = self.after_reply
                 self.after_reply = None
@@ -99,14 +119,23 @@ def test_live_27b_research_cross_version(monkeypatch, request, tmp_path):
     publisher = FirstPublicationWorker(app.state.run_store, tmp_path, embeddings, EmptyGraph())
     app.state.research_store.files = ImmutableFileStore(tmp_path)
     worker = ResearchWorker(
-        app.state.research_store, tmp_path, embeddings, EvaluatedResearchProvider(http)
+        app.state.research_store,
+        tmp_path,
+        embeddings,
+        LocalResearchProvider(http) if local else EvaluatedResearchProvider(http),
     )
 
     cw = root + "/construction-workspace"
     classify(c, h, root, view(c, cw)["topic_source"]["source_id"])
     first_text = "The synthetic instrument ALDER has a recorded calibration of 24 millivolts."
     second_text = "The synthetic instrument BIRCH has a recorded calibration of 61 millivolts."
-    second_raw = material_pdf_file(second_text)
+    if local:
+        first_text += "\nGroup A measured a KX9 efficiency of 72 percent."
+        second_raw = material_pdf_file(
+            second_text, "Group B measured a KX9 efficiency of 61 percent."
+        )
+    else:
+        second_raw = material_pdf_file(second_text)
     first_url, _, _ = setup_txt(
         c, h, root, app.state.run_store, engine, selection, text=first_text, classify_topic=False
     )
@@ -156,6 +185,46 @@ def test_live_27b_research_cross_version(monkeypatch, request, tmp_path):
         assert worker.run_once()
         result = view(c, session_url + "/attempts/" + admitted["attempt_id"])
         assert result["status"] == "succeeded", result
+        if local:
+            assert result["research_report"]["questions"] >= 1
+            with engine.connect() as conn:
+                payload = conn.scalar(
+                    sa.select(turns.c.payload).where(
+                        turns.c.attempt_id == UUID(admitted["attempt_id"])
+                    )
+                )
+            assert payload["research_strategy"] == "E" and payload["agent_tariff"] == FREE_TARIFF
+            calls = payload["agent_calls"]
+            assert all(call["status"] == "settled" and call["fee_bound"] == 0 for call in calls)
+            assert 1 <= sum(c["kind"] == "generation" for c in calls) <= 22
+            with (output / "turns.jsonl").open("a") as stream:
+                stream.write(
+                    json.dumps(
+                        {
+                            "question": question,
+                            "answer": result["accepted_text"],
+                            "report": result["research_report"],
+                            "version": result["task"]["knowledge_version_id"],
+                            "calls": [
+                                {
+                                    k: c.get(k)
+                                    for k in (
+                                        "kind",
+                                        "input_tokens",
+                                        "output_reserve",
+                                        "completion_tokens",
+                                        "status",
+                                        "request_digest",
+                                        "fee_bound",
+                                    )
+                                }
+                                for c in calls
+                            ],
+                        },
+                        ensure_ascii=False,
+                    )
+                    + "\n"
+                )
         return admitted, result
 
     published = []
@@ -223,6 +292,45 @@ def test_live_27b_research_cross_version(monkeypatch, request, tmp_path):
         assert Path(downloaded.value.path()).read_bytes() == original
         sidebar.get_by_role("button", name="关闭引用").click()
         observations.append({"answer": result["accepted_text"], "reference": evidence})
+    if local:
+
+        def confirm_latest():
+            pending = rows.last.get_by_text("历史问题资料分类：尚未确认", exact=True)
+            pending.click()
+            rows.last.get_by_label("问题分类", exact=True).select_option("public")
+            rows.last.get_by_label("分类依据", exact=True).fill("公开合成测量问题")
+            rows.last.get_by_role("button", name="确认问题分类", exact=True).click()
+            confirmed = rows.last.get_by_text("历史问题资料分类：已确认公开", exact=True)
+            expect(confirmed).to_be_visible()
+
+        confirm_latest()
+        _, comparison = turn("A组和B组对 KX9 的效率测量一致吗？分别给出数值。")
+        answer = comparison["accepted_text"]
+        assert "不一致" not in answer and "测量一致" not in answer
+        assert all(token in answer for token in ("72", "61", "11 个百分点", "无法判断统计相容性"))
+        assert {r["asset_id"] for r in comparison["evidence"]} == {
+            first_asset["id"],
+            second_asset["id"],
+        }
+        expect(rows).to_have_count(3)
+        expect(rows.last).to_contain_text("11 个百分点")
+        confirm_latest()
+        _, gap = turn("KX9 效率测量的日期是什么？")
+        assert gap["research_report"]["unresolved"] >= 1
+        assert "本轮摘录不足以回答" in gap["accepted_text"]
+        assert not gap["evidence"]
+        page.reload()
+        expect(rows).to_have_count(4)
+        expect(rows.last).to_contain_text("本轮摘录不足以回答")
+        for result in (comparison, gap):
+            assert result["task"]["knowledge_version_id"] == v2
+            observations.append(
+                {
+                    "answer": result["accepted_text"],
+                    "report": result["research_report"],
+                    "references": result["evidence"],
+                }
+            )
     (output / "observations.json").write_text(
         json.dumps(
             {"model": model, "session": session, "versions": [v1, v2], "turns": observations},

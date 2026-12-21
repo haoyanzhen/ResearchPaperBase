@@ -161,3 +161,112 @@ test('opens each overlap source at its own fragment without losing the pinned gr
   }
   expect(envelope.mock.calls.filter(([url])=>url.includes('/graph?'))).toHaveLength(1);
 });
+
+test('legacy turn lists do not offer inactive controls', async () => {
+  setup();
+  await screen.findByText('retained answer');
+  expect(screen.queryByLabelText('Agent 约束')).not.toBeInTheDocument();
+});
+
+test('preserves the chosen level and request identity on a retry after remount', async () => {
+  const model = {source:'user', config_id:'config', model_id:'my-model', available:true};
+  const api = vi.fn(async (url: string) => url.endsWith('model-options') ? {items:[model]} :
+    url.endsWith('model-selection') ? {selection:model, valid:true} : {revision:'r'});
+  const envelope = vi.fn(async () => ({data:{items:[], agent_constraint_available:true}, meta:{next_cursor:null, has_more:false}}));
+  const write = vi.fn().mockRejectedValueOnce(new Error('断开')).mockResolvedValueOnce({});
+  const mount = () => render(<ResearchConversation project={{id:'pc',status:'active'}} session={{id:'s',revision:'r'}}
+    actor="a" api={api as never} envelope={envelope as never} write={write} failed={vi.fn()} />);
+  const first = mount();
+  const control = await screen.findByLabelText('Agent 约束');
+  expect(control).toHaveValue('free');
+  expect([...control.querySelectorAll('option')].map(o => o.textContent)).toEqual(['自由', '严格']);
+  fireEvent.change(control,{target:{value:'strict'}});
+  fireEvent.change(screen.getByLabelText('研究问题'),{target:{value:'比较两项工作'}});
+  fireEvent.click(screen.getByRole('button',{name:'发送问题'}));
+  await screen.findByText('断开');
+  first.unmount();
+  mount();
+  const restored = await screen.findByLabelText('Agent 约束');
+  expect(restored).toBeDisabled();
+  expect(restored).toHaveValue('strict');
+  fireEvent.click(screen.getByRole('button',{name:'重试发送同一问题'}));
+  await waitFor(() => expect(restored).toBeEnabled());
+  expect(write.mock.calls[0][1]).toMatchObject({agent_constraint:'strict',model_selection:{model_id:'my-model'}});
+  expect(write.mock.calls[1]).toEqual(write.mock.calls[0]);
+});
+
+test('an old pending guided request keeps its identity without becoming a new option', async () => {
+  const body = {expected_revision:'r',text:'旧问题',model_selection:{model_id:'old'},agent_constraint:'guided'};
+  sessionStorage.setItem('rpb-research-draft:a:p:old:pending',JSON.stringify({key:'same-key',body}));
+  const api = vi.fn(async (url:string) => url.endsWith('model-options') ? {items:[]} : {valid:false});
+  const envelope = vi.fn(async () => ({data:{items:[],agent_constraint_available:true},meta:{next_cursor:null,has_more:false}}));
+  const write = vi.fn().mockRejectedValueOnce(Object.assign(new Error('已停用'), {status:409}));
+  render(<ResearchConversation project={{id:'p',status:'active'}} session={{id:'old',revision:'r'}}
+    actor="a" api={api as never} envelope={envelope as never} write={write} failed={vi.fn()} />);
+  await screen.findByText(/旧版约束档/);
+  expect(screen.queryByRole('option',{name:'约束'})).toBeNull();
+  fireEvent.click(screen.getByRole('button',{name:'重试发送同一问题'}));
+  await waitFor(() => expect(screen.getByLabelText('Agent 约束')).toHaveValue('free'));
+  expect(write).toHaveBeenCalledWith(expect.stringMatching(/messages$/), body, 'same-key', 'a');
+  expect(write).toHaveBeenCalledTimes(1);
+});
+
+test('a historical guided answer remains labeled without offering guided on new turns', async () => {
+  const api = vi.fn(async (url:string) => url.endsWith('model-options') ? {items:[]} : {valid:false});
+  const turn = {
+    id:'t', knowledge_version_id:'v', user_message:{id:'old',text:'历史问题'},
+    attempts:[{id:'a', status:'succeeded', revision:'r', agent_constraint:'guided',
+      accepted_text:'历史回答', evidence:[], task:{material_use_notices:[]}, confirmations:[]}],
+  };
+  const envelope = vi.fn(async () => ({
+    data:{items:[turn], agent_constraint_available:true}, meta:{next_cursor:null, has_more:false},
+  }));
+  const write = vi.fn();
+  render(<ResearchConversation project={{id:'p',status:'active'}} session={{id:'history',revision:'r'}}
+    actor="a" api={api as never} envelope={envelope as never} write={write} failed={vi.fn()} />);
+  expect(await screen.findByText('Agent 约束 · 约束（旧版）')).toBeInTheDocument();
+  expect(screen.getByText('历史回答')).toBeInTheDocument();
+  const current = screen.getByLabelText('Agent 约束');
+  expect(current).toHaveValue('free');
+  expect([...current.querySelectorAll('option')].map(o => o.value)).toEqual(['free','strict']);
+  expect(write).not.toHaveBeenCalled();
+});
+
+test('waits for history, retries classification and checks private access without losing drafts', async () => {
+  const model = {source:'user', config_id:'c', model_id:'m', available:true};
+  let mode = 'public_only';
+  let reject!: (error: Error) => void;
+  const classify = vi.fn().mockImplementationOnce(() => new Promise((_, r) => {reject = r;}))
+    .mockResolvedValue({classification:'private', confirmation_status:'confirmed', source:{content_revision:'u'}});
+  const api = vi.fn(async (url:string) => {
+    if (url.endsWith('classification')) return classify();
+    if (url.endsWith('material-policy')) return {mode};
+    if (url.endsWith('model-options')) return {items:[model]};
+    if (url.endsWith('model-selection')) return {selection:model, valid:true};
+    return {revision:'r'};
+  });
+  const write = vi.fn().mockResolvedValue({});
+  const turn = {id:'t', knowledge_version_id:'v', user_message:{id:'u',text:'历史问题'},
+    attempts:[{id:'a',status:'failed',accepted_text:null,error:{code:'STATE_OPERATION_NOT_ALLOWED',message:'未完成'},
+      evidence:[],task:{material_use_notices:[]},confirmations:[]}]};
+  const envelope = vi.fn(async () => ({data:{items:[turn]},meta:{next_cursor:null,has_more:false}}));
+  render(<ResearchConversation project={{id:'p',status:'active'}} session={{id:'privacy',revision:'r'}}
+    actor="a" api={api as never} envelope={envelope as never} write={write} failed={vi.fn()} />);
+  await screen.findByText(/请核对历史问题/);
+  const draft = screen.getByLabelText('研究问题');
+  fireEvent.change(draft,{target:{value:'保留这次追问'}});
+  const send = screen.getByRole('button',{name:'发送问题'});
+  expect(send).toBeDisabled();
+  await act(async () => reject(new Error('读取中断')));
+  expect(send).toBeDisabled();
+  fireEvent.click(screen.getByRole('button',{name:'重新读取历史问题资料分类'}));
+  await waitFor(() => expect(send).toBeEnabled());
+  fireEvent.click(send);
+  await screen.findByText(/当前项目不允许/);
+  expect(draft).toHaveValue('保留这次追问');
+  expect(write).not.toHaveBeenCalled();
+  mode = 'allow_private';
+  fireEvent.click(send);
+  await waitFor(() => expect(write).toHaveBeenCalledTimes(1));
+  expect(write.mock.calls[0][1].text).toBe('保留这次追问');
+});

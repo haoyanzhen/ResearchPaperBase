@@ -699,6 +699,7 @@ def test_internal_confirmation_atomically_freezes_candidate_without_publishing(
 
     profile = built["profile"]
     assert profile["embedding_profile_id"] == profile["embedding"]["profile_id"]
+    assert profile["extractor_entity_mentions_revision"] == "entity-mentions-v2"
     assert all(
         profile[key]
         for key in (
@@ -739,7 +740,10 @@ def test_internal_confirmation_atomically_freezes_candidate_without_publishing(
         def extract(self, config, model, secret, text, metadata, authorize):
             with authorize():
                 self.calls += 1
-                assert metadata == {} and text.startswith("Version")
+                assert metadata == {
+                    "graph_schema_revision": profile["extractor_entity_mentions_revision"],
+                }
+                assert text.startswith("Version")
             if graph_case == "failure":
                 raise ProviderFailure("PROVIDER_TIMEOUT")
             if graph_case == "empty":
@@ -748,13 +752,15 @@ def test_internal_confirmation_atomically_freezes_candidate_without_publishing(
 
     graph_provider = FakeGraph()
     if graph_case == "failure":
-        with pytest.raises(ProviderFailure):
+        with pytest.raises(ProviderFailure) as error:
             build_graph_view(
                 app.state.run_store, tmp_path, actor, project, identity, attempt, graph_provider
             )
+        assert error.value.code == "PROVIDER_TIMEOUT"
         with engine.connect() as conn:
             failed = conn.scalar(sa.select(runs.c.payload).where(runs.c.id == identity))
             assert failed["status"] == "failed" and failed["graph_build_claim"]["state"] == "failed"
+            assert failed["error"] == failed["graph_build_claim"]["error"] == "PROVIDER_TIMEOUT"
             assert conn.scalar(sa.select(sa.func.count()).select_from(graph_views)) == 0
             assert (
                 conn.scalar(

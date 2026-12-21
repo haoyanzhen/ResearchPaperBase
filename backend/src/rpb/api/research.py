@@ -34,6 +34,8 @@ class ResearchMessageSend(BaseModel):
     expected_revision: str | None = None
     text: Annotated[str, Field(min_length=1, max_length=200000)]
     model_selection: ModelSelection
+    # "guided" is accepted on the wire solely to replay a matching legacy receipt.
+    agent_constraint: Literal["free", "guided", "strict"] = "free"
 
     @field_validator("text")
     @classmethod
@@ -140,7 +142,10 @@ def router_for(service: ResearchService) -> APIRouter:
             "send_message",
             {
                 "session_id": str(session_id),
-                "body": body.model_dump(mode="json"),
+                "body": body.model_dump(
+                    mode="json",
+                    exclude_unset=True,
+                ),
                 "request_id": request.state.request_id,
             },
         )

@@ -321,6 +321,10 @@ def test_research_evidence_immutable_resolution_keeps_original_published_version
     result = c.get(path, params={"knowledge_version_id": str(base)})
     assert result.status_code == 200, result.text
     assert result.json()["data"]["resolution"]["integrity"] == "verified"
+    assert "excerpt" not in reference
+    with engine.connect() as conn:
+        packed = conn.scalar(sa.select(turns.c.payload))["evidence_items"]
+    assert result.json()["data"]["excerpt"] == packed[0]["excerpt"]
     asset = c.get(
         root + "/papers/" + reference["asset_id"], params={"knowledge_version_id": str(base)}
     )
@@ -795,3 +799,189 @@ def test_no_relevant_fallback_clears_answer_refs_in_stream_snapshot_and_result(
     with engine.connect() as conn:
         payload = conn.execute(sa.select(turns.c.payload)).scalar_one()
     assert payload["evidence_items"]
+
+
+def test_research_member_worker_queue(subject, accepted_vector_run, tmp_path, monkeypatch):
+    import importlib.util
+    from pathlib import Path
+    from threading import Event
+
+    script = Path(__file__).resolve().parents[3] / "scripts/run_member_research.py"
+    spec = importlib.util.spec_from_file_location("member_research", script)
+    member = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(member)
+    files = tmp_path / "knowledge-files"
+    files.mkdir()
+    url, selection = research(subject, accepted_vector_run, files)
+    client, _, _, _, engine, key = subject
+    private = tmp_path / "private"
+    private.mkdir(mode=0o700)
+    config = private / "db.env"
+    config.write_text("RPB_DATABASE_URL=" + engine.url.render_as_string(hide_password=False))
+    config.chmod(0o600)
+    secret = private / "llm-demo.key"
+    secret.write_bytes(key)
+    secret.chmod(0o600)
+    monkeypatch.setenv("RPB_DATABASE_URL", "forbidden-fallback")
+    database = engine.url.database
+    attempt = send(subject, url, selection).json()["data"]["attempt_id"]
+
+    def status():
+        return client.get(url + "/attempts/" + attempt).json()["data"]["status"]
+
+    provider = Reply()
+    monkeypatch.setattr(member, "ResearchProvider", lambda: provider)
+    with pytest.raises(ValueError, match="socket"):
+        member.run(tmp_path, "another_database", "once", Event())
+    other = tmp_path / "other"
+    other.mkdir()
+    (other / "private").symlink_to(private)
+    with pytest.raises(ValueError, match="Private"):
+        member.run(other, database, "once", Event())
+    bad = tmp_path / "invalid-socket"
+    bad.mkdir()
+    bad.chmod(0o755)
+    original = config.read_text()
+    invalid = engine.url.set(query={"host": str(bad)})
+    config.write_text("RPB_DATABASE_URL=" + invalid.render_as_string(hide_password=False))
+    with pytest.raises(ValueError, match="socket"):
+        member.run(tmp_path, database, "once", Event())
+    config.write_text(original)
+    secret.chmod(0o644)
+    with pytest.raises(ValueError, match="Private"):
+        member.run(tmp_path, database, "once", Event())
+    secret.chmod(0o600)
+    secret.write_bytes(b"")
+    with pytest.raises(ValueError, match="encryption key"):
+        member.run(tmp_path, database, "once", Event())
+    secret.write_bytes(key)
+    monkeypatch.delenv("RPB_EMBEDDING_PYTHON", raising=False)
+    monkeypatch.delenv("RPB_EMBEDDING_MODEL_DIR", raising=False)
+    with pytest.raises(KeyError):
+        member.run(tmp_path, database, "once", Event())
+    monkeypatch.setattr(member, "embedding", QueryPort)
+    member.run(tmp_path, database, "check", Event())
+    stopped = Event()
+    stopped.set()
+    member.run(tmp_path, database, "serve", stopped)
+    assert status() == "queued" and not provider.calls
+    member.run(tmp_path, database, "once", Event())
+    assert status() == "succeeded" and len(provider.calls) == 1
+    member.run(tmp_path, database, "once", Event())
+    assert len(provider.calls) == 1
+
+
+@pytest.mark.parametrize("timing", ["before", "after"])
+def test_unpublished_classified_document_does_not_invalidate_dispatched_turn(
+    subject, accepted_vector_run, tmp_path, timing
+):
+    c, h, root, app, _, _ = subject
+    url, selection = research(subject, accepted_vector_run, tmp_path)
+    first = send(subject, url, selection).json()["data"]
+    new_docs = []
+
+    def classify_unpublished():
+        result = c.post(
+            root + "/construction-workspace/supplements/upload",
+            headers=h | {"Idempotency-Key": str(uuid4())},
+            data={"kind": "material", "title": "New unrelated note"},
+            files={"file": ("later.txt", b"Unpublished extra material.", "text/plain")},
+        )
+        assert result.is_success, result.text
+        source = result.json()["data"]["supplement"]["document_refs"][0]
+        classify(c, h, root, source)
+        new_docs.append(source)
+
+    provider = Reply(**{timing: classify_unpublished})
+    assert ResearchWorker(app.state.research_store, tmp_path, QueryPort, provider).run_once()
+    result = c.get(url + "/attempts/" + first["attempt_id"]).json()["data"]
+    assert result["status"] == "succeeded", result
+    assert result["accepted_text"] == provider.text
+    assert len(new_docs) == len(provider.calls) == 1
+    assert result["evidence"] and new_docs[0] not in json.dumps(result["evidence"])
+    assert "Unpublished extra material" not in json.dumps(provider.calls[0][2])
+
+
+@pytest.mark.parametrize("cancel", [False, True])
+def test_research_live_paragraph_snapshot_fences(subject, accepted_vector_run, tmp_path, cancel):
+    from rpb.adapters.research_provider import CitedAnswer, visible_answer
+
+    c, h, _, app, _, _ = subject
+    url, selection = research(subject, accepted_vector_run, tmp_path)
+    turn = send(subject, url, selection).json()["data"]
+    path = url + "/attempts/" + turn["attempt_id"]
+    output = turn["task"]["status_url"] + "/output"
+    snapshots = []
+
+    class Live(Reply):
+        def generate(
+            self, config, model, secret, history, query, evidence, authorize, publish, **kw
+        ):
+            with authorize():
+                item = evidence[0]
+            first = visible_answer(
+                f"First [{item['evidence']['id']}] «{item['excerpt']}»", evidence
+            )
+            publish(first)
+            snapshots.append(c.get(output).json()["data"])
+            if cancel:
+                revision = c.get(path).json()["data"]["revision"]
+                post(c, h, path + "/cancel", {"expected_revision": revision}, str(uuid4()))
+            publish(CitedAnswer("\nNext [1]", first.citations))
+            return str(first) + "\nNext [1]"
+
+    assert ResearchWorker(app.state.research_store, tmp_path, QueryPort, Live()).run_once()
+    assert snapshots[0]["execution_status"] == "running"
+    assert snapshots[0]["text"] == "First [1]"
+    assert len(snapshots[0]["citations"]) == 1
+    attempt = c.get(path).json()["data"]
+    assert attempt["status"] == ("cancelled" if cancel else "succeeded")
+    assert attempt["accepted_text"] == (None if cancel else "First [1]\nNext [1]")
+    final = c.get(output).json()["data"]
+    assert final["text"] == ("First [1]" if cancel else attempt["accepted_text"])
+    assert final["citations"] == snapshots[0]["citations"]
+
+
+def test_research_stream_owner_boundary_and_revocation(subject, accepted_vector_run, tmp_path):
+    from fastapi.testclient import TestClient
+    from test_account_auth import ORIGIN, csrf, login, register
+
+    from rpb.adapters.account import accounts
+
+    c, _, _, app, engine, _ = subject
+    url, selection = research(subject, accepted_vector_run, tmp_path)
+    task = send(subject, url, selection).json()["data"]["task"]
+    owner = UUID(c.get("/api/v1/me").json()["data"]["id"])
+    other = TestClient(app, base_url=ORIGIN)
+    assert register(other, csrf(other), "Bob", "bob@example.invalid").status_code == 201
+    login(other, csrf(other), "Bob")
+    seen = []
+
+    class Fence(Reply):
+        def generate(
+            self, config, model, secret, history, query, evidence, authorize, publish, **kw
+        ):
+            with authorize():
+                pass
+            publish("visible to owner")
+            for path in [
+                task["status_url"],
+                task["events_url"],
+                task["status_url"] + "/output",
+                url + "/turns",
+            ]:
+                response = other.get(path)
+                assert response.status_code == 404 and "visible to owner" not in response.text
+                seen.append(path)
+            with engine.begin() as conn:
+                conn.execute(accounts.update().where(accounts.c.id == owner).values(enabled=False))
+            publish("late")
+            return "visible to ownerlate"
+
+    assert ResearchWorker(app.state.research_store, tmp_path, QueryPort, Fence()).run_once()
+    assert len(seen) == 4
+    with engine.connect() as conn:
+        row = conn.execute(sa.select(turns)).mappings().one()
+        assert row["status"] != "succeeded"
+        assert row["payload"]["partial_text"] == "visible to owner"
+    assert c.get(task["status_url"] + "/output").status_code == 401

@@ -160,6 +160,12 @@ def test_agent_frozen_replay_settled_calls_and_cited_output(subject, queued, tmp
     saved = subject[0].get(path).json()["data"]
     assert saved["status"] == "succeeded", saved
     assert saved["accepted_text"] == http.answer + " [1]"
+    assert saved["research_report"] == {
+        "searches": 1,
+        "questions": 1,
+        "unresolved": 0,
+        "stop": "stop",
+    }
     assert len(saved["evidence"]) == 1
     assert [msgs[0]["content"].split()[0] for msgs in http.sent] == [
         "Plan",
@@ -181,6 +187,17 @@ def test_agent_frozen_replay_settled_calls_and_cited_output(subject, queued, tmp
     assert snapshot["text"] == saved["accepted_text"] and snapshot["citations"] == saved["evidence"]
     events = subject[0].get(value["task"]["events_url"]).text
     assert events.count("event: done") == 1 and "event: delta" in events
+    stages = [
+        e["event_payload"]["stage"] for e in data["events"] if e.get("event_type") == "status"
+    ]
+    assert list(dict.fromkeys(stages)) == [
+        "retrieval",
+        "packing",
+        "planning",
+        "followup",
+        "synthesis",
+        "reviewing",
+    ]
     assert "alternate query" not in events and "agent_calls" not in events
 
 
@@ -527,3 +544,167 @@ def test_agent_exact_generation_budget_and_tariff_stay_frozen(
         call["fee_bound"] == tariff[call["kind"]] and call["status"] == "settled" for call in calls
     )
     assert sum(call["fee_bound"] for call in calls) == len(http.sent) == 4
+
+
+@pytest.mark.parametrize(
+    "mode", ["audit", "length", "no_refs", "rewrite", "plan", "legacy", "paragraphs"]
+)
+def test_advisory_frozen_delivery(subject, accepted_vector_run, tmp_path, monkeypatch, mode):
+    monkeypatch.setenv("RPB_RESEARCH_STRATEGY", "E")
+    monkeypatch.setenv("RPB_RESEARCH_DELIVERY", "advisory")
+    url, selection = research(subject, accepted_vector_run, tmp_path)
+    c, h, *_ = subject
+    value = post(
+        c,
+        h,
+        url + "/messages",
+        {
+            "expected_revision": c.get(url).json()["data"]["revision"],
+            "text": "question",
+            "model_selection": selection,
+            "agent_constraint": "strict",
+        },
+    ).json()["data"]
+    monkeypatch.delenv("RPB_RESEARCH_DELIVERY")
+
+    if mode == "legacy":
+        old = read_attempt(subject, value)
+        payload = dict(old["payload"])
+        del payload["agent_constraint"]
+        with subject[4].begin() as conn:
+            conn.execute(turns.update().where(turns.c.id == old["id"]).values(payload=payload))
+
+    class AdvisoryHTTP(AgentHTTP):
+        def request(self, base, path, secret, protocol, version, body, timeout, authorize):
+            system = body["messages"][0]["content"]
+            if system.startswith("Plan") and mode != "plan":
+                return super().request(
+                    base, path, secret, protocol, version, body, timeout, authorize
+                )
+            with authorize():
+                self.sent.append(body["messages"])
+            finish = "stop"
+            if system.startswith("Write"):
+                assert "response_format" not in body
+                content = "Useful answer. " + ("[s999:1]" if mode == "no_refs" else "[s1:1]")
+                if mode == "paragraphs":
+                    content += "\nSecond paragraph. [s1:1]"
+                if mode == "length":
+                    finish = "length"
+            elif system.startswith("Review"):
+                content = {
+                    "audit": "bad",
+                    "rewrite": json.dumps(
+                        {"issues": [{"line": 1, "reason": "check", "evidence": "s1:1"}]}
+                    ),
+                }.get(mode, '{"issues":[]}')
+            else:
+                assert system.startswith(("Plan", "Correct"))
+                content = "bad"
+            return {"choices": [{"message": {"content": content}, "finish_reason": finish}]}
+
+    http = AdvisoryHTTP()
+    assert worker(subject, tmp_path, http).run_once()
+    saved = read_attempt(subject, value)
+    data = saved["payload"]
+    assert saved["status"] == "succeeded" and data["delivery_mode"] == "advisory"
+    assert data["accepted_text"].startswith("Useful answer.")
+    assert ("截断" in data["accepted_text"]) == (mode == "length")
+    assert ("复核未完成" in data["accepted_text"]) == (mode in ("audit", "rewrite"))
+    assert len(data["evidence"]) == int(mode != "no_refs")
+    assert "s999" not in data["accepted_text"]
+    assert all(c["status"] == "settled" for c in data["agent_calls"])
+    assert len(http.sent) == 3 + int(mode == "rewrite")
+    deltas = [e["event_payload"]["text"] for e in data["events"] if e.get("event_type") == "delta"]
+    if mode == "paragraphs":
+        assert deltas == ["Useful answer. [1]", "\nSecond paragraph. [1]"]
+    else:
+        assert deltas == [data["accepted_text"]]
+    assert "".join(deltas) == data["accepted_text"]
+
+
+def test_constraint_admission_replay_and_unavailable(subject, monkeypatch):
+    c, h, *_ = subject
+    url, selection, _ = setup_turns(subject)
+    body = dict(
+        expected_revision=c.get(url).json()["data"]["revision"],
+        text="compare",
+        model_selection=selection,
+    )
+    monkeypatch.setenv("RPB_RESEARCH_STRATEGY", "B")
+    monkeypatch.setenv("RPB_RESEARCH_DELIVERY", "advisory")
+    assert not c.get(url + "/turns").json()["data"].get("agent_constraint_available")
+    for value in ["other", None, "free"]:
+        response = post(c, h, url + "/messages", dict(body, agent_constraint=value), str(uuid4()))
+        assert (
+            response.status_code in (400, 422) if value != "free" else response.status_code == 409
+        )
+    assert c.get(url + "/turns").json()["data"]["items"] == []
+    monkeypatch.setenv("RPB_RESEARCH_STRATEGY", "E")
+    assert c.get(url + "/turns").json()["data"]["agent_constraint_available"]
+    key = str(uuid4())
+    retired = post(c, h, url + "/messages", dict(body, agent_constraint="guided"), key)
+    assert retired.status_code == 409
+    assert c.get(url + "/turns").json()["data"]["items"] == []
+    assert c.get(url).json()["data"]["revision"] == body["expected_revision"]
+    first = post(c, h, url + "/messages", body, key)
+    assert first.status_code == 202
+    value = first.json()["data"]
+    assert read_attempt(subject, value)["payload"]["agent_constraint"] == "free"
+    monkeypatch.delenv("RPB_RESEARCH_DELIVERY")
+    assert post(c, h, url + "/messages", body, key).json()["data"] == value
+    assert (
+        post(c, h, url + "/messages", dict(body, agent_constraint="strict"), key).status_code == 409
+    )
+
+
+def test_guided_only_replays_an_existing_receipt(
+    subject, accepted_vector_run, tmp_path, monkeypatch
+):
+    monkeypatch.setenv("RPB_RESEARCH_STRATEGY", "E")
+    monkeypatch.setenv("RPB_RESEARCH_DELIVERY", "advisory")
+    c, h, *_ = subject
+    url, selection = research(subject, accepted_vector_run, tmp_path)
+    body = dict(
+        expected_revision=c.get(url).json()["data"]["revision"],
+        text="old question",
+        model_selection=selection,
+        agent_constraint="guided",
+    )
+    key = str(uuid4())
+    # Simulate the previous release accepting the task, then upgrade before execution.
+    with monkeypatch.context() as old:
+        old.setattr("rpb.adapters.research_turns.NEW_CONSTRAINTS", ("free", "guided", "strict"))
+        response = post(c, h, url + "/messages", body, key)
+        assert response.status_code == 202
+        original = response.json()["data"]
+    assert post(c, h, url + "/messages", body, key).json()["data"] == original
+    assert (
+        post(c, h, url + "/messages", dict(body, agent_constraint="free"), key).status_code == 409
+    )
+    assert post(c, h, url + "/messages", body, str(uuid4())).status_code == 409
+
+    class FrozenHTTP(AgentHTTP):
+        def request(self, base, path, secret, protocol, version, body, timeout, authorize):
+            if body["messages"][0]["content"].startswith("Plan"):
+                return super().request(
+                    base, path, secret, protocol, version, body, timeout, authorize
+                )
+            with authorize():
+                self.sent.append(body["messages"])
+            return {
+                "choices": [{"message": {"content": "Answer. [s1:1]"}, "finish_reason": "stop"}]
+            }
+
+    http = FrozenHTTP(search=True)
+    runner = worker(subject, tmp_path, http)
+    assert runner.run_once()
+    assert not runner.run_once()
+    assert [m[0]["content"].split()[0] for m in http.sent] == ["Plan", "Write"]
+    items = c.get(url + "/turns").json()["data"]["items"]
+    assert len(items) == 1
+    attempt = items[0]["attempts"][0]
+    assert attempt["agent_constraint"] == "guided" and attempt["status"] == "succeeded"
+    assert len(attempt["evidence"]) == 1
+    assert post(c, h, url + "/messages", body, key).json()["data"] == original
+    assert not runner.run_once()

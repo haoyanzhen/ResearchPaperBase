@@ -67,8 +67,10 @@ class HTTPProvider:
         timeout: int,
         authorize: Callable[[], AbstractContextManager[None]] = nullcontext,
         response_format: str = "json",
+        *,
+        progress: Any = None,
     ) -> Any:
-        deadline = monotonic() + timeout
+        deadline = progress.deadline if progress else monotonic() + timeout
         submitted = False
         url = urlsplit(base_url)
         host = url.hostname or ""
@@ -83,7 +85,7 @@ class HTTPProvider:
             raise ProviderFailure("CONFIG_CONNECTION_FAILED")
         try:
             try:
-                addresses = resolve_addresses(host, port, deadline)
+                addresses = resolve_addresses(host, port, progress.next if progress else deadline)
             except ProviderFailure as exc:
                 if exc.code in {"CONFIG_CONNECTION_FAILED", "PROVIDER_TIMEOUT"}:
                     exc.submitted = False
@@ -111,7 +113,7 @@ class HTTPProvider:
             def connect(
                 address: Any, timeout: Any = None, source_address: Any = None
             ) -> socket.socket:
-                left = deadline - monotonic()
+                left = (progress.next if progress else deadline) - monotonic()
                 if left <= 0:
                     raise TimeoutError()
                 sock = socket.create_connection((pinned, port), min(timeout, left), source_address)
@@ -154,11 +156,17 @@ class HTTPProvider:
 
             timer = Timer(remaining, expire)
             timer.daemon = True
-            timer.start()
+            if progress:
+                headers["Accept"] = "text/event-stream"
+                progress.watch(expire)
+            else:
+                timer.start()
             try:
                 connection.connect()
                 if connection.sock is not None:
                     sockets.append(connection.sock)
+                    if progress:
+                        connection.sock.settimeout(None)
                 with authorize():
                     if expired.is_set():
                         raise ProviderFailure("PROVIDER_TIMEOUT")
@@ -169,6 +177,9 @@ class HTTPProvider:
                         body=json.dumps(payload).encode() if payload is not None else None,
                         headers=headers,
                     )
+                if progress:
+                    progress.check()
+                    progress.sent()
                 response = connection.getresponse()
                 if public_document and response.status in {301, 302, 303, 307, 308}:
                     location = response.getheader("Location")
@@ -183,6 +194,13 @@ class HTTPProvider:
                     raise ProviderFailure("CONFIG_CONNECTION_FAILED")
                 if not 200 <= response.status < 300:
                     raise ProviderFailure("CONFIG_CONNECTION_FAILED")
+                if progress:
+                    try:
+                        return progress.read(response)
+                    except (KeyError, TypeError, ValueError, IndexError, RecursionError) as exc:
+                        if expired.is_set():
+                            raise TimeoutError() from None
+                        raise ProviderFailure("PROVIDER_RESPONSE_INVALID", submitted=True) from exc
                 limit = 52_428_800 if response_format in {"pdf", "material_file"} else 1_048_576
                 raw = response.read(limit + 1)
                 if len(raw) > limit:
@@ -196,6 +214,8 @@ class HTTPProvider:
                     raise ProviderFailure("PROVIDER_RESPONSE_INVALID")
                 return value
             finally:
+                if progress:
+                    progress.close()
                 timer.cancel()
                 connection.close()
         except ProviderFailure:
@@ -205,7 +225,7 @@ class HTTPProvider:
         except TimeoutError:
             raise ProviderFailure("PROVIDER_TIMEOUT", submitted=submitted) from None
         except OSError, ValueError, http.client.HTTPException, UnicodeError:
-            if monotonic() >= deadline:
+            if monotonic() >= deadline or (progress and monotonic() >= progress.next):
                 raise ProviderFailure("PROVIDER_TIMEOUT", submitted=submitted) from None
             raise ProviderFailure("CONFIG_CONNECTION_FAILED", submitted=submitted) from None
 

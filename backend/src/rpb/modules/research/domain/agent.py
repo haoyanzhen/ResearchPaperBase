@@ -5,6 +5,7 @@ import re
 import unicodedata
 from dataclasses import dataclass, field
 from decimal import Decimal
+from fractions import Fraction
 
 
 def require(condition):
@@ -42,6 +43,7 @@ class Memory:
     links: list = field(default_factory=list)
     spans: dict = field(default_factory=dict)
     searched: list = field(default_factory=list)
+    withheld: tuple[str, ...] = ()
     steps: int = 0
     stop: str = ""
 
@@ -73,7 +75,12 @@ class Memory:
             ids.add(q["id"])
             plain(q["need"])
             if q["gap"] != "":
-                plain(q["gap"])
+                # A finished plan never forwards search hypotheses to synthesis.
+                # Keep the unresolved flag without storing an oversized tentative answer.
+                if action == {"kind": "finish"} and len(plain(q["gap"], 1200)) > 256:
+                    q["gap"] = "unresolved"
+                else:
+                    plain(q["gap"])
             if i < len(self.questions):
                 require(q["need"] == self.questions[i]["need"])
         require(type(links) is list and len(links) <= 12)
@@ -196,3 +203,121 @@ def difference(operands):
     require(a["quote"] != b["quote"])
     value = abs(anchors[0][0] - anchors[1][0])
     return format(value.normalize(), "f"), [bounds for _, bounds in anchors]
+
+
+# Two observed success counts and an explicit, hypothetical population mix.
+_COUNT_PAIR = re.compile(
+    r"(?<![\w.+,−-])([0-9]{1,8}) (?:out of|of) ([1-9][0-9]{0,7})(?!\w|[.,]\d)", re.I
+)
+
+
+def mix_weights(question):
+    if not re.search(r"漏检|未检出|漏报|\bmiss(?:es|ed)?\b|false negative", question, re.I):
+        return []
+    if len(re.findall(r"[%％]", question)) != 2:
+        return []
+    weights = list(re.finditer(r"(?<![\d.,+−~≈<>-])([1-9][0-9]?)\s*[%％]", question))
+    return weights if len(weights) == 2 and sum(int(m[1]) for m in weights) == 100 else []
+
+
+def weighted_miss(question, quote, groups):
+    """Bind each question group to the matching count. Both audits check translation."""
+    weights = mix_weights(question)
+    matches = list(_COUNT_PAIR.finditer(quote))
+    require(weights and len(matches) == 2)
+    require(type(groups) is list and len(groups) == 2)
+    require(not AMBIGUOUS.search(quote))
+    first, second = matches
+    prefix = quote[: first.start()]
+    between = quote[first.end() : second.start()]
+    require(re.search(r"\b(?:detected|recovered|identified|found)\s+$", prefix, re.I))
+    require(
+        not re.search(
+            r"[.!?;。](?!\d)|\b(?:not|no|never|missed|undetected|failed|rejected|excluded)\b",
+            quote.rstrip("."),
+            re.I,
+        )
+    )
+    require(re.fullmatch(r" [a-zA-Z -]{1,120} and ", between, re.I))
+    require(re.fullmatch(r" [a-zA-Z -]{1,120}\.?", quote[second.end() :]))
+    parts = [between, quote[second.end() :]]
+    values = []
+    anchors = []
+    for i, group in enumerate(groups):
+        exact(group, "source", "question")
+        label = plain(group["source"], 64)
+        name = plain(group["question"], 64)
+        require(label in parts[i] and label not in parts[1 - i])
+        require(question.count(name) == 1 and not re.search(r"[\d%％]", name))
+        require(re.fullmatch(r"[a-zA-Z一-鿿 -]{1,64}", name))
+        index = question.index(name)
+        possible = [
+            w
+            for w in weights
+            if not re.search(r"[,，。;；、]", question[min(w.start(), index) : max(w.end(), index)])
+        ]
+        require(len(possible) == 1)
+        weight = possible[0]
+        require(not anchors or weight.start() != anchors[0]["question_range"][0])
+        values.append(int(weight[1]))
+        anchors.append(
+            dict(
+                question_range=list(weight.span()),
+                weight_percent=int(weight[1]),
+                group=label,
+                question_group=name,
+            )
+        )
+    counts = [(int(m[1]), int(m[2])) for m in matches]
+    require(all(k <= n for k, n in counts))
+    rates = [Fraction(n - k, n) for k, n in counts]
+    mix = sum(r * w for r, w in zip(rates, values, strict=True))
+    missed = sum(n - k for k, n in counts)
+    total = sum(n for _, n in counts)
+    pooled = Fraction(missed * 100, total)
+    for op, (k, n) in zip(anchors, counts, strict=True):
+        op.update(successes=k, trials=n, misses=n - k)
+    delta = abs(mix - pooled)
+
+    def fmt(number):
+        return format(Decimal(number.numerator) / number.denominator, ".6f").rstrip("0").rstrip(".")
+
+    require(not delta or fmt(delta) != "0")
+    formulas = "，".join(
+        f"{group['question']} {w}% × ({n}−{k})/{n}（组内漏检率 {fmt(r * 100)}%）"
+        for group, w, (k, n), r in zip(groups, values, counts, rates, strict=True)
+    )
+    text = (
+        f"推论：按题设权重，{formulas}，相加得到加权漏检率约 {fmt(mix)}%。"
+        f"合并漏检 {missed}/{total}，漏检率约 {fmt(pooled)}%，"
+        f"绝对差约 {fmt(delta)} 个百分点。"
+    )
+    return text, fmt(delta), [(m.span(), a) for m, a in zip(matches, anchors, strict=True)]
+
+
+def count_checks(question, sources):
+    """Read-only arithmetic aids. No claim about which event a fraction represents."""
+    if not re.search(
+        r"漏检|未检出|漏报|检出率|回收率|false negative|miss rate|recovery rate", question, re.I
+    ):
+        return []
+    rows = []
+    for row in sources:
+        for match in _COUNT_PAIR.finditer(row["excerpt"]):
+            k, n = int(match[1]), int(match[2])
+            if k > n:
+                continue
+            rows.append(
+                dict(
+                    span=row["span"],
+                    literal=match[0],
+                    count=k,
+                    total=n,
+                    percent=str(round(Decimal(k) * 100 / n, 6)),
+                    complement_count=n - k,
+                    complement_percent=str(round(Decimal(n - k) * 100 / n, 6)),
+                )
+            )
+            if len(rows) == 12:
+                return rows
+    return rows

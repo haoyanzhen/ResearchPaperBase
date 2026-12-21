@@ -15,6 +15,7 @@ from cryptography.fernet import Fernet
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+
 from rpb.adapters.auth import AccountStore
 from rpb.adapters.llm import LLMStore
 from rpb.adapters.llm_provider import HTTPProvider
@@ -116,8 +117,14 @@ def main() -> None:
         raise SystemExit(
             "Demo startup refused; explicit isolated target and built client required."
         ) from None
+    from rpb.adapters.research_local import LocalHTTP, LocalResearchProvider, enable_local_research
+
+    local = os.environ.get("RPB_LOCAL_RESEARCH") == "1"
+    if local:
+        enable_local_research()
+    http = LocalHTTP() if local else HTTPProvider()
     stopped = Event()
-    worker = LLMWorker(LLMStore(AccountStore(engine), key), HTTPProvider())
+    worker = LLMWorker(LLMStore(AccountStore(engine), key), http)
 
     system_worker = LLMWorker(
         LLMStore(AccountStore(engine), key, system=True), HTTPProvider()
@@ -133,7 +140,7 @@ def main() -> None:
     smtp_worker = SMTPWorker(app.state.smtp_store)
     term_worker = TermWorker(app.state.term_store, TermProvider())
     run_worker = RunWorker(app.state.run_store, PaperRetrieval())
-    analysis_worker = AnalysisWorker(app.state.run_store, AnalysisProvider())
+    analysis_worker = AnalysisWorker(app.state.run_store, AnalysisProvider(http))
     score_worker = ScoreWorker(app.state.run_store, ScoreProvider())
     processing_worker = ProcessingWorker(app.state.run_store, PDFProvider())
     cleanup_worker = CleanupWorker(
@@ -183,7 +190,7 @@ def main() -> None:
             app.state.run_store,
             knowledge_root,
             embedding,
-            GraphExtractionProvider(),
+            GraphExtractionProvider(http),
         )
 
     else:
@@ -195,7 +202,8 @@ def main() -> None:
 
     # Models without a verified exact tokenizer/capacity resolver fail safely.
     research_worker = ResearchWorker(
-        app.state.research_store, knowledge_root, research_embedding, ResearchProvider()
+        app.state.research_store, knowledge_root, research_embedding,
+        LocalResearchProvider(http) if local else ResearchProvider(),
     )
 
     review_worker = ReviewWorker(

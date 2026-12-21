@@ -1,7 +1,7 @@
 # API 附录：P0 操作与数据契约
 
-文档版本：v1.75
-更新日期：2026-12-10
+文档版本：v1.80
+更新日期：2026-12-16
 依据：[需求基线](01_functional_requirements.md)、[领域核心](02_domain_core.md)、[API 主文](04_api_contracts.md)
 适用范围：P0 设计契约；不是实现或验收通过声明。
 
@@ -295,7 +295,7 @@ SupplementView 与 CandidateView 另返回只读 `document_refs:ID[]`，列出�
 
 `KnowledgeVersionView={id:ID,project_id:ID,construction_run_id:ID,published_at:Time,retrieval_cutoff_at:Time|null,counts:{papers:integer,materials:integer},is_latest:boolean}`。仅返回已发布版本。`AssetView={id:ID,project_id:ID,knowledge_version_id:ID,asset_revision:Revision,title:string,metadata:PaperMetadata|MaterialMetadata,processing:ProcessingView,analysis:PaperAnalysis|MaterialAnalysis|null,screening:ScreeningView,document_refs:ID[],graph_refs:ID[],unavailable_reason:string|null}`；材料额外 `content_format,primary_source`；candidate_sources 为独立候选来源线索投影，不修改已发布元数据，也不是正式证据。
 
-`EvidenceRef={id:ID,project_id:ID,knowledge_version_id:ID,asset_kind:paper|material,asset_id:ID,document_asset_id:ID|null,locator:EvidenceLocator|null,graph_node_ids:ID[],text_source_kind:string}`。`EvidenceLocator={kind:page|paragraph|text_range,page_number?:integer,paragraph_id?:string,start_offset?:integer,end_offset?:integer}`；page要求页码≥1，paragraph要求段落ID，text_range要求0≤start<end；禁止不属kind的字段和内部路径。`ProcessingView={status:pending|processing|available|degraded|failed|unsupported,text_source_kind:full_text|abstract_fallback|user_text|material_text|null,failure_reason:string|null,participates_in_knowledge:boolean}`；具体读取只呈现该版本保存的最终来源，不拼接候选。`GraphView={project_id,knowledge_version_id,nodes:{id,label,kind,evidence_ids[]}[],edges:{id,source,target,label,evidence_ids[]}[]}`；分页使用公共 meta。
+`EvidenceRef={id:ID,project_id:ID,knowledge_version_id:ID,asset_kind:paper|material,asset_id:ID,document_asset_id:ID|null,locator:EvidenceLocator|null,graph_node_ids:ID[],text_source_kind:string}`。`EvidenceLocator={kind:page|paragraph|text_range,page_number?:integer,paragraph_id?:string,start_offset?:integer,end_offset?:integer}`；page要求页码≥1，paragraph要求段落ID，text_range要求0≤start<end；禁止不属kind的字段和内部路径。`ProcessingView={status:pending|processing|available|degraded|failed|unsupported,text_source_kind:full_text|abstract_fallback|user_text|material_text|null,failure_reason:string|null,participates_in_knowledge:boolean}`；具体读取只呈现该版本保存的最终来源，不拼接候选。`GraphView={project_id,knowledge_version_id,quality:GraphQuality,nodes:{id,label,kind,evidence_ids[]}[],edges:{id,source,target,label,direction,sealed_edge_ids[],evidence_ids[],endpoint_mentions?,scientific_assertion?}[]}`；分页使用公共 meta。普通 related_to 且无科学断言时 direction 为 undirected，两个端点的顺序只服务于定位。图谱视图仅在同版授权范围内将修订、原文区间及两个端点位置均一致的重叠片段关系归为一项，保留每条封存边及所有证据 ID。其他关系沿用 directed。图谱证据读回提供其方向，正文支持可读取该修订内逐字 excerpt 与两个端点的原位置。
 
 已发布的非论文 PDF 文本证据沿用 `text_range` 定位。解析引用时根据版本所固定的原件和页映射附 `source_pages:integer[]`，页码从 1 开始，只报告与证据范围重叠的原页。正文和页映射核验失败返回资料不可用。 已发布的 PPT/PPTX 文本证据按同样的字符范围核对原件和封存的幻灯片映射，并附 `source_slides:integer[]`。序号从 1 开始。DOC/DOCX 使用段落和表内正文的派生字符范围。
 
@@ -329,9 +329,13 @@ SupplementView 与 CandidateView 另返回只读 `document_refs:ID[]`，列出�
 
 ## 6. Research
 
+ResearchAttemptView 可附 retrieval_sources，仅在有证据且成功采纳时汇总本轮入选上下文。vector 与 lexical 对应向量与词项命中，graph 仅表示装入了关联图谱路径。按上述顺序去重，缺记录则省略。该字段不说明某条引用的命中方式或结论真伪，不返回路径内容、分数及内部检索记录。
+
+研究任务快照与 status 事件的 stage 允许 retrieval、packing、planning、followup、synthesis、reviewing、revising、generation、waiting_user 和 completed。仅表示当前阶段，可能重复，按事件游标恢复。执行状态以 execution_status 为准。只有有证据路径上成功采纳的 E 尝试可以返回 research_report。searches 为本版实际补查次数（0–2），questions 为最终子问题数（1–8），unresolved 为审读后明确缺证的子问题数（0 至 questions），stop 为 stop、duplicate 或 limit。结束不代表查尽。不得透出内部轨迹、补查词、模型推理、计费记录和候选规模。旧回复可无此字段。严格枚举或拒绝未知字段的客户端须随服务端同步升级。
+
 `ResearchCreate={title?:string}`；创建时校验存在可访问的已发布版本。`ResearchSessionView=Resource+{title,latest_knowledge_version_id:ID,last_execution_knowledge_version_id:ID|null,current_attempt_id:ID|null,available_actions:ActionAvailability[]}`。最近执行按受理顺序取值，无执行或历史来源无法确认时为空。当前默认值与过去工作的事实分别展示。会话无 paused 状态。 会话读取投影另提供 `no_project_evidence:boolean`，仅按当前版本已发布论文/资料清单是否为空计算，不代表某个查询的检索结果。创建标题为1–200字符且不得全空白，省略时显示“新研究会话”。task051 的 Create/List/Read 首个实现切片尚无轮次，最近执行与当前 attempt 为 null；后续轮次必须回填真实事实，不能沿用占位值。
 
-`ResearchMessageSend`（字段见机器schema）。`ResearchTurnView={id:ID,session_id:ID,knowledge_version_id:ID,user_message:{id,text,created_at},attempts:ResearchAttemptView[]}`。`ResearchAttemptView={id,revision,status:string,partial_result_ref:string|null,accepted_text:string|null,evidence:EvidenceRef[],retrieval_status:pending|found|empty|failed,no_evidence:boolean,error:object|null,task:TaskRef|null}`；partial_result_ref 指向04-02 `/tasks/{task_id}/output`，其未完成文本不作为成功回复，empty 不等于 failed。
+`ResearchMessageSend`（字段见机器schema）。研究轮次列表 data 可返回 agent_constraint_available。仅为 true 时支持为新问题选择 agent_constraint（free 自由、strict 严格）。旧值 guided 仅可原样重放仍有效且指纹一致的幂等收据。其余 guided 提交返回 409，不新建轮次。历史响应保留原值。仅新受理 E 顾问任务默认 free，既有任务和旧收据保持不变。选档参与幂等指纹，服务端不可用时拒绝显式档位。无证据确认的普通回复不执行 Agent。详见[两档说明](06-04_research_routing.md)。`ResearchTurnView={id:ID,session_id:ID,knowledge_version_id:ID,user_message:{id,text,created_at},attempts:ResearchAttemptView[]}`。`ResearchAttemptView={id,revision,status:string,partial_result_ref:string|null,accepted_text:string|null,research_report?:object,agent_constraint?:free|guided|strict,evidence:EvidenceRef[],retrieval_status:pending|found|empty|failed,no_evidence:boolean,error:object|null,task:TaskRef|null}`；partial_result_ref 指向04-02 `/tasks/{task_id}/output`，其未完成文本不作为成功回复，empty 不等于 failed。
 
 | 方法/路径 | 用例 ID / FR | 请求 → 响应 | 约束 |
 | --- | --- | --- | --- |

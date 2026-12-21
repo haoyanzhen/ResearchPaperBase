@@ -51,6 +51,11 @@ def test_research_browser_turn_history_stream_restore_and_original_evidence(
     with subject[4].connect() as conn:
         v2 = conn.scalar(sa.select(heads.c.version_id))
     assert v2 is not None and v2 != v1
+    panel = conversation.get_by_role("complementary", name="本轮依据")
+    expect(panel).to_contain_text(str(v1))
+    expect(panel).to_contain_text("历史版本")
+    expect(panel).to_contain_text("向量检索")
+    expect(panel).to_contain_text("摘要")
     reply.after = None
     conversation.get_by_role("button", name="证据 1（摘要）", exact=True).click()
     expect(conversation.get_by_role("complementary", name="引用定位")).to_contain_text("定位已核验")
@@ -77,11 +82,18 @@ def test_research_browser_turn_history_stream_restore_and_original_evidence(
             break
     assert changed, "Fixture must exercise a different graph node"
 
+    question.fill("追问草稿")
+    conversation.get_by_role("button", name="发送问题", exact=True).click()
+    expect(conversation.get_by_label("问题分类", exact=True)).to_be_focused()
+    expect(conversation.get_by_role("article", name="研究轮次")).to_have_count(1)
     conversation.get_by_text("历史问题资料分类：尚未确认", exact=True).click()
+    conversation.get_by_role("button", name="去确认第 1 轮").click()
+    expect(question).to_have_value("追问草稿")
     conversation.get_by_label("问题分类", exact=True).select_option("public")
     conversation.get_by_label("分类依据", exact=True).fill("公开研究问题，不含私人内容")
     conversation.get_by_role("button", name="确认问题分类", exact=True).click()
     expect(conversation.get_by_text("历史问题资料分类：已确认公开", exact=True)).to_be_visible()
+    expect(conversation.get_by_role("button", name="去确认第 1 轮")).to_have_count(0)
     question.fill("第二轮继续问题")
     conversation.get_by_role("button", name="发送问题", exact=True).click()
     expect(conversation.get_by_text("等待执行…", exact=True)).to_be_visible()
@@ -100,6 +112,15 @@ def test_research_browser_turn_history_stream_restore_and_original_evidence(
     page.reload()
     expect(question).to_have_value("尚未发送的草稿", timeout=10000)
     expect(conversation.get_by_text(reply.text, exact=True)).to_have_count(2)
+    expect(panel).to_contain_text(str(v2))
+    panel.get_by_label("查看轮次").select_option(index=1)
+    expect(panel).to_contain_text(str(v1))
+    panel.get_by_role("button", name="打开第 1 条来源").click()
+    expect(conversation.get_by_role("complementary", name="引用定位")).to_contain_text(str(v1))
+    assert conversation.locator("blockquote").inner_text().strip()
+    expect(conversation.get_by_role("button", name="查看原版图谱", exact=True)).to_be_visible()
+    conversation.get_by_role("button", name="关闭引用").click()
+    expect(panel).to_contain_text(str(v1))
     evidence_buttons = conversation.get_by_role("button", name="证据 1（摘要）", exact=True)
     expect(evidence_buttons).to_have_count(2)
     citation = conversation.get_by_role("complementary", name="引用定位")
@@ -162,6 +183,12 @@ def test_research_browser_unknown_send_reload_replays_same_command_then_cancel(
     assert len(sent) == 2 and sent[0] == sent[1]
     with engine.connect() as conn:
         assert conn.scalar(sa.select(sa.func.count()).select_from(turns)) == 1
+    # Replaying the receipt requires no new consent. Only the new turn uses history.
+    conversation.get_by_role("button", name="去确认第 1 轮").click()
+    conversation.get_by_label("问题分类", exact=True).select_option("public")
+    conversation.get_by_label("分类依据", exact=True).fill("公开的合成测试问题")
+    conversation.get_by_role("button", name="确认问题分类", exact=True).click()
+    expect(conversation.get_by_text("历史问题资料分类：已确认公开", exact=True)).to_be_visible()
     conversation.get_by_label("研究问题", exact=True).fill("待取消问题")
     conversation.get_by_role("button", name="发送问题", exact=True).click()
     cancellations = []
@@ -238,6 +265,8 @@ def test_research_browser_empty_requires_explicit_consent(
     expect(conversation.get_by_text("等待执行…", exact=True)).to_be_visible()
     assert worker.run_once()
     expect(conversation.get_by_text(provider.text, exact=True)).to_be_visible()
+    panel = conversation.get_by_role("complementary", name="本轮依据")
+    expect(panel).to_contain_text("无引用上下文")
     expect(conversation.get_by_text("无项目证据的普通回复", exact=True)).to_be_visible()
     expect(conversation.get_by_role("button", name=re.compile("^证据 "))).to_have_count(0)
     page.close()

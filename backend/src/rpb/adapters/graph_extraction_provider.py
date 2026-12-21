@@ -2,6 +2,7 @@
 
 import copy
 import json
+import logging
 import math
 from collections.abc import Callable
 from contextlib import AbstractContextManager
@@ -345,16 +346,47 @@ class GraphExtractionProvider:
             json.dumps(body, ensure_ascii=False).encode("utf-8")
         ) + 1024 + reserve >= context_window(config, model):
             raise ProviderFailure("CONFIG_CONNECTION_FAILED")
-        response = self.http.request(
-            config["base_url"],
-            path,
-            secret,
-            protocol,
-            config["api_version"],
-            body,
-            config["timeout_seconds"],
-            authorize,
-        )
+        # Share a single retry across local timeouts and truncated proposals.
+        # The builder retains other verified proposals until its atomic commit.
+        streaming = getattr(self.http, "streaming_chat", False)
+        for attempt in range(2):
+            try:
+                response = self.http.request(
+                    config["base_url"],
+                    path,
+                    secret,
+                    protocol,
+                    config["api_version"],
+                    body,
+                    config["timeout_seconds"],
+                    authorize,
+                    **({"stage": "graph_extraction"} if streaming else {}),
+                )
+                if streaming and not attempt and protocol == "openai_chat" and correction is None:
+                    match response:
+                        case {"choices": [{"finish_reason": "length"}]}:
+                            # Discard all partial output. Keep the schema, complete input,
+                            # token budget and permission checks on the new request.
+                            concise = prompt + (
+                                "\nThe previous output hit its length limit. Return a complete "
+                                "JSON object. Prioritize up to three distinct, well-supported "
+                                "findings. Use only necessary endpoints and context. Keep "
+                                "supporting sentences verbatim and complete. Do not repeat rows."
+                            )
+                            body = {**body, "messages": [{"role": "user", "content": concise}]}
+                            if len(
+                                json.dumps(body, ensure_ascii=False).encode()
+                            ) + 1024 + reserve >= context_window(config, model):
+                                raise ProviderFailure("PROVIDER_RESPONSE_INVALID")
+                            logging.getLogger(__name__).warning(
+                                "graph_extraction retry=1 reason=length"
+                            )
+                            continue
+                break
+            except ProviderFailure as exc:
+                if not streaming or attempt or exc.code != "PROVIDER_TIMEOUT":
+                    raise
+                logging.getLogger(__name__).warning("graph_extraction retry=1 reason=timeout")
         try:
             if protocol == "openai_chat":
                 item = response["choices"][0]

@@ -149,15 +149,12 @@ def test_query_real_graph_shared_entity_reaches_other_paper(subject, accepted_ve
         )
     assets = {chunk.asset_id for chunk in data.chunks}
     assert len(assets) >= 2
-    seed = data.chunks[0]
+    vector = [chunk.id for chunk in data.chunks]
     ranked, trace = retrieve_graph(
-        "unmatched-query-xyz", data.chunks, [seed.id], data.nodes, data.edges
+        "unmatched-query-xyz", data.chunks, vector, data.nodes, data.edges
     )
-    graph_assets = {
-        row.asset_id
-        for row in data.chunks
-        if row.id in {hit.id for hit in ranked if "graph" in hit.channels}
-    }
+    supported_ids = {hit.id for hit in ranked if hit.paths}
+    graph_assets = {row.asset_id for row in data.chunks if row.id in supported_ids}
     assert graph_assets == assets
     paths = [path for hit in ranked for path in hit.paths if path.text_supported]
     assert paths and all(path.supports and 1 <= len(path.edges) <= 2 for path in paths)
@@ -167,6 +164,7 @@ def test_query_real_graph_shared_entity_reaches_other_paper(subject, accepted_ve
         for index, eid in enumerate(path.edges):
             edge = by_edge[eid]
             assert {path.nodes[index], path.nodes[index + 1]} == {edge.source, edge.target}
-    without, _ = retrieve_graph("unmatched-query-xyz", data.chunks, [seed.id], data.nodes, ())
-    assert {hit.id for hit in without} == {seed.id}
+    without, _ = retrieve_graph("unmatched-query-xyz", data.chunks, vector, data.nodes, ())
+    assert [(h.id, h.score) for h in ranked] == [(h.id, h.score) for h in without]
+    assert not any(hit.paths for hit in without)
     assert trace["graph_edge_count"] > 0

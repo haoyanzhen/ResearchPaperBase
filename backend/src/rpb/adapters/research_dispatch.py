@@ -5,6 +5,7 @@ import json
 import os
 from contextlib import contextmanager
 from datetime import UTC, datetime
+from typing import Any
 from uuid import uuid4
 
 from rpb.adapters.knowledge_baseline_papers import content_digest
@@ -16,12 +17,12 @@ from rpb.modules.account_config.application.ports import AccountError
 LIMITS = {"embedding": 3, "count": 512, "metadata": 64, "generation": 22}
 
 
-def enabled():
+def enabled() -> None:
     if os.getenv("RPB_RESEARCH_AGENT_DISABLED") == "1":
         raise ProviderFailure("STATE_OPERATION_NOT_ALLOWED")
 
 
-def policy():
+def policy() -> dict[str, object]:
     value = os.getenv("RPB_RESEARCH_STRATEGY", "B")
     if value == "B":
         return {"research_strategy": value}
@@ -45,7 +46,7 @@ def save_calls(conn, row):
     conn.execute(turns.update().where(turns.c.id == row["id"]).values(payload=row["payload"]))
 
 
-def close_unknown(payload):
+def close_unknown(payload: dict[str, Any]) -> None:
     for call in payload.get("agent_calls", []):
         if call["status"] in ("reserved", "sending"):
             call["status"] = "unknown"

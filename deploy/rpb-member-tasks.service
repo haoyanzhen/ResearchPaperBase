@@ -1,0 +1,22 @@
+[Unit]
+Description=ResearchPaperBase member construction and review queues
+Requires=rpb-member-1212-db.service
+After=network.target rpb-member-1212-db.service
+
+[Service]
+WorkingDirectory=%h/.local/share/rpb-member-1212/app/repo
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONPATH=%h/.local/share/rpb-member-1212/app/repo/backend/src
+Environment=RPB_EMBEDDING_PYTHON=%h/.local/share/rpb-member-1212/app/repo/embedding-runtime/.venv/bin/python
+Environment=RPB_EMBEDDING_MODEL_DIR=%h/.local/share/rpb-member-1212/models/multilingual-e5-base
+ExecCondition=/usr/bin/test -s %h/.local/share/rpb-member-1212/private/bootstrap-complete
+ExecStart=%h/.local/share/rpb-member-1212/venv/bin/python scripts/run_member_tasks.py
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=2h
+KillMode=mixed
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=default.target

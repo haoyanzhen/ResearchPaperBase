@@ -1,8 +1,8 @@
 export type EndpointMention = { endpoint: "source" | "target"; entity_id:string; mention_id:string; identity_status:"model_asserted_local"; text_revision_id:string; chunk_id:string; start_offset:number; end_offset:number; quote:string };
 export type Evidence = { asset_kind?: string; direction?: "undirected" | "directed"; target?: {fragment_id?: string | null}; origin_evidence_id?: string | null; excerpt?: string; source_pages?: number[]; source_slides?: number[]; endpoint_mentions?: EndpointMention[]; id: string; project_id: string; knowledge_version_id: string; asset_id: string; text_source_kind: string; locator: { start_offset?: number; end_offset?: number } | null };
-export type ResearchTask = { task_id: string; attempt_id: string; project_id: string; knowledge_version_id: string; target: {type: string; id: string}; execution_status: string; event_cursor: string; status_url: string; events_url: string; partial_result_ref: {url: string} | null; warnings: {code: string; message: string}[]; material_use_notices: {reason: string; message: string}[] };
+export type ResearchTask = { stage?: string; task_id: string; attempt_id: string; project_id: string; knowledge_version_id: string; target: {type: string; id: string}; execution_status: string; event_cursor: string; status_url: string; events_url: string; partial_result_ref: {url: string} | null; warnings: {code: string; message: string}[]; material_use_notices: {reason: string; message: string}[] };
 export type Output = { task_id: string; attempt_id: string; text: string; text_length_chars: number; execution_status: string; event_cursor: string; citations: Evidence[]; warnings: {code: string; message: string}[]; material_use_notices: {reason: string; message: string}[] };
-export type Buffer = { text: string; status: string; citations: Evidence[]; warnings: {code: string; message: string}[]; notices: {reason: string; message: string}[] };
+export type Buffer = { stage?: string; text: string; status: string; citations: Evidence[]; warnings: {code: string; message: string}[]; notices: {reason: string; message: string}[] };
 type Envelope = { event_id: string; sequence: number; task_id: string; attempt_id: string; project_id: string; knowledge_version_id: string; target: {type: string; id: string}; payload: Record<string, unknown> };
 export const terminal = (status: string) => ['succeeded', 'failed', 'cancelled'].includes(status);
 
@@ -16,7 +16,7 @@ export class ResearchBuffer {
   value: Buffer;
   constructor(readonly task: ResearchTask, snapshot?: Output) {
     if (snapshot && (snapshot.task_id !== task.task_id || snapshot.attempt_id !== task.attempt_id || [...snapshot.text].length !== snapshot.text_length_chars)) throw new Error('研究快照不一致');
-    this.value = { text: snapshot?.text ?? '', status: snapshot?.execution_status ?? task.execution_status, citations: snapshot?.citations ?? [], warnings: snapshot?.warnings ?? task.warnings, notices: snapshot?.material_use_notices ?? task.material_use_notices };
+    this.value = { stage: task.stage, text: snapshot?.text ?? '', status: snapshot?.execution_status ?? task.execution_status, citations: snapshot?.citations ?? [], warnings: snapshot?.warnings ?? task.warnings, notices: snapshot?.material_use_notices ?? task.material_use_notices };
     this.value.citations.forEach(ref => this.checkCitation(ref));
   }
   private checkCitation(ref: Evidence) {
@@ -47,7 +47,8 @@ export class ResearchBuffer {
       this.value = {...this.value, citations: [...this.value.citations.filter(c => c.id !== ref.id), ref]};
     } else if (kind === 'status' || kind === 'done') {
       if (typeof payload.execution_status !== 'string' || (kind === 'done' && !terminal(payload.execution_status))) throw new Error('无效状态事件');
-      this.value = {...this.value, status: payload.execution_status};
+      this.value = {...this.value, status: payload.execution_status,
+        stage: typeof payload.stage === 'string' ? payload.stage : this.value.stage};
     } else if (kind === 'warning') {
       if (typeof payload.code !== 'string' || typeof payload.message !== 'string') throw new Error('无效提示');
       this.value = {...this.value, warnings: [...this.value.warnings, {code: payload.code, message: payload.message}]};

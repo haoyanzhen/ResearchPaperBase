@@ -228,7 +228,8 @@ def resolve(conn: Any, files: Any, project: UUID, version: UUID, identity: UUID)
     if row is None:
         from rpb.adapters.knowledge_graph_read import resolve_support
 
-        return resolve_support(conn, files, project, version, identity)
+        support: dict[str, Any] = resolve_support(conn, files, project, version, identity)
+        return support
     ref = row["body"]
     try:
         record = version_record(conn, project, version)
@@ -321,7 +322,7 @@ def resolve(conn: Any, files: Any, project: UUID, version: UUID, identity: UUID)
     return {
         **ref,
         **source_pages,
-        **({"excerpt": text[start:end]} if is_material or ref.get("origin_evidence_id") else {}),
+        "excerpt": text[start:end],
         "resolution": {
             "checked_at": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
             "integrity": "verified",

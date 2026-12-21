@@ -1,7 +1,7 @@
 # Research Paper Base 设计文档集
 
-文档版本：v1.25
-更新日期：2026-12-12
+文档版本：v1.30
+更新日期：2026-12-15
 适用项目大版本：v1  
 权威基线：`01_functional_requirements.md`、`00_layers.md`
 
@@ -45,6 +45,9 @@
 | [05_application_use_cases.md](05_application_use_cases.md) | Application Use Cases | P0 命令受理、执行、结果提交与类型化状态边界；未决分支和后续能力不冒充定稿 |
 | [05-01_internal_module_contracts.md](05-01_internal_module_contracts.md) | 内部模块与执行契约 | 模块写入归属、类型化调用、内部事件与事务/重试/取消责任 |
 | [06-01](06-01_research_agent.md) | 深度研究 Agent | 按版决策、证据记忆、受控计算、预算与审读 |
+| [06-02](06-02_research_peer_review.md) | 研究问答协作评议 | 异议分级、回应、受控计算和分项交付 |
+| [06-03](06-03_research_delivery.md) | 深度研究回答交付 | 顾问式审核、局部修订、引用和同题对照 |
+| [06-04](06-04_research_routing.md) | 研究路径选择 | Agent 约束可选自由或严格，旧任务沿用受理档位 |
 | `06_agent_knowledge_services.md` | Agent & Knowledge Services | Construction、Research、Review Agent 与 Knowledge 能力边界 |
 | `07_data_persistence.md` | Infrastructure / Data | 关系库、文件、向量、图谱、版本和同步状态的持久化设计 |
 | [08_security_permissions.md](08_security_permissions.md) | AuthZ 横切约束 | 授权矩阵、校验时机、数据流及不可信内容；SEC-D01/03已决 |

@@ -14,6 +14,7 @@ class GenerationCapacity:
     safety_margin: int
     count_request: Callable[[list[dict[str, Any]]], int]
     max_output_tokens: int = 1048576
+    ranked_path_prefix: bool = False
 
     def remaining(self, explicit_budget: int) -> tuple[int, int]:
         if (
@@ -116,22 +117,39 @@ def pack_evidence(
                 continue
     # Give every ranked original excerpt priority over relationship wrappers.
     # A low-ranked support must not jump ahead by attaching to an early path.
+    eligible = []
     for candidate in candidates:
         if candidate.id not in selected:
             continue
         for path in candidate.paths:
-            supports = path.get("support_evidence_ids")
-            assert isinstance(supports, list)
-            if any(identity not in selected for identity in supports):
+            if any(identity not in selected for identity in path["support_evidence_ids"]):
                 limited = True
-                continue
-            trial = dict(selected)
-            item = trial[candidate.id]
-            trial[candidate.id] = {**item, "graph_paths": [*item["graph_paths"], path]}
-            if len(trial) <= 12 and count(trial) <= budget:
-                selected = trial
             else:
-                limited = True
+                eligible.append((candidate.id, path))
+
+    # Large local graph fan-outs can incur hundreds of RPCs after saturation.
+    # Try whole blocks, halving a rejected block down to one path. Never assume
+    # token additivity or accept an unmeasured prefix. Small graphs stay greedy.
+    prefix = capacity.ranked_path_prefix and len(eligible) > 16
+    start, width = 0, 4 if prefix else 1
+    while start < len(eligible):
+        block = eligible[start : start + width]
+        trial = dict(selected)
+        for identity, path in block:
+            item = trial[identity]
+            trial[identity] = {**item, "graph_paths": [*item["graph_paths"], path]}
+        if count(trial) <= budget:
+            selected = trial
+            start += len(block)
+            if prefix:
+                width = min(8, width * 2)
+        elif len(block) > 1:
+            width = len(block) // 2
+        else:
+            limited = True
+            if prefix:
+                break
+            start += 1
     if candidates and not selected:
         raise ValueError("budget cannot contain any retrieved evidence")
     return PackedEvidence(tuple(selected.values()), limited, count(selected))

@@ -17,6 +17,20 @@ from psycopg import sql
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def demo_environment() -> dict[str, str]:
+    # Only the app child needs the offline embedding runtime and Research policy.
+    keys = (
+        "RPB_EMBEDDING_PYTHON",
+        "RPB_EMBEDDING_MODEL_DIR",
+        "RPB_RESEARCH_STRATEGY",
+        "RPB_RESEARCH_TARIFF",
+        "RPB_RESEARCH_DELIVERY",
+        "RPB_RESEARCH_AGENT_DISABLED",
+        "RPB_LOCAL_RESEARCH",
+    )
+    return {key: os.environ[key] for key in keys if key in os.environ}
+
+
 def run_tests(binary_dir: Path, demo: bool = False, pgvector: bool = False) -> int:
     binary_dir = binary_dir.resolve(strict=True)
     env = {
@@ -157,7 +171,9 @@ def run_tests(binary_dir: Path, demo: bool = False, pgvector: bool = False) -> i
         )
         # subprocess.run waits for/kills the sole child before the database cleanup.
         result = subprocess.run(
-            child, cwd=ROOT / "backend", env=env, timeout=1800 if demo else 1200
+            child, cwd=ROOT / "backend", check=False,
+            env=env | demo_environment() if demo else env,
+            timeout=1800 if demo else 1200,
         )
         return result.returncode
     finally:

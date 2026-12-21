@@ -1221,3 +1221,53 @@ def test_multisource_claim_requires_comparisons_with_named_source_relations(verd
         result = Provider(None, proof).generate(*args)
         assert result == good + " [1] [2]" and shown == [result]
     assert audits
+
+
+@pytest.mark.parametrize("protocol", ["openai_chat", "openai_responses", "gemini_content"])
+@pytest.mark.parametrize("prompt", ["WRITE", "WRITE_EXCERPTS", "REVISE"])
+def test_agent_writing_uses_structured_output(protocol, prompt):
+    from rpb.adapters import research_agent_prompts
+    from rpb.adapters.research_provider import request
+
+    body = request(
+        config(protocol),
+        "custom-model",
+        (),
+        "q",
+        [],
+        system=getattr(research_agent_prompts, prompt),
+    )[1]
+    if protocol == "openai_chat":
+        assert body["response_format"] == {"type": "json_object"}
+    elif protocol == "openai_responses":
+        assert body["text"]["format"] == {"type": "json_object"}
+    else:
+        assert body["generationConfig"]["responseMimeType"] == "application/json"
+
+
+@pytest.mark.parametrize("protocol", ["openai_chat", "openai_responses", "gemini_content"])
+def test_scientific_rules_keep_json_mode(protocol):
+    from rpb.adapters.research_agent_prompts import (
+        AUDIT,
+        MIX,
+        REPORTED,
+        REVISE,
+        WRITE,
+        WRITE_EXCERPTS,
+        scientific_checks,
+    )
+    from rpb.adapters.research_provider import request
+
+    for system in (
+        WRITE + MIX,
+        WRITE_EXCERPTS + REPORTED,
+        REVISE + MIX,
+        AUDIT + scientific_checks("parallax"),
+    ):
+        _, body = request(config(protocol), "custom-model", (), {}, [], system=system)
+        if protocol == "openai_chat":
+            assert body["response_format"] == {"type": "json_object"}
+        elif protocol == "openai_responses":
+            assert body["text"]["format"] == {"type": "json_object"}
+        else:
+            assert body["generationConfig"]["responseMimeType"] == "application/json"

@@ -1,6 +1,6 @@
 {
-  "version": "1.55",
-  "date": "2026-12-10",
+  "version": "1.60",
+  "date": "2026-12-16",
   "source_rows": [
     {
       "signature": "`CW/search-terms/action-preview`",
@@ -723,7 +723,7 @@
   ],
   "normative_fingerprints": {
     "04_api_contracts.md": "b89bb1c68f89a2191b643091ed0d1d8b7564892da530f3c447a3200ca1f98824",
-    "04-01_p0_operation_contracts.md": "31a47a93006565f0c61a83052e4be6152aed9611be1efb766c60c18540b26a69",
+    "04-01_p0_operation_contracts.md": "1429a4e0a43f20a66ed7e57011a883e3fd4c18e876df3c469db7a8dc6dc1091a",
     "04-02_transport_task_file_contracts.md": "ca1bde2b40cfb273741c805e38342a1df9679a817fa0a4eb54069a6fd2f70f01"
   },
   "operation_coverage": {

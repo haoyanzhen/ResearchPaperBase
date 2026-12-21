@@ -3,6 +3,7 @@
 import copy
 import secrets
 from contextlib import contextmanager
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import UUID, uuid4
@@ -23,6 +24,7 @@ from rpb.adapters.research_agent import ResearchAgent
 from rpb.adapters.research_citation_sources import bind_citation_documents
 from rpb.adapters.research_dispatch import Dispatch, close_unknown, enabled
 from rpb.adapters.research_inputs import question_dependency, read_history
+from rpb.adapters.research_observation import for_packing, measure, observed_turn
 from rpb.adapters.research_provider import CitedAnswer
 from rpb.adapters.research_tables import sessions
 from rpb.adapters.research_turn_tables import turns
@@ -173,31 +175,34 @@ class ResearchWorker:
         inputs: dict[str, str] | None = None,
     ) -> Any:
         with self.store.account.engine.begin() as conn:
-            project, row = self.lock_row(conn, identity)
-            if self.check(conn, project, row, execution) != secret:
-                raise ProviderFailure("CONFIG_SECRET_UNAVAILABLE")
-            state = load(conn, project)
-            read_history(conn, project, row, state)
-            if scope is not None:
-                current = read_scope(
-                    conn, project, row["owner_id"], state, scope.vector_view, scope.graph_view
-                )
-                if current.digest != scope.scope.digest:
-                    raise ScopeChanged()
-            if inputs:
-                # Only this command's own direct question has the submission exception.
-                historical = {
-                    sid: rev for sid, rev in inputs.items() if sid != str(row["user_message_id"])
-                }
-                if historical and not dependency_allowed(
-                    {"source_ids": list(historical), "source_revisions": historical},
-                    state,
-                    row["owner_id"],
-                    project,
-                ):
-                    raise ProviderFailure("STATE_OPERATION_NOT_ALLOWED")
-            if row["payload"].get("research_strategy", "B") != "B":
-                enabled()
+            with measure("permit"):
+                project, row = self.lock_row(conn, identity)
+                if self.check(conn, project, row, execution) != secret:
+                    raise ProviderFailure("CONFIG_SECRET_UNAVAILABLE")
+                state = load(conn, project)
+                read_history(conn, project, row, state)
+                if scope is not None:
+                    current = read_scope(
+                        conn, project, row["owner_id"], state, scope.vector_view, scope.graph_view
+                    )
+                    if current.digest != scope.scope.digest:
+                        raise ScopeChanged()
+                if inputs:
+                    # Only this command's own direct question has the submission exception.
+                    historical = {
+                        sid: rev
+                        for sid, rev in inputs.items()
+                        if sid != str(row["user_message_id"])
+                    }
+                    if historical and not dependency_allowed(
+                        {"source_ids": list(historical), "source_revisions": historical},
+                        state,
+                        row["owner_id"],
+                        project,
+                    ):
+                        raise ProviderFailure("STATE_OPERATION_NOT_ALLOWED")
+                if row["payload"].get("research_strategy", "B") != "B":
+                    enabled()
             yield conn, row
 
     def run_once(self) -> bool:
@@ -252,6 +257,7 @@ class ResearchWorker:
             self.fail(identity, execution, error)
         return True
 
+    @observed_turn
     def execute(self, identity: UUID, execution: str) -> None:
         deciding = False
         for retry in range(3):
@@ -261,14 +267,15 @@ class ResearchWorker:
                     secret = self.check(conn, project, row, execution)
                     state = load(conn, project)
                     history, dependencies = read_history(conn, project, row, state)
-                    data = read_published_query(
-                        conn,
-                        self.files,
-                        project,
-                        row["owner_id"],
-                        state,
-                        row["knowledge_version_id"],
-                    )
+                    with measure("knowledge_read"):
+                        data = read_published_query(
+                            conn,
+                            self.files,
+                            project,
+                            row["owner_id"],
+                            state,
+                            row["knowledge_version_id"],
+                        )
                     dependencies.update(question_dependency(row)["source_revisions"])
                     notices = (
                         [{"reason": "available_subset", "message": "当前权限限制了可用资料范围。"}]
@@ -309,9 +316,15 @@ class ResearchWorker:
                         row["text"],
                     )
 
+                    agent.advisory = (
+                        strategy == "E" and row["payload"].get("delivery_mode") == "advisory"
+                    )
+                    if agent.advisory:
+                        agent.constraint = row["payload"].get("agent_constraint", "strict")
                     if row["payload"].get("continue_without_evidence"):
                         agent = None
 
+                @measure("embedding")
                 def embed(query):
                     with self.embedding(
                         lambda: self.permit(
@@ -322,6 +335,7 @@ class ResearchWorker:
                             raise ValueError("query embedding profile mismatch")
                         return embed_query(query, embedder)
 
+                @measure("search")
                 def search(query):
                     query_vector, windows = (
                         dispatch.embedding(query, data.embedding_profile, lambda: embed(query))
@@ -365,7 +379,7 @@ class ResearchWorker:
                         conn,
                         live,
                         "running",
-                        stage="generation",
+                        stage="packing" if agent else "generation",
                         retrieval_status="found" if ranking else "empty",
                     )
                 audit = {
@@ -401,7 +415,14 @@ class ResearchWorker:
                             "safety_margin": capacity.safety_margin,
                         }
                     )
-                    packed = pack_ranked_evidence(project["id"], data, ranking, capacity, 8192)
+                    if (
+                        strategy == "B"
+                        and getattr(getattr(provider, "http", None), "streaming_chat", False)
+                        is True
+                    ):
+                        capacity = replace(for_packing(capacity), ranked_path_prefix=False)
+                    with measure("packing"):
+                        packed = pack_ranked_evidence(project["id"], data, ranking, capacity, 8192)
                     record_preparation(
                         {
                             "status": "prepared",
@@ -418,7 +439,10 @@ class ResearchWorker:
                     raise
                 seen = {row["text"].strip().casefold()}
                 followup = getattr(provider, "followup", None)
-                for step in range(3):
+                planning_limit = 2
+                if agent and agent.advisory:
+                    planning_limit = {"free": 0, "guided": 1, "strict": 2}[agent.constraint]
+                for step in range(planning_limit + 1):
                     # Keep dependencies even for passages displaced by a later search.
                     refs = {i["evidence"]["target"]["text_revision_id"] for i in packed.items}
                     for chunk in data.chunk_rows.values():
@@ -426,8 +450,13 @@ class ResearchWorker:
                             dependencies.update(chunk["dependencies"]["source_revisions"])
                     if not packed.items or followup is None:
                         break
-                    if step == 2:
-                        trace["followup_stop"] = "limit"
+                    if step == planning_limit:
+                        trace["followup_stop"] = "limit" if step else "stop"
+                        if agent and agent.advisory:
+                            agent.memory.stop = trace["followup_stop"]
+                            if not step:
+                                trace.update(followup_decisions=0, followup_searches=0)
+                                agent.memory.questions = [dict(id="q1", need=row["text"], gap="")]
                         break
                     deciding = True
                     trace.update(followup_decisions=step + 1, followup_searches=step)
@@ -465,12 +494,18 @@ class ResearchWorker:
                         )
                         break
                     seen.add(query.casefold())
+                    if agent:
+                        with self.store.account.engine.begin() as conn:
+                            project, live = self.lock_row(conn, identity)
+                            self.check(conn, project, live, execution)
+                            self.persist(conn, live, "running", stage="followup")
                     hits, counts, extra = search(query)
                     windows += extra
                     trace["followup_searches"] = step + 1
                     trace.setdefault("followup_counts", []).append(counts)
                     ranking = merge_rankings(ranking, hits)
-                    packed = pack_ranked_evidence(project["id"], data, ranking, capacity, 8192)
+                    with measure("packing"):
+                        packed = pack_ranked_evidence(project["id"], data, ranking, capacity, 8192)
                 if agent:
                     if not packed.items:
                         raise ProviderFailure("CONFIG_CONNECTION_FAILED")
@@ -501,6 +536,7 @@ class ResearchWorker:
                 if deciding or retry == 2:
                     raise ProviderFailure("STATE_REVISION_CONFLICT") from None
 
+    @measure("audit_write")
     def record_capacity(self, identity, execution, trace, summary):
         if summary.get("stage", "").startswith("agent_"):
             trace.setdefault("agent_stages", []).append(summary)
@@ -518,7 +554,13 @@ class ResearchWorker:
         with self.store.account.engine.begin() as conn:
             project, live = self.lock_row(conn, identity)
             self.check(conn, project, live, execution)
-            self.persist(conn, live, "running", retrieval_trace=dict(trace))
+            stage = {
+                "agent_plan": "planning",
+                "agent_synthesis": "synthesis",
+                "agent_review": "reviewing",
+                "agent_revision": "revising",
+            }.get(summary.get("stage"), live["payload"]["stage"])
+            self.persist(conn, live, "running", stage=stage, retrieval_trace=dict(trace))
 
     def generate(
         self,
@@ -592,7 +634,22 @@ class ResearchWorker:
                 yield decision
             dispatched = True
 
+        published_refs: set[str] = set()
+
         def publish(delta: str) -> None:
+            # Metered answers must settle all receipts before any text can be released.
+            # Publish sealed paragraphs separately, with a fresh permission check per commit.
+            if dispatch and agent and agent.advisory and isinstance(delta, CitedAnswer):
+                if len(delta) > 100000 or (secret and secret in delta):
+                    raise ProviderFailure("PROVIDER_RESPONSE_INVALID")
+                # A warning belongs to the last paragraph, never a stand-alone answer.
+                parts = delta.split("\n", agent.delivery_summary["paragraphs"] - 1)
+                for i, part in enumerate(parts):
+                    commit_delta(CitedAnswer(("\n" if i else "") + part, delta.citations))
+            else:
+                commit_delta(delta)
+
+        def commit_delta(delta: str) -> None:
             if not dispatched:
                 raise ProviderFailure("PROVIDER_RESPONSE_INVALID")
             if not isinstance(delta, str) or len(delta) > 100000:
@@ -601,8 +658,10 @@ class ResearchWorker:
                 return
             with self.store.account.engine.begin() as conn:
                 project, live = self.lock_row(conn, identity)
-                self.check(conn, project, live, execution)
+                if self.check(conn, project, live, execution) != secret:
+                    raise ProviderFailure("CONFIG_SECRET_UNAVAILABLE")
                 state = load(conn, project)
+                read_history(conn, project, live, state)
                 history_sources = {
                     sid: rev
                     for sid, rev in dependencies.items()
@@ -617,25 +676,31 @@ class ResearchWorker:
                     raise ProviderFailure("STATE_OPERATION_NOT_ALLOWED")
                 if dispatch:
                     dispatch.verify(live)
-                    if (
-                        read_scope(
-                            conn,
-                            project,
-                            live["owner_id"],
-                            state,
-                            data.vector_view,
-                            data.graph_view,
-                        ).digest
-                        != data.scope.digest
-                    ):
-                        raise ProviderFailure("STATE_REVISION_CONFLICT")
+                if (
+                    read_scope(
+                        conn,
+                        project,
+                        live["owner_id"],
+                        state,
+                        data.vector_view,
+                        data.graph_view,
+                    ).digest
+                    != data.scope.digest
+                ):
+                    raise ProviderFailure("STATE_REVISION_CONFLICT")
                 partial = live["payload"].get("partial_text", "") + delta
                 if len(partial) > 1000000 or (secret and secret in partial):
                     raise ProviderFailure("PROVIDER_RESPONSE_INVALID")
                 delta_payload = {"text": delta}
                 if isinstance(delta, CitedAnswer):
-                    register(conn, project["id"], live["knowledge_version_id"], delta.citations)
-                    for item in delta.citations:
+                    fresh = [
+                        item
+                        for item in delta.citations
+                        if item["evidence"]["id"] not in published_refs
+                    ]
+                    register(conn, project["id"], live["knowledge_version_id"], fresh)
+                    for item in fresh:
+                        published_refs.add(item["evidence"]["id"])
                         self.persist(
                             conn,
                             live,
@@ -659,23 +724,24 @@ class ResearchWorker:
                 dispatch.record(summary)
             self.record_capacity(identity, execution, trace, summary)
 
-        text = (agent or provider or self.provider).generate(
-            row["payload"]["config"],
-            row["payload"]["model_selection"]["model_id"],
-            secret,
-            history,
-            row["text"],
-            bind_citation_documents(
-                packed.items,
-                data.citation_documents,
-                permit_pdf=lambda: self.permit(
-                    identity, execution, secret, scope=data, inputs=dependencies
+        with measure("generation"):
+            text = (agent or provider or self.provider).generate(
+                row["payload"]["config"],
+                row["payload"]["model_selection"]["model_id"],
+                secret,
+                history,
+                row["text"],
+                bind_citation_documents(
+                    packed.items,
+                    data.citation_documents,
+                    permit_pdf=lambda: self.permit(
+                        identity, execution, secret, scope=data, inputs=dependencies
+                    ),
                 ),
-            ),
-            authorize,
-            publish,
-            record_capacity=record,
-        )
+                authorize,
+                publish,
+                record_capacity=record,
+            )
         if (
             not dispatched
             or not isinstance(text, str)
@@ -685,26 +751,27 @@ class ResearchWorker:
             raise ProviderFailure("PROVIDER_RESPONSE_INVALID")
         with self.store.account.engine.begin() as conn:
             project, live = self.lock_row(conn, identity)
-            self.check(conn, project, live, execution)
+            if self.check(conn, project, live, execution) != secret:
+                raise ProviderFailure("CONFIG_SECRET_UNAVAILABLE")
             if dispatch:
                 dispatch.verify(live)
-                if (
-                    read_scope(
-                        conn,
-                        project,
-                        live["owner_id"],
-                        load(conn, project),
-                        data.vector_view,
-                        data.graph_view,
-                    ).digest
-                    != data.scope.digest
-                ):
-                    raise ProviderFailure("STATE_REVISION_CONFLICT")
-                if agent:
-                    trace["agent_computations"] = agent.proofs
-                    trace["agent_summary"] = agent.memory.summary(
-                        agent.memory.observe(packed.items)
-                    )
+            if (
+                read_scope(
+                    conn,
+                    project,
+                    live["owner_id"],
+                    load(conn, project),
+                    data.vector_view,
+                    data.graph_view,
+                ).digest
+                != data.scope.digest
+            ):
+                raise ProviderFailure("STATE_REVISION_CONFLICT")
+            if dispatch and agent:
+                if agent.advisory:
+                    trace["delivery_summary"] = agent.delivery_summary
+                trace["agent_computations"] = agent.proofs
+                trace["agent_summary"] = agent.memory.summary(agent.memory.observe(packed.items))
             if live["payload"].get("partial_text", "") != text:
                 raise ProviderFailure("PROVIDER_RESPONSE_INVALID")
             state = load(conn, project)
