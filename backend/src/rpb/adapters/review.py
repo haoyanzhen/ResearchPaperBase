@@ -18,6 +18,7 @@ from rpb.adapters.research_turns import stamp
 from rpb.adapters.review_brief import brief_impact
 from rpb.adapters.review_execution import ReviewExecution
 from rpb.adapters.review_final import (
+    completed_markdown,
     confirmed_sources,
     current_final,
     final_citation_advice,
@@ -1146,6 +1147,24 @@ class ReviewStore(ReviewExecution):
         ):
             raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
         verify_final_references(conn, project["id"], final)
+        rendered, problems, occurrences = completed_markdown(
+            final, saved_bibliography(state, final)
+        )
+        if rendered != final["content"]["content"]:
+            state.setdefault("final_archive", []).append(copy.deepcopy(final))
+            previous_state = final["content"]["content_state"]
+            write_content(final, rendered, actor, "Review.Complete", stamp(now))
+            final.pop("confirmed_revision")
+            final["content"]["content_state"] = previous_state
+            final.pop("review_source_id", None)
+        final["citation_format"] = "paper_passage"
+        final["citation_occurrences"] = occurrences
+        if problems:
+            diagnostics = review_issues(
+                problems, final["knowledge_version_id"], final["revision"], "citation_link"
+            )
+            final["citation_issues"].extend(diagnostics)
+            final["issues"].extend(diagnostics)
         state["completion"] = {
             "final_id": final["id"],
             "final_revision": final["revision"],
@@ -1309,7 +1328,12 @@ class ReviewStore(ReviewExecution):
         final.pop("keywords", None)
         final["original_bibliography"] = saved_bibliography(state, final)
         final["citation_issues"] = review_issues(
-            final_citation_advice(markdown, final["references"], final["original_bibliography"]),
+            final_citation_advice(
+                markdown,
+                final["references"],
+                final["original_bibliography"],
+                paper_passages=final.get("citation_format") == "paper_passage",
+            ),
             final["knowledge_version_id"],
             final["revision"],
             "citation_link",

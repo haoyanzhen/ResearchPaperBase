@@ -1,7 +1,7 @@
 # API 附录：P0 操作与数据契约
 
-文档版本：v1.80
-更新日期：2026-12-16
+文档版本：v1.81
+更新日期：2026-12-22
 依据：[需求基线](01_functional_requirements.md)、[领域核心](02_domain_core.md)、[API 主文](04_api_contracts.md)
 适用范围：P0 设计契约；不是实现或验收通过声明。
 
@@ -368,6 +368,8 @@ ResearchAttemptView 可附 retrieval_sources，仅在有证据且成功采纳时
 - `FinalView={id,revision,content:Content,abstract:string,keywords:string[],references:EvidenceRef[],source_outline_revision:Revision,source_chapter_revisions:{chapter_id,revision}[],knowledge_version_id:ID,acceptance:accepted|rejected,acceptance_source:default|explicit_rejection,issues:ReviewIssue[],trace:Trace}`。content 是唯一可写的完整 Markdown 文章，摘要/关键词/参考文献为同修订只读投影，不独立保存冲突正文。
 
 ReviewRun 的 accepted 不自动推进 succeeded；无活动任务且可继续时为 waiting_user。终稿保存后当前修订即可读取和下载，无独立导出快照、过期状态或重新生成快照命令。完成检查当前 accepted 终稿、无活动任务及来源大纲/必需章节仍有效；成功后整个 Run 只读，P0 不提供 reopen 或复制 Run 编辑。完成不是下载前置。新生成结果独立完成后按输入修订及人工覆盖授权提交，失败/迟到不覆盖旧稿。人工终稿编辑不反向使章节确认失效。
+
+章节、汇总和校对中的 Markdown 使用 `[1 p1]`，同一登记资产内的 p 序号映射到具体 EvidenceRef。全文汇总时按正文首引重新编号，书目每项登记来源占一行。只有 Review.Complete 成功时将正文有效标记简化为 `[1]`；正文改变时产生新终稿修订，原修订的审查与证据仍可追溯。完成后的读取、下载与回执指向同一修订。新格式通过可选字段 `citation_format=paper_passage` 标识。完成稿的 `citation_occurrences` 按正文顺序记录每处标记的 UTF-16 偏移 `start`（含）、`end`（不含）及 `evidence_ids`；同一段连续引用同篇的多个片段折叠后，该处保留全部对应证据。
 
 引用遵循 FR-033 学术规范：借用内容注明来源、直接引文准确定位、摘要证据明确标示、事实与自己的推论区分。只做标记—参考条目—EvidenceRef 的机械对应检查和已有章节/全文建议式审查，不以数量或 Agent 分数判定学术充分性。人工正文坏标记允许保存并显示问题，不注册伪有效 EvidenceRef；越权/跨 Project/与引用自身记录版本不符的证据读取和关联仍拒绝。旧审查不能冒充当前修订审查。
 

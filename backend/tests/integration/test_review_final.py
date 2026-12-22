@@ -23,7 +23,16 @@ from rpb.adapters.review_final import assemble_body, components
 
 
 @pytest.mark.parametrize(
-    "stale_source", [False, True, "components", "protected_aggregate", "download_revocation"]
+    "stale_source",
+    [
+        False,
+        True,
+        "components",
+        "protected_aggregate",
+        "download_revocation",
+        "download_rejection",
+        "source_revocation",
+    ],
 )
 def test_finalize_and_review_mixed_versions(subject, monkeypatch, tmp_path, stale_source):
     c, headers, root, app, engine, _ = subject
@@ -216,6 +225,25 @@ def test_finalize_and_review_mixed_versions(subject, monkeypatch, tmp_path, stal
             with authorize():
                 recorded.append((system, json.loads(query)))
             if system == g.FINAL_METADATA:
+                if stale_source == "source_revocation":
+                    source = (
+                        root + "/material-sources/" + manual["review_source_id"] + "/classification"
+                    )
+                    classification = c.get(source).json()["data"]
+                    change = post(
+                        c,
+                        headers,
+                        source + "/correct",
+                        {
+                            "expected_revision": classification["revision"],
+                            "content_revision": manual["revision"],
+                            "classification": "private",
+                            "basis": "Withdrawn before independent final review",
+                            "explicit_confirmation": True,
+                        },
+                        str(uuid4()),
+                    )
+                    assert change.status_code == 200, change.text
                 return {"abstract": self.abstract, "keywords": ["observations"]}
             return {
                 "issues": [
@@ -232,6 +260,17 @@ def test_finalize_and_review_mixed_versions(subject, monkeypatch, tmp_path, stal
     worker = worker_module.ReviewWorker(store, tmp_path, None, provider)
     assert worker.run_once()
     result = c.get(handle["status_url"]).json()["data"]
+    if stale_source == "source_revocation":
+        assert result["execution_status"] == "failed", result
+        registration = c.get(
+            root + "/material-sources/" + manual["review_source_id"] + "/classification"
+        )
+        assert registration.json()["data"]["classification"] == "private"
+        assert [system for system, _ in recorded] == [g.FINAL_METADATA]
+        assert get("")["current_final_id"] is None
+        assert get(first)["content"] == first_confirmed["content"]
+        assert get(second)["content"] == second_confirmed["content"]
+        return
     assert result["execution_status"] == "succeeded", result
     final_id = result["result_refs"][0]["id"]
     final_path = "/finals/" + final_id
@@ -248,12 +287,18 @@ def test_finalize_and_review_mixed_versions(subject, monkeypatch, tmp_path, stal
     assert final["source_chapter_titles"][first_confirmed["id"]] == first_confirmed["title"]
     assert final["source_chapter_revisions"] == args["source_revisions"]["chapters"]
     assert final["knowledge_version_id"] == v3 and final["references"] == refs
-    assert "Human-approved wording [1] [999]." in final["content"]["content"]
-    assert "Second source wording [2]." in final["content"]["content"]
+    assert "Human-approved wording [1 p1] [999]." in final["content"]["content"]
+    assert "Second source wording [1 p2]." in final["content"]["content"]
     assert final["content"]["content"].count("DOI 10.1/original") == 1
     assert final["citation_issues"][0]["kind"] == "citation_link"
     assert get(first) == first_confirmed and get(second) == second_confirmed
     assert [s for s, _ in recorded] == [g.FINAL_METADATA, g.FINAL_REVIEW]
+    # Summarization sees the body only; the independent audit gets the bound excerpts.
+    assert set(recorded[0][1]) == {"manuscript"}
+    assert [(x["marker"], x["excerpt"]) for x in recorded[1][1]["original_citations"]] == [
+        ("[1 p1]", "Text from " + v1),
+        ("[1 p2]", "Text from " + v2),
+    ]
     assert recorded[1][1]["manuscript"] == final["content"]["content"]
     assert [x["knowledge_version_id"] for x in recorded[1][1]["original_citations"]] == [v1, v2]
 
@@ -388,6 +433,7 @@ def test_finalize_and_review_mixed_versions(subject, monkeypatch, tmp_path, stal
             c.get(admitted.json()["data"]["status_url"]).json()["data"]["execution_status"]
             == "succeeded"
         )
+        assert recorded[-1] == (g.FINAL_METADATA, {"manuscript": saved["content"]["content"]})
         updated = get(final_path)
         assert updated["content"]["content"] == saved["content"]["content"].replace(
             "A concise summary.", "New abstract."
@@ -576,6 +622,31 @@ def test_finalize_and_review_mixed_versions(subject, monkeypatch, tmp_path, stal
             assert streamed.content == marked["content"]["content"].encode()
             return changed
 
+    if stale_source == "download_rejection":
+        endpoint = url + final_path
+        token = c.post(
+            endpoint + "/action-preview",
+            headers=headers,
+            json=dict(action="reject", expected_revision=marked["revision"]),
+        )
+        assert token.status_code == 200, token.text
+        rejected = during_download(
+            lambda: post(
+                c,
+                headers,
+                endpoint + "/reject",
+                dict(
+                    expected_revision=marked["revision"],
+                    acknowledged_risk_ids=[],
+                    confirmation_token=token.json()["data"]["confirmation_token"],
+                ),
+                str(uuid4()),
+            )
+        )
+        assert rejected.status_code == 200, rejected.text
+        assert c.get(download, params={"expected_revision": marked["revision"]}).status_code == 404
+        assert c.get(endpoint).status_code == 404
+        return
     if stale_source == "download_revocation":
         permit = lifecycle_preview(c, headers, root, c.get(root).json()["data"], "delete")
         assert permit.status_code == 200, permit.text
@@ -701,7 +772,17 @@ def test_finalize_and_review_mixed_versions(subject, monkeypatch, tmp_path, stal
         and done["revision"] != before_completion["revision"]
     )
     assert done["current_final_id"] == final_id and done["tasks"] == before_completion["tasks"]
-    assert get("") == done and get(final_path) == new
+    proofread = get(final_path)
+    assert proofread["revision"] != new["revision"] and get("") == done
+    assert proofread["review_history"] == new["review_history"]
+    assert proofread["references"] == refs
+    assert [x["evidence_ids"] for x in proofread["citation_occurrences"]] == [
+        [ref["id"]] for ref in refs
+    ]
+    assert c.get(download, params=exact).status_code == 412
+    markdown = markdown.replace("[1 p1]", "[1]").replace("[1 p2]", "[1]")
+    assert proofread["content"]["content"] == markdown
+    exact = {"expected_revision": proofread["revision"]}
     replay = post(c, headers, complete_path, completion, "complete-reviewed-run")
     assert replay.status_code == 200 and replay.json()["data"] == done
     assert (
@@ -750,7 +831,7 @@ def test_finalize_and_review_mixed_versions(subject, monkeypatch, tmp_path, stal
         == 409
     )
     assert c.get(download, params=exact).content == markdown.encode()
-    assert get(final_path) == new and get("") == done
+    assert get(final_path) == proofread and get("") == done
 
     outsider = type(c)(app, base_url=str(c.base_url))
     outside_headers = csrf(outsider)
@@ -758,6 +839,65 @@ def test_finalize_and_review_mixed_versions(subject, monkeypatch, tmp_path, stal
     assert register(outsider, outside_headers, "Bob", "bob@example.invalid").status_code == 201
     login(outsider, outside_headers, "Bob")
     assert outsider.get(download, params=exact).status_code == 404
+    assert post(outsider, csrf(outsider), issue_path, disposition, str(uuid4())).status_code == 404
+    assert outsider.get(url + final_path).status_code == 404
+    # All commands below use fresh receipts and the exact currently saved revisions.
+    final_body = dict(model_body, expected_revision=new["revision"])
+    for path, changes in (
+        ("/brief", dict(topic="Changed topic")),
+        ("/outline", dict(title="Changed outline")),
+    ):
+        response = c.patch(
+            url + path,
+            headers=headers | {"Idempotency-Key": str(uuid4())},
+            json=dict(expected_revision=get(path)["revision"], acknowledged_risk_ids=[], **changes),
+        )
+        assert response.status_code == 409, (path, response.text)
+        assert response.json()["error"]["code"] == "STATE_OPERATION_NOT_ALLOWED", path
+    confirm_body = dict(acknowledged_risk_ids=[], confirmation_token="unused")
+    for path, payload in (
+        (complete_path, dict(completion, expected_revision=done["revision"])),
+        (url + "/outline/confirm", dict(confirm_body, expected_revision=outline["revision"])),
+        (
+            url + first + "/confirm",
+            dict(confirm_body, expected_revision=first_confirmed["revision"]),
+        ),
+        (url + first + "/source", dict(expected_revision=first_confirmed["revision"])),
+        (
+            url + first + "/issues/" + str(uuid4()) + "/resolve",
+            dict(
+                expected_revision=first_confirmed["revision"],
+                issue_revision=str(uuid4()),
+                action="ignore",
+            ),
+        ),
+        (
+            active["cancel_url"],
+            dict(expected_revision=active["revision"], attempt_id=active["attempt_id"]),
+        ),
+        (issue_path, dict(disposition, expected_revision=new["revision"])),
+        (
+            url + final_path + "/reject",
+            dict(
+                expected_revision=new["revision"],
+                acknowledged_risk_ids=[],
+                confirmation_token="unused",
+            ),
+        ),
+        (url + final_path + "/generate-components", dict(final_body, components=["abstract"])),
+        (url + "/finalize", rerun_args),
+        (
+            url + first + "/generate",
+            dict(model_body, expected_revision=first_confirmed["revision"]),
+        ),
+        (url + first + "/review", dict(model_body, expected_revision=first_confirmed["revision"])),
+        (url + "/outline/generate", dict(model_body, expected_revision=outline["revision"])),
+        (url + "/outline/review", dict(model_body, expected_revision=outline["revision"])),
+    ):
+        response = post(c, headers, path, payload, str(uuid4()))
+        assert response.status_code == 409, (path, response.text)
+        assert response.json()["error"]["code"] == "STATE_OPERATION_NOT_ALLOWED", path
+    assert get(final_path) == proofread and get("") == done
     project = c.get(root).json()["data"]
     archive_token = lifecycle_preview(c, headers, root, project).json()["data"]
     assert archive(c, headers, root, confirmed(archive_token)).status_code == 200
@@ -770,7 +910,7 @@ def test_final_assembly_preserves_literal_markers():
     literal = rf"Inline {backtick}[1]{backtick}, escaped \[1], and [1](https://example.org)."
     literal += f"\n\n{fence}text\n[1]\n{fence}\n"
     literal += f"\n> {fence}\n> [1]\n> {fence}\n"
-    first, second = {"id": "first"}, {"id": "second"}
+    first, second = {"id": "first", "asset_id": "a"}, {"id": "second", "asset_id": "b"}
     body, refs, issues = assemble_body(
         [
             {"title": "First", "evidence": [first], "content": {"content": "[1]"}},
@@ -784,7 +924,7 @@ def test_final_assembly_preserves_literal_markers():
         ]
     )
     assert literal in body
-    assert rf"Unclosed {backtick} cite [2], missing \[2] [999]." in body
+    assert rf"Unclosed {backtick} cite [2 p1], missing \[2] [999]." in body
     assert refs == [first, second]
     assert len(issues) == 2
 
@@ -803,3 +943,32 @@ def test_final_metadata_stops_at_chapter_headings_and_ignores_fenced_headings():
         "## 关键词\n\n测光、光谱\n\n## 第一章\n\n## 摘要\n\n后文\n"
     )
     assert components(markdown) == ("首段\n~~~example\n## 关键词\n~~~", ["测光", "光谱"])
+
+
+def test_complete_unchanged_legacy_manuscript_keeps_revision_and_review_history(subject):
+    from test_review_final_editor_browser import seed_final
+
+    client, headers, root, _, engine, _ = subject
+    ready(subject, materials=False)
+    run_id, old = seed_final(engine, UUID(root.split("/")[-1]))
+    url = f"{root}/review-runs/{run_id}"
+    final_url = url + "/finals/" + old["id"]
+    revision = client.get(url).json()["data"]["revision"]
+    before = client.get(final_url).json()["data"]
+    completed = post(
+        client,
+        headers,
+        url + "/complete",
+        {"expected_revision": revision, "final_id": old["id"], "final_revision": old["revision"]},
+    )
+    assert completed.status_code == 200, completed.text
+    assert completed.json()["data"]["lifecycle_status"] == "succeeded"
+    current = client.get(final_url).json()["data"]
+    assert (
+        current["content"] == before["content"]
+        and current["review_history"] == before["review_history"]
+    )
+    assert current["revision"] == old["revision"]
+    assert current["citation_occurrences"] == []
+    download = client.get(final_url + "/download", params={"expected_revision": old["revision"]})
+    assert download.status_code == 200 and download.text == old["content"]["content"]

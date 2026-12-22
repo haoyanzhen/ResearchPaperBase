@@ -3,12 +3,12 @@
 import hashlib
 import hmac
 import json
-import re
 from collections.abc import Iterable
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
+from rpb.adapters.review_citations import chapter_reference_map, citation_layout
 from rpb.adapters.search_terms import classification, policy_view
 from rpb.modules.account_config.application.ports import AccountError
 
@@ -288,8 +288,9 @@ def review_issues(
 
 
 def check_edited_markers(chapter):
-    labels = set(re.findall(r"\[([0-9]+)\]", chapter["content"]["content"]))
-    registered = {str(index) for index in range(1, len(chapter["evidence"]) + 1)}
+    tokens, _ = citation_layout(chapter["content"]["content"])
+    labels = {label for _, _, label in tokens}
+    registered = chapter_reference_map(chapter).keys()
     advice = [
         {
             "description": f"引用标记 [{label}] 缺少已登记的证据。",

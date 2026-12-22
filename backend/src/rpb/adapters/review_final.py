@@ -6,6 +6,12 @@ import re
 from markdown_it import MarkdownIt
 
 from rpb.adapters.knowledge_baseline_papers import content_digest
+from rpb.adapters.review_citations import (
+    PAPER_PASSAGE,
+    chapter_reference_map,
+    citation_layout,
+    paper_passage_labels,
+)
 
 MARKER = re.compile(r"\[([0-9]+)\]")
 
@@ -61,91 +67,28 @@ def preview_revision(state, sources):
     return content_digest(basis)
 
 
-FENCE = re.compile(r"^ {0,3}(\x60{3,}|~{3,})(.*)")
-INLINE = re.compile(r"\x60+|\\.|\[([0-9]+)\](?!\()")
-
-
-def citation_layout(markdown):
-    # Ignore code delimiters only when they form a closed inline span.
-    quote = re.compile(r"^(?: {0,3}>[ \t]?)+")
-    paragraph, tokens, offset = [], [], 0
-    fence, fence_prefix, depth = "", "", 0
-
-    def flush():
-        closing = {}
-        for index in range(len(paragraph) - 1, -1, -1):
-            start, end, label, span = paragraph[index]
-            if span:
-                paragraph[index] = (start, end, label, closing.get(span))
-                closing[span] = index
-        index = 0
-        while index < len(paragraph):
-            start, end, label, close = paragraph[index]
-            if label:
-                tokens.append((start, end, label))
-            index = close + 1 if close is not None and not label else index + 1
-        paragraph.clear()
-
-    for original in markdown.splitlines(keepends=True):
-        prefix = quote.match(original)
-        start = prefix.end() if prefix else 0
-        line = original[start:]
-        level = prefix[0].count(">") if prefix else 0
-        if fence and level < depth:
-            fence = ""
-        boundary = FENCE.match(line)
-        if boundary and (
-            not fence
-            or (
-                boundary[1][0] == fence[0]
-                and len(boundary[1]) >= len(fence)
-                and not boundary[2].strip()
-            )
-        ):
-            flush()
-            fence = "" if fence else boundary[1]
-            if fence:
-                fence_prefix, depth = original[:start], level
-        elif not fence:
-            if not line.strip() or line.startswith(("    ", "\t")):
-                flush()
-            else:
-                for match in INLINE.finditer(line):
-                    if match[1] or match[0][0] == "\x60":
-                        span = len(match[0]) if not match[1] else None
-                        paragraph.append(
-                            (
-                                offset + start + match.start(),
-                                offset + start + match.end(),
-                                match[1],
-                                span,
-                            )
-                        )
-        offset += len(original)
-    flush()
-    return tokens, fence_prefix + fence if fence else ""
-
-
 def assemble_body(chapters):
     """Only chapter headings and numeric citation markers are formatted."""
     numbered, sources, issues = {}, [], []
     for chapter in chapters:
         markdown = chapter["content"]["content"]
-        local = {str(n): ref for n, ref in enumerate(chapter["evidence"], 1)}
+        local = chapter_reference_map(chapter)
         citations, closing_fence = citation_layout(markdown)
         for _, _, label in citations:
             if (ref := local.get(label)) is not None:
-                numbered.setdefault(ref["id"], (len(numbered) + 1, ref))
+                numbered.setdefault(ref["id"], ref)
         sources.append((chapter["title"], markdown, local, citations, closing_fence))
 
     blocks = []
-    assigned = {str(number) for number, _ in numbered.values()}
+    references = list(numbered.values())
+    labels = dict(zip(numbered, paper_passage_labels(references), strict=True))
+    assigned = set(labels.values()) | {label.split()[0] for label in labels.values()}
     for title, markdown, local, citations, closing_fence in sources:
         pieces, cursor = [], 0
         for start, end, label in citations:
             pieces.append(markdown[cursor:start])
             if (ref := local.get(label)) is not None:
-                pieces.append(f"[{numbered[ref['id']][0]}]")
+                pieces.append(f"[{labels[ref['id']]}]")
             else:
                 marker = markdown[start:end]
                 pieces.append(f"\\{marker}" if label in assigned else marker)
@@ -161,24 +104,39 @@ def assemble_body(chapters):
             # A standalone chapter has an implicit EOF fence close.
             pieces.append(("" if markdown.endswith("\n") else "\n") + closing_fence)
         blocks.append(f"## {title}\n\n" + "".join(pieces))
-    return "\n\n".join(blocks), [ref for _, ref in numbered.values()], issues
+    return "\n\n".join(blocks), references, issues
 
 
 def plain_component(text):
     return (
-        not MARKER.search(text)
+        not citation_layout(text)[0]
+        and not MARKER.search(text)
         and not any(character in text for character in "\n\r\0")
         and not re.match(r"\s*(?:[#><~\x60]|[-+*](?:\s|$)|[-*_]{3,}|[0-9]+[.)]\s)", text)
     )
 
 
-def bibliography(references, publications, selected=None):
+def bibliography(references, publications, selected=None, *, paper_passages=False):
+    if paper_passages:
+        rows = {}
+        for ref, label in zip(references, paper_passage_labels(references), strict=True):
+            number = label.split()[0]
+            if number in rows or (selected is not None and number not in selected):
+                continue
+            title, doi = publications[
+                (ref["knowledge_version_id"], ref["asset_kind"], ref["asset_id"])
+            ]
+            rows[number] = f"- [{number}] {' '.join(title.split())}" + (
+                f"（DOI {doi}）" if doi else ""
+            )
+        return "\n".join(rows.values()) or "本稿无项目证据引用。"
+
     # Group numbered excerpts only when their original bibliographic records agree.
     groups = {}
     for index, ref in enumerate(references, start=1):
         if selected is not None and str(index) not in selected:
             continue
-        key = (ref["knowledge_version_id"], ref["asset_id"])
+        key = (ref["knowledge_version_id"], ref["asset_kind"], ref["asset_id"])
         title, doi = publications[key]
         title = " ".join(title.split())
         groups.setdefault((ref["asset_id"], title, doi), []).append(index)
@@ -284,12 +242,14 @@ def reference_sections(markdown):
     ]
 
 
-def manuscript_citation_numbers(markdown):
+def manuscript_citation_numbers(markdown, *, valid_labels=None):
     spans = reference_sections(markdown)
     if len(spans) != 1:
         raise ValueError("Missing or ambiguous bibliography")
     start, end = spans[0]
     tokens, _ = citation_layout(markdown[:start] + markdown[end:])
+    if valid_labels is not None:
+        return {label.split()[0] for _, _, label in tokens if label in valid_labels}
     return {number for _, _, number in tokens}
 
 
@@ -328,7 +288,7 @@ def bibliography_entries(section):
     return entries
 
 
-def final_citation_advice(markdown, references, original_bibliography):
+def final_citation_advice(markdown, references, original_bibliography, *, paper_passages=False):
     spans = reference_sections(markdown)
     body = markdown
     entries = {}
@@ -340,7 +300,19 @@ def final_citation_advice(markdown, references, original_bibliography):
     registered = {str(i) for i in range(1, len(references) + 1)}
     tokens, _ = citation_layout(body)
     issues = []
-    for label in sorted({label for _, _, label in tokens} | entries.keys()):
+    body_labels = {label for _, _, label in tokens}
+    if paper_passages:
+        allowed = set(paper_passage_labels(references))
+        registered = {label.split()[0] for label in allowed}
+        for label in sorted(body_labels - allowed):
+            issues.append(
+                {
+                    "description": f"引用标记 [{label}] 缺少已登记的证据。",
+                    "suggestion": "核对该标记与原版段落。",
+                }
+            )
+        body_labels = {label.split()[0] for label in body_labels & allowed}
+    for label in sorted(body_labels | entries.keys()):
         if label not in registered:
             problem = "缺少已登记的证据"
         elif label not in entries:
@@ -356,6 +328,106 @@ def final_citation_advice(markdown, references, original_bibliography):
             }
         )
     return issues
+
+
+def completed_markdown(final, original_bibliography):
+    """Collapse only registered draft markers; keep unverifiable legacy bibliography text."""
+    text = final["content"]["content"]
+    refs = final["references"]
+    pairs = paper_passage_labels(refs)
+    current = final.get("citation_format") == PAPER_PASSAGE
+    lookup = {
+        (label if current else str(index)): label.split()[0] for index, label in enumerate(pairs, 1)
+    }
+    spans = reference_sections(text)
+    changes = []
+    issues = []
+    previous_end = None
+    group = {}
+    origin_ids = {}
+    by_label = dict(zip(lookup, refs, strict=True))
+    for start, end, label in citation_layout(text)[0]:
+        if any(left <= start < right for left, right in spans) or label not in lookup:
+            continue
+        paper = lookup[label]
+        if previous_end is None or text[previous_end:start].strip(" \t"):
+            group.clear()
+        if paper in group:
+            changes.append((previous_end, end, ""))
+        else:
+            changes.append((start, end, f"[{paper}]"))
+            group[paper] = start
+        ids = origin_ids.setdefault(group[paper], [])
+        identity = by_label[label]["id"]
+        if identity not in ids:
+            ids.append(identity)
+        previous_end = end
+    if not current and refs:
+        baseline = bibliography_entries(original_bibliography)
+        for left, right in spans:
+            section = text[left:right]
+            catalog = bibliography_entries(section)
+            tokens = {(start, end) for start, end, _ in citation_layout(section)[0]}
+            seen_papers = set()
+            original_rows = set(original_bibliography.splitlines())
+            for row in re.finditer(
+                r"(?m)^[ \t]*(?:[-+*]|[0-9]+[.)])?[ \t]*((?:\[[0-9]+\][ \t]*)+)", section
+            ):
+                labels = list(MARKER.finditer(row[1]))
+                first = row.start(1)
+                if any((first + hit.start(), first + hit.end()) not in tokens for hit in labels):
+                    continue
+                marker_text = row[1].strip()
+                numbers = [hit[1] for hit in labels]
+                if len(spans) != 1 or any(
+                    n not in lookup or len(catalog.get(n, [])) != 1 or catalog[n] != baseline.get(n)
+                    for n in numbers
+                ):
+                    issues.append(
+                        {
+                            "description": f"原稿书目标签 {marker_text} 无法与登记书目唯一配对。",
+                            "suggestion": "按原稿修订及已登记来源核对该条目。",
+                        }
+                    )
+                    continue
+                papers = list(dict.fromkeys(lookup[n] for n in numbers))
+                line_end = section.find("\n", row.end())
+                row_end = len(section) if line_end == -1 else line_end + 1
+                row_text = section[row.start() : row_end].rstrip("\r\n")
+                if len(papers) == 1 and papers[0] in seen_papers:
+                    # Multi-version legacy catalogs may have a separate generated row for
+                    # the old title. Drop only an intact, single-line generated list item.
+                    next_line = section[row_end:].split("\n", 1)[0].strip("\r")
+                    if (
+                        row_text in original_rows
+                        and row_text.startswith("- ")
+                        and (not next_line or next_line.startswith("- "))
+                    ):
+                        changes.append((left + row.start(), left + row_end, ""))
+                        continue
+                    issues.append(
+                        {
+                            "description": f"原稿书目标签 {marker_text} 与同一来源的条目重复。",
+                            "suggestion": "保留原书目文字并按原修订核对。",
+                        }
+                    )
+                    continue
+                seen_papers.update(papers)
+                replacement = "".join(f"[{n}]" for n in papers)
+                changes.append((left + first, left + first + labels[-1].end(), replacement))
+    pieces, occurrences, cursor, utf16 = [], [], 0, 0
+    for start, end, replacement in sorted(changes):
+        preceding = text[cursor:start]
+        utf16 += len(preceding.encode("utf-16-le")) // 2
+        if start in origin_ids and replacement:
+            occurrences.append(
+                {"start": utf16, "end": utf16 + len(replacement), "evidence_ids": origin_ids[start]}
+            )
+        pieces.extend((preceding, replacement))
+        utf16 += len(replacement)
+        cursor = end
+    pieces.append(text[cursor:])
+    return "".join(pieces), issues, occurrences
 
 
 def saved_bibliography(state, final):

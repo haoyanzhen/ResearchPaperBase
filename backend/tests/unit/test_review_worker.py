@@ -231,14 +231,20 @@ def test_invalid_pinned_version_never_dispatches_model(monkeypatch, tmp_path):
     assert provider.calls == []
 
 
+@pytest.mark.parametrize(
+    "format_fields, marker", [({}, "[1]"), ({"citation_format": "paper_passage"}, "[1 p1]")]
+)
 def test_independent_review_sends_saved_body_and_original_citations_separately(
-    monkeypatch, tmp_path
+    monkeypatch, tmp_path, format_fields, marker
 ):
     store = Store("chapter_review")
     old_version, ref_id = UUID(int=11), UUID(int=12)
     store.job["review_subject"] = {
-        "content": {"content": "Saved human Markdown [1]"},
-        "evidence": [{"knowledge_version_id": str(old_version), "id": str(ref_id)}],
+        **format_fields,
+        "content": {"content": f"Saved human Markdown {marker}"},
+        "evidence": [
+            {"knowledge_version_id": str(old_version), "id": str(ref_id), "asset_id": "asset"}
+        ],
     }
     execution, provider = empty(monkeypatch, tmp_path, store)
 
@@ -250,11 +256,11 @@ def test_independent_review_sends_saved_body_and_original_citations_separately(
         with authorize():
             provider.calls.append(system)
             value = json.loads(query)
-            assert value["saved_markdown"] == "Saved human Markdown [1]"
+            assert value["saved_markdown"] == f"Saved human Markdown {marker}"
             assert evidence == []  # The admitted new version is empty.
             assert value["original_citations"] == [
                 {
-                    "marker": "[1]",
+                    "marker": marker,
                     "knowledge_version_id": str(old_version),
                     "text_source_kind": "abstract_fallback",
                     "excerpt": "Original excerpt",
@@ -390,3 +396,54 @@ def test_existing_outline_review_assesses_saved_structure_without_regeneration(
     assert provider.calls == [g.OUTLINE_ASSESS]
     assert store.result["chapters"][0]["risk_codes"] == ["low_support_0"]
     assert "expanded_brief" not in store.result
+
+
+@pytest.mark.parametrize("invalid_assessment", [False, True])
+def test_review_uses_structured_model_calls_without_a_research_turn(
+    monkeypatch, tmp_path, invalid_assessment
+):
+    from test_analysis_provider import config, response
+
+    from rpb.adapters.research_provider import CapacityProof, ResearchProvider
+
+    store = Store("chapter")
+    store.job["config"] = config("openai_chat")
+    execution, _ = empty(monkeypatch, tmp_path, store)
+    requests = []
+
+    class Transport:
+        def request(self, host, path, secret, protocol, version, body, timeout, authorize):
+            with authorize():
+                requests.append(body)
+            if len(requests) == 1:
+                return response(protocol, '{"paragraphs":[{"text":"待验证。","passages":[]}]}')
+            return response(protocol, "invalid" if invalid_assessment else '{"issues":[]}')
+
+    def capacity(config, model):
+        return CapacityProof(model, "test-bytes", 100000, 2048, 128, lambda b: len(json.dumps(b)))
+
+    execution.provider = ResearchProvider(Transport(), capacity)
+    assert execution.run_once()
+    assert [request["messages"][0]["content"] for request in requests] == [
+        g.CHAPTER,
+        g.CHAPTER_ASSESS,
+    ]
+    for request in requests:
+        assert request["response_format"] == {"type": "json_object"}
+        assert [m["role"] for m in request["messages"]] == ["system", "user"]
+        assert json.loads(request["messages"][1]["content"])["evidence"] == []
+    writing, audit = [
+        json.loads(json.loads(req["messages"][1]["content"])["question"]) for req in requests
+    ]
+    assert writing["assigned_chapter"]["key_points"] == ["观测"]
+    assert writing["confirmed_outline"]["title"] == "光变"
+    assert "confirmed_outline" not in audit["brief"]
+    assert audit["coverage_questions"] == ["观测"]
+    assert audit["chapter"]["paragraphs"] == [{"text": "待验证。", "passages": []}]
+    if invalid_assessment:
+        assert store.failure == "PROVIDER_RESPONSE_INVALID"
+        assert store.result is None
+    else:
+        assert store.failure is None
+        assert "待验证。" in store.result["markdown"]
+        assert store.result["evidence"] == []

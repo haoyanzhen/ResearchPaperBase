@@ -96,7 +96,8 @@ def test_independent_review_brief_browser_persisted_expansion(
         assert reference["knowledge_version_id"] == str(version)
         assert reference["target"]["text_revision_id"] == first_text
         with page.expect_response(lambda r: "/evidence/" in r.url) as read:
-            section.get_by_role("button", name=f"查看{label} [1]", exact=True).click()
+            marker = "[1]" if label == "大纲支撑证据" else "[1 p1]"
+            section.get_by_role("button", name=f"查看{label} {marker}", exact=True).click()
         assert read.value.ok and read.value.request.method == "GET"
         parsed = urlparse(read.value.url)
         assert parsed.path == root + "/evidence/" + reference["id"]
@@ -183,7 +184,9 @@ def test_independent_review_brief_browser_persisted_expansion(
                     if system == g.CHAPTER_REVIEW:
                         (old,) = json.loads(query)["original_citations"]
                         assert (
-                            old["knowledge_version_id"] == str(version) and old["excerpt"] in frozen
+                            old["marker"] == "[1 p1]"
+                            and old["knowledge_version_id"] == str(version)
+                            and old["excerpt"] in frozen
                         )
                         (extra,) = [item for item in evidence if item["asset_id"] != first_asset]
                         selected = next(iter(extra["passages"]))
@@ -274,12 +277,13 @@ def test_independent_review_brief_browser_persisted_expansion(
     sidebar = page.get_by_role("complementary", name="未引用的重要知识资产")
     expect(sidebar.get_by_text("当前修订的审查没有指出可定位的遗漏资产。")).to_be_visible()
     editor = page.get_by_role("textbox", name="章节正文")
-    expect(editor).to_have_value("已核验观测。 [1]")
+    expect(editor).to_have_value("已核验观测。 [1 p1]")
     refs = page.get_by_role("region", name="章节引用", exact=True)
     expect(refs.get_by_text(f"章节知识版本 {version}", exact=True)).to_be_visible()
     run_url = root + "/review-runs/" + run_id
     (summary,) = client.get(run_url).json()["data"]["chapter_summaries"]
     chapter = client.get(run_url + "/chapters/" + summary["id"]).json()["data"]
+    assert chapter["citation_format"] == "paper_passage"
     (reference,) = chapter["evidence"]
     open_original(refs, reference)
     original = refs.get_by_role("complementary", name="章节引用原文")
@@ -308,7 +312,8 @@ def test_independent_review_brief_browser_persisted_expansion(
         download = final_url + "/download"
         params = {"expected_revision": final["revision"]}
         before = client.get(download, params=params)
-        assert before.is_success and "已核验观测" in before.text
+        assert before.is_success and "已核验观测。 [1]" in before.text
+        assert "[1 p1]" not in before.text
         next_version = publish_next()
         page.reload()
         expect(page.get_by_text("综述已完成，仅供阅读和下载。")).to_be_visible()
@@ -320,6 +325,9 @@ def test_independent_review_brief_browser_persisted_expansion(
         assert after.is_success and after.content == before.content
         saved = page.get_by_role("region", name="已保存终稿")
         assert final["references"] == [reference]
+        saved.get_by_role("button", name="查看正文此处引用 [1]", exact=True).click()
+        expect(saved.locator("blockquote")).to_contain_text(frozen[reference["locator"]["start_offset"]:reference["locator"]["end_offset"]])
+        saved.get_by_role("button", name="关闭终稿引用").click()
         open_original(saved, reference, "终稿引用")
         expect(saved.get_by_text(f"证据版本 {version}", exact=True)).to_be_visible()
         expect(saved.locator("blockquote")).to_be_visible()
@@ -329,8 +337,16 @@ def test_independent_review_brief_browser_persisted_expansion(
     editor.fill("人工删除最后一个文内引用。")
     page.get_by_role("button", name="保存人工修改").click()
     page.get_by_role("button", name="查看这次审查的旧稿").click()
+    old = client.get(
+        run_url + "/chapters/" + summary["id"], params={"content_revision": chapter["revision"]}
+    ).json()["data"]
+    assert (old["citation_format"], old["content"], old["evidence"]) == (
+        "paper_passage",
+        chapter["content"],
+        [reference],
+    )
     historic = page.get_by_role("complementary", name="历史稿章节侧栏")
-    expect(historic.locator("pre")).to_have_text("已核验观测。 [1]")
+    expect(historic.locator("pre")).to_have_text("已核验观测。 [1 p1]")
     expect(historic.get_by_text(f"章节知识版本 {version}", exact=True)).to_be_visible()
     expect(historic.get_by_label("未引用的重要知识资产")).to_have_count(0)
     open_original(historic, reference)

@@ -3,7 +3,7 @@
 import json
 from contextlib import contextmanager
 from dataclasses import replace
-from typing import Any
+from typing import Any, Protocol
 from uuid import UUID
 
 from rpb.adapters import review_generation as g
@@ -13,6 +13,7 @@ from rpb.adapters.knowledge_query_evidence import pack_ranked_evidence
 from rpb.adapters.knowledge_query_reader import read_published_query
 from rpb.adapters.knowledge_query_scope import dependency_allowed, read_scope, vector_candidates
 from rpb.adapters.llm_provider import ProviderFailure
+from rpb.adapters.review_citations import PAPER_PASSAGE, chapter_reference_map, paper_passage_labels
 from rpb.adapters.review_final import (
     assemble_body,
     bibliography,
@@ -22,6 +23,7 @@ from rpb.adapters.review_final import (
 )
 from rpb.adapters.review_protection import review_access_continued, review_access_snapshot
 from rpb.adapters.search_terms import load
+from rpb.modules.knowledge.domain.evidence_budget import GenerationCapacity
 from rpb.modules.knowledge.domain.query_embedding import embed_query
 from rpb.modules.knowledge.domain.retrieval import retrieve_graph
 
@@ -30,8 +32,20 @@ def _json(value: object) -> str:
     return json.dumps(value, ensure_ascii=False)
 
 
+class ReviewModel(Protocol):
+    """Review needs request accounting and structured proposals, independent of chat turns."""
+
+    def capacity(
+        self, config, model, history, query, *, secret, authorize, system
+    ) -> GenerationCapacity: ...
+
+    def review_proposal(
+        self, config, model, secret, query, sources, authorize, system
+    ) -> dict[str, Any]: ...
+
+
 class ReviewWorker:
-    def __init__(self, store, file_root, embedding, provider):
+    def __init__(self, store, file_root, embedding, provider: ReviewModel):
         self.store = store
         self.files = ImmutableFileStore(file_root)
         self.embedding = embedding
@@ -91,13 +105,13 @@ class ReviewWorker:
                 subject = job["review_subject"]
                 brief["saved_markdown"] = subject["content"]["content"]
                 brief["original_citations"] = []
-                for index, ref in enumerate(subject["evidence"], start=1):
+                for label, ref in chapter_reference_map(subject).items():
                     original = resolve(
                         conn, self.files, pid, UUID(ref["knowledge_version_id"]), UUID(ref["id"])
                     )
                     brief["original_citations"].append(
                         {
-                            "marker": f"[{index}]",
+                            "marker": f"[{label}]",
                             "knowledge_version_id": ref["knowledge_version_id"],
                             "text_source_kind": original["text_source_kind"],
                             "excerpt": original["excerpt"],
@@ -185,8 +199,7 @@ class ReviewWorker:
             labelled = g.label_passages(items, data.citation_documents)
             return capacity.count_request(g.model_sources(items, labelled))
 
-        # Graph-guided ranking selects original passages. Only their original text and
-        # selectable ranges, not graph-generated relationships, go to the writing model.
+        # The writing model receives text-ranked passages and their selectable ranges.
         packed = pack_ranked_evidence(
             pid,
             data,
@@ -260,11 +273,12 @@ class ReviewWorker:
             draft = g.ChapterDraft.model_validate(ask(g.CHAPTER, brief))
             markdown, citations = g.render_chapter(draft, passages)
             assessment = g.ChapterAssessment.model_validate(
-                ask(g.CHAPTER_ASSESS, {"brief": brief, "chapter": draft.model_dump()}, derived=True)
+                ask(g.CHAPTER_ASSESS, g.assessment_context(brief, draft), derived=True)
             )
             issues, omission_locations = assessment.grounded_issues(passages)
             proposal = {
                 "markdown": markdown,
+                "citation_format": PAPER_PASSAGE,
                 "evidence": [c["evidence"] for c in citations],
                 "review_issues": issues,
             }
@@ -318,6 +332,8 @@ class ReviewWorker:
         else:
             final = job["review_final"]
             markdown, references = final["content"]["content"], final["references"]
+        paper_passages = creating or final.get("citation_format") == PAPER_PASSAGE
+        labels = paper_passage_labels(references) if paper_passages else []
         citations, publications = [], {}
         with self.store.permit(job) as (conn, project, secret):
             for number, ref in enumerate(references, start=1):
@@ -325,16 +341,17 @@ class ReviewWorker:
                 origin = resolve(conn, self.files, project["id"], UUID(version), UUID(ref["id"]))
                 citations.append(
                     {
-                        "number": number,
+                        "number": int(labels[number - 1].split()[0]) if paper_passages else number,
+                        **({"marker": f"[{labels[number - 1]}]"} if paper_passages else {}),
                         "knowledge_version_id": version,
                         "excerpt": origin["excerpt"],
                         "text_source_kind": origin["text_source_kind"],
                     }
                 )
-                if (creating or "references" in job.get("components", ())) and (
-                    version,
-                    asset,
-                ) not in publications:
+                key = (version, ref["asset_kind"], asset)
+                if (
+                    creating or "references" in job.get("components", ())
+                ) and key not in publications:
                     if ref["asset_kind"] == "material":
                         from rpb.adapters.knowledge_evidence import material
 
@@ -343,7 +360,7 @@ class ReviewWorker:
                         metadata = paper(conn, project["id"], UUID(version), UUID(asset))[
                             "metadata"
                         ]
-                    publications[version, asset] = publication_entry(metadata)
+                    publications[key] = publication_entry(metadata)
 
         @contextmanager
         def dispatch():
@@ -369,12 +386,17 @@ class ReviewWorker:
                 replacements["abstract"] = meta.abstract
             if "references" in job["components"]:
                 replacements["references"] = bibliography(
-                    references, publications, manuscript_citation_numbers(markdown)
+                    references,
+                    publications,
+                    manuscript_citation_numbers(
+                        markdown, valid_labels=set(labels) if paper_passages else None
+                    ),
+                    paper_passages=paper_passages,
                 )
             self.store.finish(job, dict(proposal, components=replacements))
             return
         if creating:
-            publication_list = bibliography(references, publications)
+            publication_list = bibliography(references, publications, paper_passages=True)
             meta = g.FinalMetadata.model_validate(
                 ask(g.FINAL_METADATA, {"manuscript": body})
             ).model_dump()

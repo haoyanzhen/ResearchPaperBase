@@ -273,6 +273,16 @@ def test_chapter_pending_generation_edit_and_scoped_regeneration(subject, db):
     )
     unchanged_content(latest)
     generate["confirmation_token"] = preview(latest)["confirmation_token"]
+    brief_preview = c.post(
+        url + "/brief/action-preview",
+        headers=h,
+        json={
+            "action": "edit",
+            "expected_revision": brief["revision"],
+            "proposed_changes": {"scope": "New scope"},
+        },
+    )
+    assert brief_preview.status_code == 200, brief_preview.text
     replacement = post(c, h, chapter_url + "/generate", generate, "allowed-replacement")
     assert replacement.status_code == 202, replacement.text
     assert (
@@ -294,6 +304,57 @@ def test_chapter_pending_generation_edit_and_scoped_regeneration(subject, db):
             f"queued-issue-{action}",
         )
         assert denied.status_code == 409 and denied.json()["error"]["code"] == "LOCK_CONTENT_BUSY"
+    unchanged_content(latest, confirmable=False)
+    scope_change = c.patch(
+        url + "/brief",
+        headers=h,
+        json={
+            "scope": "New scope",
+            "expected_revision": brief["revision"],
+            "confirmation_token": brief_preview.json()["data"]["confirmation_token"],
+            "acknowledged_risk_ids": [],
+        },
+    )
+    assert (
+        scope_change.status_code == 409
+        and scope_change.json()["error"]["code"] == "LOCK_CONTENT_BUSY"
+    )
+    concurrent_review = post(
+        c,
+        h,
+        chapter_url + "/review",
+        {
+            "model_selection": model,
+            "expected_revision": latest["revision"],
+            "acknowledged_risk_ids": [],
+        },
+        "review-during-generation",
+    )
+    assert (
+        concurrent_review.status_code == 409
+        and concurrent_review.json()["error"]["code"] == "LOCK_CONTENT_BUSY"
+    )
+    denied = edit(latest, "Concurrent edit")
+    assert denied.status_code == 409 and denied.json()["error"]["code"] == "LOCK_CONTENT_BUSY"
+    job = store.claim()
+    with engine.begin() as conn:
+        conn.execute(
+            projects.update()
+            .where(projects.c.id == UUID(root.split("/")[-1]))
+            .values(authority_epoch=projects.c.authority_epoch + 1)
+        )
+    with pytest.raises(AccountError, match="STATE_OPERATION_NOT_ALLOWED"):
+        with store.permit(job):
+            pytest.fail("Revoked replacement reached the model")
+    with pytest.raises(AccountError, match="STATE_OPERATION_NOT_ALLOWED"):
+        commit_markdown("Result after authorization changed")
+    store.fail(job, "STATE_OPERATION_NOT_ALLOWED")
+    unchanged_content(latest)
+    generate["confirmation_token"] = preview(latest)["confirmation_token"]
+    retry = post(c, h, chapter_url + "/generate", generate, "retry-after-failure")
+    assert retry.status_code == 202, retry.text
+    with pytest.raises(AccountError):
+        commit_markdown("Late response from the failed attempt")
     unchanged_content(latest, confirmable=False)
     job = store.claim()
     commit_markdown("Replacement draft")
@@ -475,7 +536,8 @@ def test_chapter_pending_generation_edit_and_scoped_regeneration(subject, db):
     )
     assert stale_generate.status_code == 409
     assert stale_generate.json()["error"]["code"] == "STATE_CONFIRMATION_STALE"
-    effects = preview(accepted)["affected_items"]
+    overwrite = preview(accepted)
+    effects = overwrite["affected_items"]
     assert [e["kind"] for e in effects] == ["content_change", "confirmation_invalidation"]
     assert effects[1]["confirmation_revision"] == accepted["revision"]
     with engine.connect() as conn:
@@ -484,7 +546,45 @@ def test_chapter_pending_generation_edit_and_scoped_regeneration(subject, db):
         assert [d["revision"] for d in decisions] == [new["revision"], updated["revision"]]
         assert decisions[-1]["actor_id"] == accepted["trace"]["actor_id"]
         assert decisions[-1]["at"] >= accepted["trace"]["at"]
-        assert len(c.get(url).json()["data"]["tasks"]) == 3
+        assert [t["execution_status"] for t in c.get(url).json()["data"]["tasks"]] == [
+            "succeeded",
+            "succeeded",
+            "failed",
+            "succeeded",
+        ]
+
+    replacement = post(
+        c,
+        h,
+        chapter_url + "/generate",
+        dict(model_selection=model, **confirm_body(accepted, overwrite)),
+        "cancel-protected-manuscript",
+    )
+    assert replacement.status_code == 202, replacement.text
+    job = store.claim()
+    task = c.get(replacement.json()["data"]["status_url"]).json()["data"]
+    assert job["id"] == task["task_id"] and task["execution_status"] == "running"
+    cancelled = post(
+        c,
+        h,
+        task["cancel_url"],
+        {
+            "expected_revision": task["revision"],
+            "attempt_id": task["attempt_id"],
+        },
+        "cancel-protected-attempt",
+    )
+    assert cancelled.status_code == 200, cancelled.text
+    with pytest.raises(AccountError, match="STATE_OPERATION_NOT_ALLOWED"):
+        commit_markdown("Late replacement after cancellation")
+    assert (
+        c.get(replacement.json()["data"]["status_url"]).json()["data"]["execution_status"]
+        == "cancelled"
+    )
+    assert c.get(chapter_url).json()["data"] == accepted
+    assert confirm_chapter(updated, proof, "confirm-human-chapter").json()["data"] == accepted
+    with engine.connect() as conn:
+        assert conn.scalar(sa.select(runs.c.data))["chapter_confirmations"] == decisions
 
     # Simulate a human revision saved before chapter sources existed.
     with engine.begin() as conn:
@@ -563,6 +663,11 @@ def test_chapter_pending_generation_edit_and_scoped_regeneration(subject, db):
     assert (
         post(c, h, chapter_url + "/review", request, "first-independent-review").json()["data"]
         == handle
+    )
+    concurrent_generation = post(c, h, chapter_url + "/generate", request, "generate-during-review")
+    assert (
+        concurrent_generation.status_code == 409
+        and concurrent_generation.json()["error"]["code"] == "LOCK_CONTENT_BUSY"
     )
     assert edit(accepted, "Locked").json()["error"]["code"] == "LOCK_CONTENT_BUSY"
     job = store.claim()
@@ -753,14 +858,18 @@ def test_chapter_omissions_use_saved_markers_asset_identity_and_review_version(s
     advice = {"review_issues": [{"omitted_evidence": [ref]}], "evidence_context": package}
     with engine.begin() as conn:
         register(conn, project, UUID(version), [{"evidence": ref, "excerpt": "Result."}])
-        for text, listed in [
-            ("Saved [2]", False),
-            ("Saved [1] and [2]", False),
-            ("Removed. Code: `[1]`. Unknown [3].", True),
-            ("Removed all.", True),
+        for format_fields, text, listed in [
+            ({}, "Saved [2]", False),
+            ({}, "Saved [1] and [2]", False),
+            ({}, "Removed. Code: `[1]`. Unknown [3].", True),
+            ({}, "Removed all.", True),
+            ({"citation_format": "paper_passage"}, "Saved [1 p1]", False),
+            ({"citation_format": "paper_passage"}, "Wrong paper [2 p1] or missing [1 p9]", True),
+            ({"citation_format": "paper_passage"}, "Unbound [1]. Code: `[1 p1]`.", True),
         ]:
             issue = {}
             chapter = {
+                **format_fields,
                 "content": {"content": text},
                 "evidence": [old, old],
                 "review_history": [{"issues": [issue]}],

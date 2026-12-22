@@ -14,9 +14,9 @@ from rpb.adapters.knowledge_query_scope import dependency_allowed
 from rpb.adapters.llm_provider import ProviderFailure
 from rpb.adapters.project import projects
 from rpb.adapters.research_turns import stamp
+from rpb.adapters.review_citations import PAPER_PASSAGE, chapter_reference_map, citation_layout
 from rpb.adapters.review_final import (
     assemble_body,
-    citation_layout,
     final_citation_advice,
     final_markdown,
     preview_revision,
@@ -41,7 +41,7 @@ def record_chapter_omissions(conn, project_id, chapter, proposal, version):
     if not any(issue.get("omitted_evidence") for issue in proposal.get("review_issues", [])):
         return
     issues = chapter["review_history"][-1]["issues"]
-    refs = {str(i): ref for i, ref in enumerate(chapter["evidence"], 1)}
+    refs = chapter_reference_map(chapter)
     tokens, _ = citation_layout(chapter["content"]["content"])
     cited = {(refs[n]["asset_kind"], refs[n]["asset_id"]) for _, _, n in tokens if n in refs}
     packed = set(proposal.get("evidence_context", {}).get("evidence_ids", []))
@@ -466,6 +466,10 @@ class ReviewExecution:
                     chapter, proposal["markdown"], None, "Review.GenerateChapter", stamp(now)
                 )
                 chapter.pop("review_source_id", None)
+                if proposal.get("citation_format") == PAPER_PASSAGE:
+                    chapter["citation_format"] = PAPER_PASSAGE
+                else:
+                    chapter.pop("citation_format", None)
                 chapter.update(
                     knowledge_version_id=version, evidence=proposal["evidence"], citation_issues=[]
                 )
@@ -514,6 +518,7 @@ class ReviewExecution:
                 "source_chapter_revisions": sources["chapters"],
                 "knowledge_version_id": version,
                 "references": refs,
+                "citation_format": PAPER_PASSAGE,
                 "acceptance": "accepted",
                 "acceptance_source": "default",
                 "review_history": [],
@@ -549,7 +554,10 @@ class ReviewExecution:
             final["original_bibliography"] = saved_bibliography(state, final)
             final["citation_issues"] = review_issues(
                 final_citation_advice(
-                    markdown, final["references"], final["original_bibliography"]
+                    markdown,
+                    final["references"],
+                    final["original_bibliography"],
+                    paper_passages=final.get("citation_format") == PAPER_PASSAGE,
                 ),
                 version,
                 final["revision"],

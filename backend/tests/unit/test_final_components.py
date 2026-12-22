@@ -69,10 +69,10 @@ def test_reference_regeneration_keeps_original_numbers_and_pairing_catalog():
     )
 
     refs = [
-        {"asset_id": "a", "knowledge_version_id": "v1"},
-        {"asset_id": "b", "knowledge_version_id": "v2"},
+        {"asset_id": "a", "asset_kind": "paper", "knowledge_version_id": "v1"},
+        {"asset_id": "b", "asset_kind": "paper", "knowledge_version_id": "v2"},
     ]
-    records = {("v1", "a"): ("论文甲", None), ("v2", "b"): ("论文乙", None)}
+    records = {("v1", "paper", "a"): ("论文甲", None), ("v2", "paper", "b"): ("论文乙", None)}
     catalog = bibliography(refs, records)
     text = "## 正文\n只留 [2]\n\n## 参考文献\n" + catalog
     filtered = bibliography(refs, records, manuscript_citation_numbers(text))
@@ -102,3 +102,109 @@ def test_distinct_inline_bibliographic_identities_do_not_collapse(expected, modi
     assert not final_citation_advice("证据 [1]\n\n## 参考文献\n" + original, [{}], original)
     issues = final_citation_advice("证据 [1]\n\n## 参考文献\n- [1] " + modified, [{}], original)
     assert len(issues) == 1 and "无法唯一配对" in issues[0]["description"]
+
+
+def test_mixed_chapter_assembly_numbers_project_assets_in_order_of_first_use():
+    from rpb.adapters.review_final import (
+        assemble_body,
+        bibliography,
+        final_citation_advice,
+        manuscript_citation_numbers,
+    )
+
+    old = {"id": "old", "asset_id": "A", "asset_kind": "paper", "knowledge_version_id": "v1"}
+    newer = dict(old, id="new", knowledge_version_id="v2")
+    other = dict(old, id="other", asset_id="B")
+    chapters = [
+        {"title": "旧章", "content": {"content": "[2]、[1]"}, "evidence": [old, other]},
+        {
+            "title": "新章",
+            "content": {"content": "[1 p1]、[1 p2]、[7 p1]"},
+            "evidence": [newer, old],
+            "citation_format": "paper_passage",
+        },
+    ]
+    body, refs, problems = assemble_body(chapters)
+    assert body == "## 旧章\n\n[1 p1]、[2 p1]\n\n## 新章\n\n[2 p2]、[2 p1]、[7 p1]"
+    assert refs == [other, old, newer]
+    assert len(problems) == 1 and "[7 p1]" in problems[0]["description"]
+    publications = {
+        ("v1", "paper", "B"): ("同名", None),
+        ("v1", "paper", "A"): ("同名", None),
+        ("v2", "paper", "A"): ("更新名称", None),
+    }
+    catalog = bibliography(refs, publications, paper_passages=True)
+    assert catalog == "- [1] 同名\n- [2] 同名"
+    markdown = "## 正文\n[2 p2] [2 p9]\n\n## 参考文献\n" + catalog
+    used = manuscript_citation_numbers(markdown, valid_labels={"1 p1", "2 p1", "2 p2"})
+    assert bibliography(refs, publications, used, paper_passages=True) == "- [2] 同名"
+    issues = final_citation_advice(markdown, refs, catalog, paper_passages=True)
+    assert len(issues) == 1 and "[2 p9]" in issues[0]["description"]
+
+
+def test_completion_tracks_utf16_occurrences_and_keeps_literal_markdown():
+    from rpb.adapters.review_final import completed_markdown
+
+    refs = [
+        {"id": "a", "asset_id": "A"},
+        {"id": "b", "asset_id": "B"},
+        {"id": "a-new", "asset_id": "A"},
+    ]
+    literals = (
+        "\n\n    [1 p1]\n\n`[1 p1]` \\[2 p1] [1 p1](https://example.org) [9 p7]\n~~~\n[1 p1]\n~~~"
+    )
+    bibliography = "- [1] A\n- [2] B"
+    text = "🪐 [1 p1][2 p1] [1 p2]。再引 [1 p2]" + literals + "\n\n## 参考文献\n" + bibliography
+    final = {"citation_format": "paper_passage", "content": {"content": text}, "references": refs}
+    out, issues, occurrences = completed_markdown(final, bibliography)
+    assert out == "🪐 [1][2]。再引 [1]" + literals + "\n\n## 参考文献\n" + bibliography
+    assert not issues
+    assert [occ["evidence_ids"] for occ in occurrences] == [["a", "a-new"], ["b"], ["a-new"]]
+    assert occurrences[0]["start"] == 3
+    encoded = out.encode("utf-16-le")
+    assert [encoded[2 * o["start"] : 2 * o["end"]].decode("utf-16-le") for o in occurrences] == [
+        "[1]",
+        "[2]",
+        "[1]",
+    ]
+
+
+def test_legacy_completion_preserves_unverifiable_bibliography_and_human_text():
+    from rpb.adapters.review_final import completed_markdown
+
+    refs = [
+        {"id": "a", "asset_id": "A"},
+        {"id": "a2", "asset_id": "A"},
+        {"id": "b", "asset_id": "B"},
+    ]
+    original = "- [1][2] Alpha\n- [3] Beta"
+    saved = "- [1][2] Alpha\n- [3] Beta（人工增补）\n- [88] 外部资料"
+    body = "旧稿 [1] [2]、[3]；[99]。"
+    final = {"content": {"content": body + "\n\n## 参考文献\n" + saved}, "references": refs}
+    out, issues, occurrences = completed_markdown(final, original)
+    assert out == "旧稿 [1]、[2]；[99]。\n\n## 参考文献\n" + saved.replace("[1][2]", "[1]")
+    assert [i["evidence_ids"] for i in occurrences] == [["a", "a2"], ["b"]]
+    assert [i["description"].split()[1] for i in issues] == ["[3]", "[88]"]
+
+
+def test_paper_and_material_can_share_asset_uuid_without_sharing_a_bibliography_entry():
+    from rpb.adapters.review_final import bibliography
+
+    paper = {"id": "p", "asset_kind": "paper", "asset_id": "A", "knowledge_version_id": "v"}
+    material = dict(paper, id="m", asset_kind="material")
+    records = {("v", "paper", "A"): ("论文", None), ("v", "material", "A"): ("资料", None)}
+    assert bibliography([paper, material], records, paper_passages=True) == "- [1] 论文\n- [2] 资料"
+
+
+def test_completion_collapses_intact_legacy_catalog_rows_from_different_versions():
+    from rpb.adapters.review_final import completed_markdown
+
+    refs = [{"id": "v1", "asset_id": "A"}, {"id": "v2", "asset_id": "A"}]
+    original = "- [1] 原题\n- [2] 旧书目的另一版本"
+    final = {
+        "content": {"content": "混版 [1][2]。\n\n## 参考文献\n" + original},
+        "references": refs,
+    }
+    out, problems, occurrences = completed_markdown(final, original)
+    assert out == "混版 [1]。\n\n## 参考文献\n- [1] 原题\n"
+    assert not problems and occurrences[0]["evidence_ids"] == ["v1", "v2"]

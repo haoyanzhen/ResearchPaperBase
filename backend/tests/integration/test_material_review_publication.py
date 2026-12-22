@@ -300,7 +300,7 @@ def test_browser_material_publication_review(monkeypatch, request, tmp_path, ext
     assert task["execution_status"] == "succeeded", task
     refs = region.get_by_role("region", name="章节引用", exact=True)
     with page.expect_response(lambda r: "/evidence/" in r.url) as original:
-        refs.get_by_role("button", name="查看章节引用 [1]").click()
+        refs.get_by_role("button", name="查看章节引用 [1 p1]", exact=True).click()
     ref = original.value.json()["data"]
     assert ref["knowledge_version_id"] == version and ref["asset_kind"] == "material"
     assert ref["excerpt"] == excerpt
