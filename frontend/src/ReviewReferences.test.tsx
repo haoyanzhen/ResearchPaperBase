@@ -133,3 +133,61 @@ test('outline material opens its original graph and requests the material file s
   expect(failed).toHaveBeenCalledOnce();
   expect(screen.queryByRole('link')).toBeNull();
 });
+
+test('a completed paper citation selects only the passages used at that occurrence', async () => {
+  const ref = {id:'first', asset_kind:'paper', asset_id:'a', project_id:'p',
+    knowledge_version_id:'v1', text_source_kind:'full_text', locator:null};
+  const other = {...ref, id:'material', asset_kind:'material'};
+  const second = {...ref, id:'second', knowledge_version_id:'v2'};
+  const text = '🌠 旧结果 [1] 对照 [2]；复核 [1]。';
+  const firstAt = text.indexOf('[1]');
+  const lastAt = text.lastIndexOf('[1]');
+  const occurrences = [
+    {start:firstAt, end:firstAt+3, evidence_ids:[ref.id, second.id]},
+    {start:lastAt, end:lastAt+3, evidence_ids:[second.id]},
+  ];
+  const api = vi.fn().mockResolvedValueOnce({...second, excerpt:'另一版本原句', resolution:{integrity:'verified'}})
+    .mockResolvedValueOnce({id:'a',project_id:'p',knowledge_version_id:'v2',title:'论文原版'});
+  render(<ReviewReferences label="终稿引用" project="p" actor="u" references={[ref,other,second,ref]}
+    citationFormat="paper_passage" manuscript={{text,occurrences}} markdown="" api={api} failed={vi.fn()}/>);
+  expect(screen.getByLabelText('已保存的终稿正文').textContent).toBe(text);
+  expect(within(screen.getByRole('group',{name:'[1] 论文'})).getAllByRole('button')).toHaveLength(2);
+  expect(within(screen.getByRole('group',{name:'[2] 资料'})).getByText('[2 p1] 查看原文')).toBeVisible();
+  const links = screen.getAllByRole('button',{name:'查看正文此处引用 [1]'});
+  fireEvent.click(links[0]);
+  expect(within(screen.getByLabelText('此处引用的片段')).getByText('[1 p1] 查看此处原文')).toBeVisible();
+  expect(within(screen.getByLabelText('此处引用的片段')).getByText('[1 p2] 查看此处原文')).toBeVisible();
+  fireEvent.click(links[1]);
+  expect(screen.queryByLabelText('此处引用的片段')).toBeNull();
+  expect(await screen.findByText('另一版本原句')).toBeVisible();
+  expect(api.mock.calls.map(call=>call[0])).toEqual([
+    '/api/v1/projects/p/evidence/second?knowledge_version_id=v2',
+    '/api/v1/projects/p/papers/a?knowledge_version_id=v2',
+  ]);
+});
+
+test('history uses the stored citation format of the requested revision', async () => {
+  const ref = {id:'original', asset_kind:'paper', asset_id:'a', project_id:'p',
+    knowledge_version_id:'v1', text_source_kind:'full_text', locator:null};
+  const api = vi.fn().mockResolvedValueOnce({id:'ch',revision:'old',citation_format:'paper_passage',
+    knowledge_version_id:'v1',content:{content:'历史原文 [1 p1]'},evidence:[ref]})
+    .mockResolvedValueOnce({...ref,excerpt:'原版文献',resolution:{integrity:'verified'}})
+    .mockResolvedValueOnce({id:'a',project_id:'p',knowledge_version_id:'v1',title:'原稿来源'});
+  render(<HistoricalChapterSidebar chapter="ch" revision="old" path="/chapters/ch" project="p" actor="u" api={api} failed={vi.fn()}/>);
+  fireEvent.click(screen.getByRole('button',{name:'查看这次审查的旧稿'}));
+  fireEvent.click(await screen.findByLabelText('查看章节引用 [1 p1]'));
+  expect(await screen.findByText('原版文献')).toBeVisible();
+});
+
+test('opening a paper refuses an evidence response for a material with the same id', async () => {
+  const ref = {id:'e', asset_kind:'paper', asset_id:'same', project_id:'p', knowledge_version_id:'v1',
+    text_source_kind:'full_text', locator:null};
+  const failed = vi.fn();
+  const api = vi.fn().mockResolvedValue({...ref,asset_kind:'material',excerpt:'其他来源',resolution:{integrity:'verified'}});
+  render(<ReviewReferences citationFormat="paper_passage" project="p" actor="u" references={[ref]}
+    markdown="[1 p1]" api={api} failed={failed}/>);
+  fireEvent.click(screen.getByRole('button',{name:'查看章节引用 [1 p1]'}));
+  await vi.waitFor(()=>expect(failed).toHaveBeenCalledOnce());
+  expect(api).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText('其他来源')).toBeNull();
+});

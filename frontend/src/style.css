@@ -47,6 +47,17 @@
   }
 }
 
+.business .review-citation-marker {
+  display: inline;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #315f43;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
 .research-report {
   display: flex;
   flex-wrap: wrap;
@@ -162,3 +173,15 @@
 .research-reminder { padding: .8rem; background: #fbf6e9; border-left: 3px solid #b98134; line-height: 1.65; }
 .research-reminder button { display: block; margin-top: .5rem; }
 @media (min-width: 1100px) { .research-workbench > aside { max-height: calc(100vh - 2rem); overflow: auto; } }
+
+.review-progress {
+  margin-block: 1rem;
+  padding: .85rem 1rem;
+  border-inline-start: 3px solid #278376;
+  background: rgba(39,131,118,.07);
+  overflow-wrap: anywhere;
+}
+.review-progress progress { margin-inline: .75rem; max-width: 45%; accent-color: #237568; }
+.review-progress nav { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.5rem; }
+.review-progress [aria-current="step"] { outline: 2px solid #237568; outline-offset: 1px; }
+.review-progress small { display: inline-block; margin: .35rem; }

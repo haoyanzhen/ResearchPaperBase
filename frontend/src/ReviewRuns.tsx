@@ -1,7 +1,8 @@
+import { ReviewProgress, running, type ReviewTask as Task } from './ReviewProgress';
 import { useEffect, useRef, useState } from 'react';
 import { ResearchInputClassification } from './ResearchInputClassification';
 import { ReviewOutlineActions } from './ReviewOutlineActions';
-import { ReviewReferences } from './ReviewReferences';
+import { ReviewReferences, type ReviewCitationFormat, type CitationOccurrence } from './ReviewReferences';
 import { DraftEditor, chapterDrafts, tabChapterDraft, forgetChapterDraft, persistChapterDraft, purgeChapterDrafts, type LocalChapterDraft } from './reviewDrafts';
 import type { Evidence } from './researchStream';
 
@@ -22,7 +23,6 @@ const briefLabels = {topic:'简报主题',scope:'简报范围',requirements:'简
 function changesToBrief(draft:BriefDraft):Partial<BriefFields> {
   return Object.fromEntries(briefFields.filter(key => draft.fields[key] !== draft.base[key]).map(key => [key,draft.fields[key]]));
 }
-type Task = { task_id: string; target: { type: string; id: string }; operation_id?:string; execution_status: string; error?: { code: string } | null };
 type Outline = {
   content_state?:string;trace?:Trace;
   brief_reconfirmation_required?: boolean; revision: string; knowledge_version_id: string; confirmed_revision: string | null; title: string; abstract_prompt: string;
@@ -36,7 +36,7 @@ type Run = { rejected_finals?:{id:string;revision:string;actor_id:string;at:stri
   lifecycle_status: string; brief_source_id?: string; outline: Outline | null; tasks: Task[] };
 type Issue = { id: string; revision: string; description: string; suggestion: string | null;
   omitted_evidence?: Evidence[]; source_revision: string; note?:string|null; resolution: 'open' | 'applied' | 'handled' | 'ignored' };
-type Chapter = { review_count?:number; outline_reconfirmation_required?:boolean; brief_reconfirmation_required?:boolean; citation_issues?: Issue[]; review_source_id?:string; review_history?: {id:string; content_revision:string; knowledge_version_id?:string; issues:Issue[]}[];
+type Chapter = { citation_format?:ReviewCitationFormat|null; review_count?:number; outline_reconfirmation_required?:boolean; brief_reconfirmation_required?:boolean; citation_issues?: Issue[]; review_source_id?:string; review_history?: {id:string; content_revision:string; knowledge_version_id?:string; issues:Issue[]}[];
   id: string; revision: string; confirmed_revision: string | null; knowledge_version_id: string | null; evidence: Evidence[];
   content: { content: string; content_state: string } | null; trace: Trace | null };
 type FinalizationPreview = {
@@ -45,6 +45,7 @@ type FinalizationPreview = {
   source_revisions:{outline_revision:string;chapters:{chapter_id:string;revision:string}[]};
 };
 type Final = {
+  citation_format?:ReviewCitationFormat|null; citation_occurrences?:CitationOccurrence[];
   id:string; revision:string; knowledge_version_id:string; acceptance:string; review_source_id?:string;
   content:{content:string;content_state?:string}; trace?:Trace; abstract:string; keywords:string[]; references:Evidence[];
   source_outline_title?:string;source_outline_confirmation?:{actor_id?:string;at?:string;revision:string;knowledge_version_id?:string;risks?:string[]}|null; source_chapter_titles?:Record<string,string>;
@@ -77,7 +78,6 @@ type HistoryPage = {data:{items:NonNullable<Chapter['review_history']>;total:num
 type Props = { historyPage?:(url:string, init?:RequestInit)=>Promise<HistoryPage>; project: Project; actor: string; api: <T>(url: string, init?: RequestInit) => Promise<T>;
   write: <T>(url: string, body: unknown, key?: string, actor?: string, method?: string) => Promise<T>;
   failed: (error: unknown) => void };
-const running = (task: Task) => ['queued', 'running', 'waiting_user'].includes(task.execution_status);
 const unavailableResource = (reason: unknown) => [403,404].includes((reason as {status?:number}).status ?? 0);
 const modelValue = (model: Model) => JSON.stringify({ source: model.source, config_id: model.config_id, model_id: model.model_id });
 
@@ -114,7 +114,7 @@ export function HistoricalChapterSidebar({chapter, revision, path, project, acto
         </section>)}
       <ReviewReferences project={project} actor={actor} api={api} failed={failed}
         chapterVersion={snapshot.knowledge_version_id} chapterRevision={revision} historical
-        references={snapshot.evidence} markdown={snapshot.content?.content ?? ''}/>
+        citationFormat={snapshot.citation_format} references={snapshot.evidence} markdown={snapshot.content?.content ?? ''}/>
       <button onClick={() => { epoch.current++; setSnapshot(null); }}>关闭旧稿侧栏</button>
     </aside> : <button onClick={() => void open()}>查看这次审查的旧稿</button>}
     {unavailable && <p role="status">该修订暂时无法读取。</p>}
@@ -599,6 +599,17 @@ export function ReviewRuns({ project, actor, api, write, failed, historyPage }: 
     if (draft === chapter.content?.content) { adoptServer(); return; }
     updateDraft(draft, chapter.revision); setConflict(null); setError('');
   }
+  const currentSection = useRef<HTMLElement>(null);
+  function openChapter(id:string) {
+    if (!run) return;
+    if (leave()) void perform(async () => {
+      const next = await readChapter(run,id);
+      if (mounted.current) {
+        displayChapter(next);
+        requestAnimationFrame(()=>currentSection.current?.focus());
+      }
+    });
+  }
   const locked = busy || !!preview;
   const finalBusy = waiting || locked || dirty;
   const finalWritable = canWrite && final?.acceptance === 'accepted';
@@ -832,15 +843,14 @@ export function ReviewRuns({ project, actor, api, write, failed, historyPage }: 
         </section>}
       </section>}
       {run.brief_source_id && <ResearchInputClassification key={run.brief_source_id} subject="brief" source={run.brief_source_id} project={project.id} actor={actor} disabled={busy || !canWrite} api={api} write={write} failed={problem}/>}
-      {run.tasks.filter(running).map(task => <p role="status" key={task.task_id}>{
-        task.operation_id === 'Review.Finalize' ? '正在汇总终稿及终审…' :
-        task.operation_id === 'Review.RegenerateFinalComponents' ? '正在重新生成终稿组件…' :
-        task.operation_id === 'Review.ReviewFinal' ? '正在终审…' :
-        task.operation_id === 'Review.ReviewOutline' ? '正在独立审查大纲…' :
-        task.operation_id === 'Review.ReviewChapter' ? '正在重审章节…' :
-        task.target.type === 'review_chapter' ? '正在生成章节草稿…' : '正在生成大纲…'
-      }</p>)}
-      {run.tasks.filter(task => task.execution_status === 'failed').map(task => <p role="alert" key={task.task_id}>生成任务失败 {task.error?.code}</p>)}
+      <ReviewProgress tasks={run.tasks} chapters={outline?.chapters ?? []} summaries={run.chapter_summaries}
+        selected={chapter?.id} locked={locked} open={outline?.confirmed_revision ? openChapter : undefined}
+        cancel={canWrite ? task=>void perform(async()=>{
+          await command(runPath+'/tasks/'+encodeURIComponent(task.task_id)+'/cancel',
+            {expected_revision:task.revision,attempt_id:task.attempt_id});
+          if (chapterBusy && !dirty) await reloadChapterAndRun();
+          else await refreshRun();
+        }) : undefined}/>
       {!outline && !waiting && canWrite && <button disabled={locked || !model} onClick={() => void perform(async () => {
         const resource = await api<Run & {revision:string}>(runPath, header);
         await command(runPath + '/outline/generate', {expected_revision: resource.revision, model_selection: JSON.parse(model), acknowledged_risk_ids: []});
@@ -852,12 +862,7 @@ export function ReviewRuns({ project, actor, api, write, failed, historyPage }: 
           <dt>最后修改者</dt><dd>{outline.trace.actor_id ?? 'Agent'}</dd><dt>修改时间</dt><dd>{outline.trace.at}</dd>
           <dt>来源动作</dt><dd>{outline.trace.source_action}</dd><dt>内容修订</dt><dd>{outline.revision}</dd></dl></details>}
         <ol>{outline.chapters.map(item => <li key={item.id}>
-          <button disabled={locked || !outline.confirmed_revision} aria-label={'打开章节 ' + item.title} onClick={() => {
-            if (leave()) void perform(async () => {
-              const next = await readChapter(run,item.id);
-              if (mounted.current) displayChapter(next);
-            });
-          }}>{item.title}</button>
+          <button disabled={locked || !outline.confirmed_revision} aria-label={'打开章节 ' + item.title} onClick={()=>openChapter(item.id)}>{item.title}</button>
           {run.chapter_summaries?.some(ch=>ch.id === item.id && ch.brief_reconfirmation_required) && <p>简报已修改，此章待重新确认。</p>}
           {run.chapter_summaries?.some(ch=>ch.id===item.id && ch.outline_reconfirmation_required) && <p>大纲已修改，此章待重新确认。</p>}
           <p>{item.key_points.join(' · ')}</p><p>{item.support_summary}</p>
@@ -882,7 +887,7 @@ export function ReviewRuns({ project, actor, api, write, failed, historyPage }: 
                 project={project.id} actor={actor} api={api} failed={sourceFailure}/>}
               {record.issues.map(i=><p key={i.id}>{i.description} {i.suggestion}</p>)}</section>)}</ChapterReviewPages>}
             <ReviewReferences key={retained.id+retained.revision} project={project.id} actor={actor} api={api} failed={sourceFailure}
-              chapterVersion={retained.knowledge_version_id} chapterRevision={retained.revision} reviews={retained.review_history} markdown={retained.content?.content ?? ''} references={retained.evidence}/>
+              chapterVersion={retained.knowledge_version_id} chapterRevision={retained.revision} reviews={retained.review_history} markdown={retained.content?.content ?? ''} citationFormat={retained.citation_format} references={retained.evidence}/>
           </section>}
         </details>}
         {outline.review_issues.map(issue => <p key={issue.id}>{issue.description} {issue.suggestion}</p>)}
@@ -967,9 +972,9 @@ export function ReviewRuns({ project, actor, api, write, failed, historyPage }: 
             subject="final" source={final.revision} project={project.id} actor={actor}
             disabled={finalBusy || !!finalDraft} api={api} write={write} failed={sourceFailure}/>}
           {final.trace && <p>{final.content.content_state === 'manual_edit' ? '人工修改' : '生成草稿'} · {final.trace.actor_id ?? 'Agent'} · <time dateTime={final.trace.at}>{final.trace.at}</time> · {final.trace.source_action}</p>}
-          {(!finalDraft || finalConflict) && <pre style={{whiteSpace:'pre-wrap'}} aria-label="已保存的终稿正文">{final.content.content}</pre>}
           <ReviewReferences key={final.revision} label="终稿引用" project={project.id} actor={actor}
-            references={final.references} markdown='' api={api} failed={sourceFailure}/>
+            manuscript={!finalDraft || finalConflict ? {text:final.content.content, occurrences:final.citation_occurrences} : undefined}
+            citationFormat={final.citation_format} references={final.references} markdown='' api={api} failed={sourceFailure}/>
           {final.citation_issues.map(issue => <p key={issue.id}>{issue.description} {issue.suggestion}</p>)}
           <section aria-label="终审记录">
             {final.review_history.map(entry => <div key={entry.id}>
@@ -1002,7 +1007,7 @@ export function ReviewRuns({ project, actor, api, write, failed, historyPage }: 
           <button disabled={busy} onClick={() => setFinalDraft(null)}>{finalConflict ? '放弃本窗口编辑' : '取消编辑'}</button>
         </section>}
       </section>}
-      {chapter && selected && <section aria-label="当前章节"><h4>{selected.title}</h4>
+      {chapter && selected && <section aria-label="当前章节" tabIndex={-1} ref={currentSection}><h4>{selected.title}</h4>
         <p>章节修订 {chapter.revision}</p>
         {chapter.content ? <>
           {chapter.trace && <section aria-label="当前修改记录">
@@ -1055,7 +1060,7 @@ export function ReviewRuns({ project, actor, api, write, failed, historyPage }: 
               </>}
             </div>) : <p>该次审查未提出修改建议。</p>}
           </section>)}</ChapterReviewPages>}
-          <ReviewReferences key={chapter.id + chapter.revision} project={project.id} actor={actor} api={api} failed={sourceFailure} chapterVersion={chapter.knowledge_version_id} chapterRevision={chapter.revision} reviews={chapter.review_history} markdown={draft} references={chapter.evidence}/>
+          <ReviewReferences key={chapter.id + chapter.revision} project={project.id} actor={actor} api={api} failed={sourceFailure} chapterVersion={chapter.knowledge_version_id} chapterRevision={chapter.revision} reviews={chapter.review_history} markdown={draft} citationFormat={chapter.citation_format} references={chapter.evidence}/>
         </> : <p>待写章节</p>}
         <button disabled={locked || chapterBusy || !model || !canWrite || dirty} onClick={generate}>{chapter.content ? '重新生成章节' : '生成章节草稿'}</button>
       </section>}

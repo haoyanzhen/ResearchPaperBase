@@ -621,3 +621,41 @@ test('a modified unsaved brief prevents completing the run and losing the local 
   fireEvent.click(screen.getByText('取消简报编辑'));
   expect(complete).toBeEnabled();
 });
+
+test('opening the selected chapter again fetches updates from other windows',async()=>{
+  const s=setup(); await s.open();
+  const open=screen.getByRole('button',{name:'打开章节 第一章'});
+  fireEvent.click(open);
+  await screen.findByLabelText('章节正文');
+  await waitFor(()=>expect(open).toBeEnabled());
+  s.api.mockClear();
+  fireEvent.click(open);
+  await waitFor(()=>expect(s.api.mock.calls.some(([path])=>path===root+'/r/chapters/c')).toBe(true));
+});
+
+test('cancelling B reloads a concurrent result for the open chapter A using the bound run',async()=>{
+  const s=setup({content:null});
+  const original=s.api.getMockImplementation()!;
+  let finished=false;
+  s.api.mockImplementation(async path=>{
+    const value=await original(path);
+    if(path===root+'/r' && !finished) return {...value,tasks:['c','b'].map(id=>({
+      target:{type:'review_chapter',id},operation_id:'Review.GenerateChapter',execution_status:'running',
+      task_id:'job-'+id,attempt_id:'attempt-'+id,revision:'revision-'+id,cancel_url:'/unexpected',
+    }))} as never;
+    if(path===root+'/r/chapters/c' && finished) return {...value,revision:'new',content:generated} as never;
+    return value;
+  });
+  s.write.mockImplementationOnce(async()=>{finished=true;return {};});
+  await s.open();
+  fireEvent.click(screen.getByRole('button',{name:'打开章节 第一章'}));
+  await screen.findByText('待写章节');
+  const cancel=screen.getByRole('button',{name:'取消任务'});
+  await waitFor(()=>expect(cancel).toBeEnabled());
+  const prompt=vi.spyOn(window,'confirm').mockReturnValueOnce(true);
+  fireEvent.click(cancel);
+  prompt.mockRestore();
+  expect(s.write.mock.calls[0].slice(0,2)).toEqual([root+'/r/tasks/job-b/cancel',
+    {expected_revision:'revision-b',attempt_id:'attempt-b'}]);
+  expect(await screen.findByLabelText('章节正文')).toHaveValue(generated.content);
+});
