@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review29/diffFinal/run.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 929,
+  "read_start_byte": 0,
+  "text": "{\n  \"baseline\": \"/private/tmp/rpb-review29/base\",\n  \"root\": \"/Users/qingyue/projects/ResearchPaperBase_codex\",\n  \"counts\": {\n    \"added\": 0,\n    \"deleted\": 0,\n    \"modified\": 7\n  },\n  \"paths\": {\n    \"added\": [],\n    \"deleted\": [],\n    \"modified\": [\n      \"backend/src/rpb/adapters/review_generation.py\",\n      \"backend/src/rpb/adapters/review_worker.py\",\n      \"backend/tests/integration/test_review_final.py\",\n      \"backend/tests/unit/test_review_generation.py\",\n      \"backend/tests/unit/test_review_worker.py\",\n      \"docs/PROJECT_STATUS.md\",\n      \"tasks/057-review-browser-workflow.md\"\n    ]\n  },\n  \"omitted\": {\n    \"added\": 0,\n    \"deleted\": 0,\n    \"modified\": 0\n  },\n  \"full_report\": \"/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review29/diffFinal.json\",\n  \"notice\": \"File differences only; unchanged dependencies may still be affected. Increase --limit or use --report for omitted paths.\"\n}\n",
+  "truncated": false
+}

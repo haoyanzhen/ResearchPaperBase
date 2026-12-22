@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review071/claim-scope/worker-chapter.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 239,
+  "read_start_byte": 0,
+  "text": "baseline replay with identical user message and sampling parameters 14ff873541921ba6b4431804d3d7901cbd51d241c8b292fd28a8bfd293421b7d\ncandidate recorded ReviewWorker response 14ff873541921ba6b4431804d3d7901cbd51d241c8b292fd28a8bfd293421b7d\n",
+  "truncated": false
+}

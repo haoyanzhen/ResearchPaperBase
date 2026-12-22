@@ -1,0 +1,753 @@
+{
+  "positions_utf16": [
+    {
+      "start": 467,
+      "end": 470,
+      "evidence_ids": [
+        "ce5eb710-4706-5d89-810f-031008da5caa"
+      ]
+    },
+    {
+      "start": 533,
+      "end": 536,
+      "evidence_ids": [
+        "885cc13d-caa3-55d4-926e-fbd94fef259f",
+        "71e34507-da60-544b-86fb-f48a0bd7b32c",
+        "cf752bee-dcd8-55ad-8bcc-0c226eb07c21",
+        "eed2b4b9-24dc-59e5-be20-66fe649a90e1"
+      ]
+    },
+    {
+      "start": 591,
+      "end": 594,
+      "evidence_ids": [
+        "a58555a5-3407-57fe-b13f-ce30fee142dd"
+      ]
+    },
+    {
+      "start": 658,
+      "end": 661,
+      "evidence_ids": [
+        "9416d30e-71f0-58c5-a12c-53e835d1f1fa",
+        "a270644f-5a4f-5ae4-9e98-1851adb51ab2",
+        "ce5eb710-4706-5d89-810f-031008da5caa"
+      ]
+    },
+    {
+      "start": 873,
+      "end": 876,
+      "evidence_ids": [
+        "67047430-a7a9-5018-a698-947925543206",
+        "2a24d1b5-7f4c-5038-8933-a7766df73d40",
+        "36f97630-a8b1-5392-a138-33124c888e1c",
+        "8d01bcee-222e-5135-a710-762111e21ec6"
+      ]
+    },
+    {
+      "start": 910,
+      "end": 913,
+      "evidence_ids": [
+        "f0a0a04a-7163-5be6-903d-83218a4e82c3"
+      ]
+    },
+    {
+      "start": 989,
+      "end": 992,
+      "evidence_ids": [
+        "59d8e51c-b576-510f-b750-a0ac73ec0fc6"
+      ]
+    },
+    {
+      "start": 1483,
+      "end": 1486,
+      "evidence_ids": [
+        "35a89cc8-2543-560f-8109-a54799a10172",
+        "486bac21-eefa-5191-88d1-51d6e64ae5c0"
+      ]
+    },
+    {
+      "start": 1534,
+      "end": 1537,
+      "evidence_ids": [
+        "0f853e07-ba0c-520a-b530-55cdc0bb7f3d"
+      ]
+    },
+    {
+      "start": 1574,
+      "end": 1577,
+      "evidence_ids": [
+        "c486c258-bafe-58ae-9bac-0e08efb73b39"
+      ]
+    },
+    {
+      "start": 1688,
+      "end": 1691,
+      "evidence_ids": [
+        "486bac21-eefa-5191-88d1-51d6e64ae5c0",
+        "35a89cc8-2543-560f-8109-a54799a10172"
+      ]
+    },
+    {
+      "start": 1782,
+      "end": 1785,
+      "evidence_ids": [
+        "09a50b4a-3f6e-5565-a01e-6520674b8507",
+        "83e3c496-e266-5a1f-ae02-fca7e6029d12"
+      ]
+    },
+    {
+      "start": 1857,
+      "end": 1860,
+      "evidence_ids": [
+        "35a89cc8-2543-560f-8109-a54799a10172",
+        "c486c258-bafe-58ae-9bac-0e08efb73b39",
+        "09a50b4a-3f6e-5565-a01e-6520674b8507",
+        "83e3c496-e266-5a1f-ae02-fca7e6029d12"
+      ]
+    }
+  ],
+  "quotes": {
+    "ce5eb710-4706-5d89-810f-031008da5caa": {
+      "id": "ce5eb710-4706-5d89-810f-031008da5caa",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "1b1fe3de-fa0c-51d7-8cca-80cc4d5f1305"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 16664,
+        "start_offset": 16592
+      },
+      "asset_id": "265e35d7-6ee3-5071-8001-2036a710763a",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "f1de7e70-b05f-4517-8a26-3be431723277",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "a770b3db-47b9-5f79-b763-21d24f31c4ff",
+      "origin_evidence_id": "2ead0e7a-8482-5a4e-a23e-275873de7891",
+      "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec",
+      "source_pages": [
+        6
+      ],
+      "excerpt": "Therefore, both interferometers observe di fferent astronomical\nobjects.",
+      "resolution": {
+        "checked_at": "2026-12-10T08:37:14.705373Z",
+        "integrity": "verified",
+        "risk_notices": []
+      }
+    },
+    "885cc13d-caa3-55d4-926e-fbd94fef259f": {
+      "id": "885cc13d-caa3-55d4-926e-fbd94fef259f",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "1b1fe3de-fa0c-51d7-8cca-80cc4d5f1305"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 17744,
+        "start_offset": 17622
+      },
+      "asset_id": "265e35d7-6ee3-5071-8001-2036a710763a",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "f1de7e70-b05f-4517-8a26-3be431723277",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "a770b3db-47b9-5f79-b763-21d24f31c4ff",
+      "origin_evidence_id": "2ead0e7a-8482-5a4e-a23e-275873de7891",
+      "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec",
+      "source_pages": [
+        7
+      ],
+      "excerpt": "First, one interferometer precisely measures the phase of the star,\nand uses this to correct for atmospheric disturbances.",
+      "resolution": {
+        "checked_at": "2026-12-10T08:37:14.712673Z",
+        "integrity": "verified",
+        "risk_notices": []
+      }
+    },
+    "71e34507-da60-544b-86fb-f48a0bd7b32c": {
+      "id": "71e34507-da60-544b-86fb-f48a0bd7b32c",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "1b1fe3de-fa0c-51d7-8cca-80cc4d5f1305"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 17962,
+        "start_offset": 17841
+      },
+      "asset_id": "265e35d7-6ee3-5071-8001-2036a710763a",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "f1de7e70-b05f-4517-8a26-3be431723277",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "a770b3db-47b9-5f79-b763-21d24f31c4ff",
+      "origin_evidence_id": "2ead0e7a-8482-5a4e-a23e-275873de7891",
+      "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec",
+      "source_pages": [
+        7
+      ],
+      "excerpt": "In that way, the second interferometer\ncan make very long exposures on the exoplanet, with integration times above 100 s.",
+      "resolution": {
+        "checked_at": "2026-12-10T08:37:14.721163Z",
+        "integrity": "verified",
+        "risk_notices": []
+      }
+    },
+    "cf752bee-dcd8-55ad-8bcc-0c226eb07c21": {
+      "id": "cf752bee-dcd8-55ad-8bcc-0c226eb07c21",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "1b1fe3de-fa0c-51d7-8cca-80cc4d5f1305"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 18078,
+        "start_offset": 17963
+      },
+      "asset_id": "265e35d7-6ee3-5071-8001-2036a710763a",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "f1de7e70-b05f-4517-8a26-3be431723277",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "a770b3db-47b9-5f79-b763-21d24f31c4ff",
+      "origin_evidence_id": "2ead0e7a-8482-5a4e-a23e-275873de7891",
+      "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec",
+      "source_pages": [
+        7
+      ],
+      "excerpt": "Second, the\nscience interferometer uses a single mode fiber which has the capacity to filter out the stellar\nlight.",
+      "resolution": {
+        "checked_at": "2026-12-10T08:37:14.730050Z",
+        "integrity": "verified",
+        "risk_notices": []
+      }
+    },
+    "eed2b4b9-24dc-59e5-be20-66fe649a90e1": {
+      "id": "eed2b4b9-24dc-59e5-be20-66fe649a90e1",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "1b1fe3de-fa0c-51d7-8cca-80cc4d5f1305"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 18166,
+        "start_offset": 18079
+      },
+      "asset_id": "265e35d7-6ee3-5071-8001-2036a710763a",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "f1de7e70-b05f-4517-8a26-3be431723277",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "a770b3db-47b9-5f79-b763-21d24f31c4ff",
+      "origin_evidence_id": "2ead0e7a-8482-5a4e-a23e-275873de7891",
+      "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec",
+      "source_pages": [
+        7
+      ],
+      "excerpt": "This drastically attenuates the photon noise caused by the star on the science channel.",
+      "resolution": {
+        "checked_at": "2026-12-10T08:37:14.737123Z",
+        "integrity": "verified",
+        "risk_notices": []
+      }
+    },
+    "a58555a5-3407-57fe-b13f-ce30fee142dd": {
+      "id": "a58555a5-3407-57fe-b13f-ce30fee142dd",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "1b1fe3de-fa0c-51d7-8cca-80cc4d5f1305"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 18309,
+        "start_offset": 18167
+      },
+      "asset_id": "265e35d7-6ee3-5071-8001-2036a710763a",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "f1de7e70-b05f-4517-8a26-3be431723277",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "a770b3db-47b9-5f79-b763-21d24f31c4ff",
+      "origin_evidence_id": "2ead0e7a-8482-5a4e-a23e-275873de7891",
+      "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec",
+      "source_pages": [
+        7
+      ],
+      "excerpt": "These two effects have allowed to observe faint exoplanets with K magnitudes as large as 19, next\nto bright stars with K magnitudes down to 5.",
+      "resolution": {
+        "checked_at": "2026-12-10T08:37:14.744161Z",
+        "integrity": "verified",
+        "risk_notices": []
+      }
+    },
+    "9416d30e-71f0-58c5-a12c-53e835d1f1fa": {
+      "id": "9416d30e-71f0-58c5-a12c-53e835d1f1fa",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "1b1fe3de-fa0c-51d7-8cca-80cc4d5f1305"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 13048,
+        "start_offset": 12890
+      },
+      "asset_id": "265e35d7-6ee3-5071-8001-2036a710763a",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "f1de7e70-b05f-4517-8a26-3be431723277",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "a770b3db-47b9-5f79-b763-21d24f31c4ff",
+      "origin_evidence_id": "14916cde-57da-53cf-a13d-034da66079ca",
+      "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec",
+      "source_pages": [
+        5
+      ],
+      "excerpt": "Single field astrometry\nIn the single field mode, or imaging mode, the interferometer detects simultaneously two objects,\nwhich are both in its field of view.",
+      "resolution": {
+        "checked_at": "2026-12-10T08:37:14.751058Z",
+        "integrity": "verified",
+        "risk_notices": []
+      }
+    },
+    "a270644f-5a4f-5ae4-9e98-1851adb51ab2": {
+      "id": "a270644f-5a4f-5ae4-9e98-1851adb51ab2",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "1b1fe3de-fa0c-51d7-8cca-80cc4d5f1305"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 13103,
+        "start_offset": 13049
+      },
+      "asset_id": "265e35d7-6ee3-5071-8001-2036a710763a",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "f1de7e70-b05f-4517-8a26-3be431723277",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "a770b3db-47b9-5f79-b763-21d24f31c4ff",
+      "origin_evidence_id": "14916cde-57da-53cf-a13d-034da66079ca",
+      "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec",
+      "source_pages": [
+        5
+      ],
+      "excerpt": "In this case, the interference fringes are superposed.",
+      "resolution": {
+        "checked_at": "2026-12-10T08:37:14.758581Z",
+        "integrity": "verified",
+        "risk_notices": []
+      }
+    },
+    "67047430-a7a9-5018-a698-947925543206": {
+      "id": "67047430-a7a9-5018-a698-947925543206",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "1b1fe3de-fa0c-51d7-8cca-80cc4d5f1305"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 20183,
+        "start_offset": 20114
+      },
+      "asset_id": "265e35d7-6ee3-5071-8001-2036a710763a",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "f1de7e70-b05f-4517-8a26-3be431723277",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "a770b3db-47b9-5f79-b763-21d24f31c4ff",
+      "origin_evidence_id": "cb837b58-4eac-5d6f-ba14-a2287ff2bbb0",
+      "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec",
+      "source_pages": [
+        7
+      ],
+      "excerpt": "The exoplanet HD 95086 b [6] was observed at a separation of 624 mas.",
+      "resolution": {
+        "checked_at": "2026-12-10T08:37:14.765570Z",
+        "integrity": "verified",
+        "risk_notices": []
+      }
+    },
+    "2a24d1b5-7f4c-5038-8933-a7766df73d40": {
+      "id": "2a24d1b5-7f4c-5038-8933-a7766df73d40",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "1b1fe3de-fa0c-51d7-8cca-80cc4d5f1305"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 20302,
+        "start_offset": 20184
+      },
+      "asset_id": "265e35d7-6ee3-5071-8001-2036a710763a",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "f1de7e70-b05f-4517-8a26-3be431723277",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "a770b3db-47b9-5f79-b763-21d24f31c4ff",
+      "origin_evidence_id": "cb837b58-4eac-5d6f-ba14-a2287ff2bbb0",
+      "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec",
+      "source_pages": [
+        7
+      ],
+      "excerpt": "The contrast ratio\nbetween the planet and its star is 1.6 × 10−5: the planet is a factor 62,500 fainter than the star.",
+      "resolution": {
+        "checked_at": "2026-12-10T08:37:14.772316Z",
+        "integrity": "verified",
+        "risk_notices": []
+      }
+    },
+    "36f97630-a8b1-5392-a138-33124c888e1c": {
+      "id": "36f97630-a8b1-5392-a138-33124c888e1c",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "1b1fe3de-fa0c-51d7-8cca-80cc4d5f1305"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 20438,
+        "start_offset": 20303
+      },
+      "asset_id": "265e35d7-6ee3-5071-8001-2036a710763a",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "f1de7e70-b05f-4517-8a26-3be431723277",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "a770b3db-47b9-5f79-b763-21d24f31c4ff",
+      "origin_evidence_id": "cb837b58-4eac-5d6f-ba14-a2287ff2bbb0",
+      "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec",
+      "source_pages": [
+        7
+      ],
+      "excerpt": "The flux leaked by the star into the science fiber is reduced by a factor 500, and is thus still 125\ntimes brighter than the exoplanet.",
+      "resolution": {
+        "checked_at": "2026-12-10T08:37:14.779180Z",
+        "integrity": "verified",
+        "risk_notices": []
+      }
+    },
+    "8d01bcee-222e-5135-a710-762111e21ec6": {
+      "id": "8d01bcee-222e-5135-a710-762111e21ec6",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "1b1fe3de-fa0c-51d7-8cca-80cc4d5f1305"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 20513,
+        "start_offset": 20439
+      },
+      "asset_id": "265e35d7-6ee3-5071-8001-2036a710763a",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "f1de7e70-b05f-4517-8a26-3be431723277",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "a770b3db-47b9-5f79-b763-21d24f31c4ff",
+      "origin_evidence_id": "cb837b58-4eac-5d6f-ba14-a2287ff2bbb0",
+      "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec",
+      "source_pages": [
+        7
+      ],
+      "excerpt": "The coherent stellar flux is 12 times brighter than that of the\nexoplanet.",
+      "resolution": {
+        "checked_at": "2026-12-10T08:37:14.785788Z",
+        "integrity": "verified",
+        "risk_notices": []
+      }
+    },
+    "f0a0a04a-7163-5be6-903d-83218a4e82c3": {
+      "id": "f0a0a04a-7163-5be6-903d-83218a4e82c3",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "1b1fe3de-fa0c-51d7-8cca-80cc4d5f1305"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 20597,
+        "start_offset": 20514
+      },
+      "asset_id": "265e35d7-6ee3-5071-8001-2036a710763a",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "f1de7e70-b05f-4517-8a26-3be431723277",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "a770b3db-47b9-5f79-b763-21d24f31c4ff",
+      "origin_evidence_id": "cb837b58-4eac-5d6f-ba14-a2287ff2bbb0",
+      "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec",
+      "source_pages": [
+        7
+      ],
+      "excerpt": "So the key is to disentangle the coherent energies from the star and the exoplanet.",
+      "resolution": {
+        "checked_at": "2026-12-10T08:37:14.793477Z",
+        "integrity": "verified",
+        "risk_notices": []
+      }
+    },
+    "59d8e51c-b576-510f-b750-a0ac73ec0fc6": {
+      "id": "59d8e51c-b576-510f-b750-a0ac73ec0fc6",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "1b1fe3de-fa0c-51d7-8cca-80cc4d5f1305"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 34112,
+        "start_offset": 33934
+      },
+      "asset_id": "265e35d7-6ee3-5071-8001-2036a710763a",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "f1de7e70-b05f-4517-8a26-3be431723277",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "a770b3db-47b9-5f79-b763-21d24f31c4ff",
+      "origin_evidence_id": "bf60c737-9cac-550a-b9d8-61a273eb98df",
+      "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec",
+      "source_pages": [
+        12
+      ],
+      "excerpt": "Therefore, the goal of GRAVITY+ is to (i) decrease the photon noise caused by the incoherent stel-\nlar contamination and (ii) increase the planetary flux injected into the fiber.",
+      "resolution": {
+        "checked_at": "2026-12-10T08:37:14.800920Z",
+        "integrity": "verified",
+        "risk_notices": []
+      }
+    },
+    "35a89cc8-2543-560f-8109-a54799a10172": {
+      "id": "35a89cc8-2543-560f-8109-a54799a10172",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "ee54b788-6956-5c95-b799-0d450745d855"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 1035,
+        "start_offset": 940
+      },
+      "asset_id": "d4f23fce-9767-56af-8bb1-331d010130f6",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "8bfea2a3-9145-4900-b60a-b5f5a5fd3afd",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "fe088aca-cec5-5ea1-bb5b-7774e556d1e6",
+      "origin_evidence_id": "7b42e89a-432d-5869-be75-39da9e67b9f3",
+      "knowledge_version_id": "89b9aede-ed76-4f85-8535-51493ed4b1d1",
+      "excerpt": "First observations show residuals as low as 50 μ as when following objects over several months.",
+      "resolution": {
+        "checked_at": "2026-12-10T08:37:14.807423Z",
+        "integrity": "verified",
+        "risk_notices": []
+      }
+    },
+    "486bac21-eefa-5191-88d1-51d6e64ae5c0": {
+      "id": "486bac21-eefa-5191-88d1-51d6e64ae5c0",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "ee54b788-6956-5c95-b799-0d450745d855"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 939,
+        "start_offset": 816
+      },
+      "asset_id": "d4f23fce-9767-56af-8bb1-331d010130f6",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "8bfea2a3-9145-4900-b60a-b5f5a5fd3afd",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "fe088aca-cec5-5ea1-bb5b-7774e556d1e6",
+      "origin_evidence_id": "7b42e89a-432d-5869-be75-39da9e67b9f3",
+      "knowledge_version_id": "89b9aede-ed76-4f85-8535-51493ed4b1d1",
+      "excerpt": "The dual-beam astrometry, measuring the phase difference of two objects with laser metrology, is still under commissioning.",
+      "resolution": {
+        "checked_at": "2026-12-10T08:37:14.813638Z",
+        "integrity": "verified",
+        "risk_notices": []
+      }
+    },
+    "0f853e07-ba0c-520a-b530-55cdc0bb7f3d": {
+      "id": "0f853e07-ba0c-520a-b530-55cdc0bb7f3d",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "ee54b788-6956-5c95-b799-0d450745d855"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 1299,
+        "start_offset": 1037
+      },
+      "asset_id": "d4f23fce-9767-56af-8bb1-331d010130f6",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "8bfea2a3-9145-4900-b60a-b5f5a5fd3afd",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "fe088aca-cec5-5ea1-bb5b-7774e556d1e6",
+      "origin_evidence_id": "7b42e89a-432d-5869-be75-39da9e67b9f3",
+      "knowledge_version_id": "89b9aede-ed76-4f85-8535-51493ed4b1d1",
+      "excerpt": "Sub 35-ps Single-Photon Stellar Intensity Interferometry of Vega\nhttp://arxiv.org/abs/2610.06335v1\nWe determine the stellar diameter of Vega at 405 nm using spatial intensity correlations measured at the C2PU facility, part of the Observatoire de la Cote d'Azur.",
+      "resolution": {
+        "checked_at": "2026-12-10T08:37:14.819357Z",
+        "integrity": "verified",
+        "risk_notices": []
+      }
+    },
+    "c486c258-bafe-58ae-9bac-0e08efb73b39": {
+      "id": "c486c258-bafe-58ae-9bac-0e08efb73b39",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "ee54b788-6956-5c95-b799-0d450745d855"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 1414,
+        "start_offset": 1300
+      },
+      "asset_id": "d4f23fce-9767-56af-8bb1-331d010130f6",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "8bfea2a3-9145-4900-b60a-b5f5a5fd3afd",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "fe088aca-cec5-5ea1-bb5b-7774e556d1e6",
+      "origin_evidence_id": "7b42e89a-432d-5869-be75-39da9e67b9f3",
+      "knowledge_version_id": "89b9aede-ed76-4f85-8535-51493ed4b1d1",
+      "excerpt": "Combining the data from the two measurement campaigns yields a uniform disk diameter of Vega of 2.97 +/- 0.23 mas.",
+      "resolution": {
+        "checked_at": "2026-12-10T08:37:14.824928Z",
+        "integrity": "verified",
+        "risk_notices": []
+      }
+    },
+    "09a50b4a-3f6e-5565-a01e-6520674b8507": {
+      "id": "09a50b4a-3f6e-5565-a01e-6520674b8507",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "ee54b788-6956-5c95-b799-0d450745d855"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 1670,
+        "start_offset": 1416
+      },
+      "asset_id": "d4f23fce-9767-56af-8bb1-331d010130f6",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "8bfea2a3-9145-4900-b60a-b5f5a5fd3afd",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "fe088aca-cec5-5ea1-bb5b-7774e556d1e6",
+      "origin_evidence_id": "7b42e89a-432d-5869-be75-39da9e67b9f3",
+      "knowledge_version_id": "89b9aede-ed76-4f85-8535-51493ed4b1d1",
+      "excerpt": "Eliminating photon transport in long-baseline optical interferometry using quantum memories\nhttp://arxiv.org/abs/2608.10078v1\nIn this paper, we describe the fundamental operating mechanisms of optical interferometry using quantum memory and entanglement.",
+      "resolution": {
+        "checked_at": "2026-12-10T08:37:14.830608Z",
+        "integrity": "verified",
+        "risk_notices": []
+      }
+    },
+    "83e3c496-e266-5a1f-ae02-fca7e6029d12": {
+      "id": "83e3c496-e266-5a1f-ae02-fca7e6029d12",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "ee54b788-6956-5c95-b799-0d450745d855"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 1811,
+        "start_offset": 1671
+      },
+      "asset_id": "d4f23fce-9767-56af-8bb1-331d010130f6",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "8bfea2a3-9145-4900-b60a-b5f5a5fd3afd",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "fe088aca-cec5-5ea1-bb5b-7774e556d1e6",
+      "origin_evidence_id": "7b42e89a-432d-5869-be75-39da9e67b9f3",
+      "knowledge_version_id": "89b9aede-ed76-4f85-8535-51493ed4b1d1",
+      "excerpt": "Quantum memory is not without its own set of challenges, some of which include very small bandwidths as well as limitations in storage time.",
+      "resolution": {
+        "checked_at": "2026-12-10T08:37:14.836228Z",
+        "integrity": "verified",
+        "risk_notices": []
+      }
+    }
+  }
+}

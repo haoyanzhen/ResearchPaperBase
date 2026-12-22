@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review071/claim-scope/claimfirst.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 114,
+  "read_start_byte": 0,
+  "text": "1-draft-claimfirst.json\n1-audit-original-claimfirst.json\n2-draft-claimfirst.json\n2-audit-original-claimfirst.json\n",
+  "truncated": false
+}

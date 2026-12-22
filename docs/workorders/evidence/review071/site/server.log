@@ -1,0 +1,11 @@
+{"postgres": "postgres (PostgreSQL) 17.11", "run_id": "rpb_test_926491fb3e534986a40424cc4ac1855c", "root": "/private/tmp/rpb-db-4pc6c149", "tcp": false, "role_superuser": false}
+Disposable demo: http://127.0.0.1:18971/workspace (data removed on exit)
+INFO:     Started server process [80609]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:18971 (Press CTRL+C to quit)
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [80609]
+{"run_id": "rpb_test_926491fb3e534986a40424cc4ac1855c", "server_stopped": true, "root_removed": true}

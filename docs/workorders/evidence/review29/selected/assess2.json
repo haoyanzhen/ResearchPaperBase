@@ -1,0 +1,22 @@
+{
+  "output": {
+    "issues": [
+      {
+        "description": "第4段将PDS 70 c动力学质量测量（10.4 ± 0.3 Mjup）归因于“对b轨道运动印记的观测”，但证据P22明确指出该印记是在Beta Pictoris系统中观测到的（b和c的轨道运动），而P23中PDS 70 c的质量测量是独立于该系统的另一项结果。稿件错误地将Beta Pictoris系统的观测结果与PDS 70系统的质量测量关联。",
+        "suggestion": "删除“基于上述对b轨道运动印记的观测”这一因果或来源关联，直接陈述PDS 70 c的动力学质量测量结果，并明确其来源为纯干涉天体测量，与Beta Pictoris系统的观测无关。"
+      }
+    ]
+  },
+  "seconds": 5.64,
+  "usage": {
+    "prompt_tokens": 4133,
+    "total_tokens": 4307,
+    "completion_tokens": 174,
+    "prompt_tokens_details": null,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  },
+  "prompt_sha": "e15ffd3ef345163f61088cb550e9d38c4beac3b30a1dedd5dd80b53369a7517e",
+  "input_sha": "269d8337ce49e4b455022fa68eac3f7de7bf5073272f00b250d0742bc434efe2"
+}

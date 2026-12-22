@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review30/artifactcheck/run.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 7816,
+  "read_start_byte": 2616,
+  "text": "py: OK\nrun.py: OK\nruntime/run.json: OK\nruntime/run.log: OK\nruntime/summary.json: OK\nruntime2/run.json: OK\nruntime2/run.log: OK\nruntime2/summary.json: OK\nsaved.json: OK\nsaved.md: OK\nsaved.png: OK\nsources.png: OK\nstages1/run.json: OK\nstages1/run.log: OK\nstages1/summary.json: OK\nstages2/run.json: OK\nstages2/run.log: OK\nstages2/summary.json: OK\nstages3/run.json: OK\nstages3/run.log: OK\nstages3/summary.json: OK\nstages4/run.json: OK\nstages4/run.log: OK\nstages4/summary.json: OK\nstatus.py: OK\nstorage/run.json: OK\nstorage/run.log: OK\nstorage/run.log.json: OK\nstorage/tests.xml: OK\nstorage/tests.xml.json: OK\nstorage2/run.json: OK\nstorage2/run.log: OK\nstorage2/run.log.json: OK\nstorage2/tests.xml: OK\nstorage2/tests.xml.json: OK\nsummary.png: OK\ntests.sha256: OK\nui/run.json: OK\nui/run.log: OK\nui/summary.json: OK\nui2/run.json: OK\nui2/run.log: OK\nui2/summary.json: OK\nui3/run.json: OK\nui3/run.log: OK\nui3/summary.json: OK\nunit/run.json: OK\nunit/run.log: OK\nunit/summary.json: OK\nunit/tests.xml: OK\nverifyDocs/run.json: OK\nverifyDocs/run.log: OK\nverifyDocs/summary.json: OK\nviewer/run.json: OK\nviewer/run.log: OK\nviewer/summary.json: OK\nviewer-1440.png: OK\nviewer-390.png: OK\nviewer.py: OK\nwarm/run.json: OK\nwarm/run.log: OK\nwarm/summary.json: OK\nwarm2/run.json: OK\nwarm2/run.log: OK\nwarm2/summary.json: OK\n",
+  "truncated": true
+}

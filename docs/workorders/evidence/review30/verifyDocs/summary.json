@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review30/verifyDocs/run.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 741,
+  "read_start_byte": 0,
+  "text": "verification exits and summaries OK\nfull candidate source + remote manifest f08226aeb9d87c4dbecc3e0f08628b905f39c21b1ff118caf8cab27b87e9b566\ntasks/057-review-browser-workflow.md 1.65\ntasks/071-mac-lan-first-release.md 1.20\ndocs/PROJECT_STATUS.md 1.396\n/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review30/REPORT.md 1.0\nReview.Create succeeded 48.6\nReview.GenerateChapter cancelled 0.9\nReview.GenerateChapter failed 205.7\nReview.GenerateChapter failed 194.1\nReview.ReviewOutline succeeded 32.3\nReview.GenerateChapter succeeded 23.4\nReview.GenerateChapter succeeded 42.8\nReview.GenerateChapter succeeded 24.8\nReview.Finalize succeeded 36.3\ndownload 8768cdf8886591433e6062553394a1250232d6249c784955220a615668e94d6b\n",
+  "truncated": false
+}

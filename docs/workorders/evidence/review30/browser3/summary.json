@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review30/browser3/run.log",
+  "exit_code": 1,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 21933,
+  "read_start_byte": 16733,
+  "text": "，也不能据此判断两种技术在当前条件下的相对优势。 [1 p2][1 p3][1 p6][1 p7] 编者注：本文将论文摘要记载的观测与未来方案分别讨论。\n          - button \"保存人工修改\" [disabled]\n          - group: 当前章节修订资料分类：尚未确认\n          - button \"重审当前章节\"\n          - region \"章节审查记录\":\n            - heading \"章节审查记录（1）\" [level=5]\n            - heading \"对应旧稿 · c745e9eb-85c8-472c-b0a5-02d6f519616f\" [level=6]\n            - paragraph: 审查使用知识版本 94011136-3fdc-43d2-84e6-57b8a4b03542\n            - button \"查看这次审查的旧稿\"\n            - paragraph: 该次审查未提出修改建议。\n          - region \"章节引用\":\n            - heading \"章节引用\" [level=4]\n            - paragraph: 章节知识版本 94011136-3fdc-43d2-84e6-57b8a4b03542\n            - group \"[1] 资料\":\n              - strong: \"[1] 资料\"\n              - button \"查看章节引用 [1 p1]\": \"[1 p1] 查看原文\"\n              - button \"查看章节引用 [1 p2]\": \"[1 p2] 查看原文\"\n              - button \"查看章节引用 [1 p3]\": \"[1 p3] 查看原文\"\n              - button \"查看章节引用 [1 p4]\": \"[1 p4] 查看原文\"\n              - button \"查看章节引用 [1 p5]\": \"[1 p5] 查看原文\"\n              - button \"查看章节引用 [1 p6]\": \"[1 p6] 查看原文\"\n              - button \"查看章节引用 [1 p7]\": \"[1 p7] 查看原文\"\n            - complementary \"未引用的重要知识资产\":\n              - heading \"未引用的重要知识资产\" [level=5]\n              - paragraph: 当前修订的审查没有指出可定位的遗漏资产。\n          - button \"重新生成章节\"\n    - region \"项目维护\":\n      - button \"编辑信息\"\n      - button \"归档项目\"\n      - button \"删除项目\"\n",
+  "truncated": true
+}

@@ -1,0 +1,29 @@
+{
+  "sha256": {
+    "backend/src/rpb/adapters/review_generation.py": "65ca96133ce056b1c7066b477f17c1fc3f67fb1cd868125b11e860d88ef5cbf2",
+    "backend/tests/unit/test_review_generation.py": "abdb989d38e38b7bcaaa244b8a6b4a062fb63478bedf6ec01b6e61c93b512e79",
+    "docs/workorders/evidence/review071/claim-scope/findings.md": "91c305aa4bf927a76f3c6737a5e13d075c4c7b435b37937668b91eb3355af919"
+  },
+  "technical": "Production ReviewWorker and HTTP message bodies match. Both prompts preserve all 331 labeled passages across six sources; source labels and grouped context differ from the separate V1 reconstruction. Real original candidate response reused in candidate side of same-input replay. Unit tests are prompt-contract checks, with behavior judged independently using saved outputs.",
+  "baseline": "Old system prompt generation parses; same-input old assessment returned several items lacking required suggestion. Candidate generation and candidate assessment both parse.",
+  "domain_findings": [
+    {
+      "severity": "major",
+      "where": "v2-request-CHAPTER.json, paragraph 3",
+      "expected": "Identify comparator per source.",
+      "observed": "Uses a direct-imaging comparison to introduce conditions comparing two interferometry modes. P258 and P273 are single-field; P298–P301 describe dual-field measurements. Assessment failed to flag swapped comparator."
+    },
+    {
+      "severity": "major",
+      "where": "v2-request-CHAPTER.json, paragraph 4",
+      "expected": "Time and operating mode tied to source.",
+      "observed": "Infers ongoing laser metrology commissioning from GRAVITY+ project goals. Assessment flags unsupported inference but suggested replacement still lacks explicit temporal qualification."
+    },
+    {
+      "severity": "moderate",
+      "where": "dated/2-draft-after.json, final paragraph",
+      "observed": "Calls the completed GRAVITY observations a regular mode. The cited 50 microarcsecond result did not identify mode. The first chapter of this separate reconstructed-input test correctly narrows the competitor and ties commissioning to the report date."
+    }
+  ],
+  "status": "Evidence chain verified; actual candidate retains material scientific quality findings. User acceptance remains open."
+}

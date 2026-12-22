@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review30/finalState2/run.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 251,
+  "read_start_byte": 0,
+  "text": "f08226aeb9d87c4dbecc3e0f08628b905f39c21b1ff118caf8cab27b87e9b566  release.sha256\nNRestarts=0\nActiveState=active\nactive\nNRestarts=0\nActiveState=active\nactive\nNRestarts=0\nActiveState=active\nactive\nNRestarts=0\nActiveState=active\nactive\nindex-D49EOnPL.js\n",
+  "truncated": false
+}

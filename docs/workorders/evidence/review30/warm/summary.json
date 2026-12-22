@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review30/warm/run.log",
+  "exit_code": 1,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 411,
+  "read_start_byte": 0,
+  "text": "Dec 22 11:04:37 shao-NF5280M6 systemd[2672]: rpb-review30-qwen.service: Main process exited, code=exited, status=1/FAILURE\nDec 22 11:04:37 shao-NF5280M6 systemd[2672]: rpb-review30-qwen.service: Failed with result 'exit-code'.\nDec 22 11:04:37 shao-NF5280M6 systemd[2672]: rpb-review30-qwen.service: Consumed 3min 45.623s CPU time.\nmemory.used [MiB], utilization.gpu [%]\n4 MiB, 0 %\n4 MiB, 0 %\n    ELAPSED %CPU S\n",
+  "truncated": false
+}

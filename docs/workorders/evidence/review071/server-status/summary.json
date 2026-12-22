@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review071/server-status/output.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 1412,
+  "read_start_byte": 0,
+  "text": " PCIe Host Bridge)\n  PIX  = Connection traversing at most a single PCIe bridge\n  NV#  = Connection traversing a bonded set of # NVLinks\n\nListening TCP addresses:\n0.0.0.0:111\n0.0.0.0:22\n0.0.0.0:8080\n0.0.0.0:8888\n127.0.0.1:17890\n127.0.0.1:32873\n127.0.0.1:40463\n127.0.0.1:41035\n127.0.0.1:46869\n127.0.0.1:61734\n127.0.0.1:631\n127.0.0.1:8000\n127.0.0.53%lo:53\n127.0.0.54:53\n127.0.1.1:34469\n127.0.1.1:37613\n127.0.1.1:38799\n127.0.1.1:39303\n127.0.1.1:45183\n127.0.1.1:45977\n[::1]:631\n[::]:111\n[::]:22\n[::]:8888\n",
+  "truncated": true
+}

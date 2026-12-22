@@ -1,0 +1,84 @@
+{
+  "brief": {
+    "topic": "光学干涉测量在天文学和天体测量中的应用",
+    "scope": "比较光学直接成像与干涉测量的优势条件和局限；特点与天文学和天体测量应用；未来模式及其实证、实验和提案界限。",
+    "requirements": "按三个问题分成三个必需章节。按已给证据区分观测、实验和预测，每段引用并指出证据不足。",
+    "confirmed_outline": {
+      "title": "光学干涉测量在天文学与天体测量中的演进：从实证观测到量子未来",
+      "abstract_prompt": "撰写一份摘要，概述光学干涉测量相对于直接成像的技术优势（角分辨率与集光面积）及其核心挑战（延迟线、条纹跟踪等）。总结GRAVITY和C2PU的最新实证结果，包括天体测量残差和恒星直径测量精度。最后，简要提及基于量子记忆的未来提案及其当前局限，强调从经典干涉向量子干涉过渡的实证与理论界限。",
+      "chapters": [
+        {
+          "title": "光学干涉测量的技术基础与直接成像的比较优势",
+          "type": "analysis",
+          "key_points": [
+            "阐述从单孔径到稀薄孔径干涉测量的技术转变及其对现代光学天文学的影响（引用P1）。",
+            "详细分析干涉测量特有的技术难题，包括延迟线、光束合成、偏振、色散、条纹跟踪、自举、相干与同相处理，以及可见度函数的恢复（引用P2）。",
+            "比较光学直接成像与干涉测量在角分辨率和集光面积上的差异，以GRAVITY为例说明其等效130米口径和200平方米集光面积的优势（引用P3）。",
+            "指出当前技术在实际应用中的局限，特别是双光束天体测量中激光计量相位差测量仍处于调试阶段，尚未完全成熟（引用P4）。"
+          ]
+        },
+        {
+          "title": "天文学与天体测量中的实证观测与实验进展",
+          "type": "evidence_review",
+          "key_points": [
+            "报告GRAVITY在VLTI上的首次观测结果，强调其在跟踪天体数月后达到的50微角秒（μas）残差，展示其在高精度天体测量中的实证能力（引用P5）。",
+            "介绍C2PU设施利用单光子强度干涉测量Vega恒星直径的实验，说明其在405 nm波长下通过空间强度相关确定恒星直径的方法（引用P6）。",
+            "呈现Vega恒星均匀圆盘直径的测量结果（2.97 +/- 0.23 mas），并指出这是基于两次测量战役数据合并得出的实证结论（引用P7）。",
+            "区分上述观测为已完成的实证数据，与GRAVITY双光束天体测量中仍在进行的实验调试状态，明确当前证据的完整性边界（引用P4, P5, P7）。"
+          ]
+        },
+        {
+          "title": "未来模式：量子干涉提案及其实证与理论界限",
+          "type": "prospective",
+          "key_points": [
+            "描述利用量子记忆和纠缠态消除长基线光学干涉中光子传输限制的基本操作机制，作为未来光学干涉测量的理论模式（引用P8）。",
+            "分析量子记忆技术在实现该模式时面临的固有挑战，包括极小的带宽限制和存储时间的局限性（引用P9）。",
+            "界定当前量子干涉提案的理论预测性质，指出其尚未达到实证观测阶段，与经典干涉测量的成熟实证数据形成对比（引用P8, P9）。",
+            "总结从经典稀薄孔径干涉向量子干涉过渡的实验与提案界限，强调当前证据主要集中于经典干涉的实证结果，而量子模式仍处于概念验证与理论挑战阶段（引用P1-P9综合）。"
+          ]
+        }
+      ]
+    },
+    "assigned_chapter": {
+      "title": "光学干涉测量的技术基础与直接成像的比较优势",
+      "type": "analysis",
+      "key_points": [
+        "阐述从单孔径到稀薄孔径干涉测量的技术转变及其对现代光学天文学的影响（引用P1）。",
+        "详细分析干涉测量特有的技术难题，包括延迟线、光束合成、偏振、色散、条纹跟踪、自举、相干与同相处理，以及可见度函数的恢复（引用P2）。",
+        "比较光学直接成像与干涉测量在角分辨率和集光面积上的差异，以GRAVITY为例说明其等效130米口径和200平方米集光面积的优势（引用P3）。",
+        "指出当前技术在实际应用中的局限，特别是双光束天体测量中激光计量相位差测量仍处于调试阶段，尚未完全成熟（引用P4）。"
+      ]
+    }
+  },
+  "version": "89b9aede-ed76-4f85-8535-51493ed4b1d1",
+  "evidence": [
+    {
+      "asset_id": "d4f23fce-9767-56af-8bb1-331d010130f6",
+      "source_kind": "material_text",
+      "passages": {
+        "P1": "Modern optical astronomy: technology and impact of interferometry\nhttps://openalex.org/W2017017339\nA major advancement involves the transition from single-aperture to dilute-aperture interferometry using multiple telescopes."
+      }
+    },
+    {
+      "asset_id": "d4f23fce-9767-56af-8bb1-331d010130f6",
+      "source_kind": "material_text",
+      "passages": {
+        "P2": "Emphasis is placed on the problems specific to delay lines, beam recombination, polarization, dispersion, fringe tracking, bootstrapping, coherencing and cophasing, and recovery of the visibility functions."
+      }
+    },
+    {
+      "asset_id": "d4f23fce-9767-56af-8bb1-331d010130f6",
+      "source_kind": "material_text",
+      "passages": {
+        "P3": "First light for GRAVITY: Phase referencing optical interferometry for the Very Large Telescope Interferometer\nhttps://openalex.org/W2612686510\nGRAVITY is a new instrument to coherently combine the light of the European Southern Observatory Very Large Telescope Interferometer to form a telescope with an equivalent 130 m diameter angular resolution and a collecting area of 200 m 2."
+      }
+    },
+    {
+      "asset_id": "d4f23fce-9767-56af-8bb1-331d010130f6",
+      "source_kind": "material_text",
+      "passages": {
+        "P4": "The dual-beam astrometry, measuring the phase difference of two objects with laser metrology, is still under commissioning."
+      }
+    }
+  ]
+}

@@ -1,0 +1,504 @@
+{
+  "project": "4332247e-262a-4c2d-b62e-530e31d71a18",
+  "run": "f5062a87-acbe-49cc-b0ca-f736ecfc089d",
+  "status": "waiting_user",
+  "queries": {
+    "arxiv": "cat:astro-ph.IM AND (ti:\"optical interferometry\" OR ti:\"intensity interferometry\")",
+    "openalex": "optical interferometry astronomy astrometry GRAVITY long baseline"
+  },
+  "candidates": [
+    {
+      "id": "6c67c977-c086-4bb6-925f-17f6585c146a",
+      "kind": "paper",
+      "source": {
+        "url": "http://arxiv.org/abs/2611.30257v1",
+        "source_kind": "provider",
+        "retrieved_at": "2026-12-10T08:16:06.227932Z",
+        "supplement_id": null,
+        "search_term_id": "559c09a9-6e9c-4358-88ce-e95db7afc53e",
+        "provider_config_ref": {
+          "source": "user",
+          "config_id": "df79bcf1-2574-4f15-8f64-7bcde43b2e79"
+        }
+      },
+      "metadata": {
+        "doi": null,
+        "url": "http://arxiv.org/abs/2611.30257v1",
+        "year": 2026,
+        "title": "Stellar Temporal Intensity Interferometry with Adaptive Optics at the Palomar Observatory",
+        "authors": [
+          "Darren Ming Zhi Koh",
+          "Xi Jie Yeo",
+          "Sam Halverson",
+          "Rebecca Oppenheimer",
+          "Gautam Vasisht",
+          "Christian Kurtsiefer",
+          "Peng Kian Tan"
+        ],
+        "abstract": "Spatial intensity interferometry has seen a major resurgence in astronomy due to its immunity to atmospheric phase turbulence, but its temporal counterpart - a cornerstone of quantum optics - has remained largely unexplored for astronomical sources. Here, we demonstrate that high-visibility temporal photon bunching signatures from stellar sources are now accessible by combining ultra-narrowband spectral filtering with high-speed single-photon counting detectors. Leveraging the adaptive optics architecture at the Palomar Observatory, we report the first observation of resolved stellar temporal photon bunching, with a peak of $g^{(2)}(τ=0) = 1.3 \\pm 0.1$, from the red supergiant $α$ Her. This advance establishes stellar temporal intensity interferometry as a viable observational modality, bridging quantum optics with high-resolution stellar astrophysics.",
+        "arxiv_id": "2611.30257v1"
+      },
+      "revision": "2a7fbd98-c882-4050-b25e-b5993ebe15aa",
+      "screening": {
+        "score": null,
+        "valid": null,
+        "reason": null,
+        "score_scale": null,
+        "threshold_source": null
+      },
+      "analysis_current": false,
+      "analysis_error": null
+    },
+    {
+      "id": "50e11be4-2fc6-4a93-ac39-d71fd52b27e9",
+      "kind": "paper",
+      "source": {
+        "url": "http://arxiv.org/abs/2610.06335v1",
+        "source_kind": "provider",
+        "retrieved_at": "2026-12-10T08:16:06.227947Z",
+        "supplement_id": null,
+        "search_term_id": "559c09a9-6e9c-4358-88ce-e95db7afc53e",
+        "provider_config_ref": {
+          "source": "user",
+          "config_id": "df79bcf1-2574-4f15-8f64-7bcde43b2e79"
+        }
+      },
+      "metadata": {
+        "doi": null,
+        "url": "http://arxiv.org/abs/2610.06335v1",
+        "year": 2026,
+        "title": "Sub 35-ps Single-Photon Stellar Intensity Interferometry of Vega",
+        "authors": [
+          "Verena G. Leopold",
+          "Sebastian Karl",
+          "Stefan Richter",
+          "Jean-Pierre Rivet",
+          "Yury Prokazov",
+          "Evgeny Turbin",
+          "Gennady Sintotskiy",
+          "Iurii Datii",
+          "Jason Aufdenberg",
+          "Joachim von Zanthier"
+        ],
+        "abstract": "SII enables measurements of stellar photospheres by correlating intensity fluctuations, offering a robust alternative to amplitude-based techniques. With the advent of modern single-photon counting detectors, this method has re-emerged as a powerful technique in stellar interferometry exploiting their ultra-high timing resolution. We determine the stellar diameter of Vega at 405 nm using spatial intensity correlations measured at the C2PU facility, part of the Observatoire de la Cote d'Azur. We employed a setup identical to Leopold et al. (2025). The two campaigns in April and August 2024 used hybrid photodetectors (HPDs; 22.7 ps resolution) and new PhotonPix detectors (34.8 ps resolution). A Photonscore TDC integrated photon arrival times and IRIG-B timestamps for synchronization. Our analysis consisted of calculating auto- and cross-correlation histograms from the recorded data, which were then normalized and corrected for optical path differences. The temporal auto-correlations yield a consistent coherence time of 0.21 ps. This confirms the effectiveness of the PhotonPix detectors despite a slight degradation in timing resolution relative to the HPDs. Combining the data from the two measurement campaigns yields a uniform disk diameter of Vega of 2.97 +/- 0.23 mas. This agrees with the 3.047 mas diameter predicted by the stellar atmosphere model at our observation wavelength, validating our technique and the new PhotonPix detectors for precision SII at sub-35 ps resolution. The integration of advanced single-photon detectors like the PhotonPix into existing IACT SII instruments promises substantial enhancements in signal-to-noise ratio and observational capabilities, particularly with CTA LSTs. Although challenges such as night sky background saturation and precise positioning and guiding remain, SII observations at apparent magnitudes up to 7.8 are within reach.",
+        "arxiv_id": "2610.06335v1"
+      },
+      "revision": "62926466-0964-4d77-bb8c-caf2a5485b06",
+      "screening": {
+        "score": null,
+        "valid": null,
+        "reason": null,
+        "score_scale": null,
+        "threshold_source": null
+      },
+      "analysis_current": false,
+      "analysis_error": null
+    },
+    {
+      "id": "69dbe5fb-c857-4669-a43d-f273d075e2aa",
+      "kind": "paper",
+      "source": {
+        "url": "http://arxiv.org/abs/2609.05602v1",
+        "source_kind": "provider",
+        "retrieved_at": "2026-12-10T08:16:06.227954Z",
+        "supplement_id": null,
+        "search_term_id": "559c09a9-6e9c-4358-88ce-e95db7afc53e",
+        "provider_config_ref": {
+          "source": "user",
+          "config_id": "df79bcf1-2574-4f15-8f64-7bcde43b2e79"
+        }
+      },
+      "metadata": {
+        "doi": null,
+        "url": "http://arxiv.org/abs/2609.05602v1",
+        "year": 2026,
+        "title": "The information content of optical intensity interferometry",
+        "authors": [
+          "Neal Dalal",
+          "Biwei Dai",
+          "Matthew K. Browning"
+        ],
+        "abstract": "Optical intensity interferometry (II) can in principle resolve structure on angular scales $θ\\sim λ/B$, but it measures only the squared visibility $|{\\cal V}|^2$, discarding Fourier phase. We quantify what information can actually be recovered from phase-less $|{\\cal V}|^2$ measurements as a function of the aggregate signal-to-noise ratio and array configuration, using score-based diffusion models as non-parametric image priors. We construct an image reconstruction pipeline, and validate it by reconstructing a variety of images, including GRMHD simulations of black hole accretion disks and actual SDO/HMI continuum images of the Sun, from phase-less Fourier amplitudes. Using simulated data, we map the reconstruction fidelity of Sun-like stellar surfaces as a function of noise level, number of $(u,v)$ samples, and maximum baseline $B_{\\rm max}$, for surface maps spanning a range of activity levels. We find that fidelity depends on the data only through the total signal to noise ratio (SNR) of the surface features of interest, provided that the $(u,v)$ plane is sampled sufficiently densely. These results show that the SNR levels achieved by next-generation intensity interferometers observing realistic sources are sufficient to image highly complicated stellar surfaces.",
+        "arxiv_id": "2609.05602v1"
+      },
+      "revision": "96786bba-815c-40c5-a852-e26064b33ba7",
+      "screening": {
+        "score": null,
+        "valid": null,
+        "reason": null,
+        "score_scale": null,
+        "threshold_source": null
+      },
+      "analysis_current": false,
+      "analysis_error": null
+    },
+    {
+      "id": "f1ae9ed5-f553-48f2-82d0-b4cbbffe75b7",
+      "kind": "paper",
+      "source": {
+        "url": "http://arxiv.org/abs/2608.27577v1",
+        "source_kind": "provider",
+        "retrieved_at": "2026-12-10T08:16:06.227961Z",
+        "supplement_id": null,
+        "search_term_id": "559c09a9-6e9c-4358-88ce-e95db7afc53e",
+        "provider_config_ref": {
+          "source": "user",
+          "config_id": "df79bcf1-2574-4f15-8f64-7bcde43b2e79"
+        }
+      },
+      "metadata": {
+        "doi": null,
+        "url": "http://arxiv.org/abs/2608.27577v1",
+        "year": 2026,
+        "title": "Measuring Extragalactic Microlens Masses and Motions in Strongly Lensed Quasar Systems with Intensity Interferometry",
+        "authors": [
+          "Abigail Moran",
+          "Ken Van Tilburg"
+        ],
+        "abstract": "The direct measurement of masses and transverse motions of individual stars and compact objects in distant galaxies remains an outstanding challenge, leaving extragalactic stellar populations constrained only through model-dependent population fits. We show that time-resolved intensity interferometry of strongly lensed quasars, combined with flux-ratio photometry, can break the source-size, microlens-mass, and transverse-velocity degeneracies of conventional light-curve microlensing. Using the quadruply lensed quasar B1422+231 as a fiducial system and a next-generation interferometer ($\\sim$800\\,m$^2$ collecting area, spectral resolving power of 20,000, and few-picosecond timing), we forecast the precision on the quasar source size and on the mass, position, and transverse motion of an individual stellar-mass microlens in the lens galaxy. A single epoch determines the accretion disk size to $4\\%$ in favorable geometries ($10\\%$ for a typical detectable configuration) and the microlens mass to order unity for $m_l \\gtrsim 0.1\\,M_\\odot$. An eight-year, 33-epoch campaign reaches $\\lesssim1\\%$ on the disk size, localizes the microlens' impact parameter to $\\sim0.1$-$0.5,μ\\mathrm{as}$, and resolves its proper motion. Such observations would enable direct measurements of individual extragalactic compact-object masses and transverse motions at moderate redshift. They also yield sub-$μ\\mathrm{as}\\,\\mathrm{yr}^{-2}$ sensitivity to light-centroid acceleration, which can help separate stellar microlensing from dark matter substructure lensing, the subject of a companion paper.",
+        "arxiv_id": "2608.27577v1"
+      },
+      "revision": "546e0880-c321-4717-b9e7-5c30f1585bb2",
+      "screening": {
+        "score": null,
+        "valid": null,
+        "reason": null,
+        "score_scale": null,
+        "threshold_source": null
+      },
+      "analysis_current": false,
+      "analysis_error": null
+    },
+    {
+      "id": "7771ee42-6503-4f02-adc3-c473a15fae50",
+      "kind": "paper",
+      "source": {
+        "url": "http://arxiv.org/abs/2608.10078v1",
+        "source_kind": "provider",
+        "retrieved_at": "2026-12-10T08:16:06.227967Z",
+        "supplement_id": null,
+        "search_term_id": "559c09a9-6e9c-4358-88ce-e95db7afc53e",
+        "provider_config_ref": {
+          "source": "user",
+          "config_id": "df79bcf1-2574-4f15-8f64-7bcde43b2e79"
+        }
+      },
+      "metadata": {
+        "doi": null,
+        "url": "http://arxiv.org/abs/2608.10078v1",
+        "year": 2026,
+        "title": "Eliminating photon transport in long-baseline optical interferometry using quantum memories",
+        "authors": [
+          "Yousef K. Chahine",
+          "Chaohan Cui",
+          "William DeRocco",
+          "Daniel Gottesman",
+          "Saikat Guha",
+          "Emil T. Khabiboulline",
+          "Zhenning Liu",
+          "Brittany McClinton",
+          "Jayadev Rajagopal",
+          "Fredrik Rantakyro",
+          "J. Gabriel Richardson",
+          "Stephen Ridgway",
+          "Aqil Sajjad",
+          "Joohyung Song"
+        ],
+        "abstract": "In this paper, we describe the fundamental operating mechanisms of optical interferometry using quantum memory and entanglement. We show how these remove the optical delay line bottleneck. Quantum memory is not without its own set of challenges, some of which include very small bandwidths as well as limitations in storage time. We examine the influence of timing artifacts on memory photon capture probability and interferometric complex visibility. We highlight keystone areas of technology that require further development and are essential to realizing these opportunities, as well as ongoing work to overcome these challenges.",
+        "arxiv_id": "2608.10078v1"
+      },
+      "revision": "b1f69737-70d5-4d4f-aa06-30f252d2e998",
+      "screening": {
+        "score": null,
+        "valid": null,
+        "reason": null,
+        "score_scale": null,
+        "threshold_source": null
+      },
+      "analysis_current": false,
+      "analysis_error": null
+    },
+    {
+      "id": "22696961-d149-4f22-919b-f9f34f466678",
+      "kind": "paper",
+      "source": {
+        "url": "https://openalex.org/W4366985478",
+        "source_kind": "provider",
+        "retrieved_at": "2026-12-10T08:16:08.020525Z",
+        "supplement_id": null,
+        "search_term_id": "d8c5ddff-32e1-4dba-be4d-e3beb5e54850",
+        "provider_config_ref": {
+          "source": "user",
+          "config_id": "114263cb-1d89-42e0-b14b-03e48697c54a"
+        }
+      },
+      "metadata": {
+        "doi": "https://doi.org/10.5802/crphys.144",
+        "url": "https://openalex.org/W4366985478",
+        "year": 2024,
+        "title": "Astrometry of directly imaged exoplanets with optical interferometry",
+        "authors": [
+          "S. Lacour"
+        ],
+        "abstract": "Optical interferometry has always been seen as a promising but difficult technique for astronomy. Until the year 2018, it was excrucially limited in sensitivity to magnitudes below 10. However, thanks to the advent of the GRAVITY instrument, fringe tracking and dual field interferometry made it possible to observe very faint target. This paper presents the different techniques used by optical interferometry to perform astrometry. It shows why dual field interferometry has become the key technique for faint companions. Taking the exemple of the HD 95086 b exoplanet, we show how dual field interferomtry can detect an exoplanet as faint as magnitude 19.5, and how its astrometry was extracted. Use this example this paper explains how and why an astrometric accuracy of 10 µas is possible, and describes the remaining biases that can hinder this measurement. Last, we conclude by presenting the orbital trajectory of 10 exoplanets in 4 systems, and conclude with the short and longer term perspectives of the technique.",
+        "arxiv_id": null
+      },
+      "revision": "88055a8e-539c-46c2-acf7-7700a03fada5",
+      "screening": {
+        "score": null,
+        "valid": null,
+        "reason": null,
+        "score_scale": null,
+        "threshold_source": null
+      },
+      "analysis_current": false,
+      "analysis_error": null
+    },
+    {
+      "id": "859d322b-859c-4667-97c1-2cde3752bc0d",
+      "kind": "paper",
+      "source": {
+        "url": "https://openalex.org/W2017017339",
+        "source_kind": "provider",
+        "retrieved_at": "2026-12-10T08:16:08.020554Z",
+        "supplement_id": null,
+        "search_term_id": "d8c5ddff-32e1-4dba-be4d-e3beb5e54850",
+        "provider_config_ref": {
+          "source": "user",
+          "config_id": "114263cb-1d89-42e0-b14b-03e48697c54a"
+        }
+      },
+      "metadata": {
+        "doi": "https://doi.org/10.1103/revmodphys.74.551",
+        "url": "https://openalex.org/W2017017339",
+        "year": 2002,
+        "title": "Modern optical astronomy: technology and impact of interferometry",
+        "authors": [
+          "Swapan Kumar Saha"
+        ],
+        "abstract": "The present ``state of the art'' and the path to future progress in high-spatial-resolution imaging interferometry is reviewed. The review begins with a treatment of the fundamentals of stellar optical interferometry, the origin, properties, and optical effects of turbulence in the Earth's atmosphere, the passive methods such as speckle interferometry that are applied on a single telescope to overcome atmospheric image degradation, and various other techniques. These topics include differential speckle interferometry, speckle spectroscopy and polarimetry, phase diversity, wave-front shearing interferometry, phase-closure methods, dark speckle imaging, as well as the limitations imposed by the detectors on the performance of speckle imaging. A brief account is given of the technological innovation of adaptive optics to compensate for atmospheric effects on the image in real time. A major advancement involves the transition from single-aperture to dilute-aperture interferometry using multiple telescopes. Therefore the review deals with recent developments involving ground-based and space-based optical arrays. Emphasis is placed on the problems specific to delay lines, beam recombination, polarization, dispersion, fringe tracking, bootstrapping, coherencing and cophasing, and recovery of the visibility functions. The role of adaptive optics in enhancing visibilities is also discussed. The applications of interferometry, such as imaging, astrometry, and nulling, are described. The mathematical intricacies of the various ``postdetection'' image-processing techniques are examined critically. The review concludes with a discussion of the astrophysical importance and the prospects of interferometry.",
+        "arxiv_id": null
+      },
+      "revision": "e474c8bf-d75c-4f1c-a802-faa8d345034e",
+      "screening": {
+        "score": null,
+        "valid": null,
+        "reason": null,
+        "score_scale": null,
+        "threshold_source": null
+      },
+      "analysis_current": false,
+      "analysis_error": null
+    },
+    {
+      "id": "f3116ced-ce1f-4d2b-88af-091797f96e50",
+      "kind": "paper",
+      "source": {
+        "url": "https://openalex.org/W2050667159",
+        "source_kind": "provider",
+        "retrieved_at": "2026-12-10T08:16:08.020561Z",
+        "supplement_id": null,
+        "search_term_id": "d8c5ddff-32e1-4dba-be4d-e3beb5e54850",
+        "provider_config_ref": {
+          "source": "user",
+          "config_id": "114263cb-1d89-42e0-b14b-03e48697c54a"
+        }
+      },
+      "metadata": {
+        "doi": "https://doi.org/10.1103/revmodphys.70.1393",
+        "url": "https://openalex.org/W2050667159",
+        "year": 1998,
+        "title": "Astrometry and geodesy with radio interferometry: experiments, models, results",
+        "authors": [
+          "Ojars J. Sovers",
+          "John L. Fanselow",
+          "Christopher S. Jacobs"
+        ],
+        "abstract": "Interferometry at radio frequencies between Earth-based receivers separated by intercontinental distances has made significant contributions to astrometry and geophysics during the past three decades. Analyses of such very long baseline interferometric (VLBI) experiments now permit measurements of relative positions of points on the Earth's surface and of angles between celestial objects at levels of better than one cm and one nanoradian, respectively. The relative angular positions of extragalactic radio sources inferred from this technique presently form the best realization of an inertial reference frame. This review summarizes the current status of radio interferometric measurements for astrometric and geodetic applications. It emphasizes the theoretical models that are required to extract results from the VLBI observables at present accuracy levels. An unusually broad cross section of physics contributes to the required modeling. Both special and general relativity need to be considered in properly formulating the geometric part of the propagation delay. While high-altitude atmospheric charged-particle (ionospheric) effects are easily calibrated for measurements employing two well-separated frequencies, the contribution of the neutral atmosphere at lower altitudes is more difficult to remove. In fact, mismodeling of the troposphere remains the dominant error source. Plate tectonic motions of the observing stations need to be taken into account, as well as the nonpointlike intensity distributions of many sources. Numerous small periodic and quasiperiodic tidal effects also make important contributions to space geodetic observables at the centimeter level, and some of these are just beginning to be characterized. Another area of current rapid advances is the specification of the orientation of the Earth's spin axis in inertial space: nutation and precession. Highlights of the achievements of very long baseline interferometry are presented in four areas: reference frames, Earth orientation, atmospheric effects on microwave propagation, and relativity. The order-of-magnitude improvement of accuracy that was achieved during the last decade has provided essential input to geophysical models of the Earth's internal structure. Most aspects of VLBI modeling are also directly applicable to interpretation of other space geodetic measurements, such as active and passive ranging to Earth-orbiting satellites, interplanetary spacecraft, and the Moon.",
+        "arxiv_id": null
+      },
+      "revision": "861b8670-d094-41ad-a6b4-7c3f851db85d",
+      "screening": {
+        "score": null,
+        "valid": null,
+        "reason": null,
+        "score_scale": null,
+        "threshold_source": null
+      },
+      "analysis_current": false,
+      "analysis_error": null
+    },
+    {
+      "id": "6631444f-c781-44b4-bcc7-4d1398cf9a49",
+      "kind": "paper",
+      "source": {
+        "url": "https://openalex.org/W2612686510",
+        "source_kind": "provider",
+        "retrieved_at": "2026-12-10T08:16:08.020569Z",
+        "supplement_id": null,
+        "search_term_id": "d8c5ddff-32e1-4dba-be4d-e3beb5e54850",
+        "provider_config_ref": {
+          "source": "user",
+          "config_id": "114263cb-1d89-42e0-b14b-03e48697c54a"
+        }
+      },
+      "metadata": {
+        "doi": "https://doi.org/10.1051/0004-6361/201730838",
+        "url": "https://openalex.org/W2612686510",
+        "year": 2017,
+        "title": "First light for GRAVITY: Phase referencing optical interferometry for the Very Large Telescope Interferometer",
+        "authors": [
+          "Roberto Abuter",
+          "Matteo Accardo",
+          "A. Amorim",
+          "Narsireddy Anugu",
+          "Gerardo Ávila",
+          "N. Azouaoui",
+          "M. Benisty",
+          "Jean-Philippe Berger",
+          "Nicolas Blind",
+          "H. Bonnet",
+          "P. Bourget",
+          "W. Brandner",
+          "R. Brast",
+          "A. Buron",
+          "L. Burtscher",
+          "F. Cassaing",
+          "F. Chapron",
+          "Élodie Choquet",
+          "Y. Clénet",
+          "Claude Collin",
+          "V. Coudé du Foresto",
+          "W. J. de Wit",
+          "P. T. de Zeeuw",
+          "Casey P. Deen",
+          "F. Delplancke-Ströbele",
+          "R. Dembet",
+          "F. Dérie",
+          "Jason Dexter",
+          "G. Duvert",
+          "Martin Ebert",
+          "Andreas Eckart",
+          "F. Eisenhauer",
+          "Michael Esselborn",
+          "P. Fédou",
+          "Gert Finger",
+          "Paulo J V Garcia",
+          "Cesar Enrique Garcia Dabo",
+          "R. García López",
+          "Eric Gendron",
+          "R. Genzel",
+          "S. Gillessen",
+          "Frédéric Gonté",
+          "Paulo R. Gordo",
+          "Marion Grould",
+          "Ulrich Grozinger",
+          "Sylvain Guieu",
+          "Pierre Haguenauer",
+          "Oliver Hans",
+          "X. Haubois",
+          "Marcus Haug",
+          "F. Haußmann",
+          "Thomas K. Henning",
+          "S. Hippler",
+          "M. Horrobin",
+          "A. Huber",
+          "Z. Hubert",
+          "N. Hubin",
+          "Christian A. Hummel",
+          "Gerd H. Jakob",
+          "Annemieke W. Janssen",
+          "L. Jochum",
+          "L. Jocou",
+          "A. Kaufer",
+          "S. Kellner",
+          "Sarah Kendrew",
+          "L. Kern",
+          "P. Kervella",
+          "Mario J. Kiekebusch",
+          "R. Klein",
+          "Y. Kok",
+          "Johann Kolb",
+          "Martin Kulas",
+          "S. Lacour",
+          "V. Lapeyrère",
+          "B. Lazareff",
+          "J.-B. Le Bouquin",
+          "Pierre J. Lena",
+          "R. Lenzen",
+          "Samuel Lévêque",
+          "M. Lippa",
+          "Y. Magnard",
+          "Leander H. Mehrgan",
+          "M. Mellein",
+          "A. Mérand",
+          "Javier Moreno-Ventas",
+          "Thibaut Moulin",
+          "E. Müller",
+          "F. Müller",
+          "Udo Neumann",
+          "Sylvain Oberti",
+          "T. Ott",
+          "Laurent Pallanca",
+          "J. Panduro",
+          "L. Pasquini",
+          "T. Paumard",
+          "Isabelle Percheron",
+          "K. Perraut",
+          "Guy S. Perrin",
+          "Andreas Pflüger",
+          "O. Pfuhl"
+        ],
+        "abstract": "GRAVITY is a new instrument to coherently combine the light of the European Southern Observatory Very Large Telescope Interferometer to form a telescope with an equivalent 130 m diameter angular resolution and a collecting area of 200 m 2. The instrument comprises fiber fed integrated optics beam combination, high resolution spectroscopy, built-in beam analysis and control, near-infrared wavefront sensing, phase-tracking, dual-beam operation, and laser metrology. GRAVITY opens up to optical/infrared interferometry the techniques of phase referenced imaging and narrow angle astrometry, in many aspects following the concepts of radio interferometry. This article gives an overview of GRAVITY and reports on the performance and the first astronomical observations during commissioning in 2015/16. We demonstrate phase-tracking on stars as faint as m K ≈ 10 mag, phase-referenced interferometry of objects fainter than m K ≈ 15 mag with a limiting magnitude of m K ≈ 17 mag, minute long coherent integrations, a visibility accuracy of better than 0.25%, and spectro-differential phase and closure phase accuracy better than 0.5°, corresponding to a differential astrometric precision of better than ten microarcseconds (μ as). The dual-beam astrometry, measuring the phase difference of two objects with laser metrology, is still under commissioning. First observations show residuals as low as 50 μ as when following objects over several months. We illustrate the instrument performance with the observations of archetypical objects for the different instrument modes. Examples include the Galactic center supermassive black hole and its fast orbiting star S2 for phase referenced dual-beam observations and infrared wavefront sensing, the high mass X-ray binary BP Cru and the active galactic nucleus of PDS 456 for a few μ as spectro-differential astrometry, the T Tauri star S CrA for a spectro-differential visibility analysis, ξ Tel and 24 Cap for high accuracy visibility observations, and η Car for interferometric imaging with GRAVITY.",
+        "arxiv_id": null
+      },
+      "revision": "c19b0db6-2f59-4ccf-b85e-1457c45092b4",
+      "screening": {
+        "score": null,
+        "valid": null,
+        "reason": null,
+        "score_scale": null,
+        "threshold_source": null
+      },
+      "analysis_current": false,
+      "analysis_error": null
+    },
+    {
+      "id": "1f66f033-bc25-4e09-88ad-8380961ddf6e",
+      "kind": "paper",
+      "source": {
+        "url": "https://openalex.org/W2040336856",
+        "source_kind": "provider",
+        "retrieved_at": "2026-12-10T08:16:08.020577Z",
+        "supplement_id": null,
+        "search_term_id": "d8c5ddff-32e1-4dba-be4d-e3beb5e54850",
+        "provider_config_ref": {
+          "source": "user",
+          "config_id": "114263cb-1d89-42e0-b14b-03e48697c54a"
+        }
+      },
+      "metadata": {
+        "doi": "https://doi.org/10.1088/0034-4885/71/6/066901",
+        "url": "https://openalex.org/W2040336856",
+        "year": 2008,
+        "title": "High resolution radio astronomy using very long baseline interferometry",
+        "authors": [
+          "E. Middelberg",
+          "U. Bach"
+        ],
+        "abstract": "Very Long Baseline Interferometry, or VLBI, is the observing technique yielding the highest-resolution images today. Whilst a traditionally large fraction of VLBI observations is concentrating on Active Galactic Nuclei, the number of observations concerned with other astronomical objects such as stars and masers, and with astrometric applications, is significant. In the last decade, much progress has been made in all of these fields. We give a brief introduction into the technique of radio interferometry, focussing on the particularities of VLBI observations, and review recent results which would not have been possible without VLBI observations.",
+        "arxiv_id": null
+      },
+      "revision": "9b4e31da-a3d1-470e-9371-53c2fedee852",
+      "screening": {
+        "score": null,
+        "valid": null,
+        "reason": null,
+        "score_scale": null,
+        "threshold_source": null
+      },
+      "analysis_current": false,
+      "analysis_error": null
+    }
+  ]
+}

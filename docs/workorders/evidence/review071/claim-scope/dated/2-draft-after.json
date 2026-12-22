@@ -1,0 +1,46 @@
+{
+  "model": "qwen3.8-27b",
+  "request_id": "chatcmpl-94c5ff013de490d2",
+  "prompt_sha256": "73a1b14da89a82cdbe6d0c0ff90a7f805145c1acc3615c98f44bfe6397a89f95",
+  "finish_reason": "stop",
+  "response": {
+    "paragraphs": [
+      {
+        "text": "GRAVITY在VLTI上的首次观测报告了跟踪天体数月后达到的50微角秒（μas）残差。该数据展示了其在高精度天体测量中的实证能力。然而，材料同时指出，利用激光计量测量两个天体相位差的双光束天体测量模式仍处于调试阶段，尚未完全成熟。因此，50 μas的残差属于已完成的观测结果，而双光束模式的具体性能指标在材料中未提供，两者处于不同的实验状态。",
+        "passages": [
+          "P1",
+          "P4"
+        ]
+      },
+      {
+        "text": "C2PU设施利用单光子强度干涉测量了Vega恒星的直径。该实验在405 nm波长下，通过测量空间强度相关来确定恒星直径。这是基于空间强度相关方法的实证观测，与GRAVITY的相位差测量属于不同的技术路径。",
+        "passages": [
+          "P2"
+        ]
+      },
+      {
+        "text": "基于两次测量战役数据的合并，研究得出了Vega恒星均匀圆盘直径为2.97 +/- 0.23 mas的实证结论。该数值是已完成的测量结果，明确了Vega在该波长下的角直径范围。",
+        "passages": [
+          "P3"
+        ]
+      },
+      {
+        "text": "上述GRAVITY的50 μas残差和C2PU的Vega直径测量均为已完成的实证数据。相比之下，GRAVITY的双光束天体测量模式在报告时仍处于调试阶段。材料未提供该调试模式下的具体测量结果或最终精度指标，因此目前证据的完整性边界在于：经典干涉的特定模式（如GRAVITY的常规观测和C2PU的单光子干涉）已有实证数据，而GRAVITY的双光束模式尚缺乏最终的实证性能数据。",
+        "passages": [
+          "P1",
+          "P3",
+          "P4"
+        ]
+      }
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 2238,
+    "total_tokens": 2705,
+    "completion_tokens": 467,
+    "prompt_tokens_details": null,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  }
+}

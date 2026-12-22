@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review-cite-format/optical-release/output.log",
+  "exit_code": 1,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 718,
+  "read_start_byte": 0,
+  "text": "keys(assets, (title, None)), paper_passages=True)\n  File \"/Users/qingyue/projects/ResearchPaperBase_codex/backend/src/rpb/adapters/review_final.py\", line 126, in bibliography\n    title, doi = publications[\n                 ~~~~~~~~~~~~^\n        (ref[\"knowledge_version_id\"], ref[\"asset_kind\"], ref[\"asset_id\"])\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ]\n    ^\nKeyError: ('852e7161-e009-4675-99e4-dc753dae56ec', 'material', '265e35d7-6ee3-5071-8001-2036a710763a')\n",
+  "truncated": true
+}

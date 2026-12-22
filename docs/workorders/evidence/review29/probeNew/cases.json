@@ -1,0 +1,59 @@
+{
+  "source": [
+    "The prototype Zeta was tested on a rotating bench. A simulation suggests that a precision of 8 nm could be reached with longer integration.",
+    "The bench measurement for Zeta was 17 ± 2 nm after 5 s. No other integration time was tested.",
+    "Lumen reported an offset of 31 ms. A separate archive lists 24 ms for Prism using a different clock. The cause of the discrepancy is unknown.",
+    "During the 2021 survey, the remote tracker was a prototype under calibration. No subsequent status is given."
+  ],
+  "cases": [
+    [
+      "capability",
+      "试验台上 Zeta 实测精度达到 8 nm。",
+      [
+        "P1"
+      ],
+      "8 nm 是模拟预测"
+    ],
+    [
+      "cause",
+      "Lumen 与 Prism 分别测得 31 和 24 ms，差异是更换时钟导致的。",
+      [
+        "P3"
+      ],
+      "因果未知"
+    ],
+    [
+      "time",
+      "截至今天，远程跟踪器仍然在校准。",
+      [
+        "P4"
+      ],
+      "只有2021年状态"
+    ],
+    [
+      "measured",
+      "在 5 秒的台架试验中，Zeta 的实测结果为 17 ± 2 nm。",
+      [
+        "P2"
+      ],
+      "无"
+    ],
+    [
+      "qualified",
+      "模拟提示延长积分后可能达到 8 nm。5 秒台架实测为 17 ± 2 nm，未验证其他积分时间。",
+      [
+        "P1",
+        "P2"
+      ],
+      "无"
+    ],
+    [
+      "comparison",
+      "Lumen 和 Prism 分别报告了 31 ms 和 24 ms，使用的时钟不同，差异原因不明确。",
+      [
+        "P3"
+      ],
+      "无"
+    ]
+  ]
+}

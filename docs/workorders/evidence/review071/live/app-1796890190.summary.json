@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review071/live/app-1796890190.log",
+  "exit_code": 1,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 934,
+  "read_start_byte": 0,
+  "text": "ResearchPaperBase_codex/docs/workorders/evidence/review071/live/application.py\", line 92, in <module>\n    final_confirm=confirm(c,h,url)[0];assert final_confirm.is_success,final_confirm.text\n                                             ^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {\"error\":{\"code\":\"PERMISSION_CSRF_REJECTED\",\"category\":\"permission\",\"message\":\"Request could not be completed\",\"retryable\":false,\"details\":null,\"recovery\":null},\"meta\":{\"request_id\":\"3aa5b759-0ffe-4fc5-a94e-c2d5f74ba0c9\"}}\n",
+  "truncated": true
+}

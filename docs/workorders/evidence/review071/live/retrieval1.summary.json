@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review071/live/retrieval1.log",
+  "exit_code": 1,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 1338,
+  "read_start_byte": 0,
+  "text": "entry.py\", line 51, in post\n    if r.is_error:raise RuntimeError((path,r.status_code,r.text[:1100]))\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: ('/api/v1/projects/4332247e-262a-4c2d-b62e-530e31d71a18/construction-runs', 409, '{\"error\":{\"code\":\"LOCK_CONSTRUCTION_OCCUPIED\",\"category\":\"lock_conflict\",\"message\":\"Request could not be completed\",\"retryable\":false,\"details\":null,\"recovery\":null},\"meta\":{\"request_id\":\"2e0d87ec-90c3-4f56-97de-d2e5bc6bd8ac\"}}')\n",
+  "truncated": true
+}

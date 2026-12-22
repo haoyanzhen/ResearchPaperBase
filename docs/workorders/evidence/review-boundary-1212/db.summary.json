@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review-boundary-1212/db.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 1784,
+  "read_start_byte": 0,
+  "text": " bound to 7964b1ac-6b40-496c-b41a-ecd4fbd568dc\n.Review f73da4a7-3f2c-4579-a7bd-e3afc331ead6 /generate task 36464935-0e03-4b75-abf1-2807d1a98e63 bound to a6ffffec-b5ec-4e98-bbc5-5a309db51601\nReview f73da4a7-3f2c-4579-a7bd-e3afc331ead6 /finalize task 0d65d6d7-d5d0-4a8e-b185-278c4ef53006 bound to a6ffffec-b5ec-4e98-bbc5-5a309db51601\nConstruction ed59de75-f78b-43de-bfd8-b2c656c04399 published c924857b-baa8-418a-a22f-711ed3791f6f from a6ffffec-b5ec-4e98-bbc5-5a309db51601 (run_completed)\n......................................\n=============================== warnings summary ===============================\n.venv/lib/python3.14/site-packages/fastapi/testclient.py:1\n  /Users/qingyue/projects/ResearchPaperBase_codex/backend/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n52 passed, 1165 deselected, 1 warning in 258.38s (0:04:18)\n{\"run_id\": \"rpb_test_75f5a81b85204389abe5ad742fb02873\", \"server_stopped\": true, \"root_removed\": true}\n",
+  "truncated": true
+}

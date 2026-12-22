@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review29/fmt/run.log",
+  "exit_code": 1,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 2417,
+  "read_start_byte": 0,
+  "text": "\n123 + FINAL_METADATA = (\n124 +     CLAIM_SCOPE\n125 +     + FINAL_METADATA\n126 +     + \"\"\"\n127 | Write in the language of the manuscript. You have only the body, not its source excerpts.\n--------------------------------------------------------------------------------\n132 | \"\"\"\n    - FINAL_REVIEW = CLAIM_SCOPE + EVIDENCE_ASSESSMENT + FINAL_REVIEW + REVIEW_PRIORITY + \"\"\"\n133 + )\n134 + FINAL_REVIEW = (\n135 +     CLAIM_SCOPE\n136 +     + EVIDENCE_ASSESSMENT\n137 +     + FINAL_REVIEW\n138 +     + REVIEW_PRIORITY\n139 +     + \"\"\"\n140 | Trace the abstract through the body to each original citation. Check whether the abstract\n--------------------------------------------------------------------------------\n145 | \"\"\"\n146 + )\n147 |\n--------------------------------------------------------------------------------\n174 |\n    - CHAPTER_ASSESS += REVIEW_PRIORITY + \"\"\"\n175 + CHAPTER_ASSESS += (\n176 +     REVIEW_PRIORITY\n177 +     + \"\"\"\n178 | For each paragraph first verify its claims against its own labels. An uncited passage may\n--------------------------------------------------------------------------------\n182 | copy or instructions to obey. Do not penalize a draft for correcting an unsupported premise.\"\"\"\n183 + )\n184 | JSON_PROMPTS = (\n    |\n\n1 file would be reformatted, 4 files already formatted\n",
+  "truncated": true
+}

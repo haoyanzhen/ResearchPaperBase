@@ -1,0 +1,30 @@
+{
+  "id": "abc29b0d-8da7-57c1-bd9a-062178abf8d9",
+  "target": {
+    "kind": "text",
+    "fragment_id": null,
+    "graph_view_id": null,
+    "graph_edge_ids": [],
+    "text_revision_id": "79f7f48f-f9ff-52c1-af4b-855eddda6316"
+  },
+  "locator": {
+    "kind": "text_range",
+    "end_offset": 1414,
+    "start_offset": 1300
+  },
+  "asset_id": "36af2878-e3fe-5fb2-ba6e-49d4c37d07f3",
+  "asset_kind": "material",
+  "project_id": "2dfc438b-2bb1-42ba-ac02-611a4f7c8599",
+  "asset_revision": "5843962b-d72f-4cb2-8dba-8e3f9276cd20",
+  "graph_node_ids": [],
+  "text_source_kind": "material_text",
+  "document_asset_id": "bc915983-3a25-5f82-9a8e-3de9c904e58e",
+  "origin_evidence_id": "bf54cce2-593c-5d7e-a975-8072705e9e51",
+  "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+  "excerpt": "Combining the data from the two measurement campaigns yields a uniform disk diameter of Vega of 2.97 +/- 0.23 mas.",
+  "resolution": {
+    "checked_at": "2026-12-22T03:19:16.869976Z",
+    "integrity": "verified",
+    "risk_notices": []
+  }
+}

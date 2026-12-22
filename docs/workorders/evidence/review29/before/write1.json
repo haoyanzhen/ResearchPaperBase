@@ -1,0 +1,54 @@
+{
+  "output": {
+    "paragraphs": [
+      {
+        "text": "在2018年之前，光学干涉测量的灵敏度受到严格限制，仅能观测星等小于10（即更亮）的天体，无法有效观测暗弱目标。",
+        "passages": [
+          "P1",
+          "P2"
+        ]
+      },
+      {
+        "text": "随着GRAVITY仪器的引入，通过条纹跟踪（fringe tracking）和双场干涉（dual field interferometry）技术，使得观测非常暗弱的目标成为可能。",
+        "passages": [
+          "P3",
+          "P4",
+          "P5"
+        ]
+      },
+      {
+        "text": "以HD 95086 b系外行星为例，该研究报告了双场干涉技术能够检测到星等低至19.5的暗弱系外行星，并展示了如何提取其天体测量数据。",
+        "passages": [
+          "P7",
+          "P9"
+        ]
+      },
+      {
+        "text": "该研究解释了为何能够实现10微角秒（µas）的天体测量精度，并描述了可能阻碍该测量的剩余偏差（remaining biases）。",
+        "passages": [
+          "P10",
+          "P11"
+        ]
+      },
+      {
+        "text": "材料指出双场干涉已成为暗弱伴星观测的关键技术。然而，所给材料仅提供了GRAVITY在特定目标上的成功观测，未提供与其他直接成像技术（如自适应光学）在相同条件下的系统性对比数据，因此不能笼统断言干涉测量在所有条件下优于直接成像。",
+        "passages": [
+          "P6",
+          "P8"
+        ]
+      }
+    ]
+  },
+  "seconds": 10.36,
+  "usage": {
+    "prompt_tokens": 3256,
+    "total_tokens": 3670,
+    "completion_tokens": 414,
+    "prompt_tokens_details": null,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  },
+  "prompt_sha": "73a1b14da89a82cdbe6d0c0ff90a7f805145c1acc3615c98f44bfe6397a89f95",
+  "input_sha": "e8271dca821fe97bed1a3dd4869e246dbe598369b2c15089f47449ee228b37b5"
+}

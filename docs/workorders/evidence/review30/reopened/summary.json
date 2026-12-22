@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review30/reopened/run.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 5551,
+  "read_start_byte": 351,
+  "text": "fbd606667b095dd77206b2d44361fdb37e6ea3cfb1379cc1f59de\", \"17c85fa66ceea0704649f6b194d892ac6091954a64ced1b4f94af1a00a8a224f\", \"626a9919d31694dcc6e30d141a4f13339b9121ea3dde61148bc43ff401c13036\", \"f34befabe3420abef4f5d9c1cf1e50ba9a08ebbec9e35b8c6f688becebaa9472\", \"98d913d4a79482628c12c230020604466590a1f4d8f2d9e76a88a8659f898bbb\", \"30ef9fa5d541a45389c87ff47124cd593261cb249c6bf3cb1a873f73f66e2560\", \"da33b8c15dd3f944b88ba4a2e3e8f49a567f1e8304db00f866208564ed7d81a1\"]}\nRESTORE READY\nINFO:     Application startup complete.\nINFO:     Uvicorn running on unix socket /home/hyz/.local/share/rpb-member-1212/private/restore-after30.sock (Press CTRL+C to quit)\nrestored original 1348779e02be9694a97bf5a5b262d0adbe634820ed29b6f8d36212d42ce19f01\nrestored original 6b1ff5d76a11865eb7b18c08e07e9d0d62241df9f6d0471e73666969ee595506\nmember reopened project and session 5 attempts 50 exact excerpts\nverified final references 26\nchapter citations restored 28\nmanuscript restored 8768cdf8886591433e6062553394a1250232d6249c784955220a615668e94d6b\nunrelated account denied project, turns, evidence, manuscript, task, events and output 56\nINFO:     Shutting down\nINFO:     Waiting for application shutdown.\nINFO:     Application shutdown complete.\nINFO:     Finished server process [1890158]\nisolated restore stopped True\n\n",
+  "truncated": true
+}

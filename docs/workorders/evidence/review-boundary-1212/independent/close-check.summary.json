@@ -1,0 +1,11 @@
+{
+  "report": "/private/tmp/review-boundary-independent-finals/close-check.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 222,
+  "read_start_byte": 0,
+  "text": "Exact 3-chapter body, full-text UTF16 offsets, 27 uses -> 13 markers, 20 independently located immutable excerpts, 14+6 text entries in 2 registered materials, all bibliography names/URLs and appendix crosswalk preserved.\n",
+  "truncated": false
+}

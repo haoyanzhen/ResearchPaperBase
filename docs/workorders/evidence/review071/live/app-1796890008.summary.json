@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review071/live/app-1796890008.log",
+  "exit_code": 1,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 716,
+  "read_start_byte": 0,
+  "text": "2` instead.\n  from starlette.testclient import TestClient as TestClient  # noqa\nproject 4332247e-262a-4c2d-b62e-530e31d71a18\nwaiting processing\nTraceback (most recent call last):\n  File \"/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review071/live/application.py\", line 91, in <module>\n    if get(url)['status']=='waiting_user':assert confirm(c,h,url)[0].status_code==200\n                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+  "truncated": true
+}

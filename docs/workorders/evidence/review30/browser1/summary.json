@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review30/browser1/run.log",
+  "exit_code": 1,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 1016,
+  "read_start_byte": 0,
+  "text": "certificate and IP verified TLSv1.3\nChrome 159.0.8154.113 https://192.168.252.143:18974/workspace?project=2dfc438b-2bb1-42ba-ac02-611a4f7c8599 ['生成大纲']\ncreated e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760\n简报 confirmed public\noutline confirmed 3\ncancelled and verified no partial draft\ngenerating 1\nTraceback (most recent call last):\n  File \"/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review30/browser.py\", line 133, in <module>\n    wait(editor)\n    ~~~~^^^^^^^^\n  File \"/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review30/browser.py\", line 52, in wait\n    if area.get_by_role('alert').count():raise RuntimeError(area.get_by_role('alert').all_inner_texts())\n                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: ['生成任务失败 PROVIDER_FAILED · 生成章节草稿 光学干涉测量的技术演进与灵敏度突破。请核对模型和材料后，在对应位置手动重试。']\n",
+  "truncated": false
+}

@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review-boundary-1212/final-build.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 892,
+  "read_start_byte": 0,
+  "text": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> rpb-workspace@1.0.0 build\n> tsc --noEmit && vite build --outDir /private/tmp/rpb-review-1212-final-dist\n\nvite v8.3.5 building client environment for production...\ntransforming...\n✓ 42 modules transformed.\n\n(!) outDir /private/tmp/rpb-review-1212-final-dist is not inside project root and will not be emptied.\nUse --emptyOutDir to override.\n\nrendering chunks...\ncomputing gzip size...\n../../../../../private/tmp/rpb-review-1212-final-dist/index.html                   0.36 kB │ gzip:   0.27 kB\n../../../../../private/tmp/rpb-review-1212-final-dist/assets/index-Dg061jRA.css    6.41 kB │ gzip:   2.06 kB\n../../../../../private/tmp/rpb-review-1212-final-dist/assets/index-BKX7bb4b.js   465.62 kB │ gzip: 133.93 kB\n\n✓ built in 218ms\n",
+  "truncated": false
+}

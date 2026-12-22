@@ -1,0 +1,205 @@
+[
+  {
+    "number": 1,
+    "marker": "[1 p1]",
+    "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+    "excerpt": "Until the year 2018, it was excrucially limited in sensitivity to magnitudes below 10.",
+    "text_source_kind": "material_text"
+  },
+  {
+    "number": 1,
+    "marker": "[1 p2]",
+    "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+    "excerpt": "Jusqu’à l’année 2018, sa sensibilité était limitée aux objets\ncélestes les plus brillants, avec des magnitudes inférieures à 10.",
+    "text_source_kind": "material_text"
+  },
+  {
+    "number": 1,
+    "marker": "[1 p3]",
+    "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+    "excerpt": "However, thanks to the\nadvent of the GRAVITY instrument, fringe tracking and dual field interferometry made it possible to observe\nvery faint target.",
+    "text_source_kind": "material_text"
+  },
+  {
+    "number": 1,
+    "marker": "[1 p4]",
+    "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+    "excerpt": "L ’instrument GRAVITY, installé derrière le\nVLTI au Chili, a changé cela — grâce notamment à sa capacité de suivre et corriger le déplacement des franges\net à son interféromètre double champ.",
+    "text_source_kind": "material_text"
+  },
+  {
+    "number": 1,
+    "marker": "[1 p5]",
+    "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+    "excerpt": "Avec GRAVITY, l’on peut désormais observer des cibles très faibles.",
+    "text_source_kind": "material_text"
+  },
+  {
+    "number": 1,
+    "marker": "[1 p6]",
+    "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+    "excerpt": "It shows why dual field interferometry has become the key technique for faint companions.",
+    "text_source_kind": "material_text"
+  },
+  {
+    "number": 1,
+    "marker": "[1 p7]",
+    "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+    "excerpt": "Il montre\npourquoi l’interférométrie à double champ est devenue la technique clé pour les compagnons faibles.",
+    "text_source_kind": "material_text"
+  },
+  {
+    "number": 1,
+    "marker": "[1 p8]",
+    "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+    "excerpt": "Taking the exemple of the HD 95086 b exoplanet, we show how dual field interferomtry can detect an\nexoplanet as faint as magnitude 19.5, and how its astrometry was extracted.",
+    "text_source_kind": "material_text"
+  },
+  {
+    "number": 1,
+    "marker": "[1 p9]",
+    "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+    "excerpt": "En\nprenant l’exemple de l’exoplanète HD 95086 b, nous montrons comment l’interférométrie à double champ\npeut détecter des exoplanètes aussi faibles que la magnitude 19,5.",
+    "text_source_kind": "material_text"
+  },
+  {
+    "number": 1,
+    "marker": "[1 p10]",
+    "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+    "excerpt": "Use this example this paper\nexplains how and why an astrometric accuracy of 10 µas is possible, and describes the remaining biases that\ncan hinder this measurement.",
+    "text_source_kind": "material_text"
+  },
+  {
+    "number": 1,
+    "marker": "[1 p11]",
+    "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+    "excerpt": "Nous expliquons également comment\nnous obtenons des précisions astrométriques de 10 µas, et décrivons les biais restants qui peuvent entraver\nla mesure.",
+    "text_source_kind": "material_text"
+  },
+  {
+    "number": 1,
+    "marker": "[1 p12]",
+    "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+    "excerpt": "For PDS70 b and c, two observations separated by 6\nmonths allowed to derive the semi-major axis (20 ± 1 for b and 33.2 ± 2.5 for c).",
+    "text_source_kind": "material_text"
+  },
+  {
+    "number": 1,
+    "marker": "[1 p13]",
+    "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+    "excerpt": "The eccentricity\ncould also be established to 0.22 ± 0.07 and 0.05 +0.05−0.03 [21], under the assumption that the 2 exo-\nplanets are co-planar.",
+    "text_source_kind": "material_text"
+  },
+  {
+    "number": 1,
+    "marker": "[1 p14]",
+    "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+    "excerpt": "This assumption will be tested and verified with a few additional observa-\ntions over the coming years.",
+    "text_source_kind": "material_text"
+  },
+  {
+    "number": 1,
+    "marker": "[1 p15]",
+    "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+    "excerpt": "For the Beta Pictoris system, the 2 planets were shown to be likely in a 7:1 mean motion\nresonance.",
+    "text_source_kind": "material_text"
+  },
+  {
+    "number": 1,
+    "marker": "[1 p16]",
+    "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+    "excerpt": "The eccentricities of b and c were constrained to respectively 0.103 ± 0.003 and\n0.32 ± 0.02.",
+    "text_source_kind": "material_text"
+  },
+  {
+    "number": 1,
+    "marker": "[1 p17]",
+    "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+    "excerpt": "Simulations show that\nthe eccentricity of b can be explained by a transfer of momentum from c.",
+    "text_source_kind": "material_text"
+  },
+  {
+    "number": 1,
+    "marker": "[1 p18]",
+    "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+    "excerpt": "This, in turn, could\nmean that b migrated inward, while preserving some of its eccentricity.",
+    "text_source_kind": "material_text"
+  },
+  {
+    "number": 1,
+    "marker": "[1 p19]",
+    "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+    "excerpt": "By combining radial velocity\nmeasurements, proper anomaly measurements from Gaia, and the GRAVITY astrometry of HD\n206893 B, the on-sky position of HD 206893 c could be predicted in 2021 [19].",
+    "text_source_kind": "material_text"
+  },
+  {
+    "number": 1,
+    "marker": "[1 p20]",
+    "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+    "excerpt": "It was e ffectively\ndetected, and characterized as a 12.7 ± 1 Mjup exoplanet, a year later by GRAVITY [20].",
+    "text_source_kind": "material_text"
+  },
+  {
+    "number": 1,
+    "marker": "[1 p21]",
+    "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+    "excerpt": "It was also possible to\nobserve the imprint of the 3 years orbital motion of b, on the astrometry of c!",
+    "text_source_kind": "material_text"
+  },
+  {
+    "number": 1,
+    "marker": "[1 p22]",
+    "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+    "excerpt": "This gave a fully\nindependent measurement of the dynamical mass of PDS 70 c: 10.4 ± 0.3 Mjup compared to the\nprior estimate of 8.89 ± 0.75 Mjup that includes radial velocity data [24].",
+    "text_source_kind": "material_text"
+  },
+  {
+    "number": 1,
+    "marker": "[1 p23]",
+    "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+    "excerpt": "Prospects of improvement\nAstrometry with optical interferometers is currently limited to 10 to 100 µas, depending on\nthe brightness of the source.",
+    "text_source_kind": "material_text"
+  },
+  {
+    "number": 1,
+    "marker": "[1 p24]",
+    "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+    "excerpt": "For faint planets the astrometry is limited by the faintness of the signal (like HD95086 b).",
+    "text_source_kind": "material_text"
+  },
+  {
+    "number": 1,
+    "marker": "[1 p25]",
+    "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+    "excerpt": "GRAVITY + is an ongoing e ffort to enhance the sensitivity of\nGRAVITY [10].",
+    "text_source_kind": "material_text"
+  },
+  {
+    "number": 1,
+    "marker": "[1 p26]",
+    "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+    "excerpt": "In the context of the implementation of GRAVITY + [10], several\nameliorations are currently implemented to increase the accuracy of the astrometry of exoplan-\nets.",
+    "text_source_kind": "material_text"
+  },
+  {
+    "number": 1,
+    "marker": "[1 p27]",
+    "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+    "excerpt": "Therefore, the goal of GRAVITY+ is to (i) decrease the photon noise caused by the incoherent stel-\nlar contamination and (ii) increase the planetary flux injected into the fiber.",
+    "text_source_kind": "material_text"
+  },
+  {
+    "number": 2,
+    "marker": "[2 p1]",
+    "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+    "excerpt": "Eliminating photon transport in long-baseline optical interferometry using quantum memories\nhttp://arxiv.org/abs/2608.10078v1\nIn this paper, we describe the fundamental operating mechanisms of optical interferometry using quantum memory and entanglement.",
+    "text_source_kind": "material_text"
+  },
+  {
+    "number": 2,
+    "marker": "[2 p2]",
+    "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+    "excerpt": "Quantum memory is not without its own set of challenges, some of which include very small bandwidths as well as limitations in storage time.",
+    "text_source_kind": "material_text"
+  }
+]

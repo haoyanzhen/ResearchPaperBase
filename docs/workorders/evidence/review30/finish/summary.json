@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review30/finish/run.log",
+  "exit_code": 1,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 800,
+  "read_start_byte": 0,
+  "text": "certificate and IP verified TLSv1.3\nChrome 159.0.8154.113 https://192.168.252.143:18974/workspace?project=2dfc438b-2bb1-42ba-ac02-611a4f7c8599 ['生成大纲']\nraw 4508c210-e232-45ed-bde8-8b6424a0b8a8 6957 750f421f4e3f6fc3b636ff5c5a15f7abe10888c9795c50873897c06a2c000971\nsaved 6ede8974-9925-4965-94ee-f1d3d918808e 3856 879e6fb92c0df32cb0832956329a3997b2fae820fa2d988f6362fd979bdfe7a0\ncompleted 22565c55-d57c-4484-8004-28fef2693b10 3686 8768cdf8886591433e6062553394a1250232d6249c784955220a615668e94d6b\nTraceback (most recent call last):\n  File \"/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review30/finish.py\", line 96, in <module>\n    assert download('completed')==(v/'edited.md').read_bytes()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+  "truncated": false
+}

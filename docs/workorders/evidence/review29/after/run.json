@@ -1,0 +1,1 @@
+{"command": ["env", "PYTHONPATH=backend/src", "backend/.venv/bin/python", "-u", "docs/workorders/evidence/review29/pair.py", "after"], "exit_code": 0}

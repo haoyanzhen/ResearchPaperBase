@@ -1,0 +1,13 @@
+clean migrations ('rpb_test_clean30', '0036_version_retention')
+INFO:     Started server process [1886373]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on unix socket /home/hyz/.local/share/rpb-member-1212/private/clean30.sock (Press CTRL+C to quit)
+READY
+Mac Chrome 159.0.8154.113 member login and empty project created
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1886373]
+clean cluster removed True
+

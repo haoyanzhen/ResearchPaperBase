@@ -1,0 +1,35 @@
+{
+  "P2": {
+    "title": "Modern optical astronomy: technology and impact of interferometry",
+    "url": "https://openalex.org/W2017017339",
+    "excerpts": [
+      "A major advancement involves the transition from single-aperture to dilute-aperture interferometry using multiple telescopes.",
+      "Emphasis is placed on the problems specific to delay lines, beam recombination, polarization, dispersion, fringe tracking, bootstrapping, coherencing and cophasing, and recovery of the visibility functions."
+    ]
+  },
+  "P3": {
+    "title": "First light for GRAVITY: Phase referencing optical interferometry for the Very Large Telescope Interferometer",
+    "url": "https://openalex.org/W2612686510",
+    "excerpts": [
+      "GRAVITY is a new instrument to coherently combine the light of the European Southern Observatory Very Large Telescope Interferometer to form a telescope with an equivalent 130 m diameter angular resolution and a collecting area of 200 m 2.",
+      "The dual-beam astrometry, measuring the phase difference of two objects with laser metrology, is still under commissioning.",
+      "First observations show residuals as low as 50 μ as when following objects over several months."
+    ]
+  },
+  "P5": {
+    "title": "Sub 35-ps Single-Photon Stellar Intensity Interferometry of Vega",
+    "url": "http://arxiv.org/abs/2610.06335v1",
+    "excerpts": [
+      "We determine the stellar diameter of Vega at 405 nm using spatial intensity correlations measured at the C2PU facility, part of the Observatoire de la Cote d'Azur.",
+      "Combining the data from the two measurement campaigns yields a uniform disk diameter of Vega of 2.97 +/- 0.23 mas."
+    ]
+  },
+  "P8": {
+    "title": "Eliminating photon transport in long-baseline optical interferometry using quantum memories",
+    "url": "http://arxiv.org/abs/2608.10078v1",
+    "excerpts": [
+      "In this paper, we describe the fundamental operating mechanisms of optical interferometry using quantum memory and entanglement.",
+      "Quantum memory is not without its own set of challenges, some of which include very small bandwidths as well as limitations in storage time."
+    ]
+  }
+}

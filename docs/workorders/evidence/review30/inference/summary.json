@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review30/inference/run.log",
+  "exit_code": 1,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 92,
+  "read_start_byte": 0,
+  "text": "Running as unit: rpb-review30-qwen.service; invocation ID: 5220874f56a54396a6db333f03898642\n",
+  "truncated": false
+}

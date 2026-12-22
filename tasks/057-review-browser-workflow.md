@@ -1,8 +1,72 @@
 # 联合知识版本综述工作流
 
-版本 v1.55　2026-12-03
+版本 v1.66　2026-12-22
 
 ## 8. 顺序交付检查点
+
+### 2026-12-22 综述模块归档
+
+用户明确授权按模块提交并统一推送。起点为 codex 的 `5aabf65e`，初始索引为空。按后端和契约、前端、验收记录划分。复用同日工程验证及[独立复审](../docs/workorders/evidence/review30/independent.md)，不改变科研签收状态。共享进度与契约仅取综述相关内容，契约摘要按该版本重算。仓库保留验收页面、选定原稿与原文、报告所引日志及测试摘要。完整本地归档的散列清单包含未随 Git 发布的构建包和中间文件。历史 V2 草稿与汇总预览中的确认令牌已脱敏。
+
+归档核验实调 delivery_context.py read 状态 §2、设计索引 §1、交付工具 §5、实施入口「人工接受后的Git提交」、057 §8、071 §6，entry 两项任务。Mac 本地 /private/tmp/rpb-review-push 使用独立 ledger、上下文 push30，run.py 记录日志、退出码及 delivery_summary.py --log --exit-code 摘要。以 review30/final 快照和证据清单为基准，比对候选 Git 树及文件，复核契约、相对链接和推送目标。
+
+### 2026-12-22 综述进度、取消与 Linux 浏览器验收
+
+用户选择保留 V29，授权体验改良及 Linux 工程验收。FR-032 至 FR-035、R071-1 至 R071-4 的变更、风险及对应测试见[记录](../docs/workorders/evidence/review30/REPORT.md)。只对本轮新建测试稿执行确认，不代表用户科研签收。实调 python3 scripts/delivery_context.py read 项目状态 §2、设计索引 §1、DELIVERY_TOOLS §5、057 §8、071 §4/6，entry 两项任务。初读 rev30，恢复后 rev30b，台账 [ledger](../docs/workorders/evidence/review30/ledger)、[ledgerB](../docs/workorders/evidence/review30/ledgerB)。run.py、db.py 保存命令、完整日志和实际退出码，调用 delivery_summary.py --log 或 JUnit 并传 --exit-code。独立审查另用 /private/tmp/review30-independent 的 s3 上下文。
+
+### 2026-12-22 综述证据归属审读
+
+用户授权借鉴研究问答约束改良综述 Agent 并测试。FR-032 大纲提问、FR-033 章节独立核查与单列查漏目标、FR-034 摘要与终审，保持 FR-035 记录与保护。见 [V29 对照报告](../docs/workorders/evidence/review29/REPORT.md) 和[逐段网页](../docs/workorders/evidence/review29/index.html)。沿用研究模型结论，不重跑 31 题。未改变部署、既有稿件或科研签收。
+
+实调 delivery_context.py read 状态 §2、设计索引 §1、工具 §5、057 §8、FR-033/034，entry 057，context v29、ledger 位于 /private/tmp/rpb-review29。review29 的 run.py、db.py 实调 delivery_summary.py --log 或 JUnit 加 --exit-code。base 绑定原工作树。首轮单测 HTTP 回环权限失败后重跑，unitfinal 715、finaldb 52 通过。test_review_generation、test_review_worker、test_review_final 核查覆盖问题、真实请求结构、跨版终审和单独抽换。S3/S6 独立复核见 /private/tmp/r29chk。两次候选后恢复原写作输入并移除摘要重复引文。最终检查入口 verify、diffFinal、verifySnapshot。
+
+### 2026-12-12 综述三章交付与引用回放
+
+用户要求优先完成综述。按 task057 entry、工具说明第 5 节和[本次读取账本](../docs/workorders/evidence/review-boundary-1212/close-reader.json)核对最终工作树。使用已签收稿的原始修订和已登记的两版证据，执行现行 assemble_body、bibliography 和 completed_markdown。校对稿保留 27 处逐段标记，完成稿按位置合并成 13 个来源标记。原文 20 处逐一回查，Lacour PDF 对应 14 处，合订 TXT 对应 6 处。附录按校对稿编号列出原始论文链接。两份文件是当前格式的独立导出，历史完成记录及成员下载回执仍对应原稿。
+
+[三章校对稿](../docs/workorders/evidence/review-boundary-1212/review-proof.md) · [三章完成稿](../docs/workorders/evidence/review-boundary-1212/review-completed.md) · [逐处原文及位置](../docs/workorders/evidence/review-boundary-1212/review-locations.json) · [回放摘要](../docs/workorders/evidence/review-boundary-1212/full-manuscript.summary.json) · [独立逐字符复核](../docs/workorders/evidence/review-boundary-1212/independent/close.md)
+
+最终代码复验通过。接口声明后重新执行[后端 60 项](../docs/workorders/evidence/review-boundary-1212/final-unit.junit.json)、[前端 60 项](../docs/workorders/evidence/review-boundary-1212/final-ui.summary.json)、[隔离数据库和浏览器 52 项](../docs/workorders/evidence/review-boundary-1212/final-db.junit.json)与[生产构建](../docs/workorders/evidence/review-boundary-1212/final-build.summary.json)。使用 delivery_summary.py 按实际退出码处理 JUnit 和普通日志。临时数据库已关闭清理。综述 P0 工程验证完成，整站发布另验。
+
+### 2026-12-12 综述 P0 调用边界与独立复验
+
+用户明确本轮先完成综述，深研框架留待后续讨论。采用 FR-032 至 FR-035 和 V1 至 V4 任务卡。Review Run 的生成和审查只需要当前项目受理版本的 Knowledge 读取、模型请求容量和结构化提案。已在 ReviewWorker 声明 ReviewModel 契约；同一模型适配器可服务两种任务，综述不需要新建 Research Session 或执行研究问答。若将来需要自主研究，另议受控调用契约。
+
+- FR-032 对应简报、按章支撑、大纲审查及确认。验证入口为 test_review_brief_*、test_review_outline_* 和 test_review_worker.py。
+- FR-033 对应生成、修订、引用、来源与撤权。test_review_commands.py、test_review_version_and_cancellation.py、test_material_review_publication.py 和 test_review_generation.py 覆盖这些路径。新增测试从章节任务走到真实适配器的请求构造和回包解析，使用受控传输，核对无对话历史、无资料不造引文、审查响应无效不发布。
+- FR-034 和 FR-035 对应汇总、终审、跨版回源、追溯、下载、拒绝及完成后保护。入口为 test_review_final.py、test_review_final_editor_browser.py、test_final_components.py 及 Review 工作台测试。复用已签收光学干涉稿，重核下载件和 20 处原文。Linux 整站实测归 task071，FR-036 完整版本管理沿 P2 分期。
+
+执行了 task057 entry、状态、设计权威性、FR 3.7 和工具说明第 5 节定向读取。主代理上下文 review-only-1，见[读取账本](../docs/workorders/evidence/review-boundary-1212/reader.json)。完整检查日志与实际退出码由 delivery_summary.py 汇总。[后端](../docs/workorders/evidence/review-boundary-1212/unit.junit.json) · [前端](../docs/workorders/evidence/review-boundary-1212/ui.summary.json) · [光学干涉验收稿核验](../docs/workorders/evidence/review-boundary-1212/manuscript.summary.json)
+
+本轮综述 P0 工程复验完成。后端单元 60 项、前端 60 项、隔离 PostgreSQL 和 Chromium 集成 52 项通过。集成套件在接口类型声明前启动，声明只收窄依赖类型；独立代理在最终工作树复跑 14 项 Worker 及 19 项集成与浏览器测试，无跳过。既有质量签收仅适用于先前确认的稿件。本轮沿用受控模型传输和已存实稿核验。[集成报告](../docs/workorders/evidence/review-boundary-1212/db.junit.json) · [独立复核](../docs/workorders/evidence/review-boundary-1212/independent/review.md)
+
+### 2026-12-12 综述质量验收
+
+用户确认“质量通过”。范围为指定光学干涉课题的综述稿件质量。[已验收稿](../docs/workorders/evidence/review071/live/optical-interferometry-review.md)对应三章跨版本完成稿。本地提交 `32e3d1cc` 只含验收稿、下载回执和质量签收记录；提交前复核了稿件 SHA、成员下载和 20 处原版引文。成员端实测与深研续问修复按 [task071](071-mac-lan-first-release.md) 单独记录。
+
+### 2026-12-10 综述 P0 补验与光学干涉课题
+
+用户确认引用格式：初稿用 `[1 p1]` 表示第 1 篇论文的第 1 处引用内容，同篇其他内容沿用论文索引。校对完毕的正文只显示论文索引 `[1]`。用户选择在显式“完成综述”时简化；章节确认、首次汇总、终审、编辑保存及校对中下载均保留内容编号。
+
+本轮引用改动覆盖章节生成与编辑、跨章汇总、校对下载、显式完成、按正文位置回源及旧稿兼容。按项目登记的论文或资料资产编号，同一资产内的证据分别保留原知识版本、证据 ID 和片段定位。四篇摘要合并导入的一份 TXT 仍按一项资料编号。使用已有 Qwen 光学干涉稿回放，Lacour 原章的 88 条证据在四个段落各收为一个 `[1]`，回查证据 ID 全集一致。可对读[校对稿](../docs/workorders/evidence/review-cite-format/optical/qwen-proof.md)及[完成稿](../docs/workorders/evidence/review-cite-format/optical/qwen-completed.md)。
+
+定向读取使用 `delivery_context.py entry tasks/057-review-browser-workflow.md` 与 `read`，含交付工具第 5 节，见[本轮账本](../docs/workorders/evidence/review-cite-format/reader.json)。各验证执行后将本轮退出码与 JUnit 或日志传入 `delivery_summary.py`。[隔离 PostgreSQL／浏览器 39 例](../docs/workorders/evidence/review-cite-format/release-db/summary.json)、[后端 138 例](../docs/workorders/evidence/review-cite-format/release-unit/summary.json)、[前端 90 例](../docs/workorders/evidence/review-cite-format/ui/frontend2.summary.json)、[资料格式浏览器 12 例](../docs/workorders/evidence/review-cite-format/ui/material.summary.json)、[实稿回放](../docs/workorders/evidence/review-cite-format/optical-s6/summary.json)、[静态契约](../docs/workorders/evidence/review-cite-format/contracts-final/summary.json)。交叉审查补验了人工 Markdown 链接、同 ID 不同资产类型、旧书目与跨版回源，见[独立复核](../docs/workorders/evidence/review-cite-format/independent/)。
+
+用户反馈：就可读性和学习阶梯而言，更喜欢 Qwen 初稿。后续生成文本实测默认使用 Qwen，本轮可复用的基线为 qwen3.8-27b。用户暂未评价科学价值，并指出多条正文编号指向同一论文影响阅读。
+
+用户授权逐项完成综述余项，并允许在服务器上实测 task071 的指定课题。基线为 fd4b1f7e 与入场工作树。简报与大纲受影响确认、章节并行及同章写互斥、取消或撤权后人工稿保护见 [章节验证](../docs/workorders/evidence/review071/chapter/)。混合版本汇总、终审授权、下载与拒绝交错、完成后各写入口及再次完成见 [终稿验证](../docs/workorders/evidence/review071/final/)。交叉独立复核补测了已确认章节取消重生成后拒绝迟到成功，以及完成后各写命令的精确拒绝码和新幂等键重交。[独立复验](../docs/workorders/evidence/review071/independent/)
+
+执行了 delivery_context.py read 项目状态第 2 节、设计权威性、DELIVERY_TOOLS 第 5 节及 entry task057/task071，工具配方指纹见 [主代理账本](../docs/workorders/evidence/review071/root-reader.json)。后端单测初次因回环 HTTP 端口受限，宿主复验 43/43；综述前端三套 55/55。[单测摘要](../docs/workorders/evidence/review071/unit-host/summary.json) · [前端摘要](../docs/workorders/evidence/review071/frontend/summary.json)。各批运行调用 delivery_summary.py 关联本次 JUnit 或普通日志与退出码。服务器 Firefox 已通过仅回环的 SSH 转发打开隔离工作台，业务浏览器及模型质量验收单独记录。
+
+定稿候选的综述集成 39/39（隔离 PostgreSQL 与 Chromium）、相关后端单测 51/51，均无跳过。生产调整限于大纲、章节、摘要及审查使用的证据规则；同条件比较、历史时点和测量模式须有原文依据。[集成复验](../docs/workorders/evidence/review071/s6-db/summary.json) · [单元复验](../docs/workorders/evidence/review071/s6-unit/summary.json) · [真实请求独立审查](../docs/workorders/evidence/review071/independent/claim/review.json)
+
+实测项目先发布 V1 的公开 TXT 摘录，然后加入 Lacour 的完整 PDF 发布 V2。三章在同一 Review Run 经编辑和重确认后混版汇总，终稿含 V2 的 14 条和 V1 的 6 条注册原句。完成后试写精确拒绝；服务器 Firefox 在完成态点击下载的 5719 字节与交付文件逐字节一致。该服务器经回环 SSH 转发访问，普通成员直连 Mac 局域网地址以及课题组人员实际签收仍待验。[交付稿](../docs/workorders/evidence/review071/live/optical-interferometry-review.md) · [完成回执](../docs/workorders/evidence/review071/live/completed-download-proof.json) · [第二设备下载](../docs/workorders/evidence/review071/firefox/completed/delivered-bytes.json)
+
+原始 27B 模型稿仍出现比较对象替换及用改进目标推断设备现状的科学错误。自审识别了后者，前者由操作者回源修正。最终结果依靠已设计的人工编辑、明确确认及留存历史流程。工程操作者保留模型原稿、已确认校订和原版出处。质量改善仅限有同输入对照的样本。[生成对照](../docs/workorders/evidence/review071/claim-scope/findings.md) · [三章及版本实测索引](../docs/workorders/evidence/review071/live/README.md)
+
+工程收口状态：本次综述工作流、负例与终稿下载有现行测试和真实产物；自动科研质量及独立深研验收仍开放。只读终稿交付已通过[最终产物核对](../docs/workorders/evidence/review071/verification/summary.json)。一次性数据库与工作台已关闭，测试库已清理。专用项目的本机私有临时恢复副本仅做了导出与目录校验，未据此签收备份恢复。[清理日志](../docs/workorders/evidence/review071/site/server.log) · [隔离备份记录](../docs/workorders/evidence/review071/close-backup/summary.json)
+
+**2026-12-04 整理交接。** 12-03 人工接受的隔离跨版 Review 流程已在本地提交 `6aa8b8ec`，同日验收的其余综述切片已在本地提交 `94f9a5fa`。前者使用确定性适配器验证实际 Construction 发布、在途任务和完成稿原版回读；后者的专项结果见下方原始记录。真实 ProjectMaterial 解析、入版及附件回源依用户决定交 [task058 T-K3.4–6](058-project-material-publication.md#9-首个-txt-里程碑的交接与验收)，由 Review 消费已登记、已授权的原版证据。完整综述验收及真实模型质量另行取证。
 
 **2026-12-03，按用户授权的综述余项队列交付。** 首项终稿覆盖保护已单独人工接受并提交 `a477adb9`。提交前从 `6aa8b8ec` 拆出 19 个验收范围文件，独立目录重新构建并执行隔离用例 5/5，通过后逐项核对源文件 SHA-256、提交树及空暂存区。文章的资料分类、拒绝、后续大纲支撑导航和分页继续在工作树交付。[提交范围及证据](../docs/workorders/evidence/task057_review/final-components-20261203/accepted-scope.json)。
 

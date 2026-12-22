@@ -1,0 +1,1001 @@
+{
+  "id": "e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760",
+  "project_id": "2dfc438b-2bb1-42ba-ac02-611a4f7c8599",
+  "revision": "3faf3ade-ce6d-42aa-9275-ff006ce05224",
+  "created_at": "2026-12-22T03:07:52.293757Z",
+  "updated_at": "2026-12-22T03:20:35.538175Z",
+  "topic": "光学干涉测量在天文学和天体测量中的应用 · V29 综述验收 1222",
+  "scope": "比较光学直接成像与干涉测量的优势条件和局限；特点与天文学和天体测量应用；未来模式及其实证、实验和提案界限。",
+  "requirements": "按三个问题分成三个必需章节。按已给证据区分观测、实验和预测，每段引用并指出证据不足。",
+  "brief_source_id": "abaaf8cc-cbce-4817-9500-c56e137fb775",
+  "brief_revision": "abaaf8cc-cbce-4817-9500-c56e137fb775",
+  "latest_knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+  "last_execution_knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+  "lifecycle_status": "succeeded",
+  "phase": "final",
+  "outline": {
+    "title": "光学干涉测量的适用条件、天体测量实证与未来方案",
+    "trace": {
+      "at": "2026-12-22T03:16:23.846023Z",
+      "actor_id": "1619ae74-f1d6-40cc-9428-92a1974f0d7c",
+      "source_action": "Review.EditOutline",
+      "content_revision": "2a9b1782-332c-4022-8613-9259696dcd09"
+    },
+    "chapters": [
+      {
+        "id": "b239df85-1baa-4150-ae34-8e5f5ba6d823",
+        "type": "technical_overview",
+        "order": 0,
+        "title": "光学干涉与直接成像的适用条件和局限",
+        "required": true,
+        "key_points": [
+          "比较直接成像与干涉测量的观测条件，指出缺少同条件比较的地方。",
+          "简述条纹跟踪与双场干涉如何应对暗弱目标，限定历史灵敏度说法的年代。"
+        ],
+        "risk_codes": [
+          "low_support_0"
+        ],
+        "support_summary": "证据支持干涉测量在2018年前灵敏度受限（<10等），以及GRAVITY通过条纹跟踪和双场干涉实现暗弱目标观测（如HD 95086 b, 19.5等）。但证据中未提供直接成像与干涉测量在相同观测条件下的对比数据，也未明确说明“同条件比较”的具体缺失细节。\n补充直接成像与干涉测量在相同目标、相同波段或相同信噪比条件下的对比证据；若证据缺失，应明确标注“缺乏同条件对照”，而非仅简述技术原理。"
+      },
+      {
+        "id": "b763b797-3f12-4336-83d3-88bf8b1b1be9",
+        "type": "case_study",
+        "order": 1,
+        "title": "天体测量的实证、精度与轨道推断",
+        "required": true,
+        "key_points": [
+          "区分仪器典型精度和单次观测，避免把探测、精度和轨道推断混为一谈。",
+          "用 PDS 70 或 β Pictoris 说明假设对解读轨道参数的影响。"
+        ],
+        "risk_codes": [
+          "low_support_1"
+        ],
+        "support_summary": "证据详细描述了PDS 70和β Pictoris系统的轨道参数推断，包括半长轴、偏心率和共振关系。明确指出PDS 70的共面假设（P56）和β Pictoris的共振推断（P58）。但证据中未区分“仪器典型精度”与“单次观测精度”的具体数值差异，仅提到10 µas是可能的精度（P14），未提供单次观测的实测精度分布。\n补充单次观测精度与仪器典型精度的区分数据；若证据不足，应明确说明“单次观测精度未单独列出”，避免混淆。"
+      },
+      {
+        "id": "6c273648-2483-46c3-b14e-eb479bd5c4a5",
+        "type": "application_analysis",
+        "order": 2,
+        "title": "未来观测模式和证据边界",
+        "required": true,
+        "key_points": [
+          "说明论文发表时 GRAVITY+ 的升级目标，区分预期改进与已观测结果。",
+          "检查量子干涉或长基线方案的实验支持和局限，缺失处注明材料不足。"
+        ],
+        "risk_codes": [
+          "low_support_2"
+        ],
+        "support_summary": "证据提到GRAVITY+是正在进行的升级项目，目标是降低光子噪声和增加行星通量（P69），但未提供已观测结果或实验验证数据。量子干涉部分仅提到量子存储的挑战（P79），未提供实验支持或具体方案。\n补充GRAVITY+的已观测结果或实验验证数据；若证据缺失，应明确标注“仅为目标，无实证”。量子干涉部分应注明“缺乏实验支持”，避免过度推断。"
+      }
+    ],
+    "revision": "2a9b1782-332c-4022-8613-9259696dcd09",
+    "assessment_id": "7342aa3c-ed70-48c9-a6bc-f8c2d593860c",
+    "content_state": "manual_edit",
+    "review_issues": [
+      {
+        "id": "e4ab2aa5-fe4e-4236-a6cf-095fc9d5a28f",
+        "kind": "outline_assessment",
+        "actor_id": null,
+        "revision": "49fcbcc4-1257-4777-b564-94518da32ccb",
+        "resolution": "open",
+        "suggestion": "修改为“分别描述直接成像与干涉测量的观测条件，指出缺乏同条件对照的证据”，或补充对比数据。",
+        "description": "第一章中“比较直接成像与干涉测量的观测条件”缺乏同条件对照证据。证据仅分别描述两种技术，未提供相同目标或条件下的对比数据。",
+        "resolved_at": null,
+        "source_revision": "2a9b1782-332c-4022-8613-9259696dcd09",
+        "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542"
+      },
+      {
+        "id": "fc47d503-6f95-4252-8293-39e24a45afbd",
+        "kind": "outline_assessment",
+        "actor_id": null,
+        "revision": "d0a8c8be-28f2-47e8-833f-e849ed687397",
+        "resolution": "open",
+        "suggestion": "修改为“指出10 µas是可能的精度，但单次观测精度未单独列出”，或补充单次观测数据。",
+        "description": "第二章中“区分仪器典型精度和单次观测”缺乏具体数值支持。证据仅提到10 µas是可能的精度（P14），未提供单次观测的实测精度。",
+        "resolved_at": null,
+        "source_revision": "2a9b1782-332c-4022-8613-9259696dcd09",
+        "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542"
+      },
+      {
+        "id": "4f34932d-ecd9-434c-98bd-f546d2d3a85b",
+        "kind": "outline_assessment",
+        "actor_id": null,
+        "revision": "a4f582de-aa4e-43da-8810-fa6f33a09200",
+        "resolution": "open",
+        "suggestion": "修改为“GRAVITY+的目标是...，但尚未提供已观测结果”，避免将预期改进误述为已实现。",
+        "description": "第三章中“GRAVITY+的升级目标”被描述为已实现，但证据仅说明其为“ongoing effort”（P39）和“goal”（P69），未提供已观测结果。",
+        "resolved_at": null,
+        "source_revision": "2a9b1782-332c-4022-8613-9259696dcd09",
+        "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542"
+      },
+      {
+        "id": "87754cc5-2b9e-4dcc-b85a-8556e6d31646",
+        "kind": "outline_assessment",
+        "actor_id": null,
+        "revision": "ccf9559a-8c4e-4936-a545-ebddf9cee9ee",
+        "resolution": "open",
+        "suggestion": "修改为“量子干涉方案面临量子存储带宽和存储时间限制，缺乏实验支持”，避免过度推断。",
+        "description": "第三章中“量子干涉或长基线方案的实验支持”缺乏具体实验数据。证据仅提到量子存储的挑战（P79），未提供实验验证。",
+        "resolved_at": null,
+        "source_revision": "2a9b1782-332c-4022-8613-9259696dcd09",
+        "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542"
+      }
+    ],
+    "review_history": [
+      {
+        "id": "008ded60-1c87-406a-864f-b1b4f404b90d",
+        "issues": [],
+        "chapters": [
+          {
+            "id": "b239df85-1baa-4150-ae34-8e5f5ba6d823",
+            "risk_codes": [],
+            "support_summary": "该章节关于2018年前灵敏度限制（10等星以下）、GRAVITY引入条纹跟踪和双场干涉技术、以及GRAVITY+旨在解决光子噪声和信号注入问题的描述，均有P9, P10, P12, P69明确支持。"
+          },
+          {
+            "id": "b763b797-3f12-4336-83d3-88bf8b1b1be9",
+            "risk_codes": [],
+            "support_summary": "该章节关于HD 95086 b检测星等（19.5等）、天体测量精度（10微角秒）及剩余偏差的描述，与P13, P14一致。关于精度范围（10-100微角秒）随源亮度变化的描述，P66支持。"
+          },
+          {
+            "id": "6c273648-2483-46c3-b14e-eb479bd5c4a5",
+            "risk_codes": [],
+            "support_summary": "该章节关于PDS 70轨道参数、Beta Pictoris共振、HD 206893 c检测及质量测定的描述，均有P52-P64支持。特别是PDS 70 c的动力学质量（10.4 ± 0.3 Mjup）与先前估计（8.89 ± 0.75 Mjup）的对比，P64明确支持。"
+          }
+        ],
+        "created_at": "2026-12-22T03:08:40.928910Z",
+        "content_revision": "8c7123b1-b20a-4a38-9814-e48b6942864f",
+        "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542"
+      },
+      {
+        "id": "7342aa3c-ed70-48c9-a6bc-f8c2d593860c",
+        "issues": [
+          {
+            "id": "e4ab2aa5-fe4e-4236-a6cf-095fc9d5a28f",
+            "kind": "outline_assessment",
+            "actor_id": null,
+            "revision": "49fcbcc4-1257-4777-b564-94518da32ccb",
+            "resolution": "open",
+            "suggestion": "修改为“分别描述直接成像与干涉测量的观测条件，指出缺乏同条件对照的证据”，或补充对比数据。",
+            "description": "第一章中“比较直接成像与干涉测量的观测条件”缺乏同条件对照证据。证据仅分别描述两种技术，未提供相同目标或条件下的对比数据。",
+            "resolved_at": null,
+            "source_revision": "2a9b1782-332c-4022-8613-9259696dcd09",
+            "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542"
+          },
+          {
+            "id": "fc47d503-6f95-4252-8293-39e24a45afbd",
+            "kind": "outline_assessment",
+            "actor_id": null,
+            "revision": "d0a8c8be-28f2-47e8-833f-e849ed687397",
+            "resolution": "open",
+            "suggestion": "修改为“指出10 µas是可能的精度，但单次观测精度未单独列出”，或补充单次观测数据。",
+            "description": "第二章中“区分仪器典型精度和单次观测”缺乏具体数值支持。证据仅提到10 µas是可能的精度（P14），未提供单次观测的实测精度。",
+            "resolved_at": null,
+            "source_revision": "2a9b1782-332c-4022-8613-9259696dcd09",
+            "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542"
+          },
+          {
+            "id": "4f34932d-ecd9-434c-98bd-f546d2d3a85b",
+            "kind": "outline_assessment",
+            "actor_id": null,
+            "revision": "a4f582de-aa4e-43da-8810-fa6f33a09200",
+            "resolution": "open",
+            "suggestion": "修改为“GRAVITY+的目标是...，但尚未提供已观测结果”，避免将预期改进误述为已实现。",
+            "description": "第三章中“GRAVITY+的升级目标”被描述为已实现，但证据仅说明其为“ongoing effort”（P39）和“goal”（P69），未提供已观测结果。",
+            "resolved_at": null,
+            "source_revision": "2a9b1782-332c-4022-8613-9259696dcd09",
+            "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542"
+          },
+          {
+            "id": "87754cc5-2b9e-4dcc-b85a-8556e6d31646",
+            "kind": "outline_assessment",
+            "actor_id": null,
+            "revision": "ccf9559a-8c4e-4936-a545-ebddf9cee9ee",
+            "resolution": "open",
+            "suggestion": "修改为“量子干涉方案面临量子存储带宽和存储时间限制，缺乏实验支持”，避免过度推断。",
+            "description": "第三章中“量子干涉或长基线方案的实验支持”缺乏具体实验数据。证据仅提到量子存储的挑战（P79），未提供实验验证。",
+            "resolved_at": null,
+            "source_revision": "2a9b1782-332c-4022-8613-9259696dcd09",
+            "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542"
+          }
+        ],
+        "chapters": [
+          {
+            "id": "b239df85-1baa-4150-ae34-8e5f5ba6d823",
+            "risk_codes": [
+              "low_support_0"
+            ],
+            "support_summary": "证据支持干涉测量在2018年前灵敏度受限（<10等），以及GRAVITY通过条纹跟踪和双场干涉实现暗弱目标观测（如HD 95086 b, 19.5等）。但证据中未提供直接成像与干涉测量在相同观测条件下的对比数据，也未明确说明“同条件比较”的具体缺失细节。\n补充直接成像与干涉测量在相同目标、相同波段或相同信噪比条件下的对比证据；若证据缺失，应明确标注“缺乏同条件对照”，而非仅简述技术原理。"
+          },
+          {
+            "id": "b763b797-3f12-4336-83d3-88bf8b1b1be9",
+            "risk_codes": [
+              "low_support_1"
+            ],
+            "support_summary": "证据详细描述了PDS 70和β Pictoris系统的轨道参数推断，包括半长轴、偏心率和共振关系。明确指出PDS 70的共面假设（P56）和β Pictoris的共振推断（P58）。但证据中未区分“仪器典型精度”与“单次观测精度”的具体数值差异，仅提到10 µas是可能的精度（P14），未提供单次观测的实测精度分布。\n补充单次观测精度与仪器典型精度的区分数据；若证据不足，应明确说明“单次观测精度未单独列出”，避免混淆。"
+          },
+          {
+            "id": "6c273648-2483-46c3-b14e-eb479bd5c4a5",
+            "risk_codes": [
+              "low_support_2"
+            ],
+            "support_summary": "证据提到GRAVITY+是正在进行的升级项目，目标是降低光子噪声和增加行星通量（P69），但未提供已观测结果或实验验证数据。量子干涉部分仅提到量子存储的挑战（P79），未提供实验支持或具体方案。\n补充GRAVITY+的已观测结果或实验验证数据；若证据缺失，应明确标注“仅为目标，无实证”。量子干涉部分应注明“缺乏实验支持”，避免过度推断。"
+          }
+        ],
+        "created_at": "2026-12-22T03:16:56.718754Z",
+        "content_revision": "2a9b1782-332c-4022-8613-9259696dcd09",
+        "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542"
+      }
+    ],
+    "abstract_prompt": "从观测条件、已有实证和未来方案三个方面概括证据边界。",
+    "review_source_id": "2a9b1782-332c-4022-8613-9259696dcd09",
+    "confirmed_revision": "2a9b1782-332c-4022-8613-9259696dcd09",
+    "assessment_required": false,
+    "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+    "support_version": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+    "chapter_support": {
+      "b239df85-1baa-4150-ae34-8e5f5ba6d823": [
+        {
+          "id": "a6680d46-ac6c-5f36-9a94-0bc94c42d1cf",
+          "target": {
+            "kind": "text",
+            "fragment_id": null,
+            "graph_view_id": null,
+            "graph_edge_ids": [],
+            "text_revision_id": "2d4460f2-a989-5733-a863-4204ffa03b9e"
+          },
+          "locator": {
+            "kind": "text_range",
+            "end_offset": 1549,
+            "start_offset": 1463
+          },
+          "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+          "asset_kind": "material",
+          "project_id": "2dfc438b-2bb1-42ba-ac02-611a4f7c8599",
+          "asset_revision": "87de7e10-9998-450e-b0da-7a6d5f0172b3",
+          "graph_node_ids": [],
+          "text_source_kind": "material_text",
+          "document_asset_id": "50ac3877-da8f-5a16-885a-0cb256a0fcb4",
+          "origin_evidence_id": "3b557f96-396e-5673-a0d8-7a76fb35e27f",
+          "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542"
+        },
+        {
+          "id": "c300a97a-e252-5411-a53f-7433c7a79ec9",
+          "target": {
+            "kind": "text",
+            "fragment_id": null,
+            "graph_view_id": null,
+            "graph_edge_ids": [],
+            "text_revision_id": "2d4460f2-a989-5733-a863-4204ffa03b9e"
+          },
+          "locator": {
+            "kind": "text_range",
+            "end_offset": 1699,
+            "start_offset": 1550
+          },
+          "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+          "asset_kind": "material",
+          "project_id": "2dfc438b-2bb1-42ba-ac02-611a4f7c8599",
+          "asset_revision": "87de7e10-9998-450e-b0da-7a6d5f0172b3",
+          "graph_node_ids": [],
+          "text_source_kind": "material_text",
+          "document_asset_id": "50ac3877-da8f-5a16-885a-0cb256a0fcb4",
+          "origin_evidence_id": "3b557f96-396e-5673-a0d8-7a76fb35e27f",
+          "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542"
+        },
+        {
+          "id": "56753f41-e881-545b-9e7d-5cb6be3ebfeb",
+          "target": {
+            "kind": "text",
+            "fragment_id": null,
+            "graph_view_id": null,
+            "graph_edge_ids": [],
+            "text_revision_id": "2d4460f2-a989-5733-a863-4204ffa03b9e"
+          },
+          "locator": {
+            "kind": "text_range",
+            "end_offset": 2064,
+            "start_offset": 1890
+          },
+          "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+          "asset_kind": "material",
+          "project_id": "2dfc438b-2bb1-42ba-ac02-611a4f7c8599",
+          "asset_revision": "87de7e10-9998-450e-b0da-7a6d5f0172b3",
+          "graph_node_ids": [],
+          "text_source_kind": "material_text",
+          "document_asset_id": "50ac3877-da8f-5a16-885a-0cb256a0fcb4",
+          "origin_evidence_id": "3b557f96-396e-5673-a0d8-7a76fb35e27f",
+          "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542"
+        },
+        {
+          "id": "8c2f2bbb-d684-5e0b-9a45-d6eaab2385ea",
+          "target": {
+            "kind": "text",
+            "fragment_id": null,
+            "graph_view_id": null,
+            "graph_edge_ids": [],
+            "text_revision_id": "2d4460f2-a989-5733-a863-4204ffa03b9e"
+          },
+          "locator": {
+            "kind": "text_range",
+            "end_offset": 2229,
+            "start_offset": 2065
+          },
+          "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+          "asset_kind": "material",
+          "project_id": "2dfc438b-2bb1-42ba-ac02-611a4f7c8599",
+          "asset_revision": "87de7e10-9998-450e-b0da-7a6d5f0172b3",
+          "graph_node_ids": [],
+          "text_source_kind": "material_text",
+          "document_asset_id": "50ac3877-da8f-5a16-885a-0cb256a0fcb4",
+          "origin_evidence_id": "3b557f96-396e-5673-a0d8-7a76fb35e27f",
+          "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542"
+        }
+      ],
+      "b763b797-3f12-4336-83d3-88bf8b1b1be9": [
+        {
+          "id": "2c5e529e-1d55-5689-bbc6-36d06a58685b",
+          "target": {
+            "kind": "text",
+            "fragment_id": null,
+            "graph_view_id": null,
+            "graph_edge_ids": [],
+            "text_revision_id": "2d4460f2-a989-5733-a863-4204ffa03b9e"
+          },
+          "locator": {
+            "kind": "text_range",
+            "end_offset": 6387,
+            "start_offset": 6255
+          },
+          "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+          "asset_kind": "material",
+          "project_id": "2dfc438b-2bb1-42ba-ac02-611a4f7c8599",
+          "asset_revision": "87de7e10-9998-450e-b0da-7a6d5f0172b3",
+          "graph_node_ids": [],
+          "text_source_kind": "material_text",
+          "document_asset_id": "50ac3877-da8f-5a16-885a-0cb256a0fcb4",
+          "origin_evidence_id": "3b557f96-396e-5673-a0d8-7a76fb35e27f",
+          "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542"
+        },
+        {
+          "id": "d9e7bbaf-8997-5496-a5cc-18dfa47eb998",
+          "target": {
+            "kind": "text",
+            "fragment_id": null,
+            "graph_view_id": null,
+            "graph_edge_ids": [],
+            "text_revision_id": "2d4460f2-a989-5733-a863-4204ffa03b9e"
+          },
+          "locator": {
+            "kind": "text_range",
+            "end_offset": 6531,
+            "start_offset": 6388
+          },
+          "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+          "asset_kind": "material",
+          "project_id": "2dfc438b-2bb1-42ba-ac02-611a4f7c8599",
+          "asset_revision": "87de7e10-9998-450e-b0da-7a6d5f0172b3",
+          "graph_node_ids": [],
+          "text_source_kind": "material_text",
+          "document_asset_id": "50ac3877-da8f-5a16-885a-0cb256a0fcb4",
+          "origin_evidence_id": "3b557f96-396e-5673-a0d8-7a76fb35e27f",
+          "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542"
+        },
+        {
+          "id": "0c23a248-2d7c-5478-9eab-dbd7953e72ec",
+          "target": {
+            "kind": "text",
+            "fragment_id": null,
+            "graph_view_id": null,
+            "graph_edge_ids": [],
+            "text_revision_id": "2d4460f2-a989-5733-a863-4204ffa03b9e"
+          },
+          "locator": {
+            "kind": "text_range",
+            "end_offset": 6735,
+            "start_offset": 6636
+          },
+          "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+          "asset_kind": "material",
+          "project_id": "2dfc438b-2bb1-42ba-ac02-611a4f7c8599",
+          "asset_revision": "87de7e10-9998-450e-b0da-7a6d5f0172b3",
+          "graph_node_ids": [],
+          "text_source_kind": "material_text",
+          "document_asset_id": "50ac3877-da8f-5a16-885a-0cb256a0fcb4",
+          "origin_evidence_id": "3b557f96-396e-5673-a0d8-7a76fb35e27f",
+          "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542"
+        },
+        {
+          "id": "90c02105-5a19-509c-8280-6a92f460bc4c",
+          "target": {
+            "kind": "text",
+            "fragment_id": null,
+            "graph_view_id": null,
+            "graph_edge_ids": [],
+            "text_revision_id": "2d4460f2-a989-5733-a863-4204ffa03b9e"
+          },
+          "locator": {
+            "kind": "text_range",
+            "end_offset": 6829,
+            "start_offset": 6736
+          },
+          "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+          "asset_kind": "material",
+          "project_id": "2dfc438b-2bb1-42ba-ac02-611a4f7c8599",
+          "asset_revision": "87de7e10-9998-450e-b0da-7a6d5f0172b3",
+          "graph_node_ids": [],
+          "text_source_kind": "material_text",
+          "document_asset_id": "50ac3877-da8f-5a16-885a-0cb256a0fcb4",
+          "origin_evidence_id": "3b557f96-396e-5673-a0d8-7a76fb35e27f",
+          "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542"
+        },
+        {
+          "id": "2ef94a2c-d920-5f76-9b29-5f19b75f3311",
+          "target": {
+            "kind": "text",
+            "fragment_id": null,
+            "graph_view_id": null,
+            "graph_edge_ids": [],
+            "text_revision_id": "2d4460f2-a989-5733-a863-4204ffa03b9e"
+          },
+          "locator": {
+            "kind": "text_range",
+            "end_offset": 7368,
+            "start_offset": 7184
+          },
+          "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+          "asset_kind": "material",
+          "project_id": "2dfc438b-2bb1-42ba-ac02-611a4f7c8599",
+          "asset_revision": "87de7e10-9998-450e-b0da-7a6d5f0172b3",
+          "graph_node_ids": [],
+          "text_source_kind": "material_text",
+          "document_asset_id": "50ac3877-da8f-5a16-885a-0cb256a0fcb4",
+          "origin_evidence_id": "3b557f96-396e-5673-a0d8-7a76fb35e27f",
+          "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542"
+        }
+      ],
+      "6c273648-2483-46c3-b14e-eb479bd5c4a5": [
+        {
+          "id": "8bab838a-e9d1-5391-ba2e-a2483fbf025a",
+          "target": {
+            "kind": "text",
+            "fragment_id": null,
+            "graph_view_id": null,
+            "graph_edge_ids": [],
+            "text_revision_id": "2d4460f2-a989-5733-a863-4204ffa03b9e"
+          },
+          "locator": {
+            "kind": "text_range",
+            "end_offset": 4757,
+            "start_offset": 4682
+          },
+          "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+          "asset_kind": "material",
+          "project_id": "2dfc438b-2bb1-42ba-ac02-611a4f7c8599",
+          "asset_revision": "87de7e10-9998-450e-b0da-7a6d5f0172b3",
+          "graph_node_ids": [],
+          "text_source_kind": "material_text",
+          "document_asset_id": "50ac3877-da8f-5a16-885a-0cb256a0fcb4",
+          "origin_evidence_id": "3b557f96-396e-5673-a0d8-7a76fb35e27f",
+          "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542"
+        },
+        {
+          "id": "e15a461c-6154-56ab-964f-2aba365b804f",
+          "target": {
+            "kind": "text",
+            "fragment_id": null,
+            "graph_view_id": null,
+            "graph_edge_ids": [],
+            "text_revision_id": "2d4460f2-a989-5733-a863-4204ffa03b9e"
+          },
+          "locator": {
+            "kind": "text_range",
+            "end_offset": 7956,
+            "start_offset": 7778
+          },
+          "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+          "asset_kind": "material",
+          "project_id": "2dfc438b-2bb1-42ba-ac02-611a4f7c8599",
+          "asset_revision": "87de7e10-9998-450e-b0da-7a6d5f0172b3",
+          "graph_node_ids": [],
+          "text_source_kind": "material_text",
+          "document_asset_id": "50ac3877-da8f-5a16-885a-0cb256a0fcb4",
+          "origin_evidence_id": "3b557f96-396e-5673-a0d8-7a76fb35e27f",
+          "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542"
+        },
+        {
+          "id": "1ab417d6-fb79-5f74-801c-e9cfba3b78ba",
+          "target": {
+            "kind": "text",
+            "fragment_id": null,
+            "graph_view_id": null,
+            "graph_edge_ids": [],
+            "text_revision_id": "79f7f48f-f9ff-52c1-af4b-855eddda6316"
+          },
+          "locator": {
+            "kind": "text_range",
+            "end_offset": 1670,
+            "start_offset": 1416
+          },
+          "asset_id": "36af2878-e3fe-5fb2-ba6e-49d4c37d07f3",
+          "asset_kind": "material",
+          "project_id": "2dfc438b-2bb1-42ba-ac02-611a4f7c8599",
+          "asset_revision": "5843962b-d72f-4cb2-8dba-8e3f9276cd20",
+          "graph_node_ids": [],
+          "text_source_kind": "material_text",
+          "document_asset_id": "bc915983-3a25-5f82-9a8e-3de9c904e58e",
+          "origin_evidence_id": "bf54cce2-593c-5d7e-a975-8072705e9e51",
+          "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542"
+        },
+        {
+          "id": "3600fd64-6cb6-5c78-b98a-09371454fe66",
+          "target": {
+            "kind": "text",
+            "fragment_id": null,
+            "graph_view_id": null,
+            "graph_edge_ids": [],
+            "text_revision_id": "79f7f48f-f9ff-52c1-af4b-855eddda6316"
+          },
+          "locator": {
+            "kind": "text_range",
+            "end_offset": 1811,
+            "start_offset": 1671
+          },
+          "asset_id": "36af2878-e3fe-5fb2-ba6e-49d4c37d07f3",
+          "asset_kind": "material",
+          "project_id": "2dfc438b-2bb1-42ba-ac02-611a4f7c8599",
+          "asset_revision": "5843962b-d72f-4cb2-8dba-8e3f9276cd20",
+          "graph_node_ids": [],
+          "text_source_kind": "material_text",
+          "document_asset_id": "bc915983-3a25-5f82-9a8e-3de9c904e58e",
+          "origin_evidence_id": "bf54cce2-593c-5d7e-a975-8072705e9e51",
+          "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542"
+        }
+      ]
+    }
+  },
+  "retained_chapters": [],
+  "chapter_summaries": [
+    {
+      "id": "6c273648-2483-46c3-b14e-eb479bd5c4a5",
+      "revision": "9bb17795-ce74-40ea-8333-a3bcf827f7f7",
+      "title": "未来观测模式和证据边界",
+      "required": true,
+      "confirmed_revision": "9bb17795-ce74-40ea-8333-a3bcf827f7f7",
+      "brief_reconfirmation_required": false,
+      "outline_reconfirmation_required": false
+    },
+    {
+      "id": "b239df85-1baa-4150-ae34-8e5f5ba6d823",
+      "revision": "548a624a-6920-4d51-a629-f4156511d28c",
+      "title": "光学干涉与直接成像的适用条件和局限",
+      "required": true,
+      "confirmed_revision": "548a624a-6920-4d51-a629-f4156511d28c",
+      "brief_reconfirmation_required": false,
+      "outline_reconfirmation_required": false
+    },
+    {
+      "id": "b763b797-3f12-4336-83d3-88bf8b1b1be9",
+      "revision": "ebe58d74-5da8-4b5e-8a5b-d017242f6d46",
+      "title": "天体测量的实证、精度与轨道推断",
+      "required": true,
+      "confirmed_revision": "ebe58d74-5da8-4b5e-8a5b-d017242f6d46",
+      "brief_reconfirmation_required": false,
+      "outline_reconfirmation_required": false
+    }
+  ],
+  "current_final_id": "9f22b78a-9547-4d30-a370-e8d3b3906430",
+  "rejected_finals": [],
+  "tasks": [
+    {
+      "task_id": "d2d41e5e-61f2-4c1a-bb74-360ae90928c9",
+      "attempt_id": "2b597177-6893-4bf3-9010-32158ef9983e",
+      "project_id": "2dfc438b-2bb1-42ba-ac02-611a4f7c8599",
+      "operation_id": "Review.Create",
+      "target": {
+        "type": "review_run",
+        "id": "e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760"
+      },
+      "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+      "execution_status": "succeeded",
+      "revision": "5ad94094-8d5a-4c8e-bf3d-583902961b9c",
+      "status_url": "/api/v1/tasks/d2d41e5e-61f2-4c1a-bb74-360ae90928c9",
+      "events_url": "/api/v1/tasks/d2d41e5e-61f2-4c1a-bb74-360ae90928c9/events",
+      "cancel_url": null,
+      "created_at": "2026-12-22T03:07:52.293757Z",
+      "updated_at": "2026-12-22T03:08:40.928910Z",
+      "started_at": "2026-12-22T03:07:52.980752Z",
+      "finished_at": "2026-12-22T03:08:40.928910Z",
+      "stage": "outline",
+      "business_state": {
+        "target_type": "review_run",
+        "target_id": "e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760",
+        "state": "succeeded",
+        "revision": "5ad94094-8d5a-4c8e-bf3d-583902961b9c"
+      },
+      "waiting_items": [],
+      "result_refs": [
+        {
+          "type": "review_outline",
+          "id": "e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760",
+          "url": "/api/v1/projects/2dfc438b-2bb1-42ba-ac02-611a4f7c8599/review-runs/e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760/outline"
+        }
+      ],
+      "cancel_requested_at": null,
+      "error": null,
+      "warnings": [],
+      "event_cursor": "37db92bc-a576-4ccd-a460-69e211362347",
+      "partial_result_ref": null,
+      "target_location": {
+        "parent_type": "project",
+        "parent_id": "2dfc438b-2bb1-42ba-ac02-611a4f7c8599",
+        "read_url": "/api/v1/projects/2dfc438b-2bb1-42ba-ac02-611a4f7c8599/review-runs/e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760"
+      },
+      "material_use_notices": []
+    },
+    {
+      "task_id": "74a3d1b6-72ff-4f86-a504-29e30970d50a",
+      "attempt_id": "11e1c121-4425-4581-b801-4f7eed33ad5f",
+      "project_id": "2dfc438b-2bb1-42ba-ac02-611a4f7c8599",
+      "operation_id": "Review.GenerateChapter",
+      "target": {
+        "type": "review_chapter",
+        "id": "b239df85-1baa-4150-ae34-8e5f5ba6d823"
+      },
+      "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+      "execution_status": "cancelled",
+      "revision": "e0b9b923-59aa-44dc-a40d-4bb42cd81dce",
+      "status_url": "/api/v1/tasks/74a3d1b6-72ff-4f86-a504-29e30970d50a",
+      "events_url": "/api/v1/tasks/74a3d1b6-72ff-4f86-a504-29e30970d50a/events",
+      "cancel_url": null,
+      "created_at": "2026-12-22T03:08:43.020185Z",
+      "updated_at": "2026-12-22T03:08:43.939353Z",
+      "started_at": "2026-12-22T03:08:43.103483Z",
+      "finished_at": "2026-12-22T03:08:43.939353Z",
+      "stage": "chapter",
+      "business_state": {
+        "target_type": "review_chapter",
+        "target_id": "b239df85-1baa-4150-ae34-8e5f5ba6d823",
+        "state": "cancelled",
+        "revision": "e0b9b923-59aa-44dc-a40d-4bb42cd81dce"
+      },
+      "waiting_items": [],
+      "result_refs": [],
+      "cancel_requested_at": "2026-12-22T03:08:43.939353Z",
+      "error": null,
+      "warnings": [],
+      "event_cursor": "0735cb6c-059f-4684-a2ce-c7c4438d7862",
+      "partial_result_ref": null,
+      "target_location": {
+        "parent_type": "review_run",
+        "parent_id": "e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760",
+        "read_url": "/api/v1/projects/2dfc438b-2bb1-42ba-ac02-611a4f7c8599/review-runs/e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760/chapters/b239df85-1baa-4150-ae34-8e5f5ba6d823"
+      },
+      "material_use_notices": []
+    },
+    {
+      "task_id": "849c2f2e-bf7a-4b2f-b3bb-8ec0e9a40cc7",
+      "attempt_id": "4fe80073-01ad-4eed-a245-a2554843afd1",
+      "project_id": "2dfc438b-2bb1-42ba-ac02-611a4f7c8599",
+      "operation_id": "Review.GenerateChapter",
+      "target": {
+        "type": "review_chapter",
+        "id": "b239df85-1baa-4150-ae34-8e5f5ba6d823"
+      },
+      "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+      "execution_status": "failed",
+      "revision": "bf76a875-cd53-4040-aacd-1129d8ee3f97",
+      "status_url": "/api/v1/tasks/849c2f2e-bf7a-4b2f-b3bb-8ec0e9a40cc7",
+      "events_url": "/api/v1/tasks/849c2f2e-bf7a-4b2f-b3bb-8ec0e9a40cc7/events",
+      "cancel_url": null,
+      "created_at": "2026-12-22T03:08:44.268292Z",
+      "updated_at": "2026-12-22T03:12:09.938232Z",
+      "started_at": "2026-12-22T03:08:53.782695Z",
+      "finished_at": "2026-12-22T03:12:09.938232Z",
+      "stage": "chapter",
+      "business_state": {
+        "target_type": "review_chapter",
+        "target_id": "b239df85-1baa-4150-ae34-8e5f5ba6d823",
+        "state": "failed",
+        "revision": "bf76a875-cd53-4040-aacd-1129d8ee3f97"
+      },
+      "waiting_items": [],
+      "result_refs": [],
+      "cancel_requested_at": null,
+      "error": {
+        "code": "PROVIDER_FAILED",
+        "details": null,
+        "message": "综述生成未完成。",
+        "category": "provider",
+        "recovery": null,
+        "retryable": false
+      },
+      "warnings": [],
+      "event_cursor": "b8753d67-c716-4651-bff2-d3ac574e55c1",
+      "partial_result_ref": null,
+      "target_location": {
+        "parent_type": "review_run",
+        "parent_id": "e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760",
+        "read_url": "/api/v1/projects/2dfc438b-2bb1-42ba-ac02-611a4f7c8599/review-runs/e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760/chapters/b239df85-1baa-4150-ae34-8e5f5ba6d823"
+      },
+      "material_use_notices": []
+    },
+    {
+      "task_id": "f6eaf0c8-d973-42f7-adc2-a8a7a34102ba",
+      "attempt_id": "4aa76be8-4de1-42f9-bf0a-648767204db9",
+      "project_id": "2dfc438b-2bb1-42ba-ac02-611a4f7c8599",
+      "operation_id": "Review.GenerateChapter",
+      "target": {
+        "type": "review_chapter",
+        "id": "b239df85-1baa-4150-ae34-8e5f5ba6d823"
+      },
+      "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+      "execution_status": "failed",
+      "revision": "928e48bd-d22b-4d8d-9fd3-0ef5ac6d1aa6",
+      "status_url": "/api/v1/tasks/f6eaf0c8-d973-42f7-adc2-a8a7a34102ba",
+      "events_url": "/api/v1/tasks/f6eaf0c8-d973-42f7-adc2-a8a7a34102ba/events",
+      "cancel_url": null,
+      "created_at": "2026-12-22T03:12:24.113133Z",
+      "updated_at": "2026-12-22T03:15:38.250960Z",
+      "started_at": "2026-12-22T03:12:24.795245Z",
+      "finished_at": "2026-12-22T03:15:38.250960Z",
+      "stage": "chapter",
+      "business_state": {
+        "target_type": "review_chapter",
+        "target_id": "b239df85-1baa-4150-ae34-8e5f5ba6d823",
+        "state": "failed",
+        "revision": "928e48bd-d22b-4d8d-9fd3-0ef5ac6d1aa6"
+      },
+      "waiting_items": [],
+      "result_refs": [],
+      "cancel_requested_at": null,
+      "error": {
+        "code": "PROVIDER_FAILED",
+        "details": null,
+        "message": "综述生成未完成。",
+        "category": "provider",
+        "recovery": null,
+        "retryable": false
+      },
+      "warnings": [],
+      "event_cursor": "0b670fb5-bff8-4bd0-8431-5fec7f12e912",
+      "partial_result_ref": null,
+      "target_location": {
+        "parent_type": "review_run",
+        "parent_id": "e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760",
+        "read_url": "/api/v1/projects/2dfc438b-2bb1-42ba-ac02-611a4f7c8599/review-runs/e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760/chapters/b239df85-1baa-4150-ae34-8e5f5ba6d823"
+      },
+      "material_use_notices": []
+    },
+    {
+      "task_id": "d4c4e86f-cce9-4c13-88e3-804e167d7c6e",
+      "attempt_id": "9dc1f745-a944-42fa-b72b-f86c4ee6ca01",
+      "project_id": "2dfc438b-2bb1-42ba-ac02-611a4f7c8599",
+      "operation_id": "Review.ReviewOutline",
+      "target": {
+        "type": "review_outline",
+        "id": "e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760"
+      },
+      "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+      "execution_status": "succeeded",
+      "revision": "54845898-c535-489a-b666-7d4a8772b183",
+      "status_url": "/api/v1/tasks/d4c4e86f-cce9-4c13-88e3-804e167d7c6e",
+      "events_url": "/api/v1/tasks/d4c4e86f-cce9-4c13-88e3-804e167d7c6e/events",
+      "cancel_url": null,
+      "created_at": "2026-12-22T03:16:24.393546Z",
+      "updated_at": "2026-12-22T03:16:56.718754Z",
+      "started_at": "2026-12-22T03:16:24.822650Z",
+      "finished_at": "2026-12-22T03:16:56.718754Z",
+      "stage": "outline_review",
+      "business_state": {
+        "target_type": "review_outline",
+        "target_id": "e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760",
+        "state": "succeeded",
+        "revision": "54845898-c535-489a-b666-7d4a8772b183"
+      },
+      "waiting_items": [],
+      "result_refs": [
+        {
+          "type": "review_outline",
+          "id": "e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760",
+          "url": "/api/v1/projects/2dfc438b-2bb1-42ba-ac02-611a4f7c8599/review-runs/e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760/outline"
+        }
+      ],
+      "cancel_requested_at": null,
+      "error": null,
+      "warnings": [],
+      "event_cursor": "e4186df4-4f93-4511-b8ff-ee2203c18b12",
+      "partial_result_ref": null,
+      "target_location": {
+        "parent_type": "review_run",
+        "parent_id": "e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760",
+        "read_url": "/api/v1/projects/2dfc438b-2bb1-42ba-ac02-611a4f7c8599/review-runs/e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760/outline"
+      },
+      "material_use_notices": []
+    },
+    {
+      "task_id": "e74e8851-b570-4265-a73c-ee6ab57f18ca",
+      "attempt_id": "673974ad-a1fc-4962-818b-b3a13267acd3",
+      "project_id": "2dfc438b-2bb1-42ba-ac02-611a4f7c8599",
+      "operation_id": "Review.GenerateChapter",
+      "target": {
+        "type": "review_chapter",
+        "id": "b239df85-1baa-4150-ae34-8e5f5ba6d823"
+      },
+      "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+      "execution_status": "succeeded",
+      "revision": "d0314d29-a6e5-4b02-987f-ea9c6b2323bc",
+      "status_url": "/api/v1/tasks/e74e8851-b570-4265-a73c-ee6ab57f18ca",
+      "events_url": "/api/v1/tasks/e74e8851-b570-4265-a73c-ee6ab57f18ca/events",
+      "cancel_url": null,
+      "created_at": "2026-12-22T03:17:05.815379Z",
+      "updated_at": "2026-12-22T03:17:29.238507Z",
+      "started_at": "2026-12-22T03:17:06.285031Z",
+      "finished_at": "2026-12-22T03:17:29.238507Z",
+      "stage": "chapter",
+      "business_state": {
+        "target_type": "review_chapter",
+        "target_id": "b239df85-1baa-4150-ae34-8e5f5ba6d823",
+        "state": "succeeded",
+        "revision": "d0314d29-a6e5-4b02-987f-ea9c6b2323bc"
+      },
+      "waiting_items": [],
+      "result_refs": [
+        {
+          "type": "review_chapter",
+          "id": "b239df85-1baa-4150-ae34-8e5f5ba6d823",
+          "url": "/api/v1/projects/2dfc438b-2bb1-42ba-ac02-611a4f7c8599/review-runs/e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760/chapters/b239df85-1baa-4150-ae34-8e5f5ba6d823"
+        }
+      ],
+      "cancel_requested_at": null,
+      "error": null,
+      "warnings": [],
+      "event_cursor": "671fe18a-2d64-40d5-af9e-f4ee01560ad2",
+      "partial_result_ref": null,
+      "target_location": {
+        "parent_type": "review_run",
+        "parent_id": "e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760",
+        "read_url": "/api/v1/projects/2dfc438b-2bb1-42ba-ac02-611a4f7c8599/review-runs/e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760/chapters/b239df85-1baa-4150-ae34-8e5f5ba6d823"
+      },
+      "material_use_notices": []
+    },
+    {
+      "task_id": "4caef9c3-e637-4d13-bfb6-b382a7a1066d",
+      "attempt_id": "427ef22b-37de-4765-a93e-69e4e5dd7d8c",
+      "project_id": "2dfc438b-2bb1-42ba-ac02-611a4f7c8599",
+      "operation_id": "Review.GenerateChapter",
+      "target": {
+        "type": "review_chapter",
+        "id": "b763b797-3f12-4336-83d3-88bf8b1b1be9"
+      },
+      "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+      "execution_status": "succeeded",
+      "revision": "70c9f3eb-c6a4-4d00-b9a4-a22a50b47e1d",
+      "status_url": "/api/v1/tasks/4caef9c3-e637-4d13-bfb6-b382a7a1066d",
+      "events_url": "/api/v1/tasks/4caef9c3-e637-4d13-bfb6-b382a7a1066d/events",
+      "cancel_url": null,
+      "created_at": "2026-12-22T03:17:59.047533Z",
+      "updated_at": "2026-12-22T03:18:41.846584Z",
+      "started_at": "2026-12-22T03:17:59.806874Z",
+      "finished_at": "2026-12-22T03:18:41.846584Z",
+      "stage": "chapter",
+      "business_state": {
+        "target_type": "review_chapter",
+        "target_id": "b763b797-3f12-4336-83d3-88bf8b1b1be9",
+        "state": "succeeded",
+        "revision": "70c9f3eb-c6a4-4d00-b9a4-a22a50b47e1d"
+      },
+      "waiting_items": [],
+      "result_refs": [
+        {
+          "type": "review_chapter",
+          "id": "b763b797-3f12-4336-83d3-88bf8b1b1be9",
+          "url": "/api/v1/projects/2dfc438b-2bb1-42ba-ac02-611a4f7c8599/review-runs/e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760/chapters/b763b797-3f12-4336-83d3-88bf8b1b1be9"
+        }
+      ],
+      "cancel_requested_at": null,
+      "error": null,
+      "warnings": [],
+      "event_cursor": "28472832-80d6-4c87-85ec-7ba50c67d463",
+      "partial_result_ref": null,
+      "target_location": {
+        "parent_type": "review_run",
+        "parent_id": "e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760",
+        "read_url": "/api/v1/projects/2dfc438b-2bb1-42ba-ac02-611a4f7c8599/review-runs/e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760/chapters/b763b797-3f12-4336-83d3-88bf8b1b1be9"
+      },
+      "material_use_notices": []
+    },
+    {
+      "task_id": "de02f120-db28-4310-a292-427a5f90a7de",
+      "attempt_id": "33129406-5acd-4f84-be3c-617b99746856",
+      "project_id": "2dfc438b-2bb1-42ba-ac02-611a4f7c8599",
+      "operation_id": "Review.GenerateChapter",
+      "target": {
+        "type": "review_chapter",
+        "id": "6c273648-2483-46c3-b14e-eb479bd5c4a5"
+      },
+      "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+      "execution_status": "succeeded",
+      "revision": "0a8694b0-3e1a-47a3-ae71-d54dd5b9ac56",
+      "status_url": "/api/v1/tasks/de02f120-db28-4310-a292-427a5f90a7de",
+      "events_url": "/api/v1/tasks/de02f120-db28-4310-a292-427a5f90a7de/events",
+      "cancel_url": null,
+      "created_at": "2026-12-22T03:18:48.389120Z",
+      "updated_at": "2026-12-22T03:19:13.157093Z",
+      "started_at": "2026-12-22T03:18:49.179379Z",
+      "finished_at": "2026-12-22T03:19:13.157093Z",
+      "stage": "chapter",
+      "business_state": {
+        "target_type": "review_chapter",
+        "target_id": "6c273648-2483-46c3-b14e-eb479bd5c4a5",
+        "state": "succeeded",
+        "revision": "0a8694b0-3e1a-47a3-ae71-d54dd5b9ac56"
+      },
+      "waiting_items": [],
+      "result_refs": [
+        {
+          "type": "review_chapter",
+          "id": "6c273648-2483-46c3-b14e-eb479bd5c4a5",
+          "url": "/api/v1/projects/2dfc438b-2bb1-42ba-ac02-611a4f7c8599/review-runs/e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760/chapters/6c273648-2483-46c3-b14e-eb479bd5c4a5"
+        }
+      ],
+      "cancel_requested_at": null,
+      "error": null,
+      "warnings": [],
+      "event_cursor": "4f363582-82dc-4b44-a08e-d44a5c7ff407",
+      "partial_result_ref": null,
+      "target_location": {
+        "parent_type": "review_run",
+        "parent_id": "e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760",
+        "read_url": "/api/v1/projects/2dfc438b-2bb1-42ba-ac02-611a4f7c8599/review-runs/e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760/chapters/6c273648-2483-46c3-b14e-eb479bd5c4a5"
+      },
+      "material_use_notices": []
+    },
+    {
+      "task_id": "fd41f385-ab8c-4299-8669-debaa9baa371",
+      "attempt_id": "65359012-4417-4cef-a742-676c7636628b",
+      "project_id": "2dfc438b-2bb1-42ba-ac02-611a4f7c8599",
+      "operation_id": "Review.Finalize",
+      "target": {
+        "type": "review_run",
+        "id": "e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760"
+      },
+      "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+      "execution_status": "succeeded",
+      "revision": "e94ffe92-a618-43f5-8c6e-e759d7142b66",
+      "status_url": "/api/v1/tasks/fd41f385-ab8c-4299-8669-debaa9baa371",
+      "events_url": "/api/v1/tasks/fd41f385-ab8c-4299-8669-debaa9baa371/events",
+      "cancel_url": null,
+      "created_at": "2026-12-22T03:19:19.884449Z",
+      "updated_at": "2026-12-22T03:19:56.179353Z",
+      "started_at": "2026-12-22T03:19:20.624660Z",
+      "finished_at": "2026-12-22T03:19:56.179353Z",
+      "stage": "finalize",
+      "business_state": {
+        "target_type": "review_run",
+        "target_id": "e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760",
+        "state": "succeeded",
+        "revision": "e94ffe92-a618-43f5-8c6e-e759d7142b66"
+      },
+      "waiting_items": [],
+      "result_refs": [
+        {
+          "type": "review_final",
+          "id": "9f22b78a-9547-4d30-a370-e8d3b3906430",
+          "url": "/api/v1/projects/2dfc438b-2bb1-42ba-ac02-611a4f7c8599/review-runs/e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760/finals/9f22b78a-9547-4d30-a370-e8d3b3906430"
+        }
+      ],
+      "cancel_requested_at": null,
+      "error": null,
+      "warnings": [],
+      "event_cursor": "96143896-cb33-442a-93b8-84bb71a8ee79",
+      "partial_result_ref": null,
+      "target_location": {
+        "parent_type": "review_run",
+        "parent_id": "e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760",
+        "read_url": "/api/v1/projects/2dfc438b-2bb1-42ba-ac02-611a4f7c8599/review-runs/e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760"
+      },
+      "material_use_notices": []
+    }
+  ],
+  "available_actions": []
+}

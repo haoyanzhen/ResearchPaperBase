@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review30/params/run.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 242,
+  "read_start_byte": 0,
+  "text": "': 16384, 'max_num_seqs': 5, 'enable_chunked_prefill': True}\n(APIServer pid=199868) ERROR 12-22 10:56:00 [async_llm.py:744] vllm.v1.engine.exceptions.EngineDeadError: EngineCore encountered an issue. See stack trace (above) for the root caus\n",
+  "truncated": false
+}

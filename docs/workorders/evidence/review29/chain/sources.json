@@ -1,0 +1,289 @@
+[
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P1": "Until the year 2018, it was excrucially limited in sensitivity to magnitudes below 10."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P2": "Jusqu’à l’année 2018, sa sensibilité était limitée aux objets\ncélestes les plus brillants, avec des magnitudes inférieures à 10."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P3": "However, thanks to the\nadvent of the GRAVITY instrument, fringe tracking and dual field interferometry made it possible to observe\nvery faint target."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P4": "L ’instrument GRAVITY, installé derrière le\nVLTI au Chili, a changé cela — grâce notamment à sa capacité de suivre et corriger le déplacement des franges\net à son interféromètre double champ."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P5": "Avec GRAVITY, l’on peut désormais observer des cibles très faibles."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P6": "It shows why dual field interferometry has become the key technique for faint companions."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P7": "Taking the exemple of the HD 95086 b exoplanet, we show how dual field interferomtry can detect an\nexoplanet as faint as magnitude 19.5, and how its astrometry was extracted."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P8": "Il montre\npourquoi l’interférométrie à double champ est devenue la technique clé pour les compagnons faibles."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P9": "En\nprenant l’exemple de l’exoplanète HD 95086 b, nous montrons comment l’interférométrie à double champ\npeut détecter des exoplanètes aussi faibles que la magnitude 19,5."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P10": "Use this example this paper\nexplains how and why an astrometric accuracy of 10 µas is possible, and describes the remaining biases that\ncan hinder this measurement."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P11": "Nous expliquons également comment\nnous obtenons des précisions astrométriques de 10 µas, et décrivons les biais restants qui peuvent entraver\nla mesure."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P12": "Astrometry of multi-planetary systems\nFollowing the first direct detection of an exoplanet by GRAVITY [11], the ExoGRAVITY team 2\nstarted a campaign to survey a set of directly imaged exoplanets."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P13": "At the beginning of the project,\nthe only imaged multi-planetary system was HR 8799 [12]."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P14": "PDS 70 c followed in 2019 with a\ndetection in Hα by the MUSE instrument [13]."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P15": "Around the same time, radial velocity campaigns started to hint at new planets that were\nyoung enough, and had long enough periods to be imaged."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P16": "Lagrange et al."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P17": "obtained evidence\nof a second planet in the β Pictoris system [14]."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P18": "With a semi major axis of ≈ 2.7 AUs, it is closer to\nthe star than β Pictoris b."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P19": "GRAVITY observed it a few years later, using predictions on its position\nfrom radial velocity data [15, 16]."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P20": "The HD 206893 system also happened to be very interesting."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P21": "The presence of a brown\ndwarf orbiting at 10 AU was already known [17], but new HARPS data revealed the presence of\nanother orbiting body, which appeared to be an exoplanet [18]."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P22": "By combining radial velocity\nmeasurements, proper anomaly measurements from Gaia, and the GRAVITY astrometry of HD\n206893 B, the on-sky position of HD 206893 c could be predicted in 2021 [19]."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P23": "It was e ffectively\ndetected, and characterized as a 12.7 ± 1 Mjup exoplanet, a year later by GRAVITY [20]."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P24": "The astrometric accuracy of these observations shows that a few observations already con-\nstrain well the orbital parameters (Figure 5)."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P25": "For PDS70 b and c, two observations separated by 6\nmonths allowed to derive the semi-major axis (20 ± 1 for b and 33.2 ± 2.5 for c)."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P26": "The eccentricity\ncould also be established to 0.22 ± 0.07 and 0.05 +0.05−0.03 [21], under the assumption that the 2 exo-\nplanets are co-planar."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P27": "This assumption will be tested and verified with a few additional observa-\ntions over the coming years."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P28": "For the Beta Pictoris system, the 2 planets were shown to be likely in a 7:1 mean motion\nresonance."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P29": "The eccentricities of b and c were constrained to respectively 0.103 ± 0.003 and\n0.32 ± 0.02."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P30": "As for PDS 70, the inner companion has a higher eccentricity."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P31": "Simulations show that\nthe eccentricity of b can be explained by a transfer of momentum from c."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P32": "This, in turn, could\nmean that b migrated inward, while preserving some of its eccentricity."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P33": "It was also possible to\nobserve the imprint of the 3 years orbital motion of b, on the astrometry of c!"
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P34": "This gave a fully\nindependent measurement of the dynamical mass of PDS 70 c: 10.4 ± 0.3 Mjup compared to the\nprior estimate of 8.89 ± 0.75 Mjup that includes radial velocity data [24]."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P35": "Prospects of improvement\nAstrometry with optical interferometers is currently limited to 10 to 100 µas, depending on\nthe brightness of the source."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P36": "For faint planets the astrometry is limited by the faintness of the signal (like HD95086 b)."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P37": "GRAVITY + is an ongoing e ffort to enhance the sensitivity of\nGRAVITY [10]."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P38": "In the context of the implementation of GRAVITY + [10], several\nameliorations are currently implemented to increase the accuracy of the astrometry of exoplan-\nets."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P39": "Therefore, the goal of GRAVITY+ is to (i) decrease the photon noise caused by the incoherent stel-\nlar contamination and (ii) increase the planetary flux injected into the fiber."
+    }
+  },
+  {
+    "asset_id": "36af2878-e3fe-5fb2-ba6e-49d4c37d07f3",
+    "source_kind": "material_text",
+    "passages": {
+      "P40": "Eliminating photon transport in long-baseline optical interferometry using quantum memories\nhttp://arxiv.org/abs/2608.10078v1\nIn this paper, we describe the fundamental operating mechanisms of optical interferometry using quantum memory and entanglement."
+    }
+  },
+  {
+    "asset_id": "36af2878-e3fe-5fb2-ba6e-49d4c37d07f3",
+    "source_kind": "material_text",
+    "passages": {
+      "P41": "Quantum memory is not without its own set of challenges, some of which include very small bandwidths as well as limitations in storage time."
+    }
+  }
+]

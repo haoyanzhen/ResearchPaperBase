@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review30/modelpaths/run.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 394,
+  "read_start_byte": 0,
+  "text": "total 17772\ndrwxrwxr-x 3 hyz hyz     4096 Sep  8 10:36 .\ndrwxrwxr-x 6 hyz hyz     4096 Sep 30 12:01 ..\ndrwxrwxr-x 6 hyz hyz     4096 Aug 31 16:06 .venv\n-rw-rw-r-- 1 hyz hyz     4328 May  6  2024 cuda-keyring_1.1-1_all.deb\n-rw-rw-r-- 1 hyz hyz 18171554 Dec 22 10:56 vllm.log\nmusicGen\nsearxng-stack\nsfxGen\nstart-vllm.sh\nvllm\nvllm.log\n#!/bin/bash\n\nsource ~/server/vllm/.venv/bin/activate\n\n\nclouds\n",
+  "truncated": false
+}

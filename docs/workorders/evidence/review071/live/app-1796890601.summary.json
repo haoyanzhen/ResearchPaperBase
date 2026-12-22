@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review071/live/app-1796890601.log",
+  "exit_code": 1,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 1378,
+  "read_start_byte": 0,
+  "text": "   classify(c, h, root, topic)\n    ~~~~~~~~^^^^^^^^^^^^^^^^^^^\n  File \"/Users/qingyue/projects/ResearchPaperBase_codex/backend/tests/integration/test_paper_screening.py\", line 49, in classify\n    assert r.status_code == 200, r.text\n           ^^^^^^^^^^^^^^^^^^^^\nAssertionError: {\"error\":{\"code\":\"STATE_IDEMPOTENCY_CONFLICT\",\"category\":\"state\",\"message\":\"Request could not be completed\",\"retryable\":false,\"details\":null,\"recovery\":null},\"meta\":{\"request_id\":\"9051bc4d-2ef8-4894-bb95-93d5d6686f9f\"}}\n",
+  "truncated": true
+}

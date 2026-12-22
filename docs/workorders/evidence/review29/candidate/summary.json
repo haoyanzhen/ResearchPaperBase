@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review29/candidate/run.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 215,
+  "read_start_byte": 0,
+  "text": "write1 10.42 2390 429\nrender 501 11\nassess1 7.86 2172 322\nwrite2 19.94 3593 872\nrender 1167 23\nassess2 1.96 3685 6\nwrite3 8.58 2017 364\nrender 458 7\nassess3 1.15 1764 6\nabstract 11.76 6410 417\nreview 20.08 7151 788\n",
+  "truncated": false
+}

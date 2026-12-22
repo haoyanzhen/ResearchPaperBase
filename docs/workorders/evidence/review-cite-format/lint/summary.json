@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review-cite-format/lint/output.log",
+  "exit_code": 1,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 2864,
+  "read_start_byte": 864,
+  "text": "117 | Keep a short paragraph short rather than adding explanatory mechanisms absent from the passage.\n118 | For a Chinese-language review, replace unqualified “当前/目前/仍处于 X” drawn from a historical\n119 | report with “论文发表时处于 X；此后状态未见于所给材料”. If the subject is a quantitative result from an\n    |                                                                                                     ^^^\n120 | unspecified operating mode, say “材料没有指明该结果使用的模式” instead of guessing.\"\"\"\n    |\n\nFound 5 errors.\n",
+  "truncated": true
+}

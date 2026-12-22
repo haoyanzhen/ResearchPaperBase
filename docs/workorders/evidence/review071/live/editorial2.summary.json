@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review071/live/editorial2.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 488,
+  "read_start_byte": 0,
+  "text": "/Users/qingyue/projects/ResearchPaperBase_codex/backend/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n  from starlette.testclient import TestClient as TestClient  # noqa\nproject 4332247e-262a-4c2d-b62e-530e31d71a18\ncorrected 1 8a235c1e-8aa5-4fae-acba-6c5e2204a851\ncorrected 2 8c6e2704-ecf2-4c93-bc72-be1146aebb24\ncorrected 3 cb37f7b8-a8e9-4069-b944-7280391ef509\n",
+  "truncated": false
+}

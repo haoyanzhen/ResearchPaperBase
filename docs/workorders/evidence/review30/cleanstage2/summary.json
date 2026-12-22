@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review30/cleanstage2/run.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 638,
+  "read_start_byte": 0,
+  "text": "Dec 22 11:05:49 shao-NF5280M6 vllm[1885004]: (EngineCore pid=1885004) INFO 12-22 11:05:49 [caching.py:343] reconstructed serializable fn from standalone compile artifacts. nu\nDec 22 11:05:49 shao-NF5280M6 vllm[1885004]: (EngineCore pid=1885004) INFO 12-22 11:05:49 [decorators.py:311] Directly load AOT compilation from path /home/hyz/.cache/vllm/to\nDec 22 11:05:49 shao-NF5280M6 vllm[1885004]: (EngineCore pid=1885004) INFO 12-22 11:05:49 [monitor.py:53] torch.compile took 4.30 s in total\nDec 22 11:05:54 shao-NF5280M6 vllm[1885004]: (EngineCore pid=1885004) INFO 12-22 11:05:54 [monitor.py:81] Initial profiling/warmup run took 5.42 s\n",
+  "truncated": false
+}

@@ -1,9 +1,11 @@
 # 课题组 Linux 服务端与 Mac 成员端试用版发布条件
 
-文档版本：v1.19
-更新日期：2026-12-21
+文档版本：v1.20
+更新日期：2026-12-22
 
 ## 8. 顺序交付检查点
+
+2026-12-22，用户授权保留 V29、改善体验、重部署和浏览器验收。[Linux 候选与工程验收](../docs/workorders/evidence/review30/REPORT.md)按 §4 对应原项目证据。脚本、定向读取和复审记录见 [057 同轮检查点](057-review-browser-workflow.md#8-顺序交付检查点)。保留使用者科研判断及发布决定。
 
 2026-12-20，用户授权流式、权限隔离和首版余项。[R28 联验](../docs/workorders/evidence/stream28/REPORT.md)含候选、验收证据和遗留边界。实调 delivery_context.py read 状态 §2、设计 README §1、DELIVERY_TOOLS §5、054 §8、071 §4，entry 054/071。恢复后 stream28b 独立 ledgerB 重读，前序 ledger 同目录。stream28/run.py 保存完整日志、run.json 退出码，实调 delivery_summary.py 对 JUnit 或 --log 加 --exit-code 汇总。S6 独立复核未见阻断，已修正 E 自由档审核说明。S7 以 stream28 的 consistency、finalState 和 verifyfinal 核对交付，科研签收保留给用户。
 
@@ -74,7 +76,7 @@
 
 ## 6. 首发工程验收任务卡
 
-12-21 候选交接，当前归档为 R28 `dd2f8b76…`，同包三项服务运行。以下按第 4 节保留候选证据和余项。 [同包联验与原答](../docs/workorders/evidence/stream28/REPORT.md) · [逐条引文](../docs/workorders/evidence/stream28/index.html)。
+12-22 综述候选见[本轮交接](../docs/workorders/evidence/review30/REPORT.md)。以下为 12-21 候选交接，归档为 R28 `dd2f8b76…`，同包三项服务运行。以下按第 4 节保留候选证据和余项。 [同包联验与原答](../docs/workorders/evidence/stream28/REPORT.md) · [逐条引文](../docs/workorders/evidence/stream28/index.html)。
 
 | 既有任务 | R28 证据、使用边界和交接 |
 | --- | --- |

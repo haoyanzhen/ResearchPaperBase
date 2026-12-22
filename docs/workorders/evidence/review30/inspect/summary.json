@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review30/inspect/run.log",
+  "exit_code": 1,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 3050,
+  "read_start_byte": 0,
+  "text": "ue/projects/ResearchPaperBase_codex/backend/.venv/lib/python3.14/site-packages/cryptography/x509/__init__.py\", line 8, in <module>\n    from cryptography.x509.base import (\n  File \"/Users/qingyue/projects/ResearchPaperBase_codex/backend/.venv/lib/python3.14/site-packages/cryptography/x509/base.py\", line 31, in <module>\n    from cryptography.x509.extensions import (\n  File \"/Users/qingyue/projects/ResearchPaperBase_codex/backend/.venv/lib/python3.14/site-packages/cryptography/x509/extensions.py\", line 17, in <module>\n    from cryptography.hazmat.primitives import constant_time, serialization\n  File \"/Users/qingyue/projects/ResearchPaperBase_codex/backend/.venv/lib/python3.14/site-packages/cryptography/hazmat/primitives/serialization/__init__.py\", line 25, in <module>\n    from cryptography.hazmat.primitives.serialization.ssh import (\n  File \"/Users/qingyue/projects/ResearchPaperBase_codex/backend/.venv/lib/python3.14/site-packages/cryptography/hazmat/primitives/serialization/ssh.py\", line 14, in <module>\n    from dataclasses import dataclass\nImportError: cannot import name 'dataclass' from partially initialized module 'dataclasses' (most likely due to a circular import) (/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/dataclasses.py)\n",
+  "truncated": true
+}

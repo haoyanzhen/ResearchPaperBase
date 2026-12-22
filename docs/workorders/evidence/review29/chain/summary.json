@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review29/chain/run.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 257,
+  "read_start_byte": 0,
+  "text": "outline 30.48 4444 1364\nsupport 24.13 5727 1017\nwrite1 11.52 5856 416\nassess1 2.21 5122 6\nwrite2 15.09 6011 595\nassess2 2.27 5446 6\nwrite3 11.67 5914 449\nassess3 2.35 5191 6\nabstract 7.62 1457 322\nreview 2.86 5451 10\n3 chapters 29 references 0 final issues\n",
+  "truncated": false
+}

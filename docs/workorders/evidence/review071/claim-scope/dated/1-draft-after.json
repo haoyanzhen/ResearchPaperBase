@@ -1,0 +1,43 @@
+{
+  "model": "qwen3.8-27b",
+  "request_id": "chatcmpl-b003e6ea96050837",
+  "prompt_sha256": "73a1b14da89a82cdbe6d0c0ff90a7f805145c1acc3615c98f44bfe6397a89f95",
+  "finish_reason": "stop",
+  "response": {
+    "paragraphs": [
+      {
+        "text": "现代光学天文学的一项主要进展涉及从单孔径到使用多台望远镜的稀薄孔径干涉测量的转变。",
+        "passages": [
+          "P1"
+        ]
+      },
+      {
+        "text": "干涉测量面临一系列特有的技术问题，重点包括延迟线、光束合成、偏振、色散、条纹跟踪、自举、相干与同相处理，以及可见度函数的恢复。",
+        "passages": [
+          "P2"
+        ]
+      },
+      {
+        "text": "GRAVITY 是一种新仪器，用于相干合成欧洲南方天文台甚大望远镜干涉仪（VLTI）的光，以形成具有等效 130 米口径角分辨率和 200 平方米集光面积的望远镜。材料未提供直接成像在相同条件下的具体分辨率或集光面积数值，因此无法基于所给证据直接比较两者优劣，仅能报告 GRAVITY 的上述指标。",
+        "passages": [
+          "P3"
+        ]
+      },
+      {
+        "text": "双光束天体测量，即通过激光计量测量两个天体的相位差，在报告时仍处于调试阶段。",
+        "passages": [
+          "P4"
+        ]
+      }
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 2268,
+    "total_tokens": 2575,
+    "completion_tokens": 307,
+    "prompt_tokens_details": null,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  }
+}

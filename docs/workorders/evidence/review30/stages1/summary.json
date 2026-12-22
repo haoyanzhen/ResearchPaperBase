@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review30/stages1/run.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 826,
+  "read_start_byte": 0,
+  "text": "local_chat id=ccca13a10118 stage=review_generation status=received phase=generation elapsed=24.69 chars=2081 turn=standalone prompt_tokens=3982 completion_tokens=1077\nlocal_chat id=131361185811 stage=review_generation status=received phase=generation elapsed=11.66 chars=962 turn=standalone prompt_tokens=4982 completion_tokens=469\nlocal_chat id=02679a914694 stage=review_generation status=received phase=generation elapsed=9.93 chars=666 turn=standalone prompt_tokens=5082 completion_tokens=387\nlocal_chat id=49e0ac227937 stage=review_generation status=length phase=generation elapsed=174.81 chars=8680 turn=standalone prompt_tokens=4618 completion_tokens=8192\nlocal_chat id=47f848ee7a47 stage=review_generation status=received phase=generation elapsed=8.26 chars=666 turn=standalone prompt_tokens=5082 completion_tokens=387\n",
+  "truncated": false
+}

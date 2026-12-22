@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review30/finish2/run.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 1343,
+  "read_start_byte": 0,
+  "text": "\nChrome 159.0.8154.113 https://192.168.252.143:18974/workspace?project=2dfc438b-2bb1-42ba-ac02-611a4f7c8599 ['生成大纲']\ncompleted 22565c55-d57c-4484-8004-28fef2693b10 3686 8768cdf8886591433e6062553394a1250232d6249c784955220a615668e94d6b\nidentical after grouping passage markers by source\nreloaded 22565c55-d57c-4484-8004-28fef2693b10 3686 8768cdf8886591433e6062553394a1250232d6249c784955220a615668e94d6b\nReview.Create succeeded 2026-12-22T03:07:52.293757Z 2026-12-22T03:08:40.928910Z\nReview.GenerateChapter cancelled 2026-12-22T03:08:43.020185Z 2026-12-22T03:08:43.939353Z\nReview.GenerateChapter failed 2026-12-22T03:08:44.268292Z 2026-12-22T03:12:09.938232Z\nReview.GenerateChapter failed 2026-12-22T03:12:24.113133Z 2026-12-22T03:15:38.250960Z\nReview.ReviewOutline succeeded 2026-12-22T03:16:24.393546Z 2026-12-22T03:16:56.718754Z\nReview.GenerateChapter succeeded 2026-12-22T03:17:05.815379Z 2026-12-22T03:17:29.238507Z\nReview.GenerateChapter succeeded 2026-12-22T03:17:59.047533Z 2026-12-22T03:18:41.846584Z\nReview.GenerateChapter succeeded 2026-12-22T03:18:48.389120Z 2026-12-22T03:19:13.157093Z\nReview.Finalize succeeded 2026-12-22T03:19:19.884449Z 2026-12-22T03:19:56.179353Z\nverified completed reference groups and exact excerpt sequence 2 26\nall body occurrences match saved passage identities 8\n",
+  "truncated": true
+}

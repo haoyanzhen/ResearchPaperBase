@@ -1,0 +1,628 @@
+{
+  "id": "fbd7529c-a82b-42fd-ac85-09b2cd22ddc2",
+  "trace": {
+    "at": "2026-12-10T08:39:21.216432Z",
+    "actor_id": "892f9770-b799-4589-b40a-a0855d25dfb0",
+    "source_action": "Review.EditFinal",
+    "content_revision": "e265d242-ea33-4e5e-afeb-5c818046ab85"
+  },
+  "issues": [],
+  "content": {
+    "content": "# 光学干涉测量在天文学与天体测量中的演进：从实证观测到量子未来\n\n## 摘要\n\n在亮恒星附近观测暗伴星时，GRAVITY 利用参考恒星校正相位，结合单模光纤抑制星光，使行星通道的积分时间可超过 100 秒。残余星光仍限制弱信号的分离，所引材料也没有提供与单孔径直接成像在相同条件下的灵敏度对照。GRAVITY 首光论文报告，数月跟踪中初步双光束天体测量的残差最低约为 50 微角秒。C2PU 的 405 nm 强度干涉观测则给出织女星的均匀圆盘角直径 2.97 ± 0.23 毫角秒。前者描述特定观测的位置残差，后者描述天体的角尺度。面向未来，GRAVITY+ 旨在降低星光噪声并增加行星入纤通量，量子存储与纠缠方案则有待验证其带宽与存储时间能否满足天文观测。\n\n## 关键词\n\n光学干涉测量、GRAVITY、双场干涉、直接成像、天体测量、角直径、量子干涉、证据边界\n\n## 光学干涉测量的技术基础与直接成像的比较优势\n\n当观测目标是在亮恒星附近测量暗伴星的位置时，GRAVITY 的双场干涉模式可以把参考恒星与行星分配到不同通道。[1] 恒星通道测量相位以校正大气扰动，使行星通道能够积分超过 100 秒。科学通道还通过单模光纤减弱恒星光，降低它带来的光子噪声。[2][3][4][5] Lacour 报告，在这样的条件下，仪器已能观测 K 星等约 5 的亮恒星附近 K 星等约 19 的暗行星。[6]\n\n需要区分两个比较对象。Lacour 文中的单场成像是让干涉仪同时接收两个目标的干涉条纹，双场则分通道观测；两者都是干涉测量。[7][8][1] 这项观测说明在可用亮参考星和足够积分时间的条件下，双场干涉可测量暗伴星。所引结果没有提供与单孔径直接成像在相同口径、波段、曝光和目标条件下的对照，不能据此断言其普遍更灵敏。\n\n单模光纤可削弱恒星光，但仍有残余星光。对 HD 95086 b，论文报告观测角距为 624 毫角秒，行星与恒星通量比为 1.6 × 10⁻⁵；进入科学光纤的恒星通量虽降低约 500 倍，仍约为行星的 125 倍，相干恒星通量约为行星的 12 倍。[9][10][11][12] 因此，从科学通道分离行星与恒星的相干信号，仍是这次观测的实际限制。[13]\n\n实测校订：上述数值分别指星等、积分时间、角距或通量比。GRAVITY+ 的降噪目标属于论文讨论的后续改进；仅凭这项计划无法判定今天的调试或运行状态。[14]\n\n实测校订补注（Codex，沿用本项目 V1 旧章已核原句）：当单镜的角分辨率不足时，阵列利用望远镜之间较长的基线分辨精细结构。GRAVITY 首光报告给出的角分辨率相当于 130 米口径，实际集光面积为 200 平方米。不能把前一数字当作一面直径 130 米的满口径主镜，也不能由此推出对任意暗源的灵敏度优势。[首光论文](https://doi.org/10.1051/0004-6361/201730838) · [原项目中的 V1 证据](/api/v1/projects/4332247e-262a-4c2d-b62e-530e31d71a18/evidence/6e9dea35-43f2-52f4-a2ad-ba3cc5ffc8a2?knowledge_version_id=89b9aede-ed76-4f85-8535-51493ed4b1d1)\n\n## 天文学与天体测量中的实证观测与实验进展\n\nGRAVITY 首光论文报告，在历时数月的目标跟踪中，初步双光束天体测量的残差最低约为 50 μas。该数值描述这组观测的残差，不能直接作为任意目标的绝对位置精度。[15][16]\n\n在 405 nm 波段，C2PU 的观测者采用强度干涉，通过空间强度相关测量织女星的角直径。[17] 合并两次观测后，拟合得到均匀圆盘角直径 2.97 ± 0.23 mas。[18] 这里测得的是从地球看去的角尺度，要得到线性直径还需距离。\n\n实测校订：GRAVITY 论文在报告上述结果时，说明用激光计量读取两目标相位差的双光束功能仍处于调试期。早期残差已是实测结果，但仅凭该文无法推出今天的长期精度。[16][15]\n\n## 未来模式：量子干涉提案及其实证与理论界限\n\n利用量子存储与纠缠来实现长基线光学干涉，是所引论文研究的一种前瞻方案。作者描述其工作机制，并指出存储带宽窄、存储时间有限等挑战。[19][20]\n\n在本次收录的材料中，GRAVITY 的跟踪残差与织女星的角直径来自实际观测，而量子方案的摘录提供了机制与器件约束，未报告天文台在天观测结果。[15][18][19][20] 后者的可行性仍需与目标波段、带宽及所需存储时间相匹配的验证。\n\n实测校订：以上判断限于本次知识版本内的资料，无法据此判定其他团队是否做过地面原型实验。\n\n## 参考文献\n\n- [1][2][3][4][5][6][7][8][9][10][11][12][13][14] Sylvestre Lacour (2023): Astrometry of directly imaged exoplanets with optical interferometry\n- [15][16][17][18][19][20] 光学干涉测量四篇公开论文摘要原句\n\n原句所在位置（页码按项目保存的原版 PDF 计）：\n\n- 片段 1–14 来自 [Lacour：直接成像系外行星的光学干涉天体测量](https://doi.org/10.5802/crphys.144)。单场与双场见第 5–6 页，超过 100 秒的积分、K 星等与 HD 95086 b 的残余星光见第 7 页，GRAVITY+ 的降噪目标见第 12 页。\n- 片段 15–16 为 [GRAVITY 首光论文](https://doi.org/10.1051/0004-6361/201730838)的调试期记录。\n- 片段 17–18 为 [织女星单光子强度干涉观测](http://arxiv.org/abs/2610.06335v1)的测量方法与均匀圆盘拟合结果。\n- 片段 19–20 为 [利用量子存储进行长基线光学干涉的提案](http://arxiv.org/abs/2608.10078v1)及其器件约束。\n",
+    "revision": "e265d242-ea33-4e5e-afeb-5c818046ab85",
+    "content_state": "manual_edit",
+    "source_action": "Review.EditFinal",
+    "last_modified_at": "2026-12-10T08:39:21.216432Z",
+    "last_modified_by": "892f9770-b799-4589-b40a-a0855d25dfb0"
+  },
+  "revision": "e265d242-ea33-4e5e-afeb-5c818046ab85",
+  "acceptance": "accepted",
+  "references": [
+    {
+      "id": "ce5eb710-4706-5d89-810f-031008da5caa",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "1b1fe3de-fa0c-51d7-8cca-80cc4d5f1305"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 16664,
+        "start_offset": 16592
+      },
+      "asset_id": "265e35d7-6ee3-5071-8001-2036a710763a",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "f1de7e70-b05f-4517-8a26-3be431723277",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "a770b3db-47b9-5f79-b763-21d24f31c4ff",
+      "origin_evidence_id": "2ead0e7a-8482-5a4e-a23e-275873de7891",
+      "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec"
+    },
+    {
+      "id": "885cc13d-caa3-55d4-926e-fbd94fef259f",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "1b1fe3de-fa0c-51d7-8cca-80cc4d5f1305"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 17744,
+        "start_offset": 17622
+      },
+      "asset_id": "265e35d7-6ee3-5071-8001-2036a710763a",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "f1de7e70-b05f-4517-8a26-3be431723277",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "a770b3db-47b9-5f79-b763-21d24f31c4ff",
+      "origin_evidence_id": "2ead0e7a-8482-5a4e-a23e-275873de7891",
+      "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec"
+    },
+    {
+      "id": "71e34507-da60-544b-86fb-f48a0bd7b32c",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "1b1fe3de-fa0c-51d7-8cca-80cc4d5f1305"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 17962,
+        "start_offset": 17841
+      },
+      "asset_id": "265e35d7-6ee3-5071-8001-2036a710763a",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "f1de7e70-b05f-4517-8a26-3be431723277",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "a770b3db-47b9-5f79-b763-21d24f31c4ff",
+      "origin_evidence_id": "2ead0e7a-8482-5a4e-a23e-275873de7891",
+      "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec"
+    },
+    {
+      "id": "cf752bee-dcd8-55ad-8bcc-0c226eb07c21",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "1b1fe3de-fa0c-51d7-8cca-80cc4d5f1305"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 18078,
+        "start_offset": 17963
+      },
+      "asset_id": "265e35d7-6ee3-5071-8001-2036a710763a",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "f1de7e70-b05f-4517-8a26-3be431723277",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "a770b3db-47b9-5f79-b763-21d24f31c4ff",
+      "origin_evidence_id": "2ead0e7a-8482-5a4e-a23e-275873de7891",
+      "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec"
+    },
+    {
+      "id": "eed2b4b9-24dc-59e5-be20-66fe649a90e1",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "1b1fe3de-fa0c-51d7-8cca-80cc4d5f1305"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 18166,
+        "start_offset": 18079
+      },
+      "asset_id": "265e35d7-6ee3-5071-8001-2036a710763a",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "f1de7e70-b05f-4517-8a26-3be431723277",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "a770b3db-47b9-5f79-b763-21d24f31c4ff",
+      "origin_evidence_id": "2ead0e7a-8482-5a4e-a23e-275873de7891",
+      "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec"
+    },
+    {
+      "id": "a58555a5-3407-57fe-b13f-ce30fee142dd",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "1b1fe3de-fa0c-51d7-8cca-80cc4d5f1305"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 18309,
+        "start_offset": 18167
+      },
+      "asset_id": "265e35d7-6ee3-5071-8001-2036a710763a",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "f1de7e70-b05f-4517-8a26-3be431723277",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "a770b3db-47b9-5f79-b763-21d24f31c4ff",
+      "origin_evidence_id": "2ead0e7a-8482-5a4e-a23e-275873de7891",
+      "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec"
+    },
+    {
+      "id": "9416d30e-71f0-58c5-a12c-53e835d1f1fa",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "1b1fe3de-fa0c-51d7-8cca-80cc4d5f1305"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 13048,
+        "start_offset": 12890
+      },
+      "asset_id": "265e35d7-6ee3-5071-8001-2036a710763a",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "f1de7e70-b05f-4517-8a26-3be431723277",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "a770b3db-47b9-5f79-b763-21d24f31c4ff",
+      "origin_evidence_id": "14916cde-57da-53cf-a13d-034da66079ca",
+      "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec"
+    },
+    {
+      "id": "a270644f-5a4f-5ae4-9e98-1851adb51ab2",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "1b1fe3de-fa0c-51d7-8cca-80cc4d5f1305"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 13103,
+        "start_offset": 13049
+      },
+      "asset_id": "265e35d7-6ee3-5071-8001-2036a710763a",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "f1de7e70-b05f-4517-8a26-3be431723277",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "a770b3db-47b9-5f79-b763-21d24f31c4ff",
+      "origin_evidence_id": "14916cde-57da-53cf-a13d-034da66079ca",
+      "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec"
+    },
+    {
+      "id": "67047430-a7a9-5018-a698-947925543206",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "1b1fe3de-fa0c-51d7-8cca-80cc4d5f1305"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 20183,
+        "start_offset": 20114
+      },
+      "asset_id": "265e35d7-6ee3-5071-8001-2036a710763a",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "f1de7e70-b05f-4517-8a26-3be431723277",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "a770b3db-47b9-5f79-b763-21d24f31c4ff",
+      "origin_evidence_id": "cb837b58-4eac-5d6f-ba14-a2287ff2bbb0",
+      "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec"
+    },
+    {
+      "id": "2a24d1b5-7f4c-5038-8933-a7766df73d40",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "1b1fe3de-fa0c-51d7-8cca-80cc4d5f1305"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 20302,
+        "start_offset": 20184
+      },
+      "asset_id": "265e35d7-6ee3-5071-8001-2036a710763a",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "f1de7e70-b05f-4517-8a26-3be431723277",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "a770b3db-47b9-5f79-b763-21d24f31c4ff",
+      "origin_evidence_id": "cb837b58-4eac-5d6f-ba14-a2287ff2bbb0",
+      "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec"
+    },
+    {
+      "id": "36f97630-a8b1-5392-a138-33124c888e1c",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "1b1fe3de-fa0c-51d7-8cca-80cc4d5f1305"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 20438,
+        "start_offset": 20303
+      },
+      "asset_id": "265e35d7-6ee3-5071-8001-2036a710763a",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "f1de7e70-b05f-4517-8a26-3be431723277",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "a770b3db-47b9-5f79-b763-21d24f31c4ff",
+      "origin_evidence_id": "cb837b58-4eac-5d6f-ba14-a2287ff2bbb0",
+      "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec"
+    },
+    {
+      "id": "8d01bcee-222e-5135-a710-762111e21ec6",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "1b1fe3de-fa0c-51d7-8cca-80cc4d5f1305"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 20513,
+        "start_offset": 20439
+      },
+      "asset_id": "265e35d7-6ee3-5071-8001-2036a710763a",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "f1de7e70-b05f-4517-8a26-3be431723277",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "a770b3db-47b9-5f79-b763-21d24f31c4ff",
+      "origin_evidence_id": "cb837b58-4eac-5d6f-ba14-a2287ff2bbb0",
+      "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec"
+    },
+    {
+      "id": "f0a0a04a-7163-5be6-903d-83218a4e82c3",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "1b1fe3de-fa0c-51d7-8cca-80cc4d5f1305"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 20597,
+        "start_offset": 20514
+      },
+      "asset_id": "265e35d7-6ee3-5071-8001-2036a710763a",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "f1de7e70-b05f-4517-8a26-3be431723277",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "a770b3db-47b9-5f79-b763-21d24f31c4ff",
+      "origin_evidence_id": "cb837b58-4eac-5d6f-ba14-a2287ff2bbb0",
+      "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec"
+    },
+    {
+      "id": "59d8e51c-b576-510f-b750-a0ac73ec0fc6",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "1b1fe3de-fa0c-51d7-8cca-80cc4d5f1305"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 34112,
+        "start_offset": 33934
+      },
+      "asset_id": "265e35d7-6ee3-5071-8001-2036a710763a",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "f1de7e70-b05f-4517-8a26-3be431723277",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "a770b3db-47b9-5f79-b763-21d24f31c4ff",
+      "origin_evidence_id": "bf60c737-9cac-550a-b9d8-61a273eb98df",
+      "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec"
+    },
+    {
+      "id": "35a89cc8-2543-560f-8109-a54799a10172",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "ee54b788-6956-5c95-b799-0d450745d855"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 1035,
+        "start_offset": 940
+      },
+      "asset_id": "d4f23fce-9767-56af-8bb1-331d010130f6",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "8bfea2a3-9145-4900-b60a-b5f5a5fd3afd",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "fe088aca-cec5-5ea1-bb5b-7774e556d1e6",
+      "origin_evidence_id": "7b42e89a-432d-5869-be75-39da9e67b9f3",
+      "knowledge_version_id": "89b9aede-ed76-4f85-8535-51493ed4b1d1"
+    },
+    {
+      "id": "486bac21-eefa-5191-88d1-51d6e64ae5c0",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "ee54b788-6956-5c95-b799-0d450745d855"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 939,
+        "start_offset": 816
+      },
+      "asset_id": "d4f23fce-9767-56af-8bb1-331d010130f6",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "8bfea2a3-9145-4900-b60a-b5f5a5fd3afd",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "fe088aca-cec5-5ea1-bb5b-7774e556d1e6",
+      "origin_evidence_id": "7b42e89a-432d-5869-be75-39da9e67b9f3",
+      "knowledge_version_id": "89b9aede-ed76-4f85-8535-51493ed4b1d1"
+    },
+    {
+      "id": "0f853e07-ba0c-520a-b530-55cdc0bb7f3d",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "ee54b788-6956-5c95-b799-0d450745d855"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 1299,
+        "start_offset": 1037
+      },
+      "asset_id": "d4f23fce-9767-56af-8bb1-331d010130f6",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "8bfea2a3-9145-4900-b60a-b5f5a5fd3afd",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "fe088aca-cec5-5ea1-bb5b-7774e556d1e6",
+      "origin_evidence_id": "7b42e89a-432d-5869-be75-39da9e67b9f3",
+      "knowledge_version_id": "89b9aede-ed76-4f85-8535-51493ed4b1d1"
+    },
+    {
+      "id": "c486c258-bafe-58ae-9bac-0e08efb73b39",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "ee54b788-6956-5c95-b799-0d450745d855"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 1414,
+        "start_offset": 1300
+      },
+      "asset_id": "d4f23fce-9767-56af-8bb1-331d010130f6",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "8bfea2a3-9145-4900-b60a-b5f5a5fd3afd",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "fe088aca-cec5-5ea1-bb5b-7774e556d1e6",
+      "origin_evidence_id": "7b42e89a-432d-5869-be75-39da9e67b9f3",
+      "knowledge_version_id": "89b9aede-ed76-4f85-8535-51493ed4b1d1"
+    },
+    {
+      "id": "09a50b4a-3f6e-5565-a01e-6520674b8507",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "ee54b788-6956-5c95-b799-0d450745d855"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 1670,
+        "start_offset": 1416
+      },
+      "asset_id": "d4f23fce-9767-56af-8bb1-331d010130f6",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "8bfea2a3-9145-4900-b60a-b5f5a5fd3afd",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "fe088aca-cec5-5ea1-bb5b-7774e556d1e6",
+      "origin_evidence_id": "7b42e89a-432d-5869-be75-39da9e67b9f3",
+      "knowledge_version_id": "89b9aede-ed76-4f85-8535-51493ed4b1d1"
+    },
+    {
+      "id": "83e3c496-e266-5a1f-ae02-fca7e6029d12",
+      "target": {
+        "kind": "text",
+        "fragment_id": null,
+        "graph_view_id": null,
+        "graph_edge_ids": [],
+        "text_revision_id": "ee54b788-6956-5c95-b799-0d450745d855"
+      },
+      "locator": {
+        "kind": "text_range",
+        "end_offset": 1811,
+        "start_offset": 1671
+      },
+      "asset_id": "d4f23fce-9767-56af-8bb1-331d010130f6",
+      "asset_kind": "material",
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "asset_revision": "8bfea2a3-9145-4900-b60a-b5f5a5fd3afd",
+      "graph_node_ids": [],
+      "text_source_kind": "material_text",
+      "document_asset_id": "fe088aca-cec5-5ea1-bb5b-7774e556d1e6",
+      "origin_evidence_id": "7b42e89a-432d-5869-be75-39da9e67b9f3",
+      "knowledge_version_id": "89b9aede-ed76-4f85-8535-51493ed4b1d1"
+    }
+  ],
+  "review_history": [
+    {
+      "id": "ef06fe0c-3203-4db7-b0b7-b6372f2bfbf3",
+      "issues": [
+        {
+          "id": "551c3865-d60a-4bce-b1d8-f613d625544a",
+          "kind": "chapter_assessment",
+          "actor_id": null,
+          "revision": "4f5db567-9d86-4a7d-a5e7-9213e8f7169f",
+          "resolution": "open",
+          "suggestion": "在正文第一段中，将“仪器已能观测 K 星等约 5 的亮恒星附近 K 星等约 19 的暗行星”修改为“在所述条件下，仪器已能观测 K 星等低至 5 的亮恒星附近 K 星等高达 19 的暗行星”，以精确对应原文的“down to”和“as large as”，并明确限定条件。",
+          "description": "在“光学干涉测量的技术基础与直接成像的比较优势”章节中，稿件声称“Lacour 报告，在这样的条件下，仪器已能观测 K 星等约 5 的亮恒星附近 K 星等约 19 的暗行星”，并引用 [6]。然而，引用 [6] 的原文是 \"These two effects have allowed to observe faint exoplanets with K magnitudes as large as 19, next to bright stars with K magnitudes down to 5.\"。稿件将“K magnitudes down to 5”（K 星等低至 5，即更亮）表述为“K 星等约 5”，虽然数值正确，但“约”字暗示了近似值，而原文是明确的界限值（down to/as large as）。更关键的是，稿件在摘要和正文中多次强调“不能据此断言其普遍优于直接成像”，但在正文第一段直接陈述“仪器已能观测...”，这种陈述方式容易被误读为一种普遍能力，而非特定条件下的实证结果。虽然稿件后续有澄清，但第一段的陈述缺乏“在特定条件下”的限定词，与摘要的严谨性不一致。",
+          "resolved_at": null,
+          "source_revision": "25018574-9a78-43f0-bc0b-e73ca67235bf",
+          "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec"
+        },
+        {
+          "id": "7e7b4eaf-013d-400b-bcc0-fdc40a9545c1",
+          "kind": "chapter_assessment",
+          "actor_id": null,
+          "revision": "e3e2f140-8520-4fe6-aefa-fb8bc84b959c",
+          "resolution": "open",
+          "suggestion": "在解释 50 μas 时，明确区分“相对测量残差”与“绝对位置精度”。建议修改为：“该数值描述的是相对测量中的残差，而非绝对天体测量精度，因此不能直接作为任意目标的绝对位置精度指标。”",
+          "description": "在“天文学与天体测量中的实证观测与实验进展”章节中，稿件提到“GRAVITY 首光论文报告，在历时数月的目标跟踪中，初步双光束天体测量的残差最低约为 50 μas”。引用 [15] 的原文是 \"First observations show residuals as low as 50 μ as when following objects over several months.\"。稿件将“as low as”（低至）表述为“最低约为”，这是准确的。但是，稿件紧接着说“该数值描述这组观测的残差，不能直接作为任意目标的绝对位置精度”。这里存在一个逻辑跳跃：原文说的是“residuals”（残差），稿件将其解释为“绝对位置精度”的对比。虽然残差通常反映精度，但“绝对位置精度”（absolute astrometric accuracy）和“相对残差”（relative residuals）是不同的概念。稿件未明确区分这两者，可能导致读者混淆。",
+          "resolved_at": null,
+          "source_revision": "25018574-9a78-43f0-bc0b-e73ca67235bf",
+          "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec"
+        },
+        {
+          "id": "6182a5d6-5531-4230-b46e-18298737ac7b",
+          "kind": "chapter_assessment",
+          "actor_id": null,
+          "revision": "cb237f89-18cf-4e5d-9efe-45ddee791896",
+          "resolution": "open",
+          "suggestion": "将“未报告实际的天文台观测结果”修改为“未报告基于天文台的实证观测数据”，以更准确地反映文献中缺乏实际天文观测证据的事实。",
+          "description": "在“未来模式：量子干涉提案及其实证与理论界限”章节中，稿件指出“量子方案的摘录提供了机制与器件约束，未报告天文台在天观测结果”。引用 [19] 和 [20] 确实只描述了机制和挑战。然而，稿件在摘要中提到“关于量子干涉提案，文献仅提供了机制描述及存储带宽、时间等器件约束，未报告实际的天文台观测结果”。这里的“天文台在天观测结果”表述略显模糊，因为量子干涉提案本身可能尚未进行天文台观测，而是处于理论或实验室阶段。稿件应更准确地指出“未报告实际的天文观测数据”或“未报告基于天文台的实证结果”，以避免暗示该方案已经过天文台测试但未成功。",
+          "resolved_at": null,
+          "source_revision": "25018574-9a78-43f0-bc0b-e73ca67235bf",
+          "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec"
+        },
+        {
+          "id": "d9f27017-3c19-4a5b-bfab-6dd325203fef",
+          "kind": "chapter_assessment",
+          "actor_id": null,
+          "revision": "b7f1e7c0-4b6f-48f5-b386-8be4a55d0ea4",
+          "resolution": "open",
+          "suggestion": "在描述单模光纤抑制效果时，补充“单模光纤将恒星通量降低了 500 倍，但泄漏的恒星通量仍约为行星的 125 倍”，以完整呈现原文信息。",
+          "description": "在“光学干涉测量的技术基础与直接成像的比较优势”章节中，稿件提到“单模光纤仍有残余星光。对 HD 95086 b，论文报告观测角距为 624 毫角秒，行星与恒星通量比为 1.6 × 10⁻⁵；滤光后泄漏的恒星通量仍约为行星的 125 倍，相干恒星通量约为行星的 12 倍。”引用 [11] 的原文是 \"The flux leaked by the star into the science fiber is reduced by a factor 500, and is thus still 125 times brighter than the exoplanet.\"。稿件正确引用了 125 倍。然而，稿件未提及“reduced by a factor 500”这一关键信息，即单模光纤将恒星通量降低了 500 倍。这一信息对于理解“残余星光”的程度至关重要，因为如果没有这 500 倍的降低，泄漏的通量会更高。稿件省略了这一细节，可能导致读者低估单模光纤的抑制效果。",
+          "resolved_at": null,
+          "source_revision": "25018574-9a78-43f0-bc0b-e73ca67235bf",
+          "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec"
+        },
+        {
+          "id": "5d44fa3a-64c5-472d-9cd1-78365639d441",
+          "kind": "chapter_assessment",
+          "actor_id": null,
+          "revision": "c03dbaf0-c1e3-42a1-9157-f462c72258c0",
+          "resolution": "open",
+          "suggestion": "在介绍 C2PU 观测时，明确说明“空间强度相关”属于强度干涉测量，与 GRAVITY 的相位干涉测量不同，以避免技术混淆。",
+          "description": "在“天文学与天体测量中的实证观测与实验进展”章节中，稿件提到“在 405 nm 波段，C2PU 的观测者利用空间强度相关测量织女星的角直径。合并两次观测后，拟合得到均匀圆盘角直径 2.97 ± 0.23 mas。”引用 [17] 和 [18] 支持这一说法。然而，稿件未明确指出“空间强度相关”（spatial intensity correlations）是强度干涉测量（intensity interferometry）的一种方法，而 GRAVITY 使用的是相位干涉测量（phase interferometry）。稿件在摘要中区分了“直接成像”和“天体测量”，但未在正文中明确区分“强度干涉”和“相位干涉”这两种不同的光学干涉测量技术。这可能导致读者混淆 C2PU 的强度干涉测量与 GRAVITY 的相位干涉测量。",
+          "resolved_at": null,
+          "source_revision": "25018574-9a78-43f0-bc0b-e73ca67235bf",
+          "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec"
+        },
+        {
+          "id": "f30f6578-addf-44d5-85a0-b0996183e0c5",
+          "kind": "chapter_assessment",
+          "actor_id": null,
+          "revision": "ff0a0a0d-295f-43a7-835e-58754223465d",
+          "resolution": "open",
+          "suggestion": "将“双场则分通道观测”修改为“双场模式使用两个干涉仪分别观测参考恒星和目标行星”，以更准确地反映原文中“both interferometers observe different astronomical objects”的描述。",
+          "description": "在“光学干涉测量的技术基础与直接成像的比较优势”章节中，稿件提到“Lacour 文中的单场成像是让干涉仪同时接收两个目标的干涉条纹，双场则分通道观测；两者都是干涉测量。”引用 [7] 和 [8] 支持单场成像的描述。然而，稿件未明确说明“双场”模式的具体技术细节，仅提到“分通道观测”。引用 [1] 提到 \"both interferometers observe different astronomical objects\"，这暗示双场模式使用两个干涉仪分别观测不同目标。稿件应更准确地描述双场模式为“使用两个干涉仪分别观测参考恒星和目标行星”，而非简单的“分通道观测”，以避免与单场模式中的“分通道”混淆。",
+          "resolved_at": null,
+          "source_revision": "25018574-9a78-43f0-bc0b-e73ca67235bf",
+          "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec"
+        }
+      ],
+      "created_at": "2026-12-10T08:37:14.650087Z",
+      "content_revision": "25018574-9a78-43f0-bc0b-e73ca67235bf",
+      "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec"
+    }
+  ],
+  "citation_issues": [],
+  "review_source_id": "e265d242-ea33-4e5e-afeb-5c818046ab85",
+  "acceptance_source": "default",
+  "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec",
+  "source_outline_title": "光学干涉测量在天文学与天体测量中的演进：从实证观测到量子未来",
+  "source_chapter_titles": {
+    "03b959db-c9bb-4664-ac63-49d58d5f5b12": "天文学与天体测量中的实证观测与实验进展",
+    "6355ec66-fbda-4aa3-b9d7-b993d78e2111": "光学干涉测量的技术基础与直接成像的比较优势",
+    "d565d7dc-7c73-43a0-9eb8-3a5ed9ebadd7": "未来模式：量子干涉提案及其实证与理论界限"
+  },
+  "source_outline_revision": "243de439-4f51-4912-a120-29675e5cbfb3",
+  "source_chapter_revisions": [
+    {
+      "revision": "85032f26-bd6a-4d3f-a17d-bb15c8b83c19",
+      "chapter_id": "6355ec66-fbda-4aa3-b9d7-b993d78e2111"
+    },
+    {
+      "revision": "8c6e2704-ecf2-4c93-bc72-be1146aebb24",
+      "chapter_id": "03b959db-c9bb-4664-ac63-49d58d5f5b12"
+    },
+    {
+      "revision": "cb37f7b8-a8e9-4069-b944-7280391ef509",
+      "chapter_id": "d565d7dc-7c73-43a0-9eb8-3a5ed9ebadd7"
+    }
+  ],
+  "source_outline_confirmation": {
+    "at": "2026-12-10T08:20:28.889464Z",
+    "risks": [],
+    "actor_id": "892f9770-b799-4589-b40a-a0855d25dfb0",
+    "revision": "243de439-4f51-4912-a120-29675e5cbfb3",
+    "brief_revision": "8b008b9d-c3f6-46f1-8437-7905050216ae",
+    "knowledge_version_id": "89b9aede-ed76-4f85-8535-51493ed4b1d1"
+  },
+  "abstract": "在亮恒星附近观测暗伴星时，GRAVITY 利用参考恒星校正相位，结合单模光纤抑制星光，使行星通道的积分时间可超过 100 秒。残余星光仍限制弱信号的分离，所引材料也没有提供与单孔径直接成像在相同条件下的灵敏度对照。GRAVITY 首光论文报告，数月跟踪中初步双光束天体测量的残差最低约为 50 微角秒。C2PU 的 405 nm 强度干涉观测则给出织女星的均匀圆盘角直径 2.97 ± 0.23 毫角秒。前者描述特定观测的位置残差，后者描述天体的角尺度。面向未来，GRAVITY+ 旨在降低星光噪声并增加行星入纤通量，量子存储与纠缠方案则有待验证其带宽与存储时间能否满足天文观测。",
+  "keywords": [
+    "光学干涉测量",
+    "GRAVITY",
+    "双场干涉",
+    "直接成像",
+    "天体测量",
+    "角直径",
+    "量子干涉",
+    "证据边界"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "output": {
+    "abstract": "Prior to 2018, optical interferometry was limited to observing objects brighter than magnitude 10, but the introduction of the GRAVITY instrument at the VLTI enabled the observation of very faint targets through fringe tracking and dual field interferometry. This capability is demonstrated by the detection of the exoplanet HD 95086 b at magnitude 19.5, where astrometric accuracy reached 10 µas, though remaining biases may hinder measurement precision. The ExoGRAVITY team subsequently surveyed directly imaged exoplanets, including the multi-planetary systems HR 8799, PDS 70, β Pictoris, and HD 206893. In PDS 70, two observations separated by six months yielded semi-major axes of 20 ± 1 AU for b and 33.2 ± 2.5 AU for c, with eccentricities of 0.22 ± 0.07 and 0.05 +0.05−0.03, respectively, under an unverified assumption of co-planarity. For β Pictoris, the planets are likely in a 7:1 mean motion resonance with eccentricities of 0.103 ± 0.003 for b and 0.32 ± 0.02 for c; simulations suggest b's eccentricity is maintained by momentum transfer from c, and the 3-year orbital motion of b was observed in c's astrometry. This allowed a fully independent dynamical mass measurement of PDS 70 c at 10.4 ± 0.3 Mjup, distinct from a prior estimate of 8.89 ± 0.75 Mjup that included radial velocity data. In HD 206893, combining radial velocity, Gaia proper motion anomalies, and GRAVITY astrometry predicted the position of HD 206893 c, which was detected and characterized as a 12.7 ± 1 Mjup exoplanet. Current optical interferometric astrometry is limited to 10–100 µas depending on source brightness, with faintness limiting precision for targets like HD 95086 b. The ongoing GRAVITY+ effort aims to improve sensitivity by reducing photon noise from stellar contamination and increasing planetary flux injection, while quantum interferometry using quantum memories and entanglement remains a theoretical direction facing challenges in bandwidth and storage time.",
+    "keywords": [
+      "optical interferometry",
+      "GRAVITY",
+      "dual field interferometry",
+      "exoplanet astrometry",
+      "PDS 70",
+      "β Pictoris",
+      "HD 206893",
+      "dynamical mass",
+      "GRAVITY+",
+      "quantum interferometry"
+    ]
+  },
+  "seconds": 16.27,
+  "usage": {
+    "prompt_tokens": 6325,
+    "total_tokens": 6943,
+    "completion_tokens": 618,
+    "prompt_tokens_details": null,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  },
+  "prompt_sha": "3613cdc424bf3d9982afc78e94fb0d429465aa0174fff20cff8859648798af53",
+  "input_sha": "7153075fb272b8e91d409c9ec4999672ec87e9eb727fab8ba4c3ee4cc670fa5c"
+}

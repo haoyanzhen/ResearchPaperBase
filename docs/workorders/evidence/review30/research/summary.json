@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review30/research/run.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 355,
+  "read_start_byte": 0,
+  "text": "certificate and IP verified TLSv1.3\n159.0.8154.113 member project reachable https://192.168.252.143:18974/workspace?project=2dfc438b-2bb1-42ba-ac02-611a4f7c8599\nquestions and citations checked q1 9\nquestions and citations checked q0 7\nquestions and citations checked q0binding 6\nquestions and citations checked q2 17\nquestions and citations checked q3 11\n",
+  "truncated": false
+}

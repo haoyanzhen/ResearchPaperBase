@@ -1,0 +1,17 @@
+{
+  "output": {
+    "issues": []
+  },
+  "seconds": 0.79,
+  "usage": {
+    "prompt_tokens": 935,
+    "total_tokens": 941,
+    "completion_tokens": 6,
+    "prompt_tokens_details": null,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  },
+  "prompt_sha": "e15ffd3ef345163f61088cb550e9d38c4beac3b30a1dedd5dd80b53369a7517e",
+  "input_sha": "50c800c0d528aa83948d3f172f255e0bc3a3a5273e580fb5b20baa7b87ffe764"
+}

@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review071/claim-scope/worker-assessment.log",
+  "exit_code": 1,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 2273,
+  "read_start_byte": 273,
+  "text": "   For further information visit https://errors.pydantic.dev/2.14/v/missing\nissues.5.suggestion\n  Field required [type=missing, input_value={'description': \"Paragrap...ragraph 2 is accurate.\"}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nissues.6.suggestion\n  Field required [type=missing, input_value={'description': \"Paragrap...ragraph 3 is accurate.\"}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\n",
+  "truncated": true
+}

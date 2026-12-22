@@ -1,0 +1,25 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review-cite-format/final/db3.xml",
+  "exit_code": 1,
+  "status": "failed",
+  "counts": {
+    "tests": 13,
+    "passed": 12,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "issues": [
+    {
+      "test": "tests.integration.test_review_final::test_complete_unchanged_legacy_manuscript_keeps_revision_and_review_history",
+      "message": "KeyError: 'completion'\nsubject = (<test_search_terms.TermsClient object at 0x110975d50>, {'Origin': 'http://127.0.0.1:8000', 'X-CSRF-Token': 'ms9FofKoU...f084c209cad85b8c28?host=%2Fprivate%2Ftmp%2Frpb-db-pb17paoo&port=5432), b'dRoy_xUghPFNZDu5Q2MwAAIYz5YiF4XaVlufA6fOPb4=')\n\n    def test_complete_unchanged_legacy_manuscript_keeps_revision_and_review_history(subject):\n        from test_review_final_editor_browser import seed_final\n    \n        client, headers, root, _, engine, _ = subject\n        ",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": true
+    }
+  ],
+  "omitted": 0,
+  "notice": "Only this report/exit code; verify run identity, baseline and required coverage separately.",
+  "consistent": true
+}

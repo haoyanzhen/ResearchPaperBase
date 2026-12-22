@@ -1,0 +1,51 @@
+[
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P1": "Prospects of improvement\nAstrometry with optical interferometers is currently limited to 10 to 100 µas, depending on\nthe brightness of the source."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P2": "For faint planets the astrometry is limited by the faintness of the signal (like HD95086 b)."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P3": "GRAVITY + is an ongoing e ffort to enhance the sensitivity of\nGRAVITY [10]."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P4": "In the context of the implementation of GRAVITY + [10], several\nameliorations are currently implemented to increase the accuracy of the astrometry of exoplan-\nets."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P5": "Therefore, the goal of GRAVITY+ is to (i) decrease the photon noise caused by the incoherent stel-\nlar contamination and (ii) increase the planetary flux injected into the fiber."
+    }
+  },
+  {
+    "asset_id": "36af2878-e3fe-5fb2-ba6e-49d4c37d07f3",
+    "source_kind": "material_text",
+    "passages": {
+      "P6": "Eliminating photon transport in long-baseline optical interferometry using quantum memories\nhttp://arxiv.org/abs/2608.10078v1\nIn this paper, we describe the fundamental operating mechanisms of optical interferometry using quantum memory and entanglement."
+    }
+  },
+  {
+    "asset_id": "36af2878-e3fe-5fb2-ba6e-49d4c37d07f3",
+    "source_kind": "material_text",
+    "passages": {
+      "P7": "Quantum memory is not without its own set of challenges, some of which include very small bandwidths as well as limitations in storage time."
+    }
+  }
+]

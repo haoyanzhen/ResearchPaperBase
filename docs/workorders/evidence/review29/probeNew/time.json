@@ -1,0 +1,22 @@
+{
+  "output": {
+    "issues": [
+      {
+        "description": "段落称“截至今天，远程跟踪器仍然在校准”，但证据P4仅说明2021年调查期间其为校准中的原型机，且明确“未提供后续状态”，无法支持“今天”仍在校准的现在时结论。",
+        "suggestion": "将“截至今天，远程跟踪器仍然在校准”修改为“2021年调查期间，远程跟踪器为校准中的原型机”，或补充提供当前状态的证据。"
+      }
+    ]
+  },
+  "seconds": 2.86,
+  "usage": {
+    "prompt_tokens": 874,
+    "total_tokens": 978,
+    "completion_tokens": 104,
+    "prompt_tokens_details": null,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  },
+  "prompt_sha": "e15ffd3ef345163f61088cb550e9d38c4beac3b30a1dedd5dd80b53369a7517e",
+  "input_sha": "815364957492fe18225506eac2e693200dd9a5238f49745720807d42f66ae7b3"
+}

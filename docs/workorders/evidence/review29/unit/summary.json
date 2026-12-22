@@ -1,0 +1,33 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review29/unit/tests.xml",
+  "exit_code": 1,
+  "status": "failed",
+  "counts": {
+    "tests": 189,
+    "passed": 187,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  },
+  "issues": [
+    {
+      "test": "tests.unit.test_review_regressions::test_wheel_network_probe_requires_exact_200[200]",
+      "message": "PermissionError: [Errno 1] Operation not permitted\nstatus = 200\n\n    @pytest.mark.parametrize(\"status\", [200, 201])\n    def test_wheel_network_probe_requires_exact_200(status):\n        class Handler(BaseHTTPRequestHandler):\n            def do_GET(self):\n                body = json.dumps({\"status\": \"alive\"}).encode()\n                self.send_response(status)\n                self.send_header(\"Content-Length\", str(len(body)))\n                self.end_headers()\n                self.wfile.write(body)\n    \n            def log_message(self, *args):\n                pass\n    \n>       with ThreadingHTTPServer((\"127.0.0.1\", 0), Handler) as server:\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nbackend/tests/unit/test_review_regressions.py:44: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py:457: in __init__\n    self.server_bind()\n/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py:148: in server_bind\n    socketserver.TCPServer.server_bind(self)\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <http.server.ThreadingHTTPServer object at",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": true
+    },
+    {
+      "test": "tests.unit.test_review_regressions::test_wheel_network_probe_requires_exact_200[201]",
+      "message": "PermissionError: [Errno 1] Operation not permitted\nstatus = 201\n\n    @pytest.mark.parametrize(\"status\", [200, 201])\n    def test_wheel_network_probe_requires_exact_200(status):\n        class Handler(BaseHTTPRequestHandler):\n            def do_GET(self):\n                body = json.dumps({\"status\": \"alive\"}).encode()\n                self.send_response(status)\n                self.send_header(\"Content-Length\", str(len(body)))\n                self.end_headers()\n                self.wfile.write(body)\n    \n            def log_message(self, *args):\n                pass\n    \n>       with ThreadingHTTPServer((\"127.0.0.1\", 0), Handler) as server:\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nbackend/tests/unit/test_review_regressions.py:44: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py:457: in __init__\n    self.server_bind()\n/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/server.py:148: in server_bind\n    socketserver.TCPServer.server_bind(self)\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <http.server.ThreadingHTTPServer object at",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": true
+    }
+  ],
+  "omitted": 0,
+  "notice": "Only this report/exit code; verify run identity, baseline and required coverage separately.",
+  "consistent": true
+}

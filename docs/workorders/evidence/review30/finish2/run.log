@@ -1,0 +1,16 @@
+certificate and IP verified TLSv1.3
+Chrome 159.0.8154.113 https://192.168.252.143:18974/workspace?project=2dfc438b-2bb1-42ba-ac02-611a4f7c8599 ['生成大纲']
+completed 22565c55-d57c-4484-8004-28fef2693b10 3686 8768cdf8886591433e6062553394a1250232d6249c784955220a615668e94d6b
+identical after grouping passage markers by source
+reloaded 22565c55-d57c-4484-8004-28fef2693b10 3686 8768cdf8886591433e6062553394a1250232d6249c784955220a615668e94d6b
+Review.Create succeeded 2026-12-22T03:07:52.293757Z 2026-12-22T03:08:40.928910Z
+Review.GenerateChapter cancelled 2026-12-22T03:08:43.020185Z 2026-12-22T03:08:43.939353Z
+Review.GenerateChapter failed 2026-12-22T03:08:44.268292Z 2026-12-22T03:12:09.938232Z
+Review.GenerateChapter failed 2026-12-22T03:12:24.113133Z 2026-12-22T03:15:38.250960Z
+Review.ReviewOutline succeeded 2026-12-22T03:16:24.393546Z 2026-12-22T03:16:56.718754Z
+Review.GenerateChapter succeeded 2026-12-22T03:17:05.815379Z 2026-12-22T03:17:29.238507Z
+Review.GenerateChapter succeeded 2026-12-22T03:17:59.047533Z 2026-12-22T03:18:41.846584Z
+Review.GenerateChapter succeeded 2026-12-22T03:18:48.389120Z 2026-12-22T03:19:13.157093Z
+Review.Finalize succeeded 2026-12-22T03:19:19.884449Z 2026-12-22T03:19:56.179353Z
+verified completed reference groups and exact excerpt sequence 2 26
+all body occurrences match saved passage identities 8

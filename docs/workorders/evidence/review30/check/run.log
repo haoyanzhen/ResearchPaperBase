@@ -1,0 +1,16 @@
+verification exits and summaries OK
+full candidate source + remote manifest f08226aeb9d87c4dbecc3e0f08628b905f39c21b1ff118caf8cab27b87e9b566
+tasks/057-review-browser-workflow.md 1.65
+tasks/071-mac-lan-first-release.md 1.20
+docs/PROJECT_STATUS.md 1.396
+/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review30/REPORT.md 1.0
+Review.Create succeeded 48.6
+Review.GenerateChapter cancelled 0.9
+Review.GenerateChapter failed 205.7
+Review.GenerateChapter failed 194.1
+Review.ReviewOutline succeeded 32.3
+Review.GenerateChapter succeeded 23.4
+Review.GenerateChapter succeeded 42.8
+Review.GenerateChapter succeeded 24.8
+Review.Finalize succeeded 36.3
+download 8768cdf8886591433e6062553394a1250232d6249c784955220a615668e94d6b

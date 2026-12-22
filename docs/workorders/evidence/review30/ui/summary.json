@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review30/ui/run.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 739,
+  "read_start_byte": 0,
+  "text": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> rpb-workspace@1.0.0 test\n> vitest run\n\n\n RUN  v5.0.5 /Users/qingyue/projects/ResearchPaperBase_codex/frontend\n\n\n Test Files  12 passed (12)\n      Tests  100 passed (100)\n   Start at  11:04:06\n   Duration  5.09s (environment 44%, tests 41%, setup 9%, transform 5%, import 1%, worker 1%)\n\nEnvironment  jsdom was created 12 times · 7.92s total, 44% of tracked time\n             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)\n             learn more: https://vitest.dev/guide/improving-performance#test-environments\n\n",
+  "truncated": false
+}

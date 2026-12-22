@@ -1,0 +1,18 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> rpb-workspace@1.0.0 test
+> vitest run
+
+
+ RUN  v5.0.5 /Users/qingyue/projects/ResearchPaperBase_codex/frontend
+
+
+ Test Files  12 passed (12)
+      Tests  103 passed (103)
+   Start at  11:17:36
+   Duration  4.59s (tests 43%, environment 42%, setup 8%, transform 4%, import 2%)
+
+Environment  jsdom was created 12 times · 6.68s total, 42% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

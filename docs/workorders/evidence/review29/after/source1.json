@@ -1,0 +1,79 @@
+[
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P1": "Until the year 2018, it was excrucially limited in sensitivity to magnitudes below 10."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P2": "Jusqu’à l’année 2018, sa sensibilité était limitée aux objets\ncélestes les plus brillants, avec des magnitudes inférieures à 10."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P3": "However, thanks to the\nadvent of the GRAVITY instrument, fringe tracking and dual field interferometry made it possible to observe\nvery faint target."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P4": "L ’instrument GRAVITY, installé derrière le\nVLTI au Chili, a changé cela — grâce notamment à sa capacité de suivre et corriger le déplacement des franges\net à son interféromètre double champ."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P5": "Avec GRAVITY, l’on peut désormais observer des cibles très faibles."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P6": "It shows why dual field interferometry has become the key technique for faint companions."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P7": "Taking the exemple of the HD 95086 b exoplanet, we show how dual field interferomtry can detect an\nexoplanet as faint as magnitude 19.5, and how its astrometry was extracted."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P8": "Il montre\npourquoi l’interférométrie à double champ est devenue la technique clé pour les compagnons faibles."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P9": "En\nprenant l’exemple de l’exoplanète HD 95086 b, nous montrons comment l’interférométrie à double champ\npeut détecter des exoplanètes aussi faibles que la magnitude 19,5."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P10": "Use this example this paper\nexplains how and why an astrometric accuracy of 10 µas is possible, and describes the remaining biases that\ncan hinder this measurement."
+    }
+  },
+  {
+    "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+    "source_kind": "material_text",
+    "passages": {
+      "P11": "Nous expliquons également comment\nnous obtenons des précisions astrométriques de 10 µas, et décrivons les biais restants qui peuvent entraver\nla mesure."
+    }
+  }
+]

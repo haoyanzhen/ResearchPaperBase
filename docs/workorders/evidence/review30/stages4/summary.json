@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review30/stages4/run.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 2305,
+  "read_start_byte": 0,
+  "text": "=b8bf9968e078 stage=review_generation status=received phase=generation elapsed=20.86 chars=1868 turn=standalone prompt_tokens=4274 completion_tokens=925\nlocal_chat id=34b938ba4fc4 stage=review_generation status=received phase=generation elapsed=9.26 chars=637 turn=standalone prompt_tokens=4599 completion_tokens=360\nlocal_chat id=d583f986399a stage=review_generation status=received phase=generation elapsed=1.92 chars=14 turn=standalone prompt_tokens=4533 completion_tokens=6\nlocal_chat id=23d7393790a8 stage=review_generation status=received phase=generation elapsed=16.15 chars=1114 turn=standalone prompt_tokens=4605 completion_tokens=709\nlocal_chat id=b542a0371e01 stage=review_generation status=received phase=generation elapsed=14.43 chars=1302 turn=standalone prompt_tokens=4886 completion_tokens=618\nlocal_chat id=1090aeabffe2 stage=review_generation status=received phase=generation elapsed=10.50 chars=731 turn=standalone prompt_tokens=4599 completion_tokens=435\nlocal_chat id=cad13cfbe8cc stage=review_generation status=received phase=generation elapsed=1.62 chars=14 turn=standalone prompt_tokens=4605 completion_tokens=6\nlocal_chat id=5a7c536cce63 stage=review_generation status=received phase=generation elapsed=6.95 chars=503 turn=standalone prompt_tokens=1694 completion_tokens=304\n",
+  "truncated": true
+}

@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review30/runtime/run.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 1207,
+  "read_start_byte": 0,
+  "text": "(APIServer pid=1884515) INFO:     127.0.0.1:47370 - \"POST /v1/chat/completions HTTP/1.1\" 200 OK\n(APIServer pid=1884515) INFO 12-22 11:09:10 [loggers.py:310] Engine 000: Avg prompt throughput: 508.2 tokens/s, Avg generation throughput: 17.9 tokens/s, Running: 1 reqs, Wait\n(APIServer pid=1884515) INFO:     127.0.0.1:34052 - \"POST /v1/chat/completions HTTP/1.1\" 200 OK\n(APIServer pid=1884515) INFO 12-22 11:09:20 [loggers.py:310] Engine 000: Avg prompt throughput: 461.8 tokens/s, Avg generation throughput: 38.8 tokens/s, Running: 1 reqs, Wait\n(APIServer pid=1884515) INFO 12-22 11:09:30 [loggers.py:310] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 48.1 tokens/s, Running: 1 reqs, Waitin\n(APIServer pid=1884515) INFO 12-22 11:09:40 [loggers.py:310] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 48.1 tokens/s, Running: 1 reqs, Waitin\n(APIServer pid=1884515) INFO 12-22 11:09:50 [loggers.py:310] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 47.8 tokens/s, Running: 1 reqs, Waitin\nLISTEN 0      2048         127.0.0.1:8000       0.0.0.0:*          \nmemory.used [MiB], utilization.gpu [%]\n68761 MiB, 100 %\n4 MiB, 0 %\n",
+  "truncated": false
+}

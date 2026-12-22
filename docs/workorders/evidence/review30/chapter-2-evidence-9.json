@@ -1,0 +1,33 @@
+{
+  "id": "0c23a248-2d7c-5478-9eab-dbd7953e72ec",
+  "target": {
+    "kind": "text",
+    "fragment_id": null,
+    "graph_view_id": null,
+    "graph_edge_ids": [],
+    "text_revision_id": "2d4460f2-a989-5733-a863-4204ffa03b9e"
+  },
+  "locator": {
+    "kind": "text_range",
+    "end_offset": 6735,
+    "start_offset": 6636
+  },
+  "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+  "asset_kind": "material",
+  "project_id": "2dfc438b-2bb1-42ba-ac02-611a4f7c8599",
+  "asset_revision": "87de7e10-9998-450e-b0da-7a6d5f0172b3",
+  "graph_node_ids": [],
+  "text_source_kind": "material_text",
+  "document_asset_id": "50ac3877-da8f-5a16-885a-0cb256a0fcb4",
+  "origin_evidence_id": "3b557f96-396e-5673-a0d8-7a76fb35e27f",
+  "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+  "source_pages": [
+    3
+  ],
+  "excerpt": "For the Beta Pictoris system, the 2 planets were shown to be likely in a 7:1 mean motion\nresonance.",
+  "resolution": {
+    "checked_at": "2026-12-22T03:18:45.029123Z",
+    "integrity": "verified",
+    "risk_notices": []
+  }
+}

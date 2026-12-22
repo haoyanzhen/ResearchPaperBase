@@ -1,7 +1,7 @@
 # 项目进度与待完成项
 
-文档版本：v1.393
-更新日期：2026-12-21
+文档版本：v1.396
+更新日期：2026-12-22
 适用项目大版本：v1
 
 ## 1. 用途与维护规则
@@ -11,6 +11,10 @@
 开始任务读取本页当前概览、相关TRACK及任务单顶部检查点，按引用定位原始授权和证据；无需重读全部历史。每日整理遵循[整理规则](NIGHTLY_MAINTENANCE.md)，任务地图见[拆解清单](workorders/preimplementation_design_tasks_2026-10-21.md)。任务归属不等于需求覆盖或执行授权。
 
 ## 2. 当前进度概览
+
+2026-12-22，[V29 综述体验和 Linux 试用候选](workorders/evidence/review30/REPORT.md)。增加章节确认进度、任务取消、重试记录和同章刷新。隔离站点使用新包 f08226ae，保留 R28 原稿及研究问答。科研可用性与发布决定仍由用户确认。
+
+2026-12-22，[综述审读改良与对照](workorders/evidence/review29/REPORT.md) · [新稿和核查原句](workorders/evidence/review29/index.html)。保留写作输入，独立审核按本章目标查漏。同稿终审新识别精度与因果过度推断，仍有漏报。715 项单元与架构、52 项隔离存储和浏览器回归通过。仅本地实现及固定原句实验，未替换 Linux R28，科研签收仍开放。
 
 2026-12-20，[研究首版核对](reports/research_v1_readiness.md) · [研究作答恢复 R18](reports/research_agent_retrospective.md)。[R28 成员联验](workorders/evidence/stream28/REPORT.md)清单 `dd2f8b76…`。Linux 隔离站点已更新，Mac 实见正文增量。同会话 V1 三答、V2 两答及 50 条浏览器引文回读；另一次 V1 跨版取消，94 字未采纳。已完成三章编辑、4205 字节稿件下载及独立恢复。检索筛选后另行结束，两版来自手动补充；干净数据库启动沿用已有 Linux 依赖。科研归因与精度存在反例，首版待签收。[原答和引文](workorders/evidence/stream28/index.html)。E 按既有能力显示两档，[更新后的问号说明](workorders/evidence/return18/preview.html)已有本地构建预览，成员 Qwen 的 B 入口复用自由作答。离线补测单列。Gemini 完成自由 2 题、严格 1 题，尚余 59 份，已配置 16:15 每日续跑，[首次调度](workorders/evidence/return18/day-context-20261220/checkpoint.md)因连接中断未新增。2026-12-20 [Qwen4-Max 31 题两档](workorders/evidence/return18/qwen31.html)已齐，新增 131 次请求均返回 200，严格档科学错误 16 → 13，14 题复核未完整通过。固定合成全文的结果沿 Task054，成员实际检索评测与正式 A09.3 开放。
 

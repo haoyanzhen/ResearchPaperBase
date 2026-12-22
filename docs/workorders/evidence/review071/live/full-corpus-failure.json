@@ -1,0 +1,192 @@
+{
+  "run": {
+    "id": "3cb4ba6b-76b0-42d3-ba74-18363c01c1bb",
+    "revision": "f54f7d9c-d36e-44d0-8eca-f58f1067fd38",
+    "created_at": "2026-12-10T08:06:49.621400Z",
+    "updated_at": "2026-12-10T08:15:14.546139Z",
+    "status": "failed",
+    "input_snapshot": {
+      "mode": "revision_only",
+      "frozen_at": "2026-12-10T08:06:49.634879Z",
+      "supplement_ids": [
+        "a773768b-eab2-4acd-8404-e6c38ec093e0"
+      ],
+      "pending_revision_ids": [],
+      "base_knowledge_version_id": null
+    },
+    "config_snapshot": {
+      "parameters": {
+        "temperature": 0,
+        "custom_params": {
+          "reasoning_effort": "none"
+        },
+        "max_output_tokens": 8192
+      },
+      "captured_at": "2026-12-10T08:06:49.634879Z",
+      "config_revision": "a688f290-4ac6-4f99-9389-8f4af13066d5",
+      "model_selection": {
+        "source": "user",
+        "model_id": "qwen3.8-27b",
+        "config_id": "8faf4fe6-0bbb-4596-8a2f-50298903fbed"
+      },
+      "resolved_source_config_revisions": []
+    },
+    "candidate_version": {
+      "state": "preparing",
+      "revision": "ea01a6b2-f6c5-4abb-84f1-07dc6bd5ee19",
+      "closing_reason": null,
+      "content_locked": true
+    },
+    "candidate_revision": "ea01a6b2-f6c5-4abb-84f1-07dc6bd5ee19",
+    "effective_input_revision": "c2ee262d-dff4-4b0e-8292-8fca4d1c4966",
+    "phase": "knowledge_build",
+    "base_knowledge_version_id": null,
+    "published_knowledge_version_id": null,
+    "completion": null,
+    "steps": [
+      {
+        "id": "affc8848-2f26-4195-8660-881ad16a1e86",
+        "kind": "material_processing",
+        "state": "failed",
+        "result_summary": {
+          "candidate_count": 0,
+          "material_candidate_count": 0,
+          "sources": [],
+          "resolution": null,
+          "deduplication": null,
+          "screening": null,
+          "processing": null,
+          "analysis": {
+            "completed": 1,
+            "failed": 0,
+            "pending": 0,
+            "manual": 1,
+            "confirmed": true,
+            "busy": false
+          }
+        },
+        "error": {
+          "code": "PROVIDER_TIMEOUT",
+          "category": "provider",
+          "message": "连接测试未完成，请检查配置或重试。",
+          "retryable": false,
+          "details": null,
+          "recovery": null
+        }
+      }
+    ],
+    "material_inputs": [
+      {
+        "title": "光学干涉测量公开论文摘要与原始链接",
+        "processing": {
+          "status": "available",
+          "failure_reason": null,
+          "text_source_kind": "material_text",
+          "participates_in_knowledge": false
+        },
+        "supplement_id": "a773768b-eab2-4acd-8404-e6c38ec093e0",
+        "content_format": "txt",
+        "input_revision": "ef334ab4-48a4-499e-82d3-4fab403325ce",
+        "document_digest": "6b5662d077e984d49f35a992645a063abd244d89df3093680e73a124b1f79688",
+        "processing_basis": {
+          "file_revision": "ef334ab4-48a4-499e-82d3-4fab403325ce",
+          "input_revision": "ef334ab4-48a4-499e-82d3-4fab403325ce",
+          "text_revision_id": "8798d61d-42f7-41de-9e96-0fe9a61ed1aa",
+          "document_asset_id": "86d380c4-e8b5-4d97-b730-001fb83702ec",
+          "confirmed_revision": null,
+          "processing_revision": "cba1c77b-6818-4d51-bdea-3a7f19bca71f"
+        },
+        "confirmed_revision": "dc464192-a161-4d68-9fc2-6bbe4ad192ab",
+        "supplement_revision": "24325e4d-7794-4459-9c53-4d3f3d14b3de"
+      }
+    ],
+    "material_candidates": [
+      {
+        "id": "66d2e6f6-0d68-551c-bf05-c2532c190630",
+        "kind": "material",
+        "state": "available",
+        "title": "光学干涉测量公开论文摘要与原始链接",
+        "analysis": {
+          "tags": [
+            "光学天文"
+          ],
+          "relevance_points": [
+            "角分辨率、灵敏度、天体测量与前瞻方法"
+          ],
+          "important_summary": "公开论文摘要汇集 GRAVITY 相位参考、天体测量与光学强度干涉实验及提案。"
+        },
+        "revision": "75d0a9b6-cbc7-4095-8930-717baf2a189e",
+        "modified_by": "892f9770-b799-4589-b40a-a0855d25dfb0",
+        "analysis_basis": {
+          "text_revision_id": "8798d61d-42f7-41de-9e96-0fe9a61ed1aa",
+          "analysis_revision": "cfa6ac7d-0f52-470e-9f5a-1cb38cbf62ea",
+          "candidate_revision": "3b820a08-1601-594d-a4cf-99519ab9ff83",
+          "processing_revision": "cba1c77b-6818-4d51-bdea-3a7f19bca71f",
+          "processing_confirmation_revision": "cba1c77b-6818-4d51-bdea-3a7f19bca71f"
+        },
+        "analysis_error": null,
+        "analysis_state": "manual_edit",
+        "supplement_ids": [
+          "a773768b-eab2-4acd-8404-e6c38ec093e0"
+        ],
+        "analysis_modified_at": "2026-12-10T08:06:49.674332Z",
+        "analysis_modified_by": "892f9770-b799-4589-b40a-a0855d25dfb0",
+        "source_supplement_id": "a773768b-eab2-4acd-8404-e6c38ec093e0",
+        "analysis_confirmed_revision": "cfa6ac7d-0f52-470e-9f5a-1cb38cbf62ea"
+      }
+    ],
+    "waiting_items": [],
+    "scoring_tasks": [],
+    "analysis_tasks": [],
+    "task": {
+      "task_id": "affc8848-2f26-4195-8660-881ad16a1e86",
+      "attempt_id": "bc1f9291-6df1-4eec-9eac-cd9eba879742",
+      "operation_id": "Construction.Start",
+      "target": {
+        "type": "construction_run",
+        "id": "3cb4ba6b-76b0-42d3-ba74-18363c01c1bb"
+      },
+      "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+      "knowledge_version_id": null,
+      "execution_status": "failed",
+      "status_url": "/api/v1/tasks/affc8848-2f26-4195-8660-881ad16a1e86",
+      "events_url": "/api/v1/tasks/affc8848-2f26-4195-8660-881ad16a1e86/events",
+      "cancel_url": null,
+      "result_refs": [],
+      "revision": "f54f7d9c-d36e-44d0-8eca-f58f1067fd38",
+      "created_at": "2026-12-10T08:06:49.621400Z",
+      "updated_at": "2026-12-10T08:15:14.546139Z",
+      "started_at": "2026-12-10T08:06:49.634879Z",
+      "finished_at": "2026-12-10T08:15:14.546149Z",
+      "stage": "knowledge_build",
+      "business_state": "failed",
+      "waiting_items": [],
+      "cancel_requested_at": null,
+      "error": {
+        "code": "PROVIDER_TIMEOUT",
+        "category": "provider",
+        "message": "连接测试未完成，请检查配置或重试。",
+        "retryable": false,
+        "details": null,
+        "recovery": null
+      },
+      "warnings": [],
+      "event_cursor": "f3244a2a-cd69-42b7-b74d-30754517b31f",
+      "partial_result_ref": null,
+      "target_location": {
+        "parent_type": "project",
+        "parent_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+        "read_url": "/api/v1/projects/4332247e-262a-4c2d-b62e-530e31d71a18/construction-runs/3cb4ba6b-76b0-42d3-ba74-18363c01c1bb"
+      },
+      "material_use_notices": []
+    },
+    "available_actions": [
+      {
+        "action": "cancel",
+        "enabled": false,
+        "reason_code": "STATE_OPERATION_NOT_ALLOWED"
+      }
+    ]
+  },
+  "default_version": null
+}

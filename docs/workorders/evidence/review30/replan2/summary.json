@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review30/replan2/run.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 476,
+  "read_start_byte": 0,
+  "text": "certificate and IP verified TLSv1.3\nChrome 159.0.8154.113 https://192.168.252.143:18974/workspace?project=2dfc438b-2bb1-42ba-ac02-611a4f7c8599 ['生成大纲']\nedited outline\n大纲 confirmed public\ntest risk acknowledged 此大纲包含支撑不足的章节：low_support_0\ntest risk acknowledged 此大纲包含支撑不足的章节：low_support_1\ntest risk acknowledged 此大纲包含支撑不足的章节：low_support_2\nindependent assessment and reconfirmation passed\n",
+  "truncated": false
+}

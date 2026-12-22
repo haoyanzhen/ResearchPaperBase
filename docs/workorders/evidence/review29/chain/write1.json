@@ -1,0 +1,44 @@
+{
+  "output": {
+    "paragraphs": [
+      {
+        "text": "在2018年之前，光学干涉测量的灵敏度受到严格限制，仅能观测星等亮于10等的天体。材料指出这一限制是“excrucially limited”（极其受限），但并未提供具体的早期系外行星研究案例或量化数据来说明该限制如何具体影响了当时的研究进展。",
+        "passages": [
+          "P1",
+          "P2"
+        ]
+      },
+      {
+        "text": "GRAVITY仪器的引入改变了这一状况，其条纹跟踪（fringe tracking）和双场干涉（dual field interferometry）技术使得观测非常暗弱的目标成为可能。材料将双场干涉描述为暗弱伴星观测的“关键技术”（key technique），并指出该结论是基于对HD 95086 b等案例的分析得出的，但材料未提供与其他技术或早期干涉仪在相同条件下的直接性能对比数据。",
+        "passages": [
+          "P3",
+          "P4",
+          "P5",
+          "P6",
+          "P8"
+        ]
+      },
+      {
+        "text": "以HD 95086 b为例，双场干涉技术实现了对星等19.5的暗弱系外行星的检测，并提取了其天体测量数据。该研究报告时指出，利用此案例可以解释为何10 µas的天体测量精度是可能的，并描述了可能阻碍该测量的剩余偏差（remaining biases）。然而，材料仅陈述了精度目标和偏差的存在，未详细列出这些偏差的具体物理来源或量化其对精度的具体影响程度。",
+        "passages": [
+          "P7",
+          "P9",
+          "P10",
+          "P11"
+        ]
+      }
+    ]
+  },
+  "seconds": 11.52,
+  "usage": {
+    "prompt_tokens": 5856,
+    "total_tokens": 6272,
+    "completion_tokens": 416,
+    "prompt_tokens_details": null,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  },
+  "prompt_sha": "73a1b14da89a82cdbe6d0c0ff90a7f805145c1acc3615c98f44bfe6397a89f95",
+  "input_sha": "ed6b5076bce28da52f6b3dbb8354b4594238075d519f7e032e96b7f0e63ee5cb"
+}

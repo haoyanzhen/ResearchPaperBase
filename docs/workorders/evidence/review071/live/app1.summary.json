@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review071/live/app1.log",
+  "exit_code": 1,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 862,
+  "read_start_byte": 0,
+  "text": "/ResearchPaperBase_codex/docs/workorders/evidence/review071/live/application.py\", line 53, in <module>\n    sync()\n    ~~~~^^\n  File \"/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review071/live/application.py\", line 38, in sync\n    with private.open('w',opener=lambda path,flags: os.open(path,flags,0o600)) as f:json.dump(s,f)\n         ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Path.open() got an unexpected keyword argument 'opener'\n",
+  "truncated": true
+}

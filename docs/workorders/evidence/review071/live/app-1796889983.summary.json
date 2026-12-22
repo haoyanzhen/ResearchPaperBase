@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review071/live/app-1796889983.log",
+  "exit_code": 1,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 1307,
+  "read_start_byte": 0,
+  "text": "pplication.py\", line 47, in post\n    if r.is_error:raise RuntimeError((path,r.status_code,r.text[:1100]))\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: ('/api/v1/projects/4332247e-262a-4c2d-b62e-530e31d71a18/construction-runs', 422, '{\"error\":{\"code\":\"VALIDATION_FIELD_INVALID\",\"category\":\"validation\",\"message\":\"Request could not be completed\",\"retryable\":false,\"details\":null,\"recovery\":null},\"meta\":{\"request_id\":\"140c5f6b-d43c-4771-82ed-76cfed427131\"}}')\n",
+  "truncated": true
+}

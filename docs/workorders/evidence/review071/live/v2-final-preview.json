@@ -1,0 +1,81 @@
+{
+  "revision": "47c2dc013b36dc61c7183558eca73e353f5529f643eaa3ce901a07243ee43f1a",
+  "required_chapters": [
+    {
+      "chapter_id": "6355ec66-fbda-4aa3-b9d7-b993d78e2111",
+      "confirmed_revision": "85032f26-bd6a-4d3f-a17d-bb15c8b83c19"
+    },
+    {
+      "chapter_id": "03b959db-c9bb-4664-ac63-49d58d5f5b12",
+      "confirmed_revision": "8c6e2704-ecf2-4c93-bc72-be1146aebb24"
+    },
+    {
+      "chapter_id": "d565d7dc-7c73-43a0-9eb8-3a5ed9ebadd7",
+      "confirmed_revision": "cb37f7b8-a8e9-4069-b944-7280391ef509"
+    }
+  ],
+  "optional_chapters": [],
+  "source_revisions": {
+    "outline_revision": "243de439-4f51-4912-a120-29675e5cbfb3",
+    "chapters": [
+      {
+        "chapter_id": "6355ec66-fbda-4aa3-b9d7-b993d78e2111",
+        "revision": "85032f26-bd6a-4d3f-a17d-bb15c8b83c19"
+      },
+      {
+        "chapter_id": "03b959db-c9bb-4664-ac63-49d58d5f5b12",
+        "revision": "8c6e2704-ecf2-4c93-bc72-be1146aebb24"
+      },
+      {
+        "chapter_id": "d565d7dc-7c73-43a0-9eb8-3a5ed9ebadd7",
+        "revision": "cb37f7b8-a8e9-4069-b944-7280391ef509"
+      }
+    ]
+  },
+  "confirmations": [
+    {
+      "confirmation_id": "1dc38f49-4898-5bbc-b738-03af3b5b1521",
+      "action": "finalize",
+      "target": {
+        "type": "review_final",
+        "id": "9c6442c3-9495-4f28-bf54-dbd4e0469590"
+      },
+      "subject_revision": "94da5ab7-2d80-4541-be30-def82ce844f5",
+      "impact_revision": "c0fee04a7d008946dd3f098c277e40b8774463a939d32dcec54cf933ed229106",
+      "candidate_revision": null,
+      "knowledge_version_id": "852e7161-e009-4675-99e4-dc753dae56ec",
+      "risks": [],
+      "expires_at": "2026-12-10T08:46:25.009891+00:00",
+      "confirmation_token": "[redacted]",
+      "affected_items": [
+        {
+          "kind": "content_change",
+          "operation": "replace",
+          "content_state": "manual_edit",
+          "content_scope": [
+            "body",
+            "abstract",
+            "references"
+          ],
+          "reason": "重新汇总将替换当前稿的全文、摘要与参考文献。",
+          "object": {
+            "type": "review_final",
+            "id": "9c6442c3-9495-4f28-bf54-dbd4e0469590",
+            "project_id": "4332247e-262a-4c2d-b62e-530e31d71a18",
+            "revision": "94da5ab7-2d80-4541-be30-def82ce844f5",
+            "read_url": "/api/v1/projects/4332247e-262a-4c2d-b62e-530e31d71a18/review-runs/73492b76-3cf1-4fc1-846a-5237e35477a2/finals/9c6442c3-9495-4f28-bf54-dbd4e0469590"
+          }
+        }
+      ],
+      "retained_items": [
+        {
+          "kind": "protected_scope",
+          "scope": "existing_content",
+          "reason": "新稿成功提交前保留当前正文。"
+        }
+      ],
+      "blocked_reasons": []
+    }
+  ],
+  "blocked_reasons": []
+}

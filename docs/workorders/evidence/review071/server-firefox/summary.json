@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review071/server-firefox/output.log",
+  "exit_code": 1,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 2031,
+  "read_start_byte": 31,
+  "text": "phinx_rtd_theme none bind,ro 0 0): cannot write to \"/var/lib/snapd/hostfs/usr/share/sphinx_rtd_theme\" because it would affect the host in \"/var/lib/snapd\"\nupdate.go:193: cannot change mount namespace according to change mount (/var/lib/snapd/hostfs/usr/share/xubuntu-docs /usr/share/xubuntu-docs none bind,ro 0 0): cannot write to \"/var/lib/snapd/hostfs/usr/share/xubuntu-docs\" because it would affect the host in \"/var/lib/snapd\"\n*** You are running in headless mode.\nCould not find profile folder.\n",
+  "truncated": true
+}

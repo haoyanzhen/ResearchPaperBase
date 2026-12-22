@@ -1,0 +1,26 @@
+{
+  "output": {
+    "issues": [
+      {
+        "description": "第三段将P7/P9中“can detect”（能够检测）的潜在能力表述为“能够检测到”的既成事实，且未明确区分这是基于HD 95086 b案例展示的技术上限还是该特定目标的实测值。P7原文为“we show how... can detect”，强调的是方法展示而非单纯陈述该目标的最终测量结果。",
+        "suggestion": "修改为“以系外行星HD 95086 b为例，展示了双场干涉技术检测视星等高达19.5的暗弱天体的能力”，以准确反映原文“show how... can detect”的语义，避免将能力描述误读为单一实测值。"
+      },
+      {
+        "description": "第四段称“天体测量精度达到了10微角秒”，但P10/P11原文为“an astrometric accuracy of 10 µas is possible”（10微角秒的精度是可能的/可实现的），且紧接着提到“remaining biases that can hinder this measurement”（可能阻碍测量的剩余偏差）。稿件将“possible”（可能实现）表述为“达到了”（achieved），忽略了原文对精度受偏差影响的限定条件。",
+        "suggestion": "修改为“在该观测中，天体测量精度有望达到10微角秒（µas），但这一精度受到剩余偏差的影响，这些偏差可能会阻碍测量的准确性。”，以保留原文“possible”和“can hinder”的限定语气。"
+      }
+    ]
+  },
+  "seconds": 7.86,
+  "usage": {
+    "prompt_tokens": 2172,
+    "total_tokens": 2494,
+    "completion_tokens": 322,
+    "prompt_tokens_details": null,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  },
+  "prompt_sha": "ac261dc1b4982e4fab7490c777340984557b517f63b91f7dea5804091e9252b3",
+  "input_sha": "511ecdc300f459fa61f325d4ebf1b35ada86accf7e7a8e2689b19b9d981545f5"
+}

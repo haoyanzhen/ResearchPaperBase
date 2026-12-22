@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review30/modelready/run.log",
+  "exit_code": 7,
+  "report_type": "log",
+  "status": "failed",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 585,
+  "read_start_byte": 0,
+  "text": "Dec 22 11:03:14 shao-NF5280M6 vllm[1882161]: (EngineCore pid=1882161) INFO 12-22 11:03:14 [monitor.py:53] torch.compile took 38.00 s in total\nDec 22 11:03:14 shao-NF5280M6 vllm[1882161]: (EngineCore pid=1882161) /home/hyz/server/vllm/.venv/lib/python3.12/site-packages/triton/language/core.py:2284: UserWarning: tl.make_bl\nDec 22 11:03:14 shao-NF5280M6 vllm[1882161]: (EngineCore pid=1882161)   warn(\"tl.make_block_ptr is deprecated. Use TensorDescriptor or tl.make_tensor_descriptor instead.\")\ncurl: (7) Failed to connect to 127.0.0.1 port 8000 after 0 ms: Couldn't connect to server\n",
+  "truncated": false
+}

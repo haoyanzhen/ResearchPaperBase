@@ -1,0 +1,16 @@
+{"postgres": "postgres (PostgreSQL) 17.11", "run_id": "rpb_test_b6ae1634928441de9750cce084b303f7", "root": "/private/tmp/rpb-db-j7h7c10n", "tcp": false, "role_superuser": false}
+.............Construction cdb49ef2-724b-438c-abac-d4bfcbc7ce50 published 83537e42-232d-4515-9bbf-a4eba22587ae from c037501c-99a1-48ce-bcd5-397524b557ff (chapter_admitted)
+Review 4df4a5b1-20e7-4b02-9d99-374f339c7400 /generate task 782c8a0a-1a4a-48aa-804b-1032950f770f bound to c037501c-99a1-48ce-bcd5-397524b557ff
+Review 4df4a5b1-20e7-4b02-9d99-374f339c7400 /review task a85859e6-fe97-4645-bcd4-4bff409ac904 bound to 83537e42-232d-4515-9bbf-a4eba22587ae
+.Review d3858902-2061-4f6b-b3f4-ba12d97023a1 /generate task 80dd2485-c399-4158-8af0-d1d05b9439cc bound to 7899eda7-de32-4e02-a8a5-a2b6b178e86d
+Review d3858902-2061-4f6b-b3f4-ba12d97023a1 /finalize task 8ecd7c75-074b-450d-ae7e-ec4e4dfca850 bound to 7899eda7-de32-4e02-a8a5-a2b6b178e86d
+Construction 8bab2e99-f166-454d-bbb5-0ded06eaecca published abc064c5-5140-4a17-bbf1-a269cfdc543c from 7899eda7-de32-4e02-a8a5-a2b6b178e86d (run_completed)
+......................................
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/fastapi/testclient.py:1
+  /Users/qingyue/projects/ResearchPaperBase_codex/backend/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+52 passed, 1228 deselected, 1 warning in 260.70s (0:04:20)
+{"run_id": "rpb_test_b6ae1634928441de9750cce084b303f7", "server_stopped": true, "root_removed": true}

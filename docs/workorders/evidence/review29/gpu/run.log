@@ -1,0 +1,49 @@
+Host: shao-NF5280M6
+OS: Linux 7.0.0-42-generic
+
+GPU status (total / used / free MiB; utilization):
+0, NVIDIA A100 80GB PCIe, 610.57.04, 81920 MiB, 4 MiB, 81171 MiB, 0 %
+1, NVIDIA A100 80GB PCIe, 610.57.04, 81920 MiB, 73641 MiB, 7535 MiB, 0 %
+
+CPU: Intel(R) Xeon(R) Gold 6342 CPU @ 2.80GHz
+CPU threads: 96
+Memory: 503Gi total, 483Gi available
+Root disk: 22T total, 19T available
+
+GPU topology:
+	[4mGPU0	GPU1	CPU Affinity	NUMA Affinity	GPU NUMA ID[0m
+GPU0	 X 	SYS	0-23,48-71	0		N/A
+GPU1	SYS	 X 	24-47,72-95	1		N/A
+
+Legend:
+
+  X    = Self
+  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)
+  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node
+  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)
+  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)
+  PIX  = Connection traversing at most a single PCIe bridge
+  NV#  = Connection traversing a bonded set of # NVLinks
+
+Listening TCP addresses:
+0.0.0.0:111
+0.0.0.0:22
+0.0.0.0:8080
+0.0.0.0:8888
+127.0.0.1:17890
+127.0.0.1:41035
+127.0.0.1:631
+127.0.0.1:8000
+127.0.0.53%lo:53
+127.0.0.54:53
+127.0.1.1:34469
+127.0.1.1:37613
+127.0.1.1:38799
+127.0.1.1:39303
+127.0.1.1:45183
+127.0.1.1:45977
+192.168.252.143:18974
+[::1]:631
+[::]:111
+[::]:22
+[::]:8888

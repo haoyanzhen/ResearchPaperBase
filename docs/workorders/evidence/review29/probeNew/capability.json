@@ -1,0 +1,22 @@
+{
+  "output": {
+    "issues": [
+      {
+        "description": "段落称“实测精度达到 8 nm”，但证据 P1 仅指出“模拟表明在更长积分下可能达到 8 nm”，且测试平台为旋转台而非试验台，将模拟预测误述为实测结果。",
+        "suggestion": "将“实测精度达到 8 nm”修改为“模拟预测在更长积分下可能达到 8 nm”，并将“试验台”更正为“旋转台”。"
+      }
+    ]
+  },
+  "seconds": 2.89,
+  "usage": {
+    "prompt_tokens": 880,
+    "total_tokens": 976,
+    "completion_tokens": 96,
+    "prompt_tokens_details": null,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  },
+  "prompt_sha": "e15ffd3ef345163f61088cb550e9d38c4beac3b30a1dedd5dd80b53369a7517e",
+  "input_sha": "08eeacb763eee818876bb986644730c7114a234b8f056333fd8c0f634262b4da"
+}

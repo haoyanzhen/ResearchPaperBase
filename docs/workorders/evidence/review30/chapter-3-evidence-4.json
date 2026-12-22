@@ -1,0 +1,33 @@
+{
+  "id": "c6c675f3-cb6a-57be-9137-23690ea0b818",
+  "target": {
+    "kind": "text",
+    "fragment_id": null,
+    "graph_view_id": null,
+    "graph_edge_ids": [],
+    "text_revision_id": "2d4460f2-a989-5733-a863-4204ffa03b9e"
+  },
+  "locator": {
+    "kind": "text_range",
+    "end_offset": 7777,
+    "start_offset": 7685
+  },
+  "asset_id": "0f504110-4526-53ad-9a7b-9aca024849e4",
+  "asset_kind": "material",
+  "project_id": "2dfc438b-2bb1-42ba-ac02-611a4f7c8599",
+  "asset_revision": "87de7e10-9998-450e-b0da-7a6d5f0172b3",
+  "graph_node_ids": [],
+  "text_source_kind": "material_text",
+  "document_asset_id": "50ac3877-da8f-5a16-885a-0cb256a0fcb4",
+  "origin_evidence_id": "3b557f96-396e-5673-a0d8-7a76fb35e27f",
+  "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+  "source_pages": [
+    3
+  ],
+  "excerpt": "For faint planets the astrometry is limited by the faintness of the signal (like HD95086 b).",
+  "resolution": {
+    "checked_at": "2026-12-22T03:19:16.628960Z",
+    "integrity": "verified",
+    "risk_notices": []
+  }
+}

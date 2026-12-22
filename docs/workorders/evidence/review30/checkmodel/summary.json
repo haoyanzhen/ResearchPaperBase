@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review30/checkmodel/run.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 787,
+  "read_start_byte": 0,
+  "text": "active\nDec 22 11:02:32 shao-NF5280M6 vllm[1882161]: (EngineCore pid=1882161) INFO 12-22 11:02:32 [gpu_model_runner.py:5515] Model loading took 28.9 GiB memory and 3.939176 seconds\nDec 22 11:02:32 shao-NF5280M6 vllm[1882161]: (EngineCore pid=1882161) INFO 12-22 11:02:32 [interface.py:911] Setting attention block size to 784 tokens to ensure that attention page size is \nDec 22 11:02:32 shao-NF5280M6 vllm[1882161]: (EngineCore pid=1882161) INFO 12-22 11:02:32 [interface.py:935] Padding mamba page size by 0.13% to ensure that mamba page size and attention pag\nDec 22 11:02:32 shao-NF5280M6 vllm[1882161]: (EngineCore pid=1882161) INFO 12-22 11:02:32 [gpu_model_runner.py:6590] Encoder cache will be initialized with a budget of 16384 tokens, and prof\nmemory.used [MiB]\n33481 MiB\n4 MiB\n",
+  "truncated": false
+}

@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review30/deploy2/run.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 717,
+  "read_start_byte": 0,
+  "text": "f08226aeb9d87c4dbecc3e0f08628b905f39c21b1ff118caf8cab27b87e9b566  release.sha256\nResearch database and embedding ready. No model request or queue claim.\nbackup before_review30_v30b 14 knowledge files af9d1333c057d661ac2e92bcf1b2d57c0d6a667fd4dd119a272394467f37c92a\nactive\nactive\nactive\nindex-D49EOnPL.js\nExecStart={ path=/home/hyz/.local/share/rpb-member-1212/venv/bin/python ; argv[]=/home/hyz/.local/share/rpb-member-1212/venv/bin/python scripts/run_member_research.py --root /home/hyz/.local/share/rpb-member-1212 --database rpb_test_linux_member_1212 --mode serve ; ignore_errors=no ; start_time=[Tue 2026-12-22 11:06:02 CST] ; stop_time=[n/a] ; pid=1885953 ; code=(null) ; status=0/0 }\n2026-12-22T11:06:09+08:00\n",
+  "truncated": false
+}

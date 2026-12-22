@@ -1,0 +1,6 @@
+local_chat id=ccca13a10118 stage=review_generation status=received phase=generation elapsed=24.69 chars=2081 turn=standalone prompt_tokens=3982 completion_tokens=1077
+local_chat id=131361185811 stage=review_generation status=received phase=generation elapsed=11.66 chars=962 turn=standalone prompt_tokens=4982 completion_tokens=469
+local_chat id=02679a914694 stage=review_generation status=received phase=generation elapsed=9.93 chars=666 turn=standalone prompt_tokens=5082 completion_tokens=387
+local_chat id=49e0ac227937 stage=review_generation status=length phase=generation elapsed=174.81 chars=8680 turn=standalone prompt_tokens=4618 completion_tokens=8192
+local_chat id=47f848ee7a47 stage=review_generation status=received phase=generation elapsed=8.26 chars=666 turn=standalone prompt_tokens=5082 completion_tokens=387
+local_chat id=4ef66238a6bc stage=review_generation status=length phase=generation elapsed=173.89 chars=8680 turn=standalone prompt_tokens=4618 completion_tokens=8192

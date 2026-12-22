@@ -1,0 +1,49 @@
+{
+  "output": {
+    "paragraphs": [
+      {
+        "text": "在PDS 70系统中，报告指出基于两次相隔6个月的GRAVITY观测，推导出了PDS 70 b和c的半长轴，数值分别为20 ± 1 AU和33.2 ± 2.5 AU。关于偏心率，报告给出的数值为0.22 ± 0.07（b）和0.05 +0.05−0.03（c），但明确指出这一推导依赖于“两行星共面”的假设。材料中说明该假设将在未来几年通过额外观测进行检验和验证，因此报告时该假设尚未被独立观测证实。",
+        "passages": [
+          "P25",
+          "P26",
+          "P27"
+        ]
+      },
+      {
+        "text": "对于Beta Pictoris系统，报告指出GRAVITY观测约束了b和c的偏心率，分别为0.103 ± 0.003和0.32 ± 0.02。基于这些观测，报告提出两行星可能处于7:1的平均运动共振中。此外，模拟显示b的偏心率可由c的动量转移解释，这可能意味着b在保持部分偏心率的同时向内迁移。",
+        "passages": [
+          "P28",
+          "P29",
+          "P31",
+          "P32"
+        ]
+      },
+      {
+        "text": "在HD 206893系统中，报告描述了结合径向速度测量、Gaia自行异常测量以及GRAVITY对HD 206893 B的天体测量，于2021年预测了HD 206893 c的天球位置。随后，GRAVITY在一年后有效检测并表征了该天体，将其确认为一颗质量为12.7 ± 1 Mjup的系外行星。",
+        "passages": [
+          "P22",
+          "P23"
+        ]
+      },
+      {
+        "text": "针对PDS 70 c的动力学质量，报告指出通过观测b的3年轨道运动对c天体测量的印记，获得了完全独立的测量值：10.4 ± 0.3 Mjup。该结果与包含径向速度数据的先前估计（8.89 ± 0.75 Mjup）存在差异，但所给材料中未解释这种差异的具体原因。",
+        "passages": [
+          "P33",
+          "P34"
+        ]
+      }
+    ]
+  },
+  "seconds": 15.09,
+  "usage": {
+    "prompt_tokens": 6011,
+    "total_tokens": 6606,
+    "completion_tokens": 595,
+    "prompt_tokens_details": null,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  },
+  "prompt_sha": "73a1b14da89a82cdbe6d0c0ff90a7f805145c1acc3615c98f44bfe6397a89f95",
+  "input_sha": "b4dfeb4ad2ea39edefd28ee66c743c4c5e99b78d62bf097986debffdab7b3e7f"
+}

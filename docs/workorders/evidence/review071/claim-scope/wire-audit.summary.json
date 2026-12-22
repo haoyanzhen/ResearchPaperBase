@@ -1,0 +1,11 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review071/claim-scope/wire-audit.log",
+  "exit_code": 0,
+  "report_type": "log",
+  "status": "command_succeeded",
+  "notice": "Process exit only, not test pass/coverage. Tail may omit the failure origin; inspect the original log as needed and verify run identity/baseline.",
+  "total_bytes": 1044,
+  "read_start_byte": 0,
+  "text": "\",\n    \"label\": \"baseline\",\n    \"user_sha256\": \"2b20e00446d1dad297e0e21785111e03cdbbd4d5e15b9f660863cecc0e1cd038\",\n    \"system_sha256\": \"6e6a5f5f9b4e55d0f84003022e57c1c6392b050c0b82f6c9c6f5b20a37e0e09f\",\n    \"schema_valid\": false\n  },\n  {\n    \"op\": \"CHAPTER_ASSESS\",\n    \"label\": \"candidate\",\n    \"user_sha256\": \"2b20e00446d1dad297e0e21785111e03cdbbd4d5e15b9f660863cecc0e1cd038\",\n    \"system_sha256\": \"859da833b12df47091b1361172917019916a970c097b22fa9c0b7404d748c0aa\",\n    \"schema_valid\": true\n  }\n]\n",
+  "truncated": true
+}

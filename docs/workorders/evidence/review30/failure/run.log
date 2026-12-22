@@ -1,0 +1,6 @@
+(EngineCore pid=1882161) ERROR 12-22 11:04:32 [core.py:1346] FileNotFoundError: [Errno 2] No such file or directory: 'ninja'
+(EngineCore pid=1882161) FileNotFoundError: [Errno 2] No such file or directory: 'ninja'
+(APIServer pid=1881644) RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda1        22T  1.7T   19T   9% /
+tmpfs           252G  5.1M  252G   1% /dev/shm
