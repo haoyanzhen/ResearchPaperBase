@@ -11,7 +11,7 @@ const preview = {confirmation_token:'proof', affected_items:[], blocked_reasons:
 const agentTrace = {actor_id:null, at:'2026-11-27T10:00:00Z', source_action:'Review.GenerateChapter', content_revision:'c2'};
 const humanTrace = {actor_id:'author', at:'2026-11-27T09:00:00Z', source_action:'Review.EditChapter', content_revision:'c1'};
 
-function setup({generatingBrief=false, legacyBrief=false, confirmed=true, content=manual as typeof manual|null, missingSource=false, conflict=false, confirmConflict=false, applyConflict=false, unavailable=false, finalBlocked=false, finalSaveUnavailable=false, status='active', actor='a'} = {}) {
+function setup({paged=false, incomplete=false, generatingBrief=false, legacyBrief=false, confirmed=true, content=manual as typeof manual|null, missingSource=false, conflict=false, confirmConflict=false, applyConflict=false, unavailable=false, finalBlocked=false, finalSaveUnavailable=false, status='active', actor='a'} = {}) {
   const outline = {id:'outline', revision:'o', title:'大纲', abstract_prompt:'摘要', confirmed_revision:confirmed?'o':null,
     chapters:[{id:'c', title:'第一章', key_points:['原文核验'], support_summary:'本章证据有限', risk_codes:['limited']}],
     review_issues:[{id:'i', description:'支撑不足', suggestion:'加入更多独立观测'}]};
@@ -21,8 +21,8 @@ function setup({generatingBrief=false, legacyBrief=false, confirmed=true, conten
   const final = {id:'f',revision:'f1',knowledge_version_id:'new',acceptance:'accepted',content:{content:'确切终稿 [1]'},
     references:[reference],citation_issues:[],review_history:[{id:'first-review',content_revision:'f1',knowledge_version_id:'new',
       issues:[{id:'final-issue',description:'请核对段落用词',suggestion:'统一术语'}]}]};
-  let chapter = {id:'c',revision:'c1',review_source_id:undefined as string|undefined,confirmed_revision:null as string|null,knowledge_version_id:content?'old':null, content, trace:content?{...(content.content_state==='agent_draft'?agentTrace:humanTrace),content_revision:'c1'}:null, evidence:content?[reference]:[],
-    review_history:content?[{id:'assess',content_revision:'c1',issues:[{id:'i',revision:'i1',resolution:'open',description:'曝光时间需核对',suggestion:'参见第二页',source_revision:'c1'}]}]:[],
+  let chapter = {review_count:paged ? 21 : undefined,id:'c',revision:'c1',review_source_id:undefined as string|undefined,confirmed_revision:null as string|null,knowledge_version_id:content?'old':null, content, trace:content?{...(content.content_state==='agent_draft'?agentTrace:humanTrace),content_revision:'c1'}:null, evidence:content?[reference]:[],
+    review_history:content?[{id:'assess',content_revision:'c1',incomplete:incomplete || undefined,issues:incomplete ? [] : [{id:'i',revision:'i1',resolution:'open' as 'open'|'ignored'|'applied',description:'曝光时间需核对',suggestion:'参见第二页',source_revision:'c1'}]}]:[],
     citation_issues:[] as {id:string;description:string;suggestion:string;source_revision:string}[]};
   const api = vi.fn(async (url:string) => {
     if (url.endsWith('model-options')) return {items:[{...model, available:true}]};
@@ -77,7 +77,7 @@ function setup({generatingBrief=false, legacyBrief=false, confirmed=true, conten
     if (url.endsWith('/chapters/c/source')) { chapter={...chapter,review_source_id:'c1'}; return chapter; }
     if (url.endsWith('/material-sources/c1/classification/confirm')) return {revision:'class-2',source:{content_revision:'c1'},classification:body.classification,confirmation_status:'confirmed'};
     if (url.endsWith('/chapters/c/review')) {
-      chapter={...chapter,review_history:[...chapter.review_history,{id:'independent',content_revision:'c1',issues:[
+      chapter={...chapter,review_count:paged ? 22 : undefined,review_history:[...chapter.review_history,{id:'independent',content_revision:'c1',incomplete:undefined,issues:[
         {id:'new-issue',revision:'i2',resolution:'open',description:'独立重审意见',suggestion:'限定结论',source_revision:'c1'},
       ]}]};
       return {};
@@ -114,7 +114,10 @@ function setup({generatingBrief=false, legacyBrief=false, confirmed=true, conten
     }
     throw Error(url);
   });
-  const props = {project:{id:'p',status,default_knowledge_version_id:'new'},actor,api:api as never,write:write as never,failed:vi.fn()};
+  const historyPage = async () => ({
+    data:{items:[...chapter.review_history].reverse(),total:chapter.review_count ?? 0},meta:{next_cursor:null},
+  });
+  const props = {historyPage:paged ? historyPage : undefined,project:{id:'p',status,default_knowledge_version_id:'new'},actor,api:api as never,write:write as never,failed:vi.fn()};
   const mount = () => render(<ReviewRuns {...props}/>);
   const view=mount();
   return {api,write,mount,view,open:async()=>{
@@ -658,4 +661,41 @@ test('cancelling B reloads a concurrent result for the open chapter A using the 
   expect(s.write.mock.calls[0].slice(0,2)).toEqual([root+'/r/tasks/job-b/cancel',
     {expected_revision:'revision-b',attempt_id:'attempt-b'}]);
   expect(await screen.findByLabelText('章节正文')).toHaveValue(generated.content);
+});
+
+test.each([false,true])('incomplete self-review preserves the draft through retry, paged=%s',async(paged)=>{
+  const s=setup({content:generated,incomplete:true,paged});
+  await s.open();
+  fireEvent.click(screen.getByRole('button',{name:'打开章节 第一章'}));
+  expect(await screen.findByText(/章节草稿已保存，自审未完成/)).toBeVisible();
+  if(paged) fireEvent.click(screen.getByRole('button',{name:'查看审查历史'}));
+  expect(await screen.findByText('该次自审未完成。')).toBeVisible();
+  expect(screen.queryByText('该次审查未提出修改建议。')).toBeNull();
+  expect(screen.getByLabelText('章节正文')).toHaveValue(generated.content);
+  fireEvent.click(screen.getByRole('button',{name:'重审当前章节'}));
+  if(paged){
+    await screen.findByText('章节审查记录（22）');
+    fireEvent.click(screen.getByRole('button',{name:'查看审查历史'}));
+  }
+  await screen.findByText('独立重审意见 限定结论');
+  expect(screen.queryByText(/章节草稿已保存，自审未完成/)).toBeNull();
+  expect(screen.getByText('该次自审未完成。')).toBeVisible();
+  expect(screen.getByLabelText('章节正文')).toHaveValue(generated.content);
+});
+
+test('unfinished prose shows a nonblocking warning that follows edits and ignores citation suffixes',async()=>{
+  const body='完整句。 [1 p1]\n\n条纹跟踪的功能在于 [1 p2][1 p3]\n\n另一句。\n\n结果成立。\n\n但同时存在 [1]';
+  const s=setup({content:{...generated,content:body}});
+  await s.open();
+  fireEvent.click(screen.getByRole('button',{name:'打开章节 第一章'}));
+  const editor=await screen.findByLabelText('章节正文');
+  expect(editor).toHaveValue(body);
+  expect(screen.getByText(/第 2、5 段可能未写完/)).toBeVisible();
+  expect(screen.getByRole('button',{name:'确认章节'})).toBeEnabled();
+  expect(screen.getByRole('button',{name:'重审当前章节'})).toBeEnabled();
+  fireEvent.change(editor,{target:{value:'完整句。 [1 p1]\n\n另一段仍有未解释的'}});
+  expect(screen.getByText(/第 2 段可能未写完/)).toBeVisible();
+  expect(screen.getByRole('button',{name:'保存人工修改'})).toBeEnabled();
+  fireEvent.change(editor,{target:{value:'完整句。 [1 p1]\n\n另一段仍有未解释的现象。'}});
+  expect(screen.queryByText(/段可能未写完/)).toBeNull();
 });

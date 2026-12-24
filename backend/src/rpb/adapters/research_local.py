@@ -78,7 +78,7 @@ class LocalHTTP(HTTPProvider):
         if not valid or protocol != "openai_chat" or response_format != "json":
             raise ProviderFailure("CONFIG_CONNECTION_FAILED")
         if self.streaming_chat and stage and path == "/chat/completions" and payload is not None:
-            progress = LocalStream(timeout, payload)
+            progress = LocalStream(timeout, payload, chapter=stage == "review_chapter")
             status = "failed"
             tokens = (None, None)
             try:

@@ -464,9 +464,27 @@ def chapter_history_summary(chapter):
     for record in history:
         if record["content_revision"] == chapter["revision"]:
             issues = [issue for issue in record["issues"] if issue.get("omitted_evidence")]
-            if issues:
+            if issues or (record is history[-1] and record.get("incomplete")):
                 current.append(dict(record, issues=issues))
     return dict(chapter, review_history=current, review_count=len(history))
+
+
+def chapter_preview(conn, project, actor, state, chapter_id):
+    saved = state.get("chapter_previews", {}).get(chapter_id)
+    if (
+        not saved
+        or saved["owner"] != str(actor)
+        or saved["epoch"] != str(project["authority_epoch"])
+    ):
+        return {}
+    try:
+        if not dependency_allowed(saved["dependencies"], load(conn, project), actor, project):
+            return {}
+        verify_chapter_references(conn, project["id"], saved["draft"])
+    except ValueError, AccountError:
+        # A revoked preview must not block access to the user's original chapter.
+        return {}
+    return {"unverified_draft": saved["draft"]}
 
 
 def verify_chapter_references(
@@ -983,7 +1001,11 @@ class ReviewStore(ReviewExecution):
             verify_chapter_references(conn, project["id"], chapter)
         if op == "chapter":
             proofs = [confirmation(*confirm_args)] if can_confirm else []
-            return dict(chapter, confirmations=proofs)
+            return dict(
+                chapter,
+                confirmations=proofs,
+                **chapter_preview(conn, project, actor, state, chapter["id"]),
+            )
         if not outline["confirmed_revision"]:
             raise AccountError("STATE_OPERATION_NOT_ALLOWED", 409)
         require_revision(chapter["revision"], body.get("expected_revision"))

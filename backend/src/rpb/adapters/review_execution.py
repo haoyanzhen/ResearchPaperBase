@@ -69,6 +69,7 @@ def append_chapter_review(chapter, proposal, version, now):
             "id": identity,
             "knowledge_version_id": version,
             "content_revision": chapter["revision"],
+            **({"incomplete": True} if proposal.get("review_incomplete") else {}),
             "created_at": stamp(now),
             "issues": review_issues(
                 proposal.get("review_issues", []),
@@ -450,8 +451,6 @@ class ReviewExecution:
                 self.finish_final(state, row, proposal, version, now, deps)
             else:
                 chapter = state["chapters"][str(row["chapter_id"])]
-                if chapter["content"]:
-                    state["archive"].append(copy.deepcopy(chapter))
                 for ref in proposal["evidence"]:
                     registered = conn.scalar(
                         sa.select(evidence.c.body).where(
@@ -462,6 +461,27 @@ class ReviewExecution:
                     )
                     if registered != ref:
                         raise ValueError("Unregistered chapter evidence")
+                if proposal.get("unverified"):
+                    # The failed job and its readable preview commit atomically. Keep
+                    # this outside chapters so it cannot enter confirmation or export.
+                    state.setdefault("chapter_previews", {})[chapter["id"]] = {
+                        "owner": str(row["owner_id"]),
+                        "epoch": str(project["authority_epoch"]),
+                        "dependencies": deps,
+                        "draft": {
+                            "task_id": str(row["id"]),
+                            "knowledge_version_id": version,
+                            "markdown": proposal["markdown"],
+                            "evidence": proposal["evidence"],
+                            "unverified_paragraphs": proposal["unverified_paragraphs"],
+                        },
+                    }
+                    update_task(conn, row, "failed", now, "PROVIDER_RESPONSE_INVALID")
+                    persist(conn, run, now)
+                    return
+                state.get("chapter_previews", {}).pop(chapter["id"], None)
+                if chapter["content"]:
+                    state["archive"].append(copy.deepcopy(chapter))
                 write_content(
                     chapter, proposal["markdown"], None, "Review.GenerateChapter", stamp(now)
                 )

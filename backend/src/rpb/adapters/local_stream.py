@@ -1,5 +1,6 @@
 """Bounded vLLM chat stream. Only validated adapter responses leave the worker."""
 
+import http.client
 import json
 import logging
 import math
@@ -10,6 +11,8 @@ from time import monotonic
 from typing import Any
 from uuid import uuid4
 
+from rpb.adapters.llm_provider import ProviderFailure
+
 log = logging.getLogger(__name__)
 
 
@@ -19,8 +22,17 @@ answer_content: ContextVar[Callable[[str], None] | None] = ContextVar(
 )
 
 
+class InterruptedChapterStream(ProviderFailure):
+    """Private partial response, never a completed chat or a public error message."""
+
+    def __init__(self, parts: list[str]):
+        super().__init__("PROVIDER_RESPONSE_INVALID", submitted=True)
+        self.text = "".join(parts)
+
+
 class LocalStream:
-    def __init__(self, timeout: int, body: dict[str, Any]) -> None:
+    def __init__(self, timeout: int, body: dict[str, Any], *, chapter: bool = False) -> None:
+        self.chapter = chapter
         self.start = monotonic()
         self.first = min(timeout, 120)
         self.idle = min(timeout, 60)
@@ -73,7 +85,15 @@ class LocalStream:
     def read(self, response: Any) -> dict[str, Any]:
         if response.getheader("Content-Type", "").split(";")[0].strip() != "text/event-stream":
             raise ValueError("expected SSE")
-        parts = []
+        parts: list[str] = []
+        try:
+            return self._receive(response, parts)
+        except OSError, http.client.IncompleteRead:
+            if self.chapter and parts:
+                raise InterruptedChapterStream(parts) from None
+            raise
+
+    def _receive(self, response: Any, parts: list[str]) -> dict[str, Any]:
         finish = None
         usage = None
         remaining = 8 * 1024 * 1024
@@ -82,8 +102,11 @@ class LocalStream:
             line = response.readline(65537)
             self.check()
             remaining -= len(line)
+            if not line and self.chapter and parts:
+                raise InterruptedChapterStream(parts)
             if not line or len(line) > 65536 or remaining < 0:
                 raise ValueError("incomplete or oversized stream")
+            terminated = line.endswith((b"\n", b"\r"))
             line = line.strip()
             if not line or line.startswith(b":"):
                 continue
@@ -92,9 +115,33 @@ class LocalStream:
             data = line[5:].strip()
             if data == b"[DONE]":
                 if finish is None:
+                    if self.chapter and parts:
+                        raise InterruptedChapterStream(parts)
                     raise ValueError("missing completion")
                 break
-            event = json.loads(data)
+            try:
+                event = json.loads(data)
+            except ValueError:
+                # readline returned the last bytes of a broken frame. Never use
+                # those bytes as content, or tolerate a complete malformed event.
+                if self.chapter and parts and not terminated and data.startswith(b"{"):
+                    raise InterruptedChapterStream(parts) from None
+                raise
+            if self.chapter and "error" in event:
+                # Only the observed abnormal JSON generation abort is recoverable.
+                error = event["error"]
+                if (
+                    parts
+                    and isinstance(error, dict)
+                    and error.get("code") == "invalid_parameter_error"
+                    and error.get("type") == "invalid_request_error"
+                    and str(error.get("message")).startswith(
+                        "Model output became abnormal while generating "
+                        "a JSON response for response_format."
+                    )
+                ):
+                    raise InterruptedChapterStream(parts)
+                raise ValueError("provider rejected the stream")
             choices = event["choices"]
             if event.get("usage") is not None:
                 usage = event["usage"]
@@ -106,6 +153,13 @@ class LocalStream:
             delta = choice["delta"]
             if not isinstance(delta, dict):
                 raise ValueError("invalid delta")
+            if self.chapter and (
+                delta.get("refusal")
+                or delta.get("tool_calls")
+                or delta.get("function_call")
+                or choice.get("finish_reason") not in (None, "stop", "length")
+            ):
+                raise ValueError("unsupported chapter response")
             content = delta.get("content")
             if content is not None and not isinstance(content, str):
                 raise ValueError("invalid content")
@@ -127,7 +181,7 @@ class LocalStream:
                     last = now
                 self.advance("generation", self.idle)
             sink = answer_content.get()
-            if content and sink is not None:
+            if content and not self.chapter and sink is not None:
                 sink(content)
             finish = choice.get("finish_reason")
         result: dict[str, Any] = {

@@ -101,11 +101,16 @@ def test_queued_outline_keeps_version_and_cancelled_first_chapter_keeps_identity
             "markdown": "独立校准稿",
             "evidence": [],
             "review_issues": [],
+            "review_incomplete": True,
             "input_dependencies": other_inputs,
         },
     )
     finished_other = client.get(other_url).json()["data"]
     assert finished_other["content"]["content"] == "独立校准稿"
+    record = finished_other["review_history"][-1]
+    assert record["incomplete"] and record["issues"] == []
+    assert record["content_revision"] == finished_other["revision"]
+    assert record["knowledge_version_id"] == second_version
     assert chapter() == pending
     submit(
         task["cancel_url"],

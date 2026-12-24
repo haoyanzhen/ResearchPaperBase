@@ -16,6 +16,7 @@ from urllib.parse import quote
 from uuid import NAMESPACE_URL, uuid5
 
 from rpb.adapters.llm_provider import HTTPProvider, ProviderFailure
+from rpb.adapters.local_stream import InterruptedChapterStream
 from rpb.adapters.research_agent_prompts import (
     ADVISE,
     AMEND,
@@ -54,7 +55,16 @@ from rpb.adapters.research_scientific_review import (
     supported_quotes,
     verdict_conflict,
 )
-from rpb.adapters.review_generation import JSON_PROMPTS
+from rpb.adapters.review_generation import (
+    CHAPTER,
+    CHAPTER_ASSESS,
+    CHAPTER_RETRY,
+    CHAPTER_REVIEW,
+    JSON_PROMPTS,
+    ChapterDraft,
+    IncompleteChapter,
+    unfinished_rows,
+)
 from rpb.modules.account_config.domain.llm_profiles import compile_for_model
 from rpb.modules.knowledge.domain.evidence_budget import GenerationCapacity
 
@@ -1040,10 +1050,34 @@ class ResearchProvider:
         """Execute one typed Review proposal with the same verified request accounting."""
         if system not in JSON_PROMPTS:
             raise ValueError("Unknown Review operation")
-        raw = self._complete(
-            config, model, secret, (), query, sources, authorize, None, system, "review_generation"
-        )
+        try:
+            raw = self._complete(
+                config,
+                model,
+                secret,
+                (),
+                query,
+                sources,
+                authorize,
+                None,
+                system,
+                "review_generation",
+            )
+        except InterruptedChapterStream as exc:
+            if system not in (CHAPTER, CHAPTER_RETRY) or (secret and secret in exc.text):
+                raise ProviderFailure("PROVIDER_RESPONSE_INVALID") from None
+            raise IncompleteChapter(unfinished_rows(exc.text), interrupted=True) from None
         parsed = parse_review_json(raw)
+        if system in (CHAPTER, CHAPTER_RETRY) and not isinstance(parsed, dict):
+            if not isinstance(parsed, list):
+                raise IncompleteChapter(unfinished_rows(raw))
+            try:
+                return ChapterDraft.model_validate({"paragraphs": parsed}).model_dump()
+            except ValueError:
+                raise IncompleteChapter(parsed) from None
+        if system in (CHAPTER_ASSESS, CHAPTER_REVIEW) and isinstance(parsed, list):
+            # Some JSON-mode providers return the complete issues array directly.
+            return {"issues": parsed}
         if not isinstance(parsed, dict):
             raise ProviderFailure("PROVIDER_RESPONSE_INVALID")
         return parsed
@@ -1100,6 +1134,9 @@ class ResearchProvider:
             audit.update(status="rejected", reason=getattr(exc, "code", "capacity_unavailable"))
             if record_capacity is not None:
                 record_capacity(audit)
+            if system == CHAPTER_ASSESS and isinstance(exc, ValueError):
+                # A valid draft can exceed the second request's remaining context.
+                raise ProviderFailure("CONFIG_CONNECTION_FAILED") from exc
             raise
         audit["status"] = "allowed"
         if record_capacity is not None:
@@ -1107,6 +1144,7 @@ class ResearchProvider:
         path, body = budgeted_request(
             config, model, history, query, evidence, capacity.output_reserve, system=system
         )
+        writing = system in (CHAPTER, CHAPTER_RETRY)
         response = self.http.request(
             config["base_url"],
             path,
@@ -1116,40 +1154,82 @@ class ResearchProvider:
             body,
             config["timeout_seconds"],
             authorize,
-            **({"stage": stage} if getattr(self.http, "streaming_chat", False) else {}),
+            **(
+                {"stage": "review_chapter" if writing else stage}
+                if getattr(self.http, "streaming_chat", False)
+                else {}
+            ),
         )
         try:
+            truncated = False
             protocol = config["protocol"]
             if protocol == "openai_chat":
                 item = response["choices"][0]
-                text = item["message"]["content"]
+                if writing and (item.get("message") or {}).get("refusal"):
+                    raise ProviderFailure("PROVIDER_RESPONSE_INVALID")
+                if writing and item.get("finish_reason") == "length":
+                    truncated = True
+                text = (item.get("message") or {}).get("content")
                 if (
                     item.get("finish_reason") == "length"
                     and system.startswith(ANSWER)
                     and isinstance(text, str)
                 ):
                     text = PartialText(text)
-                elif item.get("finish_reason") != "stop":
+                elif not truncated and item.get("finish_reason") != "stop":
                     raise ValueError()
             elif protocol == "openai_responses":
-                if response.get("status") != "completed":
+                if (
+                    writing
+                    and response.get("status") == "incomplete"
+                    and (response.get("incomplete_details") or {}).get("reason")
+                    == "max_output_tokens"
+                ):
+                    truncated = True
+                if not truncated and response.get("status") != "completed":
                     raise ValueError()
+                if writing and any(
+                    part.get("type") == "refusal"
+                    for message in response.get("output", [])
+                    if message.get("type") == "message"
+                    for part in message["content"]
+                ):
+                    raise ProviderFailure("PROVIDER_RESPONSE_INVALID")
                 text = "".join(
                     part["text"]
-                    for item in response["output"]
+                    for item in response.get("output", [])
                     if item.get("type") == "message"
                     for part in item["content"]
                     if part.get("type") == "output_text"
                 )
             elif protocol == "anthropic_messages":
-                if response.get("stop_reason") not in {"end_turn", "stop_sequence"}:
+                if writing and response.get("stop_reason") == "max_tokens":
+                    truncated = True
+                if not truncated and response.get("stop_reason") not in {
+                    "end_turn",
+                    "stop_sequence",
+                }:
                     raise ValueError()
-                text = "".join(p["text"] for p in response["content"] if p.get("type") == "text")
+                text = "".join(
+                    p["text"] for p in response.get("content", []) if p.get("type") == "text"
+                )
             else:
                 item = response["candidates"][0]
-                if item.get("finishReason") != "STOP":
+                if writing and item.get("finishReason") == "MAX_TOKENS":
+                    truncated = True
+                if not truncated and item.get("finishReason") != "STOP":
                     raise ValueError()
-                text = "".join(p["text"] for p in item["content"]["parts"] if not p.get("thought"))
+                text = "".join(
+                    p["text"]
+                    for p in item.get("content", {}).get("parts", [])
+                    if not p.get("thought")
+                )
+            if truncated:
+                if isinstance(text, str) and not (secret and secret in text):
+                    raise IncompleteChapter(unfinished_rows(text))
+                raise IncompleteChapter()
+            if writing and isinstance(text, str) and not text.strip():
+                raise IncompleteChapter()
             if not isinstance(text, str) or not text.strip() or (secret and secret in text):
                 raise ValueError()
         except ValueError, KeyError, TypeError, IndexError:

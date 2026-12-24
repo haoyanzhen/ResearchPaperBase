@@ -185,3 +185,14 @@
 .review-progress nav { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.5rem; }
 .review-progress [aria-current="step"] { outline: 2px solid #237568; outline-offset: 1px; }
 .review-progress small { display: inline-block; margin: .35rem; }
+
+.unverified-draft {
+  background: #fff9ed;
+  color: #523b1b;
+  border-left: 4px solid #b37b24;
+  padding: 1rem;
+  margin-block: 1rem;
+  overflow-wrap: anywhere;
+}
+.unverified-draft h5 { margin: 0; font-size: 1rem; }
+.unverified-draft textarea { display: block; width: 100%; box-sizing: border-box; line-height: 1.65; }

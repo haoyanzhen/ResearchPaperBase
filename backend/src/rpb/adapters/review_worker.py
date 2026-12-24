@@ -6,6 +6,8 @@ from dataclasses import replace
 from typing import Any, Protocol
 from uuid import UUID
 
+from pydantic import ValidationError
+
 from rpb.adapters import review_generation as g
 from rpb.adapters.immutable_files import ImmutableFileStore
 from rpb.adapters.knowledge_evidence import paper, register, resolve
@@ -42,6 +44,46 @@ class ReviewModel(Protocol):
     def review_proposal(
         self, config, model, secret, query, sources, authorize, system
     ) -> dict[str, Any]: ...
+
+
+def write_chapter(ask, brief, passages, secret):
+    candidates = []
+    for prompt in (g.CHAPTER, g.CHAPTER_RETRY):
+        try:
+            raw = ask(prompt, brief)
+        except g.IncompleteChapter as error:
+            candidates.append(error.partial)
+            if error.interrupted:
+                break
+            continue
+        except ProviderFailure as error:
+            if candidates and error.code == "PROVIDER_TIMEOUT":
+                break
+            raise
+        try:
+            draft = g.ChapterDraft.model_validate(raw)
+        except ValidationError:
+            candidates.append(raw)
+            continue
+        try:
+            markdown, citations = g.render_chapter(draft, passages)
+        except ValueError:
+            if prompt == g.CHAPTER:
+                raise
+            candidates.append(raw)
+            break
+        return (
+            draft,
+            {
+                "markdown": markdown,
+                "citation_format": PAPER_PASSAGE,
+                "evidence": [c["evidence"] for c in citations],
+                "review_issues": [],
+            },
+            citations,
+        )
+    preview, citations = g.best_chapter_preview(candidates, passages, secret)
+    return None, preview, citations
 
 
 class ReviewWorker:
@@ -270,18 +312,29 @@ class ReviewWorker:
             issues, omission_locations = assessment.grounded_issues(passages)
             proposal = {"review_issues": issues}
         elif chapter:
-            draft = g.ChapterDraft.model_validate(ask(g.CHAPTER, brief))
-            markdown, citations = g.render_chapter(draft, passages)
-            assessment = g.ChapterAssessment.model_validate(
-                ask(g.CHAPTER_ASSESS, g.assessment_context(brief, draft), derived=True)
-            )
-            issues, omission_locations = assessment.grounded_issues(passages)
-            proposal = {
-                "markdown": markdown,
-                "citation_format": PAPER_PASSAGE,
-                "evidence": [c["evidence"] for c in citations],
-                "review_issues": issues,
-            }
+            draft, proposal, citations = write_chapter(ask, brief, passages, secret)
+            if draft is not None:
+                # Only the automatic critique is optional. Dispatch authorization and
+                # the normal fenced commit still apply to the rendered chapter.
+                try:
+                    raw = ask(g.CHAPTER_ASSESS, g.assessment_context(brief, draft), derived=True)
+                except ProviderFailure as error:
+                    if error.code not in {
+                        "PROVIDER_RESPONSE_INVALID",
+                        "PROVIDER_TIMEOUT",
+                        "PROVIDER_RATE_LIMITED",
+                        "CONFIG_CONNECTION_FAILED",
+                    }:
+                        raise
+                    proposal["review_incomplete"] = True
+                else:
+                    try:
+                        critique = g.ChapterAssessment.model_validate(raw)
+                        proposal["review_issues"], omission_locations = critique.grounded_issues(
+                            passages
+                        )
+                    except ValueError:
+                        proposal["review_incomplete"] = True
         else:
             outline = g.Outline.model_validate(ask(g.OUTLINE, brief))
             assessment = g.OutlineAssessment.model_validate(

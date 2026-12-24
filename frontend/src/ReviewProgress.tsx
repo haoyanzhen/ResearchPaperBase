@@ -36,8 +36,8 @@ type Chapter = {id:string;title:string};
 type Summary = {id:string;revision?:string;confirmed_revision?:string|null;
   outline_reconfirmation_required?:boolean; brief_reconfirmation_required?:boolean};
 
-export function ReviewProgress({tasks,chapters,summaries,selected,locked,open,cancel}:{
-  tasks: ReviewTask[]; chapters: Chapter[]; summaries?: Summary[]; selected?:string;
+export function ReviewProgress({tasks,chapters,summaries,previewTask,selected,locked,open,cancel}:{
+  tasks: ReviewTask[]; chapters: Chapter[]; summaries?: Summary[]; previewTask?:string; selected?:string;
   locked:boolean; open?:(id:string)=>void; cancel?:(task:ReviewTask)=>void;
 }) {
   const active = tasks.filter(running);
@@ -70,7 +70,7 @@ export function ReviewProgress({tasks,chapters,summaries,selected,locked,open,ca
         }}>取消任务{title(task) ? ' · '+title(task) : ''}</button>}
     </div>)}
     {!!active.length && <small>后台任务会继续运行，重新打开综述即可查看进度。</small>}
-    {outstanding.map(latest=>
+    {outstanding.filter(task=>task.task_id!==previewTask).map(latest=>
       <p key={latest.task_id} role={latest.execution_status==='failed'?'alert':'status'}>
         {latest.execution_status==='failed'?'生成任务失败 '+(latest.error?.code ?? ''):'任务已取消'} · {action(latest)} {title(latest)}。
         {cancel && '请核对模型和材料后，在对应位置手动重试。'}

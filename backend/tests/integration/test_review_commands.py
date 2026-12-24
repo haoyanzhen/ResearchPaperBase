@@ -357,13 +357,38 @@ def test_chapter_pending_generation_edit_and_scoped_regeneration(subject, db):
         commit_markdown("Late response from the failed attempt")
     unchanged_content(latest, confirmable=False)
     job = store.claim()
+    store.finish(
+        job,
+        {
+            "unverified": True,
+            "unverified_paragraphs": [1],
+            "markdown": "Incomplete preview",
+            "evidence": [],
+            "input_dependencies": job["input_dependencies"],
+        },
+    )
+    retained = c.get(chapter_url).json()["data"]
+    assert retained.pop("unverified_draft")["markdown"] == "Incomplete preview"
+    assert retained.pop("confirmations")[0]["subject_revision"] == latest["revision"]
+    assert retained == {k: v for k, v in latest.items() if k != "confirmations"}
+    assert "Incomplete preview" not in c.get(url).text
+    with engine.begin() as conn:
+        conn.execute(
+            projects.update()
+            .where(projects.c.id == UUID(root.split("/")[-1]))
+            .values(authority_epoch=projects.c.authority_epoch + 1)
+        )
+    unchanged_content(latest)
+    generate["confirmation_token"] = preview(latest)["confirmation_token"]
+    assert post(c, h, chapter_url + "/generate", generate, "retry-after-preview").status_code == 202
+    job = store.claim()
     commit_markdown("Replacement draft")
     new = c.get(chapter_url).json()["data"]
     assert (
         new["content"]["content_state"] == "agent_draft"
         and new["content"]["content"] == "Replacement draft"
     )
-    assert new["revision"] != latest["revision"]
+    assert new["revision"] != latest["revision"] and "unverified_draft" not in new
 
     def confirm_body(target, proof):
         return dict(
@@ -549,7 +574,8 @@ def test_chapter_pending_generation_edit_and_scoped_regeneration(subject, db):
         assert [t["execution_status"] for t in c.get(url).json()["data"]["tasks"]] == [
             "succeeded",
             "succeeded",
-            "failed",
+            "failed",  # authority changed before commit
+            "failed",  # unverified preview only
             "succeeded",
         ]
 

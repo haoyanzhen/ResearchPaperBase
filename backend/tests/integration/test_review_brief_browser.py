@@ -1,6 +1,7 @@
 """Independently reopen new and legacy briefs through Chromium and real storage."""
 
 import json
+from io import BytesIO
 from urllib.parse import parse_qs, urlparse
 from uuid import UUID, uuid4
 
@@ -21,10 +22,25 @@ from rpb.adapters.first_publication_worker import FirstPublicationWorker
 from rpb.adapters.immutable_files import ImmutableFileStore
 from rpb.adapters.knowledge_tables import versions
 from rpb.adapters.llm import event_record
+from rpb.adapters.local_stream import LocalStream
 from rpb.adapters.project import projects
+from rpb.adapters.research_provider import ResearchProvider
 from rpb.adapters.review_tables import runs, tasks
 from rpb.adapters.review_worker import ReviewWorker
 from rpb.adapters.run_tables import runs as construction_runs
+
+
+class StreamModel(ResearchProvider):
+    def _complete(self, *args):
+        class Stream(BytesIO):
+            def getheader(self, *args):
+                return "text/event-stream"
+
+        raw = '[{"text":"可读观测。","passages":["P1","P999"]},{"text":"未完的结论","passages":['
+        frame = {"choices": [{"index": 0, "delta": {"content": raw}}]}
+        return LocalStream(120, {}, chapter=True).read(
+            Stream(b"data: " + json.dumps(frame).encode() + b"\n\n")
+        )
 
 
 def test_independent_review_brief_browser_legacy(browser_app):
@@ -72,9 +88,18 @@ def test_independent_review_brief_browser_legacy(browser_app):
         expect(panel.get_by_text(f"简报知识版本 {version}", exact=True)).to_be_visible()
 
 
-@pytest.mark.parametrize("publish_at", ["chapter_admitted", "run_completed"])
+@pytest.mark.parametrize(
+    ("publish_at", "incomplete"),
+    [
+        ("chapter_admitted", False),
+        ("run_completed", False),
+        ("chapter_admitted", True),
+        ("recover", False),
+        ("recover-stream", False),
+    ],
+)
 def test_independent_review_brief_browser_persisted_expansion(
-    monkeypatch, request, tmp_path, publish_at
+    monkeypatch, request, tmp_path, publish_at, incomplete
 ):
     page, _, app, client, headers, root = configured_browser(monkeypatch, request)
     engine = request.getfixturevalue("browser_app")[2]
@@ -155,6 +180,8 @@ def test_independent_review_brief_browser_persisted_expansion(
     expect(panel.get_by_text("未记录", exact=True)).to_be_visible()
     expanded = {"topic": "扩写主题原文", "scope": "扩写研究范围", "background": "研究背景原文"}
 
+    recover = publish_at in ("recover", "recover-stream")
+
     class Model(Reply):
         def review_proposal(self, config, model, secret, query, evidence, authorize, system):
             with authorize():
@@ -176,9 +203,28 @@ def test_independent_review_brief_browser_persisted_expansion(
                     return {"abstract": "观测结果摘要", "keywords": ["观测"]}
                 if system == g.FINAL_REVIEW:
                     return {"issues": []}
+                if (
+                    recover
+                    and publish_at == "recover-stream"
+                    and system in (g.CHAPTER, g.CHAPTER_RETRY, g.CHAPTER_ASSESS)
+                ):
+                    # An interrupted first response must not start another call or audit.
+                    assert system == g.CHAPTER
+                    return StreamModel().review_proposal(
+                        config, model, secret, query, evidence, authorize, system
+                    )
+                if recover and system in (g.CHAPTER, g.CHAPTER_RETRY):
+                    return {
+                        "paragraphs": [
+                            {"text": "可读观测。", "passages": ["P1", "P999"]},
+                            {"text": "未完的结论"},
+                        ]
+                    }
                 if system == g.CHAPTER:
                     assert {item["asset_id"] for item in evidence} == {first_asset}
                     return {"paragraphs": [{"text": "已核验观测。", "passages": ["P1"]}]}
+                if incomplete and system == g.CHAPTER_ASSESS:
+                    return {"issues": [{"description": "incomplete response"}]}
                 if system in {g.CHAPTER_ASSESS, g.CHAPTER_REVIEW}:
                     selected = "P1"
                     if system == g.CHAPTER_REVIEW:
@@ -269,13 +315,43 @@ def test_independent_review_brief_browser_persisted_expansion(
             next_version = publish_next()
         assert ReviewWorker(app.state.review_store, tmp_path, QueryPort, Model()).run_once()
         task = client.get(response.value.json()["data"]["status_url"]).json()["data"]
+        if recover:
+            assert task["execution_status"] == "failed" and "可读观测" not in str(task)
+            return
         assert task["execution_status"] == "succeeded", task
         assert task["knowledge_version_id"] == expected_version
         print(f"Review {run_id} {endpoint} task {task['task_id']} bound to {expected_version}")
 
+    if recover:
+        run_url = root + "/review-runs/" + run_id
+        (summary,) = client.get(run_url).json()["data"]["chapter_summaries"]
+        chapter_url = run_url + "/chapters/" + summary["id"]
+        before = client.get(chapter_url).json()["data"]
+        execute("生成章节草稿", "/generate")
+        preview = page.get_by_role("region", name="未核验草稿")
+        expect(preview).to_be_visible(timeout=10000)
+        after = client.get(chapter_url).json()["data"]
+        draft = after.pop("unverified_draft")
+        assert before == after and draft["unverified_paragraphs"] == [1, 2]
+        assert "可读观测" not in client.get(run_url).text
+        assert draft["knowledge_version_id"] == str(version)
+        open_original(preview, draft["evidence"][0], "草稿引用")
+        editor = preview.get_by_label("草稿文本")
+        expect(editor).to_have_value("可读观测。 [1 p1]\n\n未完的结论")
+        editor.fill("临时修改")
+        page.reload()
+        expect(editor).to_have_value(draft["markdown"], timeout=10000)
+        recover = False
+        publish_at = "chapter_admitted"
     execute("生成章节草稿", "/generate")
+    expect(page.get_by_role("region", name="未核验草稿")).to_have_count(0, timeout=10000)
     sidebar = page.get_by_role("complementary", name="未引用的重要知识资产")
-    expect(sidebar.get_by_text("当前修订的审查没有指出可定位的遗漏资产。")).to_be_visible()
+    if incomplete:
+        expect(sidebar.get_by_text("自审未完成，尚无法判断是否有遗漏资产。")).to_be_visible()
+        expect(page.get_by_text("章节草稿已保存，自审未完成", exact=False)).to_be_visible()
+        expect(page.get_by_text("该次审查未提出修改建议。")).to_have_count(0)
+    else:
+        expect(sidebar.get_by_text("当前修订的审查没有指出可定位的遗漏资产。")).to_be_visible()
     editor = page.get_by_role("textbox", name="章节正文")
     expect(editor).to_have_value("已核验观测。 [1 p1]")
     refs = page.get_by_role("region", name="章节引用", exact=True)
@@ -296,6 +372,19 @@ def test_independent_review_brief_browser_persisted_expansion(
     node = next(n for n in graph.value.json()["data"]["nodes"] if n["id"] == focus)
     expect(original.get_by_label("原版节点摘要")).to_have_text(f"{node['label']} · {node['kind']}")
     original.get_by_role("button", name="关闭章节引用").click()
+    if incomplete:
+        assert chapter["review_history"][-1]["incomplete"] is True
+        execute("重审当前章节", "/review")
+        expect(sidebar.get_by_text("遗漏本次审查的观测论文")).to_be_visible()
+        expect(page.get_by_text("章节草稿已保存，自审未完成", exact=False)).to_have_count(0)
+        expect(page.get_by_text("该次自审未完成。")).to_be_visible()
+        reviewed = client.get(run_url + "/chapters/" + summary["id"]).json()["data"]
+        assert reviewed["review_history"][0] == chapter["review_history"][0]
+        assert reviewed["review_history"][-1]["knowledge_version_id"] == str(next_version)
+        for key in ("content", "revision", "knowledge_version_id", "evidence"):
+            assert reviewed[key] == chapter[key]
+        page.close()
+        return
     if publish_at == "run_completed":
         page.get_by_role("button", name="确认章节", exact=True).click()
         confirm = page.get_by_role("dialog", name="章节确认")
@@ -326,7 +415,9 @@ def test_independent_review_brief_browser_persisted_expansion(
         saved = page.get_by_role("region", name="已保存终稿")
         assert final["references"] == [reference]
         saved.get_by_role("button", name="查看正文此处引用 [1]", exact=True).click()
-        expect(saved.locator("blockquote")).to_contain_text(frozen[reference["locator"]["start_offset"]:reference["locator"]["end_offset"]])
+        expect(saved.locator("blockquote")).to_contain_text(
+            frozen[reference["locator"]["start_offset"] : reference["locator"]["end_offset"]]
+        )
         saved.get_by_role("button", name="关闭终稿引用").click()
         open_original(saved, reference, "终稿引用")
         expect(saved.get_by_text(f"证据版本 {version}", exact=True)).to_be_visible()

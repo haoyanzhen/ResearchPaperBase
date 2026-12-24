@@ -2,9 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import type { Evidence } from './researchStream';
 
 export type ChapterReviewRecord = {
+  incomplete?: boolean;
   id: string; content_revision: string; knowledge_version_id?: string;
   issues: {id: string; source_revision: string; description: string; omitted_evidence?: Evidence[]}[];
 };
+export function selfReviewIncomplete(records: ChapterReviewRecord[] | undefined, revision?: string) {
+  const latest = records?.at(-1);
+  return latest?.incomplete && latest.content_revision === revision;
+}
+
 export type CitationOccurrence = {start:number; end:number; evidence_ids:string[]};
 export type ReviewCitationFormat = 'paper_passage';
 function referenceGroups(references: Evidence[]) {
@@ -23,7 +29,7 @@ function referenceGroups(references: Evidence[]) {
 type Props = {
   citationFormat?: ReviewCitationFormat | null;
   manuscript?: {text:string; occurrences?: CitationOccurrence[]};
-  label?:'章节引用'|'大纲支撑证据'|'终稿引用'; historical?: boolean; chapterVersion?: string | null; chapterRevision?: string; reviews?: ChapterReviewRecord[];
+  label?:'草稿引用'|'章节引用'|'大纲支撑证据'|'终稿引用'; historical?: boolean; chapterVersion?: string | null; chapterRevision?: string; reviews?: ChapterReviewRecord[];
   project: string; actor: string; references: Evidence[]; markdown: string;
   api: <T>(url: string, init?: RequestInit) => Promise<T>;
   failed: (reason: unknown) => void;
@@ -167,7 +173,9 @@ export function ReviewReferences({ project, actor, references, markdown, api, fa
         <button key={ref.id} aria-label={`查看${label} [${index + 1}]`} onClick={() => void open(ref)}>[{index + 1}] 查看原文</button>)}
     {chapterRevision && !historical && <aside aria-label="未引用的重要知识资产">
       <h5>未引用的重要知识资产</h5>
-      {omissions.size === 0 && <p>当前修订的审查没有指出可定位的遗漏资产。</p>}
+      {omissions.size === 0 && <p>{selfReviewIncomplete(reviews, chapterRevision)
+        ? '自审未完成，尚无法判断是否有遗漏资产。'
+        : '当前修订的审查没有指出可定位的遗漏资产。'}</p>}
       {Array.from(omissions, ([key, findings]) => <div key={key}>
         {Array.from(findings, ([id, {ref, reason}]) => <div key={id}>
           <p>{reason}</p>
