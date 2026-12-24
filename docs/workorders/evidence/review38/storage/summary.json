@@ -1,0 +1,25 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review38/storage/tests.xml",
+  "exit_code": 1,
+  "status": "failed",
+  "counts": {
+    "tests": 54,
+    "passed": 53,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "issues": [
+    {
+      "test": "tests.integration.test_review_commands::test_chapter_pending_generation_edit_and_scoped_regeneration",
+      "message": "AssertionError: assert ['succeeded',..., 'succeeded'] == ['succeeded',..., 'succeeded']\n  \n  At index 3 diff: 'failed' != 'succeeded'\n  Left contains one more item: 'succeeded'\n  Use -v to get more diff\nsubject = (<test_search_terms.TermsClient object at 0x11baedeb0>, {'Origin': 'http://127.0.0.1:8000', 'X-CSRF-Token': 'VXc0ts8VO...648b2cd2ce9e943fdb?host=%2Fprivate%2Ftmp%2Frpb-db-d9ee4k64&port=5432), b'pzEjRw-q3V2PpSTyIOi8cC-O91UKwtoJM1rXG8NEYJE=')\ndb = (Engine(postgresql+psycopg://rpb_test_56db45dc68084b648b2cd2ce9e943fdb:***@/rpb_test_56db45dc68084b648b2cd2ce9e943fdb?host=%2Fprivate%2Ftmp%2Frpb-db-d9ee4k64&port=5432), <alembic.config.Config object at 0x10c6457f0>)\n\n    def test_chapter_pending_generation_edit_and_scoped_regeneration(subject, db):\n        c, h, root, app, engine, _ = subject\n        version = seed_version(engine, root.split(\"/\")[-1])\n        model = ready(subject, materials=False)\n        result = post(\n            c, h, root + \"/review-runs\", {\"topic\": \"Observations\", \"model_selection\": model}\n        ).json()[\"data\"]\n        run = result[\"run\"]\n        store = app.state.review_store\n        url = root + \"/review-runs/\" + run[\"id\"]\n        brief = c.get(url + \"/brief\").json()[\"data\"]\n        assert brief[\"topic\"] == \"Observations\" and brief[\"expanded_brief\"] i",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": true
+    }
+  ],
+  "omitted": 0,
+  "notice": "Only this report/exit code; verify run identity, baseline and required coverage separately.",
+  "consistent": true
+}

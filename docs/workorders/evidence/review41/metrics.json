@@ -1,0 +1,170 @@
+{
+  "history4": {
+    "status": "failed",
+    "seconds": 11.696053,
+    "write": {
+      "finish": "length",
+      "error": null,
+      "chars": 29315,
+      "tokens": 8192,
+      "prompt": 5109
+    },
+    "retry": {
+      "finish": "aborted",
+      "error": "invalid_parameter_error",
+      "chars": 1157,
+      "tokens": null,
+      "prompt": null
+    },
+    "refs": 5,
+    "paragraphs": 3,
+    "characters": 471,
+    "missing": [
+      3
+    ],
+    "outcome": "未核验草稿"
+  },
+  "history6": {
+    "status": "failed",
+    "seconds": 11.227335,
+    "write": {
+      "finish": "aborted",
+      "error": "invalid_parameter_error",
+      "chars": 1469,
+      "tokens": null,
+      "prompt": null
+    },
+    "refs": 5,
+    "paragraphs": 3,
+    "characters": 396,
+    "missing": [
+      3
+    ],
+    "outcome": "未核验草稿"
+  },
+  "live1": {
+    "status": "succeeded",
+    "seconds": 43.814483,
+    "write": {
+      "finish": "stop",
+      "error": null,
+      "chars": 1521,
+      "tokens": 795,
+      "prompt": 5109
+    },
+    "audit": {
+      "finish": "stop",
+      "error": null,
+      "chars": 1415,
+      "tokens": 826,
+      "prompt": 5201
+    },
+    "issues": 5,
+    "incomplete": false,
+    "warning": "",
+    "refs": 18,
+    "paragraphs": 5,
+    "characters": 1393,
+    "missing": [],
+    "outcome": "正文"
+  },
+  "live2": {
+    "status": "succeeded",
+    "seconds": 54.864374,
+    "write": {
+      "finish": "stop",
+      "error": null,
+      "chars": 1149,
+      "tokens": 678,
+      "prompt": 5109
+    },
+    "retry": {
+      "finish": "stop",
+      "error": null,
+      "chars": 1538,
+      "tokens": 882,
+      "prompt": 5157
+    },
+    "audit": {
+      "finish": "stop",
+      "error": null,
+      "chars": 1307,
+      "tokens": 700,
+      "prompt": 5296
+    },
+    "issues": 4,
+    "incomplete": false,
+    "warning": "",
+    "refs": 24,
+    "paragraphs": 7,
+    "characters": 1377,
+    "missing": [],
+    "outcome": "正文"
+  },
+  "live3": {
+    "status": "succeeded",
+    "seconds": 55.904497,
+    "write": {
+      "finish": "stop",
+      "error": null,
+      "chars": 1934,
+      "tokens": 1109,
+      "prompt": 5109
+    },
+    "retry": {
+      "finish": "stop",
+      "error": null,
+      "chars": 1037,
+      "tokens": 561,
+      "prompt": 5157
+    },
+    "audit": {
+      "finish": "stop",
+      "error": null,
+      "chars": 45,
+      "tokens": 28,
+      "prompt": 4959
+    },
+    "issues": 0,
+    "incomplete": true,
+    "warning": "",
+    "refs": 13,
+    "paragraphs": 6,
+    "characters": 889,
+    "missing": [],
+    "outcome": "正文"
+  },
+  "live4": {
+    "status": "succeeded",
+    "seconds": 55.222348,
+    "write": {
+      "finish": "stop",
+      "error": null,
+      "chars": 560,
+      "tokens": 302,
+      "prompt": 5109
+    },
+    "retry": {
+      "finish": "stop",
+      "error": null,
+      "chars": 1486,
+      "tokens": 864,
+      "prompt": 5157
+    },
+    "audit": {
+      "finish": "stop",
+      "error": null,
+      "chars": 601,
+      "tokens": 352,
+      "prompt": 5278
+    },
+    "issues": 2,
+    "incomplete": false,
+    "warning": "",
+    "refs": 24,
+    "paragraphs": 7,
+    "characters": 1323,
+    "missing": [],
+    "outcome": "正文"
+  }
+}

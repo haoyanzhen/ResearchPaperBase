@@ -1,0 +1,138 @@
+{
+  "live1": {
+    "status": "succeeded",
+    "seconds": 34.14,
+    "write": {
+      "format": "dict",
+      "finish": "stop",
+      "tokens": 323,
+      "items": 3
+    },
+    "retry": {
+      "format": "list",
+      "finish": "stop",
+      "tokens": 446,
+      "items": 4
+    },
+    "audit": {
+      "format": "dict",
+      "finish": "stop",
+      "tokens": 20,
+      "items": 1
+    },
+    "refs": 14,
+    "issues": 0,
+    "incomplete": true,
+    "warning": ""
+  },
+  "live2": {
+    "status": "succeeded",
+    "seconds": 64.39,
+    "write": {
+      "format": "list",
+      "finish": "stop",
+      "tokens": 1157,
+      "items": 7
+    },
+    "retry": {
+      "format": "list",
+      "finish": "stop",
+      "tokens": 873,
+      "items": 7
+    },
+    "audit": {
+      "format": "list",
+      "finish": "stop",
+      "tokens": 468,
+      "items": 3
+    },
+    "refs": 19,
+    "issues": 3,
+    "incomplete": false,
+    "warning": "第 4、5 段可能未写完，请核对句尾。此提示不影响保存或确认。"
+  },
+  "live3": {
+    "status": "failed",
+    "seconds": 41.41,
+    "write": {
+      "format": "list",
+      "finish": "stop",
+      "tokens": 982,
+      "items": 5
+    },
+    "retry": {
+      "format": "list",
+      "finish": "stop",
+      "tokens": 825,
+      "items": 9
+    }
+  },
+  "live4": {
+    "status": "succeeded",
+    "seconds": 58.29,
+    "write": {
+      "format": "list",
+      "finish": "stop",
+      "tokens": 599,
+      "items": 4
+    },
+    "retry": {
+      "format": "dict",
+      "finish": "stop",
+      "tokens": 1041,
+      "items": 9
+    },
+    "audit": {
+      "format": "list",
+      "finish": "stop",
+      "tokens": 24,
+      "items": 1
+    },
+    "refs": 26,
+    "issues": 0,
+    "incomplete": true,
+    "warning": ""
+  },
+  "saved": {
+    "status": "succeeded",
+    "seconds": 14.93,
+    "write": {
+      "format": "dict",
+      "finish": "stop",
+      "tokens": 126,
+      "items": 1
+    },
+    "retry": {
+      "format": "list",
+      "finish": "stop",
+      "tokens": 1220,
+      "items": 7
+    },
+    "audit": {
+      "format": "dict",
+      "finish": "stop",
+      "tokens": null,
+      "items": 0
+    },
+    "refs": 23,
+    "issues": 0,
+    "incomplete": false,
+    "warning": "第 2、5 段可能未写完，请核对句尾。此提示不影响保存或确认。"
+  },
+  "twice": {
+    "status": "failed",
+    "seconds": 14.7,
+    "write": {
+      "format": "dict",
+      "finish": "stop",
+      "tokens": 126,
+      "items": 1
+    },
+    "retry": {
+      "format": "dict",
+      "finish": "stop",
+      "tokens": 148,
+      "items": 1
+    }
+  }
+}

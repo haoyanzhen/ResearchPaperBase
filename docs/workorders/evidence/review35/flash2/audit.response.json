@@ -1,0 +1,21 @@
+{
+  "choices": [
+    {
+      "message": {
+        "role": "assistant",
+        "content": "{\"issues\":[{\"description\":\"第1段称“只能观测星等低于10的目标”，但P9原文为“limited in sensitivity to magnitudes below 10”，P18法文为“magnitudes inférieures à 10”。稿件把“灵敏度受限”改写为“只能观测”，并保留“低于10”这一方向表述，未说明该表述在原文中本身存在方向歧义（暗弱目标通常对应更大星等）。\",\"suggestion\":\"改为“灵敏度受限于约10等（原文表述为 magnitudes below 10）”，并注明原文未给出仪器、波段或观测条件，避免将其解释为可观测目标的星等上限。\"},{\"description\":\"第2段称“条纹跟踪和双场干涉使观测非常暗弱的目标成为可能”，但P10/P19/P20只说明GRAVITY使观测暗弱目标成为可能，未将能力单独归于这两项技术，也未给出各技术贡献。\",\"suggestion\":\"改为“GRAVITY的出现使观测暗弱目标成为可能；摘要提到其条纹跟踪与双场干涉能力”，删除“使……成为可能”对两项技术的直接因果归属。\"},{\"description\":\"第3段称“双场干涉能够探测星等低至19.5的系外行星并提取其天体测量”，但P13/P23只报告双场干涉可探测暗至19.5等的行星，天体测量提取在P13中另句陈述，P14/P24的10 µas精度是“possible”而非该案例实测值。\",\"suggestion\":\"将探测与天体测量分句表述：双场干涉被报告可探测暗至19.5等的行星；天体测量提取另据P13陈述，不把10 µas写成HD 95086 b的实测精度。\"},{\"description\":\"第4段称GRAVITY+目标包括“降低由非相干恒星污染引起的光子噪声，以及增加注入光纤的行星通量”，与P69一致；但同段称“材料还提到GRAVITY合作组正在GRAVITY+框架下开发其他缓解技术”，P38仅说“Other mitigation techniques are currently developed”，未说明其内容或与P69两项的关系。\",\"suggestion\":\"保留P69两项为GRAVITY+目标，将P38表述为“合作组正在GRAVITY+框架下开发其他缓解技术（未列具体内容）”，不暗示其为已实现改进。\"},{\"description\":\"第5段称“光学干涉测量的天体测量精度目前受限于10至100微角秒，具体取决于源的亮度”，与P66一致；但同段又称“对于暗弱行星，天体测量受信号暗弱程度限制，并以HD 95086 b为例”，P68仅以HD 95086 b为例说明暗弱行星受信号暗弱限制，未给出该例的精度数值，稿件未混淆但需明确该例不提供10–100 µas区间内的具体值。\",\"suggestion\":\"补充说明HD 95086 b仅为P68所举暗弱信号受限示例，材料未给出其对应精度，不能据此定位10–100 µas区间内的具体数值。\"}]}"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 4749,
+    "completion_tokens": 666,
+    "total_tokens": 5415,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 3853
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "choices": [
+    {
+      "message": {
+        "role": "assistant",
+        "content": "{\"paragraphs\":[{\"text\":\"本章依据 Lacour 发表于 Comptes Rendus Physique（2023 年第 24 卷特刊 S2，第 115–128 页）的综述《Astrometry of directly imaged exoplanets with optical interferometry》。该文手稿于 2022 年 12 月 6 日收到、2023 年 2 月 7 日接受，2023 年 4 月 25 日在线发表，并接续法国科学院 2021 年 5 月 18 日举行的\"\n}]}"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 5109,
+    "total_tokens": 5257,
+    "completion_tokens": 148,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "text_tokens": 5109
+    },
+    "completion_tokens_details": {}
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "live1": {
+    "status": "succeeded",
+    "seconds": 49.722931,
+    "write": {
+      "format": "dict",
+      "finish": "stop",
+      "tokens": 611,
+      "items": 5
+    },
+    "retry": {
+      "format": "list",
+      "finish": "stop",
+      "tokens": 680,
+      "items": 6
+    },
+    "audit": {
+      "format": "list",
+      "finish": "stop",
+      "tokens": 989,
+      "items": 5
+    },
+    "refs": 19,
+    "issues": 5,
+    "incomplete": false,
+    "warning": "",
+    "outcome": "正文",
+    "paragraphs": 6,
+    "characters": 939,
+    "missing": []
+  },
+  "live2": {
+    "status": "succeeded",
+    "seconds": 47.884002,
+    "write": {
+      "format": "list",
+      "finish": "stop",
+      "tokens": 1193,
+      "items": 7
+    },
+    "audit": {
+      "format": "list",
+      "finish": "stop",
+      "tokens": 1443,
+      "items": 8
+    },
+    "refs": 25,
+    "issues": 8,
+    "incomplete": false,
+    "warning": "",
+    "outcome": "正文",
+    "paragraphs": 7,
+    "characters": 1790,
+    "missing": []
+  },
+  "live3": {
+    "status": "succeeded",
+    "seconds": 57.037825,
+    "write": {
+      "format": "list",
+      "finish": "stop",
+      "tokens": 1201,
+      "items": 7
+    },
+    "audit": {
+      "format": "list",
+      "finish": "stop",
+      "tokens": 1435,
+      "items": 7
+    },
+    "refs": 19,
+    "issues": 7,
+    "incomplete": false,
+    "warning": "",
+    "outcome": "正文",
+    "paragraphs": 7,
+    "characters": 1778,
+    "missing": []
+  },
+  "live4": {
+    "status": "failed",
+    "seconds": 101.750878,
+    "write": {
+      "format": "NoneType",
+      "finish": "length",
+      "tokens": 8192,
+      "items": null
+    },
+    "retry": {
+      "format": "SSE error",
+      "finish": "aborted",
+      "tokens": null,
+      "items": null
+    },
+    "outcome": "无可读输出",
+    "paragraphs": 0,
+    "characters": 0,
+    "missing": [],
+    "refs": 0
+  },
+  "live5": {
+    "status": "succeeded",
+    "seconds": 47.835689,
+    "write": {
+      "format": "list",
+      "finish": "stop",
+      "tokens": 990,
+      "items": 6
+    },
+    "retry": {
+      "format": "dict",
+      "finish": "stop",
+      "tokens": 303,
+      "items": 4
+    },
+    "audit": {
+      "format": "list",
+      "finish": "stop",
+      "tokens": 734,
+      "items": 4
+    },
+    "refs": 12,
+    "issues": 4,
+    "incomplete": false,
+    "warning": "",
+    "outcome": "正文",
+    "paragraphs": 4,
+    "characters": 467,
+    "missing": []
+  },
+  "live6": {
+    "status": "failed",
+    "seconds": 23.367111,
+    "write": {
+      "format": "SSE error",
+      "finish": "aborted",
+      "tokens": null,
+      "items": null
+    },
+    "outcome": "无可读输出",
+    "paragraphs": 0,
+    "characters": 0,
+    "missing": [],
+    "refs": 0
+  },
+  "archived": {
+    "status": "failed",
+    "seconds": 12.535578,
+    "write": {
+      "format": "list",
+      "finish": "stop",
+      "tokens": 982,
+      "items": 5
+    },
+    "retry": {
+      "format": "list",
+      "finish": "stop",
+      "tokens": 825,
+      "items": 9
+    },
+    "outcome": "未核验草稿",
+    "paragraphs": 9,
+    "characters": 1179,
+    "missing": [
+      5,
+      6
+    ],
+    "refs": 22
+  }
+}

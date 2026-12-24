@@ -1,0 +1,7 @@
+replay31 audit paragraphs 4 references 13 issues None
+.flash32 fixed paragraphs 4 references 13 issues 4
+.flash32 self paragraphs 5 references 16 issues 5
+.max33 fixed paragraphs 4 references 13 issues 4
+.max33 self paragraphs 11 references 34 issues 9
+.
+5 passed in 0.32s

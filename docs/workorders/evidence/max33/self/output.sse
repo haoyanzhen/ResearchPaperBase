@@ -1,0 +1,841 @@
+data: {"model":"qwen4-max","id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","created":1797930207,"object":"chat.completion.chunk","usage":null,"choices":[{"logprobs":null,"index":0,"delta":{"role":"assistant","content":""},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"["},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"\n "},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":" {\n    \"description\":"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":" \"第1段末"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"句\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"\n"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"    "},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"\r"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":","},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"\n    \"s"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"uggestion\": \"补"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"全为："},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"系"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"2021年5"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"月18日法国科学院"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"题为"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"《Exoplanets: the"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":" new challenges》的会议辩论"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"之"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"后续文章"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"（P"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"31）。\"\n "},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":" },\n  {\n   "},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":" \"description\": \"第7"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"段文本"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"截"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"断于"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"'"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"该综述同时指出仍存在可能"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"妨碍上述测量的'，句子"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"不完整且"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"未给出"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"任何实质"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"内容。\",\n    \""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"suggestion\": \"依据"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"P"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"14/P24补"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"完"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"：摘要"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"指出仍存在"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"可能"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"妨碍该测量的残余偏差；"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"并可"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"据"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"P36–"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"P37补充"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"正文"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"所述"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"条纹"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"相位感知"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"误差可达10°（"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"60 nm）及时间"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"平均缓解方案"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"，注明其为"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"正文而非"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"摘要内容"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"。\"\n  },\n"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"  {\n    \"description"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"\": \"第6段将"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"英文"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"摘要P"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"14的'how"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":" and why an astrometric"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":" accuracy of 10 µ"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"as is possible'与"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"法文摘要P24"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"的'n"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"ous obtenons des précisions"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":" astrométriques de "},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"10 µas'"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"混"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"同处理，仅"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"按"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"'可能实现'的能力"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"声明记录，未指出"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"两版"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"摘要在证据"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"强度"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"上的差异（法"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"文版"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"表述"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"为已获得"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"1"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"0 µas精度）。\","},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"\n    \"suggestion\":"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":" \"在该"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"段明确"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"区分："},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"英文摘要为"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"可能性"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"陈述"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"（possible"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"），法文摘要为"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"已"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"实现的"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"报告"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"性"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"陈述（nous"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":" obtenons），并说明"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"本章"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"以"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"何"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"者为准及其"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"理由，"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"避免把"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"两种"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"表述合并"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"为单一结论"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"。\"\n  },\n"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"  {\n    \"description"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"\": \"第6段称"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"'以"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":" HD 9508"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"6 b 为例说明该技术"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"可探测暗至19"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":".5等的系外行星"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"'，但未"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"指出"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"P"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"13/P23中"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"19.5等与"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"HD 9508"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"6 b的关系"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"是"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"示例"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"性能力"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"陈述"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"（can"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":" detect as"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":" faint as），"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"稿件"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"后"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"文虽"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"有限"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"定"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"，"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"仍宜"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"在此"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"处标明该数值未"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"附"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"波段、曝光"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"或"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"信"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"噪比条件。\",\n"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"    \"suggestion\": \""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"在该"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"句后补注"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"：原文"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"未"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"给出1"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"9.5等"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"对应的观测波段与"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"积分条件"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"，故"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"仅为"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"该研究报告的示例"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"性探测"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"能力。\"\n  },"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"\n  {\n    \""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"description\": \"第1"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"0段将P7"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"6–P77的"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"强度干涉结果与"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"P78–P7"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"9的量子记忆"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"提案"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"并列"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"后"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"统称"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"'两者"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"均不足以支持与"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":" GRAVITY 类振幅"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"干涉的性能比较'，但"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"P76标题"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"含"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"'Sub 35-ps"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":" Single"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"-Photon'的时间"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"分辨"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"指标，稿件未提及"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"该实测"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"/"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"仪器"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"指标"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"，遗漏"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"了可用于"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"界定"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"强度"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"干涉技术"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"状态的"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"唯一"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"量化"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"信息。\",\n    \""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"suggestion\": \"补充"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"P"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"76标题"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"所示亚"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"35 ps"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"单"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"光子时间分辨这一"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"指标，并注明"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"其为"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"该"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"测量"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"所用"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"时间"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"分辨能力，而非角"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"分辨率或灵敏度极限"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"。\"\n  },\n"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"  {\n    \"description"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"\": \"第4"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"段引用"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"P73时"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"未标注"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"该文献的发表"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"/"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"报告时点，而"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"第5段据"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"同一"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"文献称"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"双"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"光束天"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"体测量'在该"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"报告时仍处于调试阶段'"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"；缺少"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"时点锚"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"定"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"使"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"'仍在"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"调试'的现状"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"判断"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"无法"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"与2023年"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"综述的10–1"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"00 µas现状"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"对齐"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"。\",\n    \"s"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"uggestion\": \"在第"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"4段首次"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"引入"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"首光文献时注明"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"其为首"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"光阶段"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"报告（早"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"于2023年"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"综述），并在第5段"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"明确'仍在"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"调试'仅"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"指"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"该首"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"光报告时点。"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"\"\n  },\n "},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":" {\n    \"description\":"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":" \"第8段称'"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"论文"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"发表时光学干涉测量的天"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"体测量精度限于10"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"至100微角"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"秒'，P"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"66原文用"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"'"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"currently'，稿件将其"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"锚定为发表时点属"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"合理收窄"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"，但同"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"段又"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"说法"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"文"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"摘要P"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"24称已获得"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"10 µas（"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"见"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"第6段问题"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"），两处未说明"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"10 µas处于"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"该区间下限的一致性"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"。\",\n    \"s"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"uggestion\": \"在第8段"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"补一句：摘要"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"所述"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"10 µas对"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"应该区间的最"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"优端"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"（亮"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"源），以"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"消除"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"与第"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"6段的"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"表面张力"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"。\"\n  },\n"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"  {\n    \"description"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"\": \"全"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"章未按"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"brief"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"要求划分为"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"三个必需章节（"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"优势"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"条件与局限、天"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"文学与天体测量应用"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"、未来模式及"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"实证"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"/实验/提案界限），"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"现为"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"11个"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"连续段落，且'"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"天"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"文学和天体测量应用"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"'一章"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"缺失"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"——"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"证据"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"中"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"P42–P6"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"4的Ex"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"oGRAVITY多"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"行星系统轨道与"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"动力学质量"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"结果完全"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"未被使用"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"。\",\n    \"s"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"uggestion\": \"重组"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"为三章结构"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"，并在"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"应用章纳入"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"P5"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"2–P55（"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"HD"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":" 20689"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"3"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":" c预测"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"后"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"由GRAVITY证"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"认、12.7"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"±1 Mjup）、"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"P55–P5"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"6（PDS 7"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"0 b/c两次相隔"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"6个月观测得"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"半长轴20±"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"1与33.2"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"±2.5，"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"偏"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"心率0.22±"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"0.07与0"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":".05+0."},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"05−0.0"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"3，须"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"注明共面假设）、"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"P63–P6"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"4（PDS 7"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"0 c动力学质量10"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":".4±0.3"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":" Mjup，对比"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"含"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"视"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"向速"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"度的8.89±"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"0.75 Mj"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"up），"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"并保留各自"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"条件"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"与不确定"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"度。\",\n    \""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"omitted_passages\": [\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"P42\", \"P"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"52\", \"P5"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"3\", \"P54"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"\", \"P55\","},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":" \"P56\", \""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"P58\", \"P"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"59\", \"P6"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"3\", \"P64"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"\"]\n  },"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"\n  {\n    \""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"description\": \"第7段"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"引用P36–P"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"37却"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"未使用"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"其内容："},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"正"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"文明确给出"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"条纹相位感知误差可达1"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"0°（60 nm"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"）及'"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"对"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"像"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"差作"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"时间平均'的缓解方案"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"，这是材料"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"中唯一的"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"定量系统"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"误差项"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"，被"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"截"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"断句"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"略"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"去。\",\n    \""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"suggestion\": \"在"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"讨论"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"残余偏差处"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"写明"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"P36的1"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"0°（60 nm"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"）误差"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"量"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"级与P37的时间"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"平均缓解手段"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"，并注明"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"其为"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"正文给出的"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"偏差来源"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"而非最终"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"精度。\",\n    \""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"omitted_passages\": [\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"P36\", \"P"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"37\"]\n  }"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"\n]"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":""},"finish_reason":"stop","logprobs":null}],"usage":null}
+
+data: {"id":"chatcmpl-d032a78e-ca7e-9ac3-95d0-da6d33bf0d49","object":"chat.completion.chunk","created":1797930207,"model":"qwen4-max","choices":[],"usage":{"prompt_tokens":5673,"total_tokens":7043,"completion_tokens":1370,"prompt_tokens_details":{"cached_tokens":768,"text_tokens":5673},"completion_tokens_details":{}}}
+
+data: [DONE]

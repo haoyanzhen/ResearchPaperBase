@@ -1,0 +1,12 @@
+{
+  "audit.request.json": "1bd15e0fa877b660162b8e1d29a7d955efb1ddc1c94cc14b91cfd66040572e52",
+  "audit.response.json": "edca15ebb06b1d911076bddcaf9c8e2b6f7dc2a1d559776a24f07f5f2dfdb3d7",
+  "audit.sse": "b4f3e85aeddf8f91b6aa17c4e198c74e5dfd6a79d89bbc144615906ccf9c36d9",
+  "audit.txt": "28f9f0cfbe7b26312a785e0a5cc97c7bd8c57c607c88c0f9195cac8d0e59da25",
+  "audit.wire.json": "1b9d65f212d261229f2ccb04b7da63161f8b8468a222e335b36e8e73ece4b104",
+  "write.request.json": "fe5b0681c99a005150c7dd1ffd310092de378e8ea1788eda9c0d2053a54c0ccf",
+  "write.response.json": "25354edf753cfd7e386be1efd69de6cd7368d962f473069a41eef88657b8f97f",
+  "write.sse": "00b5e9cb4e38da85f73086db8c98292bb1591e180f3f4fa93a1f3449b0e4dfca",
+  "write.txt": "aa62ddde55365ca1b5e7f82ee1e835de1b4f8442459d4b56e0b921375f836266",
+  "write.wire.json": "af1517ce509d73e81955283ba0bc95b3160039f8ba73e1a48e1e7ae1ec500d27"
+}

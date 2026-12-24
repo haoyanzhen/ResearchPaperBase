@@ -1,0 +1,47 @@
+{
+  "task_id": "7bd9f3a8-aca0-4236-8d76-f42131c400ae",
+  "attempt_id": "2e079698-e0cf-4353-8b2c-acbc64756049",
+  "project_id": "2dfc438b-2bb1-42ba-ac02-611a4f7c8599",
+  "operation_id": "Review.GenerateChapter",
+  "target": {
+    "type": "review_chapter",
+    "id": "b239df85-1baa-4150-ae34-8e5f5ba6d823"
+  },
+  "knowledge_version_id": "94011136-3fdc-43d2-84e6-57b8a4b03542",
+  "execution_status": "failed",
+  "revision": "07f9f677-d618-4b79-b656-7ba9a78ff789",
+  "status_url": "/api/v1/tasks/7bd9f3a8-aca0-4236-8d76-f42131c400ae",
+  "events_url": "/api/v1/tasks/7bd9f3a8-aca0-4236-8d76-f42131c400ae/events",
+  "cancel_url": null,
+  "created_at": "2026-12-22T10:56:47.866431Z",
+  "updated_at": "2026-12-22T10:57:03.620205Z",
+  "started_at": "2026-12-22T10:56:47.974180Z",
+  "finished_at": "2026-12-22T10:57:03.620205Z",
+  "stage": "chapter",
+  "business_state": {
+    "target_type": "review_chapter",
+    "target_id": "b239df85-1baa-4150-ae34-8e5f5ba6d823",
+    "state": "failed",
+    "revision": "07f9f677-d618-4b79-b656-7ba9a78ff789"
+  },
+  "waiting_items": [],
+  "result_refs": [],
+  "cancel_requested_at": null,
+  "error": {
+    "code": "PROVIDER_FAILED",
+    "details": null,
+    "message": "综述生成未完成。",
+    "category": "provider",
+    "recovery": null,
+    "retryable": false
+  },
+  "warnings": [],
+  "event_cursor": "30b1d5b0-a291-43ec-afc5-ded56bd0ce55",
+  "partial_result_ref": null,
+  "target_location": {
+    "parent_type": "review_run",
+    "parent_id": "e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760",
+    "read_url": "/api/v1/projects/2dfc438b-2bb1-42ba-ac02-611a4f7c8599/review-runs/e0d5de8d-6980-4fc2-a1e8-29e7dcb3b760/chapters/b239df85-1baa-4150-ae34-8e5f5ba6d823"
+  },
+  "material_use_notices": []
+}

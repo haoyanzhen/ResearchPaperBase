@@ -1,0 +1,33 @@
+{
+  "report": "/Users/qingyue/projects/ResearchPaperBase_codex/docs/workorders/evidence/review38/red/tests.xml",
+  "exit_code": 1,
+  "status": "failed",
+  "counts": {
+    "tests": 2,
+    "passed": 0,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  },
+  "issues": [
+    {
+      "test": "tests.unit.test_review_worker::test_retry_only_exposes_plain_unverified_text[[{\"text\":\"\\u53ef\\u8bfb\\u539f\\u6587\\u3002\",\"passages\":[\"P999\"]},{\"text\":\"\\u672a\\u5b8c\\u6210[1 p1]\"}]]",
+      "message": "TypeError: 'NoneType' object is not subscriptable\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109286650>\ntmp_path = PosixPath('/private/var/folders/dm/02d6bs4d6w169pdjfnwqxfq40000gn/T/pytest-of-qingyue/pytest-1334/test_retry_only_exposes_plain_0')\nreply = '[{\"text\":\"可读原文。\",\"passages\":[\"P999\"]},{\"text\":\"未完成[1 p1]\"}]'\n\n    @pytest.mark.parametrize(\"reply\", [\n        '[{\"text\":\"可读原文。\",\"passages\":[\"P999\"]},{\"text\":\"未完成[1 p1]\"}]',\n        '{\"paragraphs\":[{\"text\":\"可读原文。\"},{\"text\":\"未完成[1 p1]\"}]}',\n    ])\n    def test_retry_only_exposes_plain_unverified_text(monkeypatch, tmp_path, reply):\n        store = Store(\"chapter\")\n        execution, provider = empty(monkeypatch, tmp_path, store)\n        calls = []\n        def invalid(*args):\n            with args[-2]():\n                calls.append(args[-1])\n            if args[-1] == g.CHAPTER:\n                return {\"paragraphs\":[]}\n            return json.loads(reply) if reply.startswith(\"{\") else raise_partial(reply)\n        def raise_partial(text):\n            raise g.IncompleteChapter(json.loads(text))\n        monkeypatch.setattr(provider,\"review_proposal\",invalid)\n        assert execution.run_once()\n        assert calls == [g.CHAPTER, g.CHAPTER_RETRY]\n>       assert store.result[\"unverified\"] is True\n               ^^^^^^^^^",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": true
+    },
+    {
+      "test": "tests.unit.test_review_worker::test_retry_only_exposes_plain_unverified_text[{\"paragraphs\":[{\"text\":\"\\u53ef\\u8bfb\\u539f\\u6587\\u3002\"},{\"text\":\"\\u672a\\u5b8c\\u6210[1 p1]\"}]}]",
+      "message": "TypeError: 'NoneType' object is not subscriptable\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109286520>\ntmp_path = PosixPath('/private/var/folders/dm/02d6bs4d6w169pdjfnwqxfq40000gn/T/pytest-of-qingyue/pytest-1334/test_retry_only_exposes_plain_1')\nreply = '{\"paragraphs\":[{\"text\":\"可读原文。\"},{\"text\":\"未完成[1 p1]\"}]}'\n\n    @pytest.mark.parametrize(\"reply\", [\n        '[{\"text\":\"可读原文。\",\"passages\":[\"P999\"]},{\"text\":\"未完成[1 p1]\"}]',\n        '{\"paragraphs\":[{\"text\":\"可读原文。\"},{\"text\":\"未完成[1 p1]\"}]}',\n    ])\n    def test_retry_only_exposes_plain_unverified_text(monkeypatch, tmp_path, reply):\n        store = Store(\"chapter\")\n        execution, provider = empty(monkeypatch, tmp_path, store)\n        calls = []\n        def invalid(*args):\n            with args[-2]():\n                calls.append(args[-1])\n            if args[-1] == g.CHAPTER:\n                return {\"paragraphs\":[]}\n            return json.loads(reply) if reply.startswith(\"{\") else raise_partial(reply)\n        def raise_partial(text):\n            raise g.IncompleteChapter(json.loads(text))\n        monkeypatch.setattr(provider,\"review_proposal\",invalid)\n        assert execution.run_once()\n        assert calls == [g.CHAPTER, g.CHAPTER_RETRY]\n>       assert store.result[\"unverified\"] is True\n               ^^^^^^^^^^^^^^",
+      "file": "",
+      "line": "",
+      "kind": "failures",
+      "truncated": true
+    }
+  ],
+  "omitted": 0,
+  "notice": "Only this report/exit code; verify run identity, baseline and required coverage separately.",
+  "consistent": true
+}

@@ -1,0 +1,4 @@
+{"paragraphs":[{"text":"本章依据 Sylvestre Lacour 发表于 Comptes Rendus Physique（2023年第24卷特刊S2，第115–128页）的综述《Astrometry of directly imaged exoplanets with optical interferometry》。该文手稿于2022年12月6日收到、2023年2月7日接受，2023年4月25日在线发表，并接续2021年5月18日法国科学院"
+}
+]
+}

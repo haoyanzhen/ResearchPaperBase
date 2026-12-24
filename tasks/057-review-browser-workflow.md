@@ -1,8 +1,60 @@
 # 联合知识版本综述工作流
 
-版本 v1.66　2026-12-22
+版本 v1.80　2026-12-24
 
 ## 8. 顺序交付检查点
+
+### 2026-12-24 章节交付人工接受与归档
+
+用户明确通过本轮人工审批并授权提交推送。基线 codex 3306a31b，起始索引为空，保留其他工作。8f7afe9c 包含已验收的 21 个源码和测试文件，覆盖章节结构兼容、一次重写、自审未完成保稿、独立预览及接收异常恢复。复用 [Linux 实测](../docs/workorders/evidence/review41/REPORT.md)和原独立审查。共享文档只取本轮内容。归档报告、页面、关联样本与选定日志，构建包、临时库、配置和完整工作日志留本机。
+
+本轮验收限定在上述章节能力。试用前仍需对齐当前章节未核验草稿和自审未完成的接口说明，在正式调度与实际选模路径上复验任务恢复和权限，并由成员核对同一课题的科学论断与来源。研究模块沿[首版核对](../docs/reports/research_v1_readiness.md)处理仪器归属、精度和适用条件，旧版测试与本次综述复测分开。未代签全站科研质量或干净安装恢复。
+
+### 2026-12-24 Linux 章节写作接收复测
+
+用户授权复测。S1–S2 锁定前次首章、原始 SSE、首答请求和知识版本。S3 独立核查见 /private/tmp/r41ind/check.json。S4–S5 去掉测试转接器的响应拼装，保留应用原生接收器，不改产品逻辑。试用站部署 20921cd0，隔离副本浏览器验证旧两例均可读，新测正文 4 轮，未核验草稿 0 轮，无可读输出 0 轮。S6 独立复核通过，见 review41/final.json、final.log 和 ledger7。S7 见 [复测报告](../docs/workorders/evidence/review41/REPORT.md)及 review41 的 web、posthealth、finaldiff2、close3 记录。finaldiff 复用已有报告路径失败，close2 检出该错误，改用新路径复核。生产调度、原生选模与里程碑验收仍开放。
+
+### 2026-12-23 章节流中断保护
+
+用户授权在写作流接收阶段保留残稿。S1–S2 先复现再接入，S3 独立探针 /private/tmp/r40ind/probe.summary 发现半帧 EOF 和旧回放返回类型问题，S4–S5 增加截断帧反例、恢复二元接口并复用原引用与提交事务。S6 327 项后端和架构、69 项前端、43 项隔离回归通过，独立复核 /private/tmp/r40ind/probe6.summary 和 storage6.summary。S7 核对 finaldiff、close 与文档版本，里程碑待人工验收。[验证报告](../docs/workorders/evidence/review40/REPORT.md)。未部署、未提交、未新增外部调用。
+
+### 2026-12-23 Linux 未核验草稿实测
+
+用户授权部署并复测原案例。S1–S2 [范围和补测](../docs/workorders/evidence/review39/PLAN.md)、Linux 备份切换、原失败稿回放。S3 独立复核 /private/tmp/r39ind/ind.json。S4–S5 第四轮流内错误后独立回读，补充模拟截断回放，修正测试转接器收尾。S6 [实测报告](../docs/workorders/evidence/review39/REPORT.md)及[逐轮原文](../docs/workorders/evidence/review39/index.html)。独立复审通过（/private/tmp/r39ind/end6.json）。S7 已核对发布哈希、文档、摘要和隔离清理记录，未改变产品逻辑或接入配置。人工验收待定。
+
+### 2026-12-23 章节未核验草稿
+
+用户授权实现重试失败后的残稿直出。S1–S2 严格区分预览和正式章节，复现旧版丢弃可读段落。S3 独立复核发现第二次返回合法结构但无效引用会丢稿，S4 增补重写无效引用、权限变化、人工稿与复制反例，S5 复用现有引用渲染和提交事务。S6 独立复核 /private/tmp/v38ind/probe6.json、end.json，修正新增失败任务的精确顺序断言并重跑 commands。两批合并复核 54/54 通过（/private/tmp/v38ind/merged.json）。S7 以 finaldiff、close2 核对变更、摘要、文档与哈希，里程碑验收仍待用户决定。详见[验证记录](../docs/workorders/evidence/review38/REPORT.md)。仅本地，未部署、未重新调用模型、未提交。
+
+### 2026-12-22 自动写作重试与 Linux 复验
+
+用户授权对严重残缺的章节写作自动重试一次，审核不变，部署并复验 Qwen4-Max。[方案](../docs/workorders/evidence/review37/PLAN.md) · [实测结果](../docs/workorders/evidence/review37/REPORT.md) · [逐轮对照及直出预览](../docs/workorders/evidence/review37/index.html)。S1–S2 实现及测试，S3 独立复核，S4 补齐协议和拒绝响应反例，S5 缩小结构异常捕获范围，S6 部署与复验。实验未改变试用站模型配置或将失败残稿并入正式正文。
+
+### 2026-12-22 正文数组兼容与残句提示
+
+用户授权沿用自审流程，兼容正文数组、提示疑似残句、更新 Linux 并复验 Qwen4-Max。S1 [范围](../docs/workorders/evidence/review36/PLAN.md)，S2 实现和回归，S3 只读复核，S4–S5 核对畸形输入与提示边界，沿用正文结构校验和提交保护，S6 [部署复验](../docs/workorders/evidence/review36/REPORT.md)与[网页](../docs/workorders/evidence/review36/index.html)。S6 独立复核通过（/private/tmp/r36ind/check6.json）。S7 本次工程与复验收口，保留此前未提交的成果，科研验收仍由用户决定。
+
+### 2026-12-22 Linux 试用站更新与三模型复验
+
+用户授权部署和原例真实对照。S1–S2 以 review30 版本和 review34 实现为基线，备份切换、原站登录下载复核，三款模型各两次第一章生成及一次固定稿审核。[报告](../docs/workorders/evidence/review35/REPORT.md) · [逐稿复核页](../docs/workorders/evidence/review35/index.html)。S3 独立检查、S4–S5 补齐真实回复重载及两类历史失败回放、剔除动态确认凭据、S6 独立复核通过。S7 本轮部署和对照记录完成，业务验收待定。没有调整应用源码，未启用常驻外部模型。
+
+主上下文 r35 实调 delivery_context.py read 状态 §2、设计索引 §1、057 §8、交付工具 §5，entry 057，见 review35/ledger、entry。run.py 实调 delivery_summary.py --log --exit-code，记录见 review35 各批次 run.json、run.log、summary.json。preflight 受限，preflight2 通过。FR-033 真实任务见 local、flash、max 及各自第 2 轮，固定稿见 *Fixed。脚本异常与任务终态区别见报告。重载与保稿见 restore*、whitespace、badAdvice。部署、原稿核验与页面见 deploy、health、web、close。独立证据在 /private/tmp/r35ind 的 check.json、final.json。
+
+### 2026-12-22 章节自审未完成时保稿
+
+用户授权依据三个模型实测改进。S1 [方案](../docs/workorders/evidence/review34/PLAN.md)限定 FR-033，S2 完成实现与回归，S3 独立发现自审容量和历史分页问题，S4 补测并修复，S5 复用审查记录和原提交事务，S6 [验证记录](../docs/workorders/evidence/review34/REPORT.md)。S6 独立复审通过（/private/tmp/v34ind 的 ledger6、final.json、suite.json、type2.json），S7 本次工程范围已收口。人工科研验收与 Linux 部署未执行。
+
+### 2026-12-22 Qwen4-Max 同稿审核
+
+用户授权在原光学案例用现有 Token Plan 接口对照测试三次。[实验记录](../docs/workorders/evidence/max33/REPORT.md) · [逐条复核](../docs/workorders/evidence/max33/index.html)。未修改应用。实调 delivery_context.py read 状态 §2、设计索引 §1、057 §8、交付工具 §5 及 entry 057，见 max33 的 ledger、entry 和 ledgerB、entryB，上下文 max33、max33b。run.py 调用 delivery_summary.py --log --exit-code，run-fixed、run-self 因格式拒绝退出 1，run-write、offline、view、web、close 分别记录写稿和复核证据。独立复核见 /private/tmp/max33ind。
+
+### 2026-12-22 DeepSeek 同稿审核
+
+用户授权按 V29 原失败案例对比 DeepSeek Flash。对原光学案例向已有 DeepSeek 接口发送固定稿审核、同证据写作及其自审，共三次，不改服务和业务数据。[实验记录](../docs/workorders/evidence/flash32/REPORT.md) · [九条意见及原文](../docs/workorders/evidence/flash32/index.html)。实调 delivery_context.py read 状态 §2、设计索引 §1、057 §8、交付工具 §5 和 entry 057，见 flash32/ledger、entry，上下文 flash32。run.py 对 trial、report、offline、web 和 close 调用 delivery_summary.py --log --exit-code。独立复核使用 /private/tmp/flash32ind。
+
+### 2026-12-22 原首章审核异常隔离回放
+
+用户授权固定 V29 和 8192 上限复现，保留中间输入与输出。[结果与边界](../docs/workorders/evidence/replay31/REPORT.md) · [原文对照](../docs/workorders/evidence/replay31/index.html)。仅使用 after30 隔离副本及原免费本地模型，不改变生产逻辑。实调 delivery_context.py read 状态 §2、设计索引 §1、057 §8、交付工具 §5，entry 057。replay31/ledger 使用 replay31 上下文。run.py 对 gpu、trial1、verify、analysis、page、web、web2 等实调 delivery_summary.py --log --exit-code。独立复核依据及已知限制见报告。
 
 ### 2026-12-22 综述模块归档
 
@@ -224,6 +276,38 @@ Chromium 156 在同一已登录项目中读回当前版本，核对模型选项�
 
 ## 4. 本轮需求与验证
 
+FR-033 / T-V2.1c、d → review41/testcase.py、check.py。history4、history6 检验异常后正文不变、预览隔离、缺引提示和刷新回查。live1–4 检查原请求、服务端任务终态、引用原文与自审。每轮独立恢复，外发同两篇公开论文的片段、写作和审核材料至 Qwen4-Max。health 与 posthealth 核对正式终稿下载。
+
+FR-033 增补 test_review_stream 覆盖中断、部分响应、选择单稿、显式拒绝、超时、冲突和自审隔离。test_review_brief_browser 的 recover-stream 用例经真实临时存储核验预览、引用、刷新与恢复写作。review40/replay.py 按原始字节回放 review39 两次异常。
+
+FR-033 Linux 复验。review39 的 archived 回放原 live3，live1–4 实测原定组，live5–6 为独立补测，inspect4 复查失败，partial4 仅模拟截断。分别核验草稿保护、章节重载、登记引用和无输出，不以技术可定位推断科学质量。
+
+FR-033 本轮附加验证覆盖重写失败与预览隔离。test_review_worker 验证两次上限、缺字段、无效引用、截断和拒绝写入；test_review_commands 验证人工稿不变及权限变更；test_review_brief_browser 验证原文、重载和成功清理；UnverifiedDraft.test.tsx 验证复制与临时编辑。
+
+2026-12-23 按当前 FR 把剩余证据交回 T-V2/T-V4 任务卡。T-V2.1a 持有结构完整数组和一次写作重试，T-V2.1b 持有有效正文与未完成自审；其余分别由 T-V2.2 写入与取消、T-V2.3 人工稿和残句提示、T-V2.4/2.6 重审与历史持有。原版本、授权与修订拒绝条件继续适用。对固定最新候选保留常驻队列、原生外部选模及跨版撤权等组合用例。历史自审结果的可选 incomplete 已有实现，04-01 的 ChapterView 形状待由 T-V2.6/A05 核对同步，并补旧项默认、当前/历史及分页的一致性证据。
+
+FR-034 完成位置引文由 T-V4.3a 持有。输入是通过 T-V4.2 门禁的当前稿及登记片段，输出为合并编号和按正文出现位置绑定的有序片段，回源结果沿该修订展示，固定下载由 T-V4.1 持有。原包 [f08226ae](../docs/workorders/evidence/review30/REPORT.md) 对 8 处位置 26 条片段、人工正文保留及 3686 字节下载有工程证据，需继续补同号异处、既有稿缺映射、撤权和错版组合的核对。新包 [94556029](../docs/workorders/evidence/review37/REPORT.md) 复查原稿下载，并在独立副本完成四次 Max 单章试验。失败稿预览未进入正式任务或公共错误。R071-2/3 持有固定候选及科研签收，12-12 人工签收继续绑定当时指定稿。
+
+### FR-033 未核验草稿及流中断交接
+
+2026-12-24 核对 T-V2.1c/d。T-V2.1c 负责失败终态与草稿原子保存、原发起人和原版权限校验、临时编辑与复制、成功重新生成后清理。引用仅指向已登记的同项目同版证据。T-V2.1d 负责仅在章节写作或重写恢复完整可见字段、选择一份残稿并保持原调用数。两者从 T-V2.2 复用取消、权限代次和迟到提交检查，T-V2.5 持有回源。正文、自审、确认及终稿读写沿既有任务。A05 与 T-V2.1c 核当前章 unverified_draft 的可选载荷及省略路径，补旧客户端、历史章和任务公共错误的响应核对。T-V2.6 继续持有 incomplete 历史字段。
+
+[review38](../docs/workorders/evidence/review38/REPORT.md) 提供受控草稿、重新生成清理及拒绝证据。[review39](../docs/workorders/evidence/review39/REPORT.md) 核 Linux 旧稿回放，实时六轮仅四份正式正文，两轮无输出。[review40](../docs/workorders/evidence/review40/REPORT.md) 在本机原始 SSE 回放为第 4、6 轮各保留 3 段、5 处引用，第三段均提示缺引用。待在固定候选经真实接收器核对同版与错版引用、权限变化、取消或修订冲突、旧稿及确认状态保持、成功清理，并分别记录原生常驻路径、模型调用数及科研签收。
+
+### FR-033 章节写作重试
+
+test_review_worker.py 验证仅严重残缺时追加一次请求，四种协议的截断、显式拒绝、失权、修订冲突、超时、未知引用、只审最终稿均有覆盖。review37/saved、twice 分别回放成功与两次失败路径。live1 至 live4 为隔离浏览器真实提交、重试与终态，证据回查与重载见各轮 run.log。
+
+### FR-033 正文数组及疑似残句
+
+test_review_worker.py 验证对象与数组等价、审核输入、缺字段和畸形回复。ChapterFragmentNotice.test.ts 与 ReviewRuns.test.tsx 检查段号、引文、换行、修正提示与操作可用性。review36 的 original、replay1、replay2 验证原始失败样例，live1、live2 记录真实结果及未交付原因。
+
+### FR-033 自审交付
+
+- 完整数组、结构及定位校验、正文与自审失败分离、容量边界、权限和修订围栏见 test_review_worker.py 与 review34/unit3。
+- 存储绑定、取消、跨版本重审和引用跳转见 test_review_version_and_cancellation.py、test_review_brief_browser.py 与 review34/browser。重审提示、分页与编辑器保稿见 ReviewRuns.test.tsx 和 review34/ui3。
+- 原始稿、意见与引用编号对照见 review34/replay.py 和 review34/replay6。历史输出不验证新提示的科学收益。
+
 ### T-V2.5 章节审查遗漏资产
 
 | 验收场景 | 当前执行证据 |
@@ -259,6 +343,22 @@ S1 实际执行 delivery_context.py entry/read，[独立上下文读取](../docs
 |版本、失败与权限|隔离 PostgreSQL 用调度顺序覆盖在途发布、首次失败、取消后的迟到写入、跨项目、删除引用中的版本、治理撤权和非终态任务过期幂等重放。|
 
 ## 5. 实现与执行记录
+
+2026-12-24 接受核对，/private/tmp/reviewaccept24，ledger 上下文 accept24。delivery_context.py read 状态 §2、设计索引 §1、任务 054/057 §8、工具 §5、FR-033、实施入口人工接受后的Git提交，entry 054/057、outline 01。run 保存实际退出码和日志，delivery_summary.py 按 JUnit 或 --log 汇总。unit 初次本地端口受限，unit2 327 通过，storage 临时 PostgreSQL 43 通过并清理，frontend 98 通过，build 成功。compare 对照发布与归档散列。独立审查补齐 4 个前端文件后通过，见 /private/tmp/r41ind/accept21.json。候选清单 code、docs，首次 archive、archive2 误读差异标题中的截断链接，改为只取新增行，archive3 通过。diff 核对工作树，remote 核对远端。原始模型回复、网页内嵌原文与终端输出保留行尾空白，按字节核对。
+
+review41 使用 delivery_context.py read 状态 §2、设计索引 §1、057 §8、执行配方 §5、FR-033，entry 057，outline local_stream.py 与 read --symbol LocalStream._receive。上下文 r41、恢复 r41b，见 review41/{ledger,ledgerB,entry,entryB}，基线 /private/tmp/r41/base。run.py 保存完整日志、实际退出码并执行 delivery_summary.py --exit-code，unit 用 JUnit，其余用 --log。unit 327、ui 69 通过，build、pack、deploy、controls、六次浏览器任务及 check、view、web 分批归档。
+
+review40 上下文 r40，delivery_context.py read 状态 §2、设计索引 §1、057 §8、执行配方 §5、FR-033，entry 057，outline local_stream.py，read --symbol LocalStream、write_chapter。ledger 和 entry 存 review40，基线 /private/tmp/r40/base。run.py 记录完整日志及实际退出码并实调 delivery_summary.py，pytest 与 storage 使用 JUnit，其他用 --log。历史失败及最终批次见 review40/REPORT.md。
+
+review39 上下文 r39，delivery_context.py read 状态 §2、设计索引 §1、057 §8、交付配方 §5、FR-033，entry 057、outline review_generation.py 及 read --symbol unverified_chapter。ledger、entry 在 review39，基线 /private/tmp/r39/base。run.py 按实际退出码实调 delivery_summary.py，unit 用 JUnit，其他 --log。capacity 沙箱不可连，capacity2 通过。pack 早于脚本复制，package 成功。preflight、deploy、health、unit、ui、build 与各轮独立归档。live4 退出 -2，未按正常执行计，见 inspect4、cleanup、analyze 和报告。results、check、report、view、web、posthealth、diff、close、close2 完成证据核验。
+
+review38，delivery_context.py read 状态 §2、设计索引 §1、057 §8、执行配方 §5、FR-033，entry 057，outline review_worker.py 与 read --symbol ReviewWorker.execute、ReviewExecution.finish、unverified_chapter。上下文 v38，证据 review38/ledger、entry，基线 /private/tmp/r38/base。review38/run.py 按实际退出码调用 delivery_summary.py --exit-code，pytest 及隔离存储用 JUnit，其余用 --log。批次与问题详见 review38/REPORT.md。
+
+review37 上下文 r37，恢复后以 r37b 重读同一组原文（ledgerB、entryB）。delivery_context.py read 状态 §2、设计索引 §1、任务 §8、交付工具 §5、FR-033 和 entry 057，见 review37/ledger、entry 及 /private/tmp/r37/entry。run.py 按实测退出码调用 delivery_summary.py --exit-code，JUnit 用于 pytest，其余用 --log。批次包括 base、red（旧版 9 项失败）、unit 至 unit3、arch、lint2、build、pack、preflight、deploy、health、saved、twice、live1 至 live4、metrics、check（首轮原流含 CRLF，校验脚本未考虑转接换行转换）、check2（原流与原文逐字节一致，标准化换行后与转接一致）、report 至 report4、view、web、fragments、diff、close、close2。基线 /private/tmp/r37/base 保留原未提交改动。S3、S6 独立复核通过（/private/tmp/r37ind/check.json、end2.json）。按复核意见以原始时间累加，合计 198.22 秒。S7 核对源码与部署清单、文档、摘要和哈希。4 次重写挽回 3 篇，59 处引用可回查。直出仅验证只读预览，未改变站点失败状态。科研验收和发布待用户决定。
+
+review36 上下文 r36。实调 delivery_context.py read 状态 §2、设计索引 §1、057 §8、执行配方 §5、FR-033 以及 entry 057，见 review36/ledger、entry 和 /private/tmp/r36/entry。run.py 实调 delivery_summary.py 汇总 JUnit 或 --log 与 --exit-code，批次含 base、red、unit、ui、format、lint、build、original、diff、preflight、pack、deploy、health、两次回放和两次实测、metrics、view、view2、web 与 close。red 复现数组失败，view 首版单来源假设错误，view2 按实际多来源分组编号。初始快照 /private/tmp/r36/base，独立复核 /private/tmp/r36ind。
+
+本次 review34 基线 3306a31b，原脏工作区保留。delivery_context.py read 状态 §2、设计索引 §1、交付工具 §5、057 §8、FR-033 及 entry 057，实际记录见 docs/workorders/evidence/review34 的 ledger 与 entry。状态首次选区超限后扩大，复读必要原文。/private/tmp/v34/run.py 对 JUnit 或普通日志实调 delivery_summary.py --exit-code（普通日志加 --log），保留原始命令和结果。该目录含 baseline、red、unit 至 unit3、storage、browser、ui 至 ui3、build 至 build3、replay 至 replay6、lint 至 lint4、types 与 typesBase、最终差异及核对。首次 unit 两项本机监听被沙箱拒绝，授权复跑通过。回放夹具补齐模拟证据身份及容量后通过。独立检查见 /private/tmp/v34ind。
 
 D1 选 A 已写入 04-01 §7.1 与 P27。新增 Review Run 持久化、受理/执行、原子写入、API 和工作台。本次针对大纲确认、章节生成与编辑切片；终稿等后续能力另列。所有真实生成均来自真实浏览器发起的受理，驱动器调用正式 ReviewWorker、本地嵌入运行时和 27B。简报仅含公开论文主题；本次测试在首次模型自审自动重读前，从工作台明确确认本简报分类。
 

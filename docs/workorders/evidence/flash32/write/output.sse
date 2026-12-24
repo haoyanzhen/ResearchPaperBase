@@ -1,0 +1,967 @@
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"role":"assistant","content":""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"{\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"paragraph"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"s"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\":["},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"{\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"text"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\":\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"该"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"综述"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"在"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"摘要"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"中"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"报告"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"，"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"光学"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"干涉"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"测量"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"长期"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"被视为"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"天"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"文学"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"中"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"一种"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"有"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"前景"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"但"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"困难"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"的技术"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"；"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"直到"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"201"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"8"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"年"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"，"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"其"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"灵敏度"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"受到"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"严重"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"限制"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"，"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"只能"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"观测"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"星"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"等"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"低于"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"10"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"的目标"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"。"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"这里的"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"“"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"低于"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"10"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"”"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"是"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"原文"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"对"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"201"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"8"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"年前"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"灵敏度"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"瓶颈"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"的"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"表述"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"，"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"材料"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"没有"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"给出"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"该"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"限制"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"对应的"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"具体"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"仪器"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"、"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"波段"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"或"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"测量"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"模式"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"，"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"也没有"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"提供"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"与其他"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"技术的"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"同"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"条件"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"比较"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"。"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\",\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"pass"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"ages"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\":"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"[\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"P"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"8"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\",\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"P"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"9"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\",\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"P"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"18"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\"]"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"},{\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"text"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\":\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"该"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"综述"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"报告"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"，"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"G"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"RA"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"V"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"ITY"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"仪"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"器的"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"出现"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"使"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"条纹"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"跟踪"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"和"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"双"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"场"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"干涉"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"成为"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"可能"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"，"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"从而"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"能够"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"观测"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"非常"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"暗"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"弱"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"的目标"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"；"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"法"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"文"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"摘要"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"同样"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"将"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"G"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"RA"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"V"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"ITY"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"的能力"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"归于"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"跟踪"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"和"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"校正"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"条纹"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"位移"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"以及"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"双"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"场"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"干涉"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"仪"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"。"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"材料"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"没有"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"给出"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"这些"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"技术"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"各自的"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"定量"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"增益"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"，"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"也没有"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"说明"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"其"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"在不同"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"目标"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"亮度"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"下的"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"具体"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"表现"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"。"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\",\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"pass"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"ages"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\":"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"[\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"P"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"10"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\",\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"P"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"19"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\",\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"P"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"20"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\"]"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"},{\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"text"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\":\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"该"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"综述"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"指出"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"，"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"双"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"场"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"干涉"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"已成为"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"观测"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"暗"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"弱"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"伴"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"星"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"的关键"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"技术"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"，"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"并以"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"HD"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":" "},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"950"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"86"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":" b"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"为例"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"说明"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"双"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"场"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"干涉"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"可以"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"探测"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"星"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"等"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"低"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"至"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"19"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"."},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"5"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"的"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"系"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"外"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"行星"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"。"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"原"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"句"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"只"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"给出"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"这一"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"探测"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"示例"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"，"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"没有"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"说明"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"该"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"星"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"等"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"对应的"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"测量"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"模式"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"，"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"也没有"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"提供"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"传统"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"干涉"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"测量"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"在"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"相同"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"目标"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"上的"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"对照"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"结果"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"，"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"因此"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"不能"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"据此"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"量化"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"双"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"场"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"干涉"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"相对"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"传统"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"方法的"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"优势"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"幅度"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"。"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\",\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"pass"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"ages"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\":"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"[\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"P"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"12"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\",\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"P"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"13"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\",\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"P"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"22"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\",\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"P"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"23"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\"]"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"},{\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"text"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\":\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"该"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"综述"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"报告"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"，"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"G"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"RA"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"V"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"ITY"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"+"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"是一项"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"正在"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"进行的"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"努力"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"，"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"旨在"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"提高"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"G"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"RA"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"V"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"ITY"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"的"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"灵敏度"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"；"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"其"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"目标"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"包括"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"降低"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"由"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"非"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"相干"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"恒星"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"污染"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"引起"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"的光"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"子"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"噪声"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"，"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"以及"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"增加"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"注入"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"光纤"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"的行"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"星"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"通"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"量"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"。"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"材料"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"将这些"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"列为"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"G"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"RA"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"V"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"ITY"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"+"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"的目标"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"，"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"而非"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"已经"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"实现的"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"观测"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"结果"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"；"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"论文"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"发表"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"时"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"该"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"工作"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"仍在"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"进行"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"，"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"此后"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"进展"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"未"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"见于"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"所"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"给"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"材料"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"。"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\",\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"pass"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"ages"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\":"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"[\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"P"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"38"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\",\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"P"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"39"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\",\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"P"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"67"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\",\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"P"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"69"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\"]"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"},{\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"text"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\":\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"该"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"综述"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"在"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"展望"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"部分"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"报告"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"，"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"光学"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"干涉"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"测量的"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"天体"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"测量"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"精度"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"目前"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"受"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"限于"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"10"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"至"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"100"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"微"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"角"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"秒"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"，"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"具体"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"取决于"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"源的"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"亮度"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"；"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"对于"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"暗"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"弱"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"行星"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"，"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"天体"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"测量"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"受"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"信号"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"暗"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"弱"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"程度"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"限制"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"。"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"该"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"句"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"给出"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"的是"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"精度"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"范围"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"与"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"亮度"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"依赖"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"关系"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"，"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"材料"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"没有"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"提供"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"不同"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"亮度"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"区间"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"对应的"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"逐"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"项"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"精度"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"数值"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"，"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"也没有"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"给出"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"G"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"RA"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"V"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"ITY"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"+"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"实施"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"后的"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"实测"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"精度"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"。"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\",\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"pass"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"ages"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\":"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"[\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"P"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"66"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\",\""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"P"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"68"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"\"]"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"}]"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":"}"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"04e1847e-09ce-45ba-8f90-f9d97ae5662b","object":"chat.completion.chunk","created":1797929945,"model":"deepseek-flash","system_fingerprint":"73542ed2c8053d571c85d712aa4ac397","choices":[{"index":0,"delta":{"content":""},"logprobs":null,"finish_reason":"stop"}],"usage":{"prompt_tokens":4858,"completion_tokens":481,"total_tokens":5339,"prompt_tokens_details":{"cached_tokens":0},"prompt_cache_hit_tokens":0,"prompt_cache_miss_tokens":4858}}
+
+data: [DONE]

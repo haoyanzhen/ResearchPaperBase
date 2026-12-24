@@ -1,0 +1,8 @@
+fixed HTTP 200
+{'model': ['deepseek-flash'], 'finish': ['stop'], 'seconds': 4.724, 'first': 0.839, 'usage': {'prompt_tokens': 4404, 'completion_tokens': 564, 'total_tokens': 4968, 'prompt_tokens_details': {'cached_tokens': 0}, 'prompt_cache_hit_tokens': 0, 'prompt_cache_miss_tokens': 4404}} chars 1126
+write HTTP 200
+{'model': ['deepseek-flash'], 'finish': ['stop'], 'seconds': 4.392, 'first': 1.077, 'usage': {'prompt_tokens': 4858, 'completion_tokens': 481, 'total_tokens': 5339, 'prompt_tokens_details': {'cached_tokens': 0}, 'prompt_cache_hit_tokens': 0, 'prompt_cache_miss_tokens': 4858}} chars 899
+self HTTP 200
+{'model': ['deepseek-flash'], 'finish': ['stop'], 'seconds': 5.378, 'first': 1.452, 'usage': {'prompt_tokens': 4578, 'completion_tokens': 679, 'total_tokens': 5257, 'prompt_tokens_details': {'cached_tokens': 640}, 'prompt_cache_hit_tokens': 640, 'prompt_cache_miss_tokens': 3938}} chars 1524
+fixed schema OK 4 issues
+self schema OK 5 issues

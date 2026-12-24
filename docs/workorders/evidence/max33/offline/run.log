@@ -1,0 +1,8 @@
+fixed current V29 rejects: PROVIDER_RESPONSE_INVALID
+fixed offline wrapper passes; unchanged issues 4
+fixed {'finish': 'stop', 'max_whitespace_run': 5, 'chars': 1099, 'tabs': 0, 'type': 'list'}
+write valid paragraphs 11
+write {'finish': 'stop', 'max_whitespace_run': 10, 'chars': 2342, 'tabs': 2, 'type': 'dict'}
+self current V29 rejects: PROVIDER_RESPONSE_INVALID
+self offline wrapper passes; unchanged issues 9
+self {'finish': 'stop', 'max_whitespace_run': 6, 'chars': 2326, 'tabs': 0, 'type': 'list'}

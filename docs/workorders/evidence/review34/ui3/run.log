@@ -1,0 +1,14 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> rpb-workspace@1.0.0 test
+> vitest run ReviewRuns ReviewProgress ReviewReferences ReviewOutlineActions
+
+
+ RUN  v5.0.5 /Users/qingyue/projects/ResearchPaperBase_codex/frontend
+
+
+ Test Files  4 passed (4)
+      Tests  66 passed (66)
+   Start at  17:55:10
+   Duration  4.07s (tests 57%, environment 32%, setup 7%, transform 3%, import 1%)
+

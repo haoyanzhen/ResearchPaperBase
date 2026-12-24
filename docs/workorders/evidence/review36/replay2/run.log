@@ -1,0 +1,14 @@
+ccb5b24c727aaa6b3a8e37964fc3a364048d870461f0e3e51df5216aa372e3b4  release.sha256
+verified snapshot files 16
+restored project 2dfc438b-2bb1-42ba-ac02-611a4f7c8599 head 94011136-3fdc-43d2-84e6-57b8a4b03542
+READY
+API 401 http://127.0.0.1:19372/api/v1/me
+local_chat id=6e3a162ca834 stage=review_generation status=received phase=connect elapsed=0.04 chars=0 turn=standalone prompt_tokens=5109 completion_tokens=1220
+write stop 0.04
+local_chat id=8d6e7f049b0c stage=review_generation status=received phase=connect elapsed=0.12 chars=0 turn=standalone prompt_tokens=None completion_tokens=None
+audit stop 0.12
+FINISHED
+fragment warning 第 2、5 段可能未写完，请核对句尾。此提示不影响保存或确认。
+resolved all 23
+RELOADED 14.59 1788 23 0 False
+isolated restore stopped True

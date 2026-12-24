@@ -1,0 +1,19 @@
+{"postgres": "postgres (PostgreSQL) 17.11", "run_id": "rpb_test_0240bbe6d2fe4092ba80a96411dcce86", "root": "/private/tmp/rpb-db-m_ycy6sk", "tcp": false, "role_superuser": false}
+.Construction 2958873d-ced3-4e35-8931-f03a6edbe626 published a68e9605-fee9-4cdd-b101-d15b0f48dfd7 from 664086b6-c985-4f27-bcb6-0beaa637abe1 (chapter_admitted)
+Review ba7db44e-5b67-4b7b-80c4-b1bc141896fd /generate task 46edf0af-cf1e-4396-8934-9c2a4bd6920d bound to 664086b6-c985-4f27-bcb6-0beaa637abe1
+Review ba7db44e-5b67-4b7b-80c4-b1bc141896fd /review task b1cc1641-a11d-465a-8b1f-695169e452d0 bound to a68e9605-fee9-4cdd-b101-d15b0f48dfd7
+.Review a25dd3e7-2f3a-4271-850b-3a399289ce72 /generate task 871358fa-9bac-4be5-8e58-96435c6d1148 bound to ac8f6e26-fb26-4972-8173-abf4040f46fc
+Review a25dd3e7-2f3a-4271-850b-3a399289ce72 /finalize task 9393810f-40a7-455c-a626-92d9ef48995e bound to ac8f6e26-fb26-4972-8173-abf4040f46fc
+Construction 78fae831-3c82-4feb-bb30-f34d5cae7f38 published dd069940-5cce-42e1-bac9-1bf3ef643785 from ac8f6e26-fb26-4972-8173-abf4040f46fc (run_completed)
+.Construction 375e124f-a469-4855-bcff-5d1a9da04ef7 published 34460728-8ee1-4abd-bb64-cbd6f4efe96a from 60422305-2403-41ae-97ac-d0f676c1a585 (chapter_admitted)
+Review 6879ed96-f385-43d9-a7b1-c69b72f8ac60 /generate task b7615775-ab26-4932-b919-8fbc8b847c77 bound to 60422305-2403-41ae-97ac-d0f676c1a585
+Review 6879ed96-f385-43d9-a7b1-c69b72f8ac60 /review task 1b649901-e254-496c-9c65-e822b6b24740 bound to 34460728-8ee1-4abd-bb64-cbd6f4efe96a
+..
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/fastapi/testclient.py:1
+  /Users/qingyue/projects/ResearchPaperBase_codex/backend/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+5 passed, 1276 deselected, 1 warning in 32.89s
+{"run_id": "rpb_test_0240bbe6d2fe4092ba80a96411dcce86", "server_stopped": true, "root_removed": true}

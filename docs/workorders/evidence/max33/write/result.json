@@ -1,0 +1,20 @@
+{
+  "model": [
+    "qwen4-max"
+  ],
+  "finish": [
+    "stop"
+  ],
+  "seconds": 19.923,
+  "first": 3.289,
+  "usage": {
+    "prompt_tokens": 5096,
+    "total_tokens": 6418,
+    "completion_tokens": 1322,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "text_tokens": 5096
+    },
+    "completion_tokens_details": {}
+  }
+}

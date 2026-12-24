@@ -1,0 +1,21 @@
+{
+  "choices": [
+    {
+      "message": {
+        "role": "assistant",
+        "content": "{\"issues\":[{\"description\":\"第1段称“只能观测星等低于10的目标”，但P9原文为“limited in sensitivity to magnitudes below 10”，P18法文为“magnitudes inférieures à 10”。按星等定义，数值越小越亮，故原文指“只能观测亮于10等的目标”，稿件“低于10”易被读成暗于10等，方向相反。\",\"suggestion\":\"改为“只能观测亮于10等（星等数值小于10）的目标”，并保留“材料未给出具体仪器、波段或观测条件”的限定。\"},{\"description\":\"第3段称“双场干涉可以探测星等低至19.5的系外行星”，但P13/P23原文为“as faint as magnitude 19.5”，即“暗至19.5等”。稿件“低至”与星等数值方向相反，且未说明这是HD 95086 b这一示例的检测结果。\",\"suggestion\":\"改为“以HD 95086 b为例，双场干涉探测到暗至19.5等的系外行星”，并保留“仅为示例、无同条件灵敏度比较”的说明。\"},{\"description\":\"第2段称GRAVITY“使观测非常暗弱的目标成为可能”，P10/P20为“made it possible to observe very faint target / cibles très faibles”，属能力声明；稿件已正确限定为技术能力声明，但未指出P10/P20未给出具体星等阈值，与第1段“低于10”的历史限制无法直接对照。\",\"suggestion\":\"保留现有限定，并明确“摘要未给出GRAVITY可观测的星等阈值，故不能与2018年前的10等限制做定量对照”。\"},{\"description\":\"第4段称GRAVITY+“目标是降低由非相干恒星污染引起的光子噪声，并提高注入光纤的行星通量”，与P69一致；但P69前有P68“For faint planets the astrometry is limited by the faintness of the signal (like HD95086 b)”，稿件未说明该目标针对的是暗弱行星天体测量受信号微弱限制这一具体瓶颈。\",\"suggestion\":\"补充“P68指出暗弱行星（如HD 95086 b）的天体测量受信号微弱限制，P69据此列出GRAVITY+的两项目标”，并保留“目标而非已实现结果”的限定。\"},{\"description\":\"第5段称“像差可随时间平均”，P37原文为“A solution consists in averaging these aberrations over time”，是提出的解决方案，而非已验证效果；稿件虽称“材料只能支持‘正在开发’和‘目标’层面”，但未明确P37的“平均”是提议方案而非实测结果。\",\"suggestion\":\"改为“P37提出可通过对像差随时间平均来缓解（方案，未给出验证状态或实测效果）”，与P38“正在开发”的表述区分。\"}]}"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 4671,
+    "completion_tokens": 626,
+    "total_tokens": 5297,
+    "prompt_tokens_details": {
+      "cached_tokens": 512
+    },
+    "prompt_cache_hit_tokens": 512,
+    "prompt_cache_miss_tokens": 4159
+  }
+}

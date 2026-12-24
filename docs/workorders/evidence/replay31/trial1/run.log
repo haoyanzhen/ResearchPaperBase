@@ -1,0 +1,19 @@
+f08226aeb9d87c4dbecc3e0f08628b905f39c21b1ff118caf8cab27b87e9b566  release.sha256
+verified snapshot files 16
+restored project 2dfc438b-2bb1-42ba-ac02-611a4f7c8599 head 94011136-3fdc-43d2-84e6-57b8a4b03542
+restored failed task 849c2f2e-bf7a-4b2f-b3bb-8ec0e9a40cc7 94011136-3fdc-43d2-84e6-57b8a4b03542
+write started 16:40:19
+local_stream id=98e5471023a2 phase=first_token elapsed=0.22 chars=1
+local_chat id=98e5471023a2 stage=review_generation status=received phase=generation elapsed=8.18 chars=666 turn=standalone prompt_tokens=5082 completion_tokens=387
+write stop 666 5082 387 8.14
+audit started 16:40:28
+local_stream id=4bc288cfe27b phase=first_token elapsed=0.37 chars=2
+local_stream id=4bc288cfe27b phase=generation elapsed=30.38 chars=1931
+local_stream id=4bc288cfe27b phase=generation elapsed=60.39 chars=3365
+local_stream id=4bc288cfe27b phase=generation elapsed=90.39 chars=4791
+local_stream id=4bc288cfe27b phase=generation elapsed=120.39 chars=6205
+local_stream id=4bc288cfe27b phase=generation elapsed=150.40 chars=7622
+local_chat id=4bc288cfe27b stage=review_generation status=length phase=generation elapsed=173.26 chars=8680 turn=standalone prompt_tokens=4618 completion_tokens=8192
+audit length 8680 4618 8192 173.2
+worker rejected PROVIDER_RESPONSE_INVALID
+isolated restore stopped True

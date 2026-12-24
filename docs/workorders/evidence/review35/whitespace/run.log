@@ -1,0 +1,13 @@
+f8d3e69a6e1ec32eaf4860b319cfea568914d889b275a601930c0195dd4fcfc7  release.sha256
+verified snapshot files 16
+restored project 2dfc438b-2bb1-42ba-ac02-611a4f7c8599 head 94011136-3fdc-43d2-84e6-57b8a4b03542
+READY
+API 401 http://127.0.0.1:19361/api/v1/me
+local_chat id=010eb54e08f0 stage=review_generation status=received phase=connect elapsed=0.02 chars=0 turn=standalone prompt_tokens=5082 completion_tokens=387
+write stop 0.02
+local_chat id=be0dfb318c92 stage=review_generation status=length phase=connect elapsed=0.04 chars=0 turn=standalone prompt_tokens=4618 completion_tokens=8192
+audit length 0.04
+FINISHED
+resolved all 13
+RELOADED 12.82 520 13 0 True
+isolated restore stopped True

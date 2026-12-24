@@ -1,0 +1,9 @@
+ccb5b24c727aaa6b3a8e37964fc3a364048d870461f0e3e51df5216aa372e3b4  release.sha256
+Research database and embedding ready. No model request or queue claim.
+backup before_review36_v36 14 knowledge files 640e631d3f80e1a35714e2e544618b579c5a4e7c3502c6f912c3bf8462e80c88
+active
+active
+active
+index-CVCUXlGr.js
+ExecStart={ path=/home/hyz/.local/share/rpb-member-1212/venv/bin/python ; argv[]=/home/hyz/.local/share/rpb-member-1212/venv/bin/python scripts/run_member_research.py --root /home/hyz/.local/share/rpb-member-1212 --database rpb_test_linux_member_1212 --mode serve ; ignore_errors=no ; start_time=[Tue 2026-12-22 18:55:49 CST] ; stop_time=[n/a] ; pid=1930726 ; code=(null) ; status=0/0 }
+2026-12-22T18:55:55+08:00

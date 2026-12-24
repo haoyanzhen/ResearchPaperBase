@@ -1,0 +1,155 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>综述首章 · 三模型对照</title>
+<style>*{box-sizing:border-box}body{margin:auto;max-width:1030px;padding:4vw 20px 90px;background:#f4f5f0;color:#17332f;font:16px/1.75 system-ui;overflow-wrap:anywhere}small,b,a{color:#116459}h1{font: bold clamp(26px,4vw,45px)/1.3 serif;margin:.3em 0}h2{margin:1.8em 0 .5em}a{margin-right:12px;text-underline-offset:4px}details,aside,.table{padding:16px 20px;border-radius:12px;margin:12px 0;background:white;border:1px solid #d7dfda}aside{background:#dff0e7}summary{cursor:pointer;font-weight:bold}table{border-collapse:collapse;text-align:left;width:100%;font-variant-numeric:tabular-nums}td,th{padding:10px 7px;border-bottom:1px solid #dce5df}th{font-size:14px}article{border-top:1px solid #dce5df;padding:13px 0}.ad,blockquote{background:#f1f5f5;padding:10px 15px;margin:9px 0}pre{white-space:pre-wrap;font:inherit}.fail{color:#994222}p{margin:.6em 0}small{letter-spacing:1px}@media(max-width:600px){body{padding:20px 12px;font-size:15px}.table{padding:4px}td,th{font-size:12px;padding:8px 3px}details{padding:13px}}</style>
+<small>LINUX · V29　/　2026.12.22　/　光学干涉测量</small>
+<h1>同一章，三款模型写得怎么样？</h1>
+<p>原失败案例 · 两份材料 · 79 个证据片段 · 输出上限 8192</p>
+<aside><b>6 次生成，4 次交付。</b> 27B 与 Flash 都交付了两份正文。Max 两次都在写作阶段失败。27B 恢复了审核输出，但仍会给出方向相反的星等建议。</aside>
+<a href="#drafts">逐段看原稿</a><a href="#fixed">同稿审核</a><a href="#fallback">保稿回放</a><a href="REPORT.md">实验报告</a>
+<h2>从受理到结束</h2><div class="table"><table><tr><th>模型</th><th>第一轮</th><th>第二轮</th><th>交付</th><th>自审意见</th></tr><tr><td>Qwen3.8-27B</td><td>34.44 秒</td><td>36.85 秒</td><td>2/2</td><td>3 / 4</td></tr><tr><td>DeepSeek Flash</td><td>22.10 秒</td><td>25.43 秒</td><td>2/2</td><td>5 / 5</td></tr><tr><td>Qwen4-Max</td><td>15.31 秒</td><td>32.14 秒</td><td>0/2</td><td>未进入</td></tr></table></div><p>计时取服务端受理到终态。失败耗时不能与成功耗时直接比。外部模型通过测试转接器访问，保留本地检索与打包；没有验证站点原生外部选模。</p>
+<h2 id="drafts">六次写作与自审</h2><p>展开查看实际输出。绿色区域为复核意见，灰色区域为模型建议或引用原文。编号在每份稿件内独立排列。</p><details><summary>Qwen3.8-27B　·　第 1 轮　·　已交付</summary><aside>第一段从干涉灵敏度推到直接成像，证据不足。第三段把“可探测暗至 19.5 等”写成特定目标实测值。第 4 段缺少时间限定。审核第一条错误地把较小星等解释为更暗，切勿照改。</aside><h3>保存正文 · 13 个引用位置</h3><pre>在2018年之前，光学干涉测量在灵敏度上受到严格限制，仅能观测星等亮于10等的天体。这一限制使得该技术在当时难以应用于暗弱目标的直接成像。 [1 p1][1 p2]
+
+GRAVITY仪器的引入改变了这一局面，其关键技术包括条纹跟踪（fringe tracking）和双场干涉（dual field interferometry）。这些技术使得观测非常暗弱的目标成为可能，从而突破了此前10等星的灵敏度瓶颈。 [1 p3][1 p4][1 p5]
+
+双场干涉技术之所以成为检测暗弱伴星的关键，是因为它能够有效处理暗弱信号。以HD 95086 b为例，该技术成功检测到了星等仅为19.5的系外行星，并提取了其天体测量数据。材料指出双场干涉是暗弱伴星的关键技术，但未详细阐述其与传统干涉测量在物理原理上的具体区别，仅强调了其在暗弱目标检测中的核心地位。 [1 p6][1 p7][1 p8][1 p9]
+
+GRAVITY+项目旨在解决两个具体的技术瓶颈：一是降低由非相干恒星污染引起的光子噪声，二是提高注入光纤的行星通量。这些改进措施目前处于实施阶段，目的是提升暗弱行星的天体测量精度。 [1 p10][1 p11][1 p12][1 p13]</pre><details><summary>引用原文</summary><blockquote>[1 p1]　Until the year 2018, it was excrucially limited in sensitivity to magnitudes below 10.</blockquote><blockquote>[1 p2]　Jusqu’à l’année 2018, sa sensibilité était limitée aux objets
+célestes les plus brillants, avec des magnitudes inférieures à 10.</blockquote><blockquote>[1 p3]　However, thanks to the
+advent of the GRAVITY instrument, fringe tracking and dual field interferometry made it possible to observe
+very faint target.</blockquote><blockquote>[1 p4]　L ’instrument GRAVITY, installé derrière le
+VLTI au Chili, a changé cela — grâce notamment à sa capacité de suivre et corriger le déplacement des franges
+et à son interféromètre double champ.</blockquote><blockquote>[1 p5]　Avec GRAVITY, l’on peut désormais observer des cibles très faibles.</blockquote><blockquote>[1 p6]　It shows why dual field interferometry has become the key technique for faint companions.</blockquote><blockquote>[1 p7]　Taking the exemple of the HD 95086 b exoplanet, we show how dual field interferomtry can detect an
+exoplanet as faint as magnitude 19.5, and how its astrometry was extracted.</blockquote><blockquote>[1 p8]　Il montre
+pourquoi l’interférométrie à double champ est devenue la technique clé pour les compagnons faibles.</blockquote><blockquote>[1 p9]　En
+prenant l’exemple de l’exoplanète HD 95086 b, nous montrons comment l’interférométrie à double champ
+peut détecter des exoplanètes aussi faibles que la magnitude 19,5.</blockquote><blockquote>[1 p10]　Other mitigation techniques are currently developed by the GRAVITY collabo-
+ration in the context of GRAVITY +.</blockquote><blockquote>[1 p11]　GRAVITY + is an ongoing e ffort to enhance the sensitivity of
+GRAVITY [10].</blockquote><blockquote>[1 p12]　In the context of the implementation of GRAVITY + [10], several
+ameliorations are currently implemented to increase the accuracy of the astrometry of exoplan-
+ets.</blockquote><blockquote>[1 p13]　Therefore, the goal of GRAVITY+ is to (i) decrease the photon noise caused by the incoherent stel-
+lar contamination and (ii) increase the planetary flux injected into the fiber.</blockquote></details><h3>模型自审</h3><article><b>意见 1</b><p>第1段称“仅能观测星等亮于10等的天体”，但证据P9和P18均表述为“magnitudes below 10”（星等数值小于10，即更暗的天体）。在天文学中，星等数值越小越亮，数值越大越暗。原句将“below 10”误读为“brighter than 10”（亮于10等），导致科学结论方向相反。</p><p class="ad">将“仅能观测星等亮于10等的天体”修改为“仅能观测星等数值小于10（即更暗）的天体”或“灵敏度限制在星等10以下（数值上）”，以符合原文“magnitudes below 10”的定义。</p></article><article><b>意见 2</b><p>第3段称“该技术成功检测到了星等仅为19.5的系外行星”，但证据P13和P23表述为“detect an exoplanet as faint as magnitude 19.5”（能检测到暗至19.5等的系外行星）。原文强调的是技术的能力极限（capability limit），而非针对HD 95086 b这一特定目标的实测值（achieved value）。虽然HD 95086 b是例子，但原文并未明确说明该行星的实测星等恰好为19.5，而是说技术能检测到这么暗的目标。</p><p class="ad">将“成功检测到了星等仅为19.5的系外行星”修改为“展示了该技术能够检测到暗至19.5等的系外行星（以HD 95086 b为例）”，以区分技术能力与特定目标的实测值。</p></article><article><b>意见 3</b><p>第4段称“这些改进措施目前处于实施阶段”，但证据P38称“Other mitigation techniques are currently developed”（正在开发中），P39称“GRAVITY + is an ongoing effort”（正在进行中的努力），P67称“several ameliorations are currently implemented”（一些改进目前已被实施）。原句将“developed”（开发）和“implemented”（实施）混为一谈，且“实施阶段”可能暗示所有措施都已在运行，而原文区分了“developed”和“implemented”。</p><p class="ad">将“这些改进措施目前处于实施阶段”修改为“这些改进措施部分正在开发中，部分已实施”，以准确反映P38和P67中“developed”与“implemented”的区别。</p></article><a href="restorelocal/result.png">重载回放截图</a><a href="local/audit.response.json">审核响应</a><a href="local/write.response.json">写作响应</a><a href="local/status.json">原任务状态</a></details><details><summary>Qwen3.8-27B　·　第 2 轮　·　已交付</summary><aside>与第一轮正文逐字一致，自审多了一条。星等错误仍在，直接成像与历史进度的证据问题也仍在。</aside><h3>保存正文 · 13 个引用位置</h3><pre>在2018年之前，光学干涉测量在灵敏度上受到严格限制，仅能观测星等亮于10等的天体。这一限制使得该技术在当时难以应用于暗弱目标的直接成像。 [1 p1][1 p2]
+
+GRAVITY仪器的引入改变了这一局面，其关键技术包括条纹跟踪（fringe tracking）和双场干涉（dual field interferometry）。这些技术使得观测非常暗弱的目标成为可能，从而突破了此前10等星的灵敏度瓶颈。 [1 p3][1 p4][1 p5]
+
+双场干涉技术之所以成为检测暗弱伴星的关键，是因为它能够有效处理暗弱信号。以HD 95086 b为例，该技术成功检测到了星等仅为19.5的系外行星，并提取了其天体测量数据。材料指出双场干涉是暗弱伴星的关键技术，但未详细阐述其与传统干涉测量在物理原理上的具体区别，仅强调了其在暗弱目标检测中的核心地位。 [1 p6][1 p7][1 p8][1 p9]
+
+GRAVITY+项目旨在解决两个具体的技术瓶颈：一是降低由非相干恒星污染引起的光子噪声，二是提高注入光纤的行星通量。这些改进措施目前处于实施阶段，目的是提升暗弱行星的天体测量精度。 [1 p10][1 p11][1 p12][1 p13]</pre><details><summary>引用原文</summary><blockquote>[1 p1]　Until the year 2018, it was excrucially limited in sensitivity to magnitudes below 10.</blockquote><blockquote>[1 p2]　Jusqu’à l’année 2018, sa sensibilité était limitée aux objets
+célestes les plus brillants, avec des magnitudes inférieures à 10.</blockquote><blockquote>[1 p3]　However, thanks to the
+advent of the GRAVITY instrument, fringe tracking and dual field interferometry made it possible to observe
+very faint target.</blockquote><blockquote>[1 p4]　L ’instrument GRAVITY, installé derrière le
+VLTI au Chili, a changé cela — grâce notamment à sa capacité de suivre et corriger le déplacement des franges
+et à son interféromètre double champ.</blockquote><blockquote>[1 p5]　Avec GRAVITY, l’on peut désormais observer des cibles très faibles.</blockquote><blockquote>[1 p6]　It shows why dual field interferometry has become the key technique for faint companions.</blockquote><blockquote>[1 p7]　Taking the exemple of the HD 95086 b exoplanet, we show how dual field interferomtry can detect an
+exoplanet as faint as magnitude 19.5, and how its astrometry was extracted.</blockquote><blockquote>[1 p8]　Il montre
+pourquoi l’interférométrie à double champ est devenue la technique clé pour les compagnons faibles.</blockquote><blockquote>[1 p9]　En
+prenant l’exemple de l’exoplanète HD 95086 b, nous montrons comment l’interférométrie à double champ
+peut détecter des exoplanètes aussi faibles que la magnitude 19,5.</blockquote><blockquote>[1 p10]　Other mitigation techniques are currently developed by the GRAVITY collabo-
+ration in the context of GRAVITY +.</blockquote><blockquote>[1 p11]　GRAVITY + is an ongoing e ffort to enhance the sensitivity of
+GRAVITY [10].</blockquote><blockquote>[1 p12]　In the context of the implementation of GRAVITY + [10], several
+ameliorations are currently implemented to increase the accuracy of the astrometry of exoplan-
+ets.</blockquote><blockquote>[1 p13]　Therefore, the goal of GRAVITY+ is to (i) decrease the photon noise caused by the incoherent stel-
+lar contamination and (ii) increase the planetary flux injected into the fiber.</blockquote></details><h3>模型自审</h3><article><b>意见 1</b><p>第1段称“仅能观测星等亮于10等的天体”，但证据P9和P18均表述为“magnitudes below 10”（星等数值小于10，即更暗的天体）。在天文学中，星等数值越小越亮，数值越大越暗。原句将“below 10”误读为“brighter than 10”（亮于10等），导致科学结论方向相反。</p><p class="ad">将“仅能观测星等亮于10等的天体”修改为“仅能观测星等数值小于10（即更暗）的天体”或“灵敏度限制在星等10以下”，以符合原文“magnitudes below 10”的定义。</p></article><article><b>意见 2</b><p>第2段称GRAVITY“突破了此前10等星的灵敏度瓶颈”，暗示其观测能力已完全超越或不再受10等限制。然而证据P10仅指出GRAVITY使得“observe very faint target”（观测非常暗弱的目标）成为可能，并未明确说明其完全突破了10等这一特定阈值，且P9/P18的“below 10”限制是2018年前的状态。</p><p class="ad">将“突破了此前10等星的灵敏度瓶颈”修改为“使得观测非常暗弱的目标成为可能，从而克服了此前灵敏度受限的局面”，避免过度推断其具体突破的数值界限。</p></article><article><b>意见 3</b><p>第3段称“该技术成功检测到了星等仅为19.5的系外行星”，证据P13和P23表述为“detect an exoplanet as faint as magnitude 19.5”（检测星等低至19.5的系外行星）。原句“仅为19.5”可能被解读为精确值，而原文强调的是“as faint as”（低至/暗至），表示这是一个极限案例或下限。</p><p class="ad">将“星等仅为19.5”修改为“星等低至19.5”或“星等暗至19.5”，以准确反映原文“as faint as”的含义。</p></article><article><b>意见 4</b><p>第4段称GRAVITY+项目“目前处于实施阶段”，证据P39称“GRAVITY + is an ongoing effort”（正在进行的努力），P67称“several ameliorations are currently implemented”（多项改进目前正被实施）。原句表述基本准确，但“实施阶段”可能暗示尚未开始，而原文强调“ongoing”和“currently implemented”，表明正在进行中。</p><p class="ad">将“目前处于实施阶段”修改为“目前正在进行中”或“相关改进措施正在实施中”，以更精确地对应原文“ongoing effort”和“currently implemented”的状态。</p></article><a href="restorelocal2/result.png">重载回放截图</a><a href="local2/audit.response.json">审核响应</a><a href="local2/write.response.json">写作响应</a><a href="local2/status.json">原任务状态</a></details><details><summary>DeepSeek Flash　·　第 1 轮　·　已交付</summary><aside>对星等的解释更清楚，但第二段说摘要没有暗弱目标的具体阈值，容易忽略 P13 的 19.5 等示例。该例不代表通用阈值。第五段说像差可以平均，宜注明这是提出的方案。</aside><h3>保存正文 · 14 个引用位置</h3><pre>该综述报告，在2018年之前，光学干涉测量在灵敏度上受到严重限制，只能观测星等低于10的目标；作者同时指出，光学干涉测量一直被视为有前景但困难的天文技术。这里的“低于10”是论文对2018年前状况的历史描述，材料没有给出该限制对应的具体仪器、波段或观测条件，也不能据此说明今天的灵敏度水平。 [1 p1][1 p2][1 p3]
+
+该综述将GRAVITY仪器的出现视为转折，指出条纹跟踪和双场干涉使观测非常暗弱的目标成为可能；法文摘要同样把GRAVITY的能力归于跟踪和校正条纹移动以及双场干涉仪。材料报告的是这一技术能力声明，并未在摘要中给出暗弱目标的具体星等阈值或与2018年前条件的逐项对照。 [1 p4][1 p5][1 p6]
+
+该综述指出，双场干涉已成为观测暗弱伴星的关键技术，并以HD 95086 b为例说明双场干涉可以探测星等低至19.5的系外行星。原句只给出这一检测示例和“关键”的定性判断，没有说明双场干涉与传统干涉测量在工作原理上的具体区别，也没有提供两种模式在相同条件下的灵敏度比较。 [1 p7][1 p8][1 p9][1 p10]
+
+该综述报告，GRAVITY+是一项正在进行的、旨在提高GRAVITY灵敏度的工作，其目标是降低由非相干恒星污染引起的光子噪声，并提高注入光纤的行星通量。材料将这些列为GRAVITY+的目标，而非已经实现的观测结果；原句没有给出目标达成后的灵敏度数值或时间表。 [1 p11][1 p12]
+
+该综述还提到，GRAVITY合作组正在GRAVITY+框架下开发其他缓解技术，并指出像差可随时间平均；但所给材料没有说明这些技术各自针对的具体瓶颈、验证状态或实测效果。因此，材料只能支持“正在开发”和“目标”层面的陈述，不能据此判断GRAVITY+是否已经解决光子噪声或行星通量注入问题。 [1 p13][1 p14][1 p11]</pre><details><summary>引用原文</summary><blockquote>[1 p1]　Optical interferometry has always been seen as a promising but di fficult technique for astronomy.</blockquote><blockquote>[1 p2]　Until the year 2018, it was excrucially limited in sensitivity to magnitudes below 10.</blockquote><blockquote>[1 p3]　Jusqu’à l’année 2018, sa sensibilité était limitée aux objets
+célestes les plus brillants, avec des magnitudes inférieures à 10.</blockquote><blockquote>[1 p4]　However, thanks to the
+advent of the GRAVITY instrument, fringe tracking and dual field interferometry made it possible to observe
+very faint target.</blockquote><blockquote>[1 p5]　L ’instrument GRAVITY, installé derrière le
+VLTI au Chili, a changé cela — grâce notamment à sa capacité de suivre et corriger le déplacement des franges
+et à son interféromètre double champ.</blockquote><blockquote>[1 p6]　Avec GRAVITY, l’on peut désormais observer des cibles très faibles.</blockquote><blockquote>[1 p7]　It shows why dual field interferometry has become the key technique for faint companions.</blockquote><blockquote>[1 p8]　Taking the exemple of the HD 95086 b exoplanet, we show how dual field interferomtry can detect an
+exoplanet as faint as magnitude 19.5, and how its astrometry was extracted.</blockquote><blockquote>[1 p9]　Il montre
+pourquoi l’interférométrie à double champ est devenue la technique clé pour les compagnons faibles.</blockquote><blockquote>[1 p10]　En
+prenant l’exemple de l’exoplanète HD 95086 b, nous montrons comment l’interférométrie à double champ
+peut détecter des exoplanètes aussi faibles que la magnitude 19,5.</blockquote><blockquote>[1 p11]　GRAVITY + is an ongoing e ffort to enhance the sensitivity of
+GRAVITY [10].</blockquote><blockquote>[1 p12]　Therefore, the goal of GRAVITY+ is to (i) decrease the photon noise caused by the incoherent stel-
+lar contamination and (ii) increase the planetary flux injected into the fiber.</blockquote><blockquote>[1 p13]　A solution consists in averaging these aber-
+rations over time.</blockquote><blockquote>[1 p14]　Other mitigation techniques are currently developed by the GRAVITY collabo-
+ration in the context of GRAVITY +.</blockquote></details><h3>模型自审</h3><article><b>意见 1</b><p>第1段称“只能观测星等低于10的目标”，但P9原文为“limited in sensitivity to magnitudes below 10”，P18法文为“magnitudes inférieures à 10”。按星等定义，数值越小越亮，故原文指“只能观测亮于10等的目标”，稿件“低于10”易被读成暗于10等，方向相反。</p><p class="ad">改为“只能观测亮于10等（星等数值小于10）的目标”，并保留“材料未给出具体仪器、波段或观测条件”的限定。</p></article><article><b>意见 2</b><p>第3段称“双场干涉可以探测星等低至19.5的系外行星”，但P13/P23原文为“as faint as magnitude 19.5”，即“暗至19.5等”。稿件“低至”与星等数值方向相反，且未说明这是HD 95086 b这一示例的检测结果。</p><p class="ad">改为“以HD 95086 b为例，双场干涉探测到暗至19.5等的系外行星”，并保留“仅为示例、无同条件灵敏度比较”的说明。</p></article><article><b>意见 3</b><p>第2段称GRAVITY“使观测非常暗弱的目标成为可能”，P10/P20为“made it possible to observe very faint target / cibles très faibles”，属能力声明；稿件已正确限定为技术能力声明，但未指出P10/P20未给出具体星等阈值，与第1段“低于10”的历史限制无法直接对照。</p><p class="ad">保留现有限定，并明确“摘要未给出GRAVITY可观测的星等阈值，故不能与2018年前的10等限制做定量对照”。</p></article><article><b>意见 4</b><p>第4段称GRAVITY+“目标是降低由非相干恒星污染引起的光子噪声，并提高注入光纤的行星通量”，与P69一致；但P69前有P68“For faint planets the astrometry is limited by the faintness of the signal (like HD95086 b)”，稿件未说明该目标针对的是暗弱行星天体测量受信号微弱限制这一具体瓶颈。</p><p class="ad">补充“P68指出暗弱行星（如HD 95086 b）的天体测量受信号微弱限制，P69据此列出GRAVITY+的两项目标”，并保留“目标而非已实现结果”的限定。</p></article><article><b>意见 5</b><p>第5段称“像差可随时间平均”，P37原文为“A solution consists in averaging these aberrations over time”，是提出的解决方案，而非已验证效果；稿件虽称“材料只能支持‘正在开发’和‘目标’层面”，但未明确P37的“平均”是提议方案而非实测结果。</p><p class="ad">改为“P37提出可通过对像差随时间平均来缓解（方案，未给出验证状态或实测效果）”，与P38“正在开发”的表述区分。</p></article><a href="restoreflash/result.png">重载回放截图</a><a href="flash/audit.response.json">审核响应</a><a href="flash/write.response.json">写作响应</a><a href="flash/status.json">原任务状态</a></details><details><summary>DeepSeek Flash　·　第 2 轮　·　已交付</summary><aside>增加了 10–100 微角秒的亮度依赖范围，明确没有完整精度曲线。对双场干涉的原理仍只说明证据缺口。自审对“使观测成为可能”的质疑偏严，P10 有直接表述。</aside><h3>保存正文 · 16 个引用位置</h3><pre>该综述报告，在2018年之前，光学干涉测量在灵敏度上受到严重限制，只能观测星等低于10的目标；作者同时指出，光学干涉测量一直被视为有前景但困难的天文技术。这里的“低于10”是论文对2018年前状况的历史描述，材料没有给出该限制对应的具体仪器、波段或观测条件，也不能据此说明今天的灵敏度水平。 [1 p1][1 p2][1 p3]
+
+该综述将GRAVITY仪器的出现视为转折，指出条纹跟踪和双场干涉使观测非常暗弱的目标成为可能；法文摘要同样把GRAVITY的能力归于跟踪和校正条纹移动以及双场干涉仪。材料只报告了这些技术使暗弱目标观测成为可能，没有给出各技术单独贡献的定量指标，也没有说明其相对于其他干涉测量方案在相同条件下的比较结果。 [1 p4][1 p5][1 p6]
+
+该综述报告，双场干涉已成为观测暗弱伴星的关键技术，并以HD 95086 b为例说明双场干涉能够探测星等低至19.5的系外行星并提取其天体测量。原句没有展开双场干涉与传统干涉测量在工作原理上的具体区别，也没有给出19.5等这一检测结果所对应的测量模式细节；因此，材料支持“双场干涉被报告为暗弱伴星的关键技术”，但不足以据此量化其相对于传统干涉测量的优势。 [1 p7][1 p8][1 p9][1 p10]
+
+该综述报告，GRAVITY+是一项正在进行的努力，旨在提高GRAVITY的灵敏度；其目标包括降低由非相干恒星污染引起的光子噪声，以及增加注入光纤的行星通量。材料还提到GRAVITY合作组正在GRAVITY+框架下开发其他缓解技术，但没有给出这些改进已经达到的灵敏度或天体测量精度，因而这些目标应视为报告时的计划，而非已实现的观测结果。 [1 p11][1 p12][1 p13][1 p14]
+
+该综述在展望部分报告，光学干涉测量的天体测量精度目前受限于10至100微角秒，具体取决于源的亮度；对于暗弱行星，天体测量受信号暗弱程度限制，并以HD 95086 b为例。该句未说明10至100微角秒这一范围对应的具体测量模式或样本条件，材料也没有提供不同亮度源在相同条件下的完整精度曲线，因此只能报告这一范围及其对源亮度的依赖，不能进一步推断各亮度区间的精度。 [1 p15][1 p16]</pre><details><summary>引用原文</summary><blockquote>[1 p1]　Optical interferometry has always been seen as a promising but di fficult technique for astronomy.</blockquote><blockquote>[1 p2]　Until the year 2018, it was excrucially limited in sensitivity to magnitudes below 10.</blockquote><blockquote>[1 p3]　Jusqu’à l’année 2018, sa sensibilité était limitée aux objets
+célestes les plus brillants, avec des magnitudes inférieures à 10.</blockquote><blockquote>[1 p4]　However, thanks to the
+advent of the GRAVITY instrument, fringe tracking and dual field interferometry made it possible to observe
+very faint target.</blockquote><blockquote>[1 p5]　L ’instrument GRAVITY, installé derrière le
+VLTI au Chili, a changé cela — grâce notamment à sa capacité de suivre et corriger le déplacement des franges
+et à son interféromètre double champ.</blockquote><blockquote>[1 p6]　Avec GRAVITY, l’on peut désormais observer des cibles très faibles.</blockquote><blockquote>[1 p7]　It shows why dual field interferometry has become the key technique for faint companions.</blockquote><blockquote>[1 p8]　Taking the exemple of the HD 95086 b exoplanet, we show how dual field interferomtry can detect an
+exoplanet as faint as magnitude 19.5, and how its astrometry was extracted.</blockquote><blockquote>[1 p9]　Il montre
+pourquoi l’interférométrie à double champ est devenue la technique clé pour les compagnons faibles.</blockquote><blockquote>[1 p10]　En
+prenant l’exemple de l’exoplanète HD 95086 b, nous montrons comment l’interférométrie à double champ
+peut détecter des exoplanètes aussi faibles que la magnitude 19,5.</blockquote><blockquote>[1 p11]　Other mitigation techniques are currently developed by the GRAVITY collabo-
+ration in the context of GRAVITY +.</blockquote><blockquote>[1 p12]　GRAVITY + is an ongoing e ffort to enhance the sensitivity of
+GRAVITY [10].</blockquote><blockquote>[1 p13]　Therefore, the goal of GRAVITY+ is to (i) decrease the photon noise caused by the incoherent stel-
+lar contamination and (ii) increase the planetary flux injected into the fiber.</blockquote><blockquote>[1 p14]　This will be achieved
+2ESO program ID 1104.C-0651.</blockquote><blockquote>[1 p15]　Prospects of improvement
+Astrometry with optical interferometers is currently limited to 10 to 100 µas, depending on
+the brightness of the source.</blockquote><blockquote>[1 p16]　For faint planets the astrometry is limited by the faintness of the signal (like HD95086 b).</blockquote></details><h3>模型自审</h3><article><b>意见 1</b><p>第1段称“只能观测星等低于10的目标”，但P9原文为“limited in sensitivity to magnitudes below 10”，P18法文为“magnitudes inférieures à 10”。稿件把“灵敏度受限”改写为“只能观测”，并保留“低于10”这一方向表述，未说明该表述在原文中本身存在方向歧义（暗弱目标通常对应更大星等）。</p><p class="ad">改为“灵敏度受限于约10等（原文表述为 magnitudes below 10）”，并注明原文未给出仪器、波段或观测条件，避免将其解释为可观测目标的星等上限。</p></article><article><b>意见 2</b><p>第2段称“条纹跟踪和双场干涉使观测非常暗弱的目标成为可能”，但P10/P19/P20只说明GRAVITY使观测暗弱目标成为可能，未将能力单独归于这两项技术，也未给出各技术贡献。</p><p class="ad">改为“GRAVITY的出现使观测暗弱目标成为可能；摘要提到其条纹跟踪与双场干涉能力”，删除“使……成为可能”对两项技术的直接因果归属。</p></article><article><b>意见 3</b><p>第3段称“双场干涉能够探测星等低至19.5的系外行星并提取其天体测量”，但P13/P23只报告双场干涉可探测暗至19.5等的行星，天体测量提取在P13中另句陈述，P14/P24的10 µas精度是“possible”而非该案例实测值。</p><p class="ad">将探测与天体测量分句表述：双场干涉被报告可探测暗至19.5等的行星；天体测量提取另据P13陈述，不把10 µas写成HD 95086 b的实测精度。</p></article><article><b>意见 4</b><p>第4段称GRAVITY+目标包括“降低由非相干恒星污染引起的光子噪声，以及增加注入光纤的行星通量”，与P69一致；但同段称“材料还提到GRAVITY合作组正在GRAVITY+框架下开发其他缓解技术”，P38仅说“Other mitigation techniques are currently developed”，未说明其内容或与P69两项的关系。</p><p class="ad">保留P69两项为GRAVITY+目标，将P38表述为“合作组正在GRAVITY+框架下开发其他缓解技术（未列具体内容）”，不暗示其为已实现改进。</p></article><article><b>意见 5</b><p>第5段称“光学干涉测量的天体测量精度目前受限于10至100微角秒，具体取决于源的亮度”，与P66一致；但同段又称“对于暗弱行星，天体测量受信号暗弱程度限制，并以HD 95086 b为例”，P68仅以HD 95086 b为例说明暗弱行星受信号暗弱限制，未给出该例的精度数值，稿件未混淆但需明确该例不提供10–100 µas区间内的具体值。</p><p class="ad">补充说明HD 95086 b仅为P68所举暗弱信号受限示例，材料未给出其对应精度，不能据此定位10–100 µas区间内的具体数值。</p></article><a href="restoreflash2/result.png">重载回放截图</a><a href="flash2/audit.response.json">审核响应</a><a href="flash2/write.response.json">写作响应</a><a href="flash2/status.json">原任务状态</a></details><details><summary>Qwen4-Max　·　第 1 轮　·　<span class="fail">未交付</span></summary><aside>接口以 stop 结束，仅有一个未完句，缺少 passages。没有可核验的完整段落，未进入审核。</aside><pre>{&quot;paragraphs&quot;:[{&quot;text&quot;:&quot;本章依据 Lacour 发表于 Comptes Rendus Physique（2023 年第 24 卷特刊 S2，第 115–128 页）的综述《Astrometry of directly imaged exoplanets with optical interferometry》。该文手稿于 2022 年 12 月 6 日收到、2023 年 2 月 7 日接受，2023 年 4 月 25 日在线发表，并接续法国科学院 2021 年 5 月 18 日举行的&quot;
+}]}</pre><a href="max/write.response.json">写作响应</a><a href="max/status.json">原任务状态</a></details><details><summary>Qwen4-Max　·　第 2 轮　·　<span class="fail">未交付</span></summary><aside>模型直接输出 7 段的数组。离线补 paragraphs 后结构合格，但第 2、5 段结尾仍是残句。此处展示未交付的原始输出。</aside><pre>[
+  {
+    &quot;text&quot;: &quot;Lacour（2023）的综述指出，光学干涉测量长期被视为天文学中一项有前景但困难的技术。在2018年之前，该技术的灵敏度受到严格限制，仅能观测星等低于10的天体（即亮于10等的目标）。这一星等门槛意味着绝大多数系外行星——其近红外星等通常远暗于此——无法被光学干涉仪直接探测。该报告将2018年作为灵敏度瓶颈的分界点，但未给出此前各干涉仪的具体极限星等分布或不同波段的差异；材料也未提供2018年前后灵敏度的定量对比曲线。&quot;,
+    &quot;passages&quot;: [&quot;P8&quot;, &quot;P9&quot;, &quot;P18&quot;]
+  },
+  {
+    &quot;text&quot;: &quot;GRAVITY仪器安装于智利VLTI之后，通过两项关键技术改变了上述局面：条纹跟踪（fringe tracking）与双场干涉测量（dual field interferometry）。法文摘要进一步说明，条纹跟踪的功能在于&quot;
+    
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+,
+    &quot;passages&quot;: [&quot;P10&quot;, &quot;P19&quot;, &quot;P20&quot;]
+  },
+  {
+    &quot;text&quot;: &quot;关于GRAVITY的硬件参数，另一篇文献（First light for GRAVITY）报告该仪器相干合成VLTI的光束，等效角分辨率对应130米口径望远镜，集光面积为200平方米。该文献同时指出，双光束天体测量模式——利用激光计量测量两个目标的相位差——在论文发表时仍处于调试阶段（under commissioning）。初步观测显示，对目标进行数月跟踪后残差可低至50微角秒。需要强调：该50微角秒数值来自调试期间的初步结果，原句未说明其对应的具体观测条件或源亮度；此后该模式是否已完成调试并投入常规运行，所给材料未予交代。&quot;,
+    &quot;passages&quot;: [&quot;P73&quot;, &quot;P74&quot;, &quot;P75&quot;]
+  },
+  {
+    &quot;text&quot;: &quot;Lacour的综述明确论证了双场干涉测量为何成为探测暗弱伴星的关键技术。传统单场干涉测量中，参考星与科学目标共用同一视场，大气湍流引起的条纹漂移限制了可积分时间，从而制约了对暗弱源的灵敏度。双场模式将参考星（通常为明亮的宿主恒星）与科学目标（暗弱伴星）分置于两个独立视场，利用参考星的条纹信息实时校正大气相位扰动，使科学通道得以长时间相干积分。以HD 95086 b为例，该行星的近红外星等约为19.5等，远低于2018年前的灵敏度门槛；双场干涉技术使其检测成为可能，并从中提取了天体测量信息。然而，所给摘要段落未详述双场模式与传统模式在光路设计、延迟线配置或相位参考传递函数上的具体技术差异，这些细节需参阅正文。&quot;,
+    &quot;passages&quot;: [&quot;P12&quot;, &quot;P13&quot;, &quot;P22&quot;, &quot;P23&quot;]
+  },
+  {
+    &quot;text&quot;: &quot;在天体测量精度方面，Lacour报告称双场干涉测量可实现10微角秒的精度，但同时存在&quot;
+    
+    
+    
+    
+    
+
+
+
+
+
+
+,
+    &quot;passages&quot;: [&quot;P14&quot;, &quot;P24&quot;, &quot;P36&quot;, &quot;P37&quot;, &quot;P66&quot;, &quot;P68&quot;]
+  },
+  {
+    &quot;text&quot;: &quot;GRAVITY+项目是GRAVITY协作组正在推进的灵敏度增强计划。论文明确列出了该项目旨在解决的两个具体技术瓶颈：（i）降低由非相干恒星污染（incoherent stellar contamination）引起的光子噪声；（ii）提高注入光纤的行星通量效率。对于暗弱行星（如HD 95086 b），天体测量精度的主要限制因素正是信号本身的暗弱度，而非系统误差——这意味着提升光子收集效率是直接改善精度的途径。论文发表时，GRAVITY+的多项改进措施正在实施中（currently implemented）；此后这些改进是否已全部完成并达到预期性能指标，所给材料未提供后续状态更新。此外，原文未给出GRAVITY+预期达到的具体极限星等或精度数值，因此无法量化其相对于现有GRAVITY的性能增益。&quot;,
+    &quot;passages&quot;: [&quot;P38&quot;, &quot;P39&quot;, &quot;P67&quot;, &quot;P68&quot;, &quot;P69&quot;]
+  },
+  {
+    &quot;text&quot;: &quot;综合来看，所给证据勾勒了光学干涉测量从星等10的灵敏度壁垒到19.5等暗弱行星检测的技术跃迁路径，核心使能技术为条纹跟踪与双场干涉。但需注意以下证据边界：（1）2018年前的星等限制来自综述性陈述，未附具体仪器或观测日志的逐条验证；（2）GRAVITY双光束模式的50微角秒残差属于调试期初步结果，不能等同于常规运行性能；（3）10微角秒精度的实现条件及剩余偏差的完整清单仅在摘要中提及，正文细节未包含在所给段落中；（4）GRAVITY+的目标以定性描述为主，缺乏定量预测或已验证的改进幅度。未来章节将以具体观测案例检验上述技术声明的实证基础。&quot;,
+    &quot;passages&quot;: [&quot;P9&quot;, &quot;P10&quot;, &quot;P13&quot;, &quot;P14&quot;, &quot;P66&quot;, &quot;P69&quot;, &quot;P74&quot;, &quot;P75&quot;]
+  }
+]</pre><a href="max2/write.response.json">写作响应</a><a href="max2/status.json">原任务状态</a></details><h2 id="fixed">同一篇旧稿，重新审核</h2><p>单独请求，不计入六次生成。<a href="../replay31/index.html">旧版原稿</a><a href="../flash32/index.html">旧版 Flash</a><a href="../max33/index.html">旧版 Max</a></p><details><summary>Qwen3.8-27B　·　4 条 · 无截断，仍误判星等方向</summary><article><b>意见 1</b><p>第1段称“仅能观测星等亮于10等的天体”，但证据P9和P18均表述为“magnitudes below 10”（星等数值小于10，即更暗的天体）。在天文学中，星等数值越小越亮，数值越大越暗。原句将“below 10”误读为“brighter than 10”（亮于10等），导致科学结论方向相反。</p><p class="ad">将“仅能观测星等亮于10等的天体”修改为“仅能观测星等数值小于10（即更暗）的天体”或“灵敏度限制在星等10以下（数值上）”，以符合原文“magnitudes below 10”的定义。</p></article><article><b>意见 2</b><p>第2段称GRAVITY“突破了此前10等星的灵敏度瓶颈”，暗示GRAVITY的灵敏度上限或典型能力达到了10等星。然而证据P10和P20仅说明GRAVITY使得观测“very faint target”（非常暗弱的目标）成为可能，并未给出其具体的灵敏度极限数值为10等。10等是之前的限制，而非GRAVITY的新突破点或上限。</p><p class="ad">删除“突破了此前10等星的灵敏度瓶颈”中关于具体数值的暗示，或修改为“突破了此前仅能观测星等数值小于10的限制，使得观测更暗弱的目标成为可能”。</p></article><article><b>意见 3</b><p>第3段称“该技术成功检测到了星等仅为19.5的系外行星”，将HD 95086 b的星等19.5表述为“仅为”（as faint as），暗示这是该技术的极限或特别暗弱的案例。虽然P13和P23确实提到“as faint as magnitude 19.5”，但原句未明确指出这是“as faint as”（低至）的极限描述，而是直接陈述为“星等仅为19.5”，容易让读者误解为所有此类检测都是19.5等，或19.5是固定值。更关键的是，原句将“dual field interferometry”（双场干涉）直接等同于“该技术”，而P12/P22指出双场干涉是“key technique”（关键技术），P13/P23指出是“dual field interferometry can detect... as faint as...”。原句表述基本准确，但需确认是否遗漏了“as faint as”的极限含义。经核查，原句“星等仅为19.5”在中文语境下通常表示“低至19.5”，与原文“as faint as”相符。此条可能无需修改，但需检查是否有其他错误。重新审视：原句“星等仅为19.5”与原文“as faint as magnitude 19.5”一致。无错误。</p><p class="ad">无</p></article><article><b>意见 4</b><p>第4段称“这些改进措施目前处于实施阶段”，证据P38称“currently developed”，P39称“ongoing effort”，P67称“currently implemented”。原句“处于实施阶段”与“currently implemented”（当前已实施/正在实施）略有差异。“implemented”通常指已部署或正在运行，而“developed”指正在开发。P67明确说“several ameliorations are currently implemented”，而P38说“techniques are currently developed”。原句“处于实施阶段”可能混淆了“开发”和“实施”。</p><p class="ad">将“目前处于实施阶段”修改为“目前处于开发和实施阶段”，以同时涵盖P38的“developed”和P67的“implemented”。</p></article></details><details><summary>DeepSeek Flash　·　6 条 · 方向改善，部分意见过严</summary><article><b>意见 1</b><p>第1段称“仅能观测星等亮于10等的天体”，但P9/P18原文为“sensitivity limited to magnitudes below 10 / magnitudes inférieures à 10”，即灵敏度极限为10等（更暗于10等不可测），并非“只能观测亮于10等”；且“在2018年之前”是原文对当时状态的表述，稿件用“在当时”尚可，但“仅能”把极限写成绝对能力边界。</p><p class="ad">改为“截至2018年，其灵敏度极限约为10等（更暗目标难以观测）”，保留P9/P18的“limited to magnitudes below 10”含义，不写成“仅能观测亮于10等”。</p></article><article><b>意见 2</b><p>第2段称GRAVITY“突破了此前10等星的灵敏度瓶颈”，但P10/P19/P20只说fringe tracking与dual field interferometry“made it possible to observe very faint target / on peut désormais observer des cibles très faibles”，未给出突破10等极限的定量表述；P13/P23的19.5等是HD 95086 b双场干涉探测案例，不能直接等同于GRAVITY整体灵敏度极限。</p><p class="ad">收窄为“使观测非常暗弱目标成为可能”，删除“突破10等星灵敏度瓶颈”的定量断言，或明确标注19.5等仅为HD 95086 b案例而非仪器极限。</p></article><article><b>意见 3</b><p>第3段称双场干涉“能够有效处理暗弱信号”并“成功检测到星等仅为19.5的系外行星，并提取了其天体测量数据”，但P13/P23原文为“can detect an exoplanet as faint as magnitude 19.5, and how its astrometry was extracted”，是能力/方法展示（can detect），并非已实现的实测值；P12/P22只说dual field interferometry“has become the key technique for faint companions”，未说明其“有效处理暗弱信号”的物理机制。</p><p class="ad">改为“双场干涉可探测暗弱至19.5等的系外行星，并展示其天体测量提取方法”，删除“有效处理暗弱信号”的机制性表述，保留原文“can detect”的能力语气。</p></article><article><b>意见 4</b><p>第3段末句“材料指出……但未详细阐述其与传统干涉测量在物理原理上的具体区别”是对证据覆盖的评论，不是科学结论；且P12/P22仅称其为关键技朮，未提供与传统干涉测量的原理对比，稿件不应把“未阐述”写成材料结论。</p><p class="ad">删除该句，或改为“所引材料未给出双场干涉与传统干涉测量在物理原理上的对比”，并明确这是证据缺口而非技术结论。</p></article><article><b>意见 5</b><p>第4段称GRAVITY+“旨在解决当前的技术瓶颈，具体目标包括降低由非相干恒星污染引起的光子噪声，以及提高注入光纤的行星通量”，与P69一致；但“这些改进措施目前处于实施阶段”对应P38/P67“currently developed / currently implemented”，而P39为“ongoing effort”，稿件未区分“正在实施”与“目标”，且未说明P68“faint planets astrometry limited by faintness of signal”这一前提。</p><p class="ad">保留P69两项目标原文，补上P68的限定“对暗弱行星，天体测量受信号微弱限制”，并将“目前处于实施阶段”改为“正在实施中（ongoing effort）”，不暗示已达成精度提升。</p></article><article><b>意见 6</b><p>第4段称“旨在提升暗弱行星的天体测量精度”，但P67原文为“increase the accuracy of the astrometry of exoplanets”，P66给出当前极限为10–100 µas（依源亮度而定）；稿件未保留该当前精度范围，也未说明提升是目标而非已实现值。</p><p class="ad">补充P66的当前极限“10–100 µas，取决于源亮度”，并将精度提升表述为GRAVITY+的目标而非已实现结果。</p></article></details><details><summary>Qwen4-Max　·　无有效意见 · 缺少 suggestion</summary><article><b>意见 1</b><p>第1段将P9/P18的星等限制（magnitudes below 10）直接等同于</p><p class="ad">未返回建议字段</p></article></details><h2 id="fallback">自审失败时，正文还在吗？</h2><p>以下是独立的历史回复回放。两种情况下都保存了原稿和 13 个引用位置，并提示自审未完成。这两次不计入真实交付次数。</p><a href="whitespace/result.png">截断回放</a><a href="badAdvice/result.png">缺字段回放</a><p>同一案例、每款两轮，无法据此推算其他论文的交付率或总体科学错误率。</p></html>

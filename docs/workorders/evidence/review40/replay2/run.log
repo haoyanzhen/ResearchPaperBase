@@ -1,0 +1,8 @@
+local_stream id=d28debc2badf phase=first_token elapsed=0.00 chars=1
+local_chat id=d28debc2badf stage=review_chapter status=length phase=generation elapsed=0.01 chars=29315 turn=standalone prompt_tokens=5109 completion_tokens=8192
+local_stream id=8306cdc1743a phase=first_token elapsed=0.00 chars=2
+local_chat id=8306cdc1743a stage=review_chapter status=PROVIDER_RESPONSE_INVALID phase=generation elapsed=0.00 chars=1157 turn=standalone prompt_tokens=None completion_tokens=None
+local_stream id=2d6ef4a6f802 phase=first_token elapsed=0.00 chars=2
+local_chat id=2d6ef4a6f802 stage=review_chapter status=PROVIDER_RESPONSE_INVALID phase=generation elapsed=0.00 chars=1469 turn=standalone prompt_tokens=None completion_tokens=None
+live4 ['write', 'retry'] 5 [3]
+live6 ['write'] 5 [3]

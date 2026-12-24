@@ -1,0 +1,82 @@
+<!doctype html><html lang="zh"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qwen4-Max · 章节复验</title>
+<style>*{box-sizing:border-box}body{max-width:980px;margin:auto;padding:4vw 16px 70px;background:#f5f4ec;color:#15372f;font:16px/1.75 system-ui;overflow-wrap:anywhere}
+h1{font:700 clamp(25px,5vw,44px)/1.25 serif}details,section{background:white;border:1px solid #d7e1da;border-radius:12px;padding:16px 21px;margin:12px 0}summary{cursor:pointer;font-weight:650}small,a{color:#166557}a{margin-right:14px}aside{padding:12px 16px;background:#fff2d9;color:#744b0e;border-radius:8px}pre{white-space:pre-wrap;font:inherit}blockquote{background:#eff5f3;margin:8px 0;padding:8px}table{width:100%;text-align:left;border-collapse:collapse}td,th{padding:9px 6px;border-bottom:1px solid #d5e0d9}h2{margin-top:34px} @media(max-width:630px){section,details{padding:10px}td,th{padding:8px 2px;font-size:12px}body{padding:20px 10px} small{font-size:12px}}</style>
+<small>综述 · Linux 试用站　/　2026.12.22　/　V29</small>
+<h1>Qwen4-Max 首章复验</h1>
+<p>光学干涉测量的技术演进与灵敏度突破　·　同一大纲与 79 个证据片段</p>
+<a href="#live">本轮真实输出</a><a href="#old">旧回复回放</a><a href="../review35/index.html">上一轮对照</a><a href="REPORT.md">实验报告</a>
+<section><table><tr><th>真实请求</th><th>交付</th><th>写作格式</th><th>耗时</th><th>审核意见</th></tr><tr><td>上次 1</td><td>失败</td><td>对象</td><td>15.31 秒</td><td>未进入</td></tr><tr><td>上次 2</td><td>失败</td><td>数组</td><td>32.14 秒</td><td>未进入</td></tr><tr><td>本次 1</td><td>已交付</td><td>数组</td><td>43.59 秒</td><td>6</td></tr><tr><td>本次 2</td><td>失败</td><td>对象</td><td>15.75 秒</td><td>未进入</td></tr></table><small>服务端任务受理至结束，包含检索与提交。写作失败的耗时不代表成稿速度。</small></section>
+<h2 id="live">本轮真实写作与自审</h2><p>使用原 Token Plan 接口。测试转接器保留 Linux 试用站的选模入口、检索与证据打包。审核意见未自动写入正文。</p><details><summary>本次 1　·　数组　·　已保存</summary><aside>没有触发残句规则，仍需核对。</aside><pre>Lacour（2023）在摘要中报告，光学干涉测量长期被视为天文学中有前景但困难的技术。该研究指出，直到2018年，其灵敏度被严格限制在星等低于10的目标范围内。这一表述界定了GRAVITY仪器投入使用前光学干涉测量的观测能力边界：仅能观测较亮的天体，无法有效探测暗弱目标。 [1 p1][1 p2]
+
+该研究报告，GRAVITY仪器的引入改变了上述限制。具体而言，条纹跟踪（fringe tracking）和双场干涉测量（dual field interferometry）两项关键技术使得观测非常暗弱的目标成为可能。法文摘要进一步说明，GRAVITY安装于智利VLTI后方，其核心能力包括跟踪并校正条纹位移以及双场干涉仪配置。这些技术突破将可观测目标的星等范围从10等以下扩展至更暗弱的天体。 [1 p3][1 p4][1 p5]
+
+该研究明确指出，双场干涉测量已成为探测暗弱伴星的关键技术。以HD 95086 b系外行星为例，论文展示了双场干涉技术如何检测到星等低至19.5等的行星，并提取其天体测量信息。然而，所给材料未详细阐述双场干涉与传统单场干涉在工作原理上的具体区别，仅强调了前者对暗弱目标的适用性。关于技术机制的深入解释需参考文献正文而非摘要部分。 [1 p6][1 p7][1 p8][1 p9]
+
+该研究报告，利用HD 95086 b案例可以解释为何10微角秒的天体测量精度是可能的，同时描述了可能阻碍该测量的剩余偏差（remaining biases）。然而，摘要未具体说明这些偏差的物理来源或量化其对精度的影响程度。材料表明存在系统性误差源，但未提供足够的细节以评估10微角秒精度在实际观测中的实现条件与可靠性边界。 [1 p10][1 p11]
+
+该研究在展望部分报告，光学干涉测量的天体测量精度当前限制在10至100微角秒范围内，具体取决于源的亮度。对于暗弱行星（如HD 95086 b），天体测量精度受限于信号本身的暗弱度。这一表述区分了亮源与暗源的不同限制因素：前者可能受系统误差主导，后者则受光子噪声制约。然而，材料未提供不同星等对应的具体精度数值或误差预算分解。 [1 p12][1 p13]
+
+该研究报告，GRAVITY+项目正在进行中，旨在提升GRAVITY的灵敏度。针对暗弱行星观测，GRAVITY+的两个具体目标是：(i) 降低由非相干恒星污染引起的光子噪声，(ii) 增加注入光纤的行星通量。这些改进措施直接回应了前述暗弱信号的限制因素。然而，所给材料未说明这些技术改进的实现状态、预期性能提升幅度或时间表，仅陈述了项目目标而非已验证的成果。 [1 p14][1 p15][1 p16][1 p17]
+
+需要指出的是，所给证据主要来自Lacour（2023）综述论文的摘要及结果概述部分，而非完整的技术方法章节。关于双场干涉的具体工作原理、条纹跟踪的技术细节、以及GRAVITY+各项改进措施的实验验证状态，摘要提供的信息有限。例如，另一篇关于GRAVITY首次观测的报告（P74）提到双光束天体测量在论文发表时仍处于调试阶段（under commissioning），但该信息来自不同时期的文献，不能直接用于描述2023年综述时的技术成熟度。读者若需了解技术演进的完整图景，应查阅相关仪器的专门技术文献。 [1 p18][1 p19][2 p1]</pre><details><summary>引用原文（20）</summary><blockquote>[1]　Optical interferometry has always been seen as a promising but di fficult technique for astronomy.</blockquote><blockquote>[2]　Until the year 2018, it was excrucially limited in sensitivity to magnitudes below 10.</blockquote><blockquote>[3]　However, thanks to the
+advent of the GRAVITY instrument, fringe tracking and dual field interferometry made it possible to observe
+very faint target.</blockquote><blockquote>[4]　L ’instrument GRAVITY, installé derrière le
+VLTI au Chili, a changé cela — grâce notamment à sa capacité de suivre et corriger le déplacement des franges
+et à son interféromètre double champ.</blockquote><blockquote>[5]　Avec GRAVITY, l’on peut désormais observer des cibles très faibles.</blockquote><blockquote>[6]　It shows why dual field interferometry has become the key technique for faint companions.</blockquote><blockquote>[7]　Taking the exemple of the HD 95086 b exoplanet, we show how dual field interferomtry can detect an
+exoplanet as faint as magnitude 19.5, and how its astrometry was extracted.</blockquote><blockquote>[8]　Il montre
+pourquoi l’interférométrie à double champ est devenue la technique clé pour les compagnons faibles.</blockquote><blockquote>[9]　En
+prenant l’exemple de l’exoplanète HD 95086 b, nous montrons comment l’interférométrie à double champ
+peut détecter des exoplanètes aussi faibles que la magnitude 19,5.</blockquote><blockquote>[10]　Use this example this paper
+explains how and why an astrometric accuracy of 10 µas is possible, and describes the remaining biases that
+can hinder this measurement.</blockquote><blockquote>[11]　Nous expliquons également comment
+nous obtenons des précisions astrométriques de 10 µas, et décrivons les biais restants qui peuvent entraver
+la mesure.</blockquote><blockquote>[12]　Prospects of improvement
+Astrometry with optical interferometers is currently limited to 10 to 100 µas, depending on
+the brightness of the source.</blockquote><blockquote>[13]　For faint planets the astrometry is limited by the faintness of the signal (like HD95086 b).</blockquote><blockquote>[14]　Other mitigation techniques are currently developed by the GRAVITY collabo-
+ration in the context of GRAVITY +.</blockquote><blockquote>[15]　GRAVITY + is an ongoing e ffort to enhance the sensitivity of
+GRAVITY [10].</blockquote><blockquote>[16]　In the context of the implementation of GRAVITY + [10], several
+ameliorations are currently implemented to increase the accuracy of the astrometry of exoplan-
+ets.</blockquote><blockquote>[17]　Therefore, the goal of GRAVITY+ is to (i) decrease the photon noise caused by the incoherent stel-
+lar contamination and (ii) increase the planetary flux injected into the fiber.</blockquote><blockquote>[18]　This paper presents the di fferent techniques used by optical interferometry to perform
+astrometry.</blockquote><blockquote>[19]　Cet article présente les différentes façons de faire de l’astrométrie avec un interféromètre optique.</blockquote><blockquote>[20]　The dual-beam astrometry, measuring the phase difference of two objects with laser metrology, is still under commissioning.</blockquote></details><h3>模型自审 · 6</h3><p>第1段将P9中&#x27;magnitudes below 10&#x27;（星等数值低于10，即较亮天体）的灵敏度限制表述为&#x27;星等低于10的目标范围内&#x27;，中文语义与原文一致，但随后将其解读为&#x27;仅能观测较亮的天体，无法有效探测暗弱目标&#x27;属于合理推论。然而，该段将这一限制界定为&#x27;GRAVITY仪器投入使用前光学干涉测量的观测能力边界&#x27;，而P9原文仅说&#x27;Until the year 2018&#x27;，并未明确将2018年等同于GRAVITY投入使用的年份；GRAVITY首次观测报告（P73-P75）未给出确切启用年份，稿件将时间节点与仪器启用直接挂钩缺乏显式证据支撑。</p><blockquote>将&#x27;GRAVITY仪器投入使用前&#x27;改为&#x27;2018年之前&#x27;，与P9原文时间锚点保持一致，避免在无明确来源的情况下将年份与仪器启用事件等同。</blockquote><p>第3段称&#x27;论文展示了双场干涉技术如何检测到星等低至19.5等的行星&#x27;，引用P13和P23。P13原文为&#x27;can detect an exoplanet as faint as magnitude 19.5&#x27;，使用的是&#x27;can detect&#x27;（能够检测），表达的是一种能力或可能性，而非已完成的实测结果。稿件将其表述为&#x27;检测到&#x27;（过去时/完成时），将能力声明升级为实测成就，混淆了possibility与achieved detection。</p><blockquote>将&#x27;检测到星等低至19.5等的行星&#x27;改为&#x27;能够检测星等低至19.5等的行星&#x27;或&#x27;可检测暗至19.5等的系外行星&#x27;，保留原文的能力/可能性语气，不将其表述为已完成的实测事件。</blockquote><p>第4段称&#x27;利用HD 95086 b案例可以解释为何10微角秒的天体测量精度是可能的&#x27;，引用P14。P14原文为&#x27;explains how and why an astrometric accuracy of 10 µas is possible&#x27;，稿件此处保留了&#x27;possible&#x27;语气，基本准确。但同段随后称&#x27;材料表明存在系统性误差源&#x27;，P14原文仅说&#x27;remaining biases that can hinder this measurement&#x27;，并未将这些偏差定性为&#x27;系统性误差源&#x27;（systematic error sources）；&#x27;biases&#x27;可包含系统性和其他类型偏差，稿件擅自将其收窄为系统性误差，超出了原文表述。</p><blockquote>将&#x27;材料表明存在系统性误差源&#x27;改为&#x27;材料表明存在可能阻碍该测量的剩余偏差&#x27;，与P14原文&#x27;remaining biases&#x27;保持一致，不预设偏差的物理分类。</blockquote><p>第5段称&#x27;前者可能受系统误差主导，后者则受光子噪声制约&#x27;，试图区分亮源与暗源的不同限制因素。P66仅说精度&#x27;depending on the brightness of the source&#x27;，P68说暗弱行星受限于信号暗弱度，但两段均未明确指出亮源受&#x27;系统误差主导&#x27;。稿件对亮源限制因素的归因（系统误差主导）在所引段落中无显式依据，属于推断性补充而非证据支持的结论。</p><blockquote>删除或收窄&#x27;前者可能受系统误差主导&#x27;的表述，改为&#x27;亮源的具体限制因素材料未明确说明&#x27;，或直接删去对亮源限制机制的推断，仅保留有证据支撑的暗源部分。</blockquote><p>第6段引用P38、P39、P67、P69描述GRAVITY+的两个目标，与原文基本吻合。但该段称&#x27;这些改进措施直接回应了前述暗弱信号的限制因素&#x27;，将GRAVITY+的目标(i)（降低非相干恒星污染引起的光子噪声）和目标(ii)（增加注入光纤的行星通量）均归结为回应&#x27;暗弱信号的限制因素&#x27;。P69原文的两项目标针对的是具体技术瓶颈，其中目标(i)涉及恒星污染噪声而非信号本身的暗弱度，稿件将两者统一归因于&#x27;暗弱信号限制&#x27;过度简化了原文的区分。</p><blockquote>将&#x27;直接回应了前述暗弱信号的限制因素&#x27;改为&#x27;分别针对恒星污染噪声和行星通量注入效率两个具体技术瓶颈&#x27;，与P69原文的两项独立目标对应，避免将不同机制合并为单一归因。</blockquote><p>第7段引用P74称&#x27;双光束天体测量在论文发表时仍处于调试阶段（under commissioning）&#x27;，并正确指出该信息来自不同时期文献。但P74所属文献（P73标题为&#x27;First light for GRAVITY&#x27;）的发表时间未在证据中明确给出，稿件称其&#x27;来自不同时期的文献&#x27;虽合理但未标注具体年份，读者无法判断时间差距。此外，P75提供了&#x27;First observations show residuals as low as 50 μas when following objects over several months&#x27;这一实测残差数据，与第4段讨论的10 µas精度形成对比，但稿件未引用P75，遗漏了一个重要的早期性能基准数据点。</p><blockquote>在第7段补充P75的50 µas残差数据作为早期性能参照，并注明其与2023年综述中10 µas目标精度的区别（前者为首次观测残差，后者为目标精度），同时标注P73/P74文献的大致时间段以明确时间跨度。</blockquote><a href="live1/audit.response.json">自审回复</a><a href="live1/result.png">编辑器截图</a><a href="live1/write.response.json">写作回复</a><a href="live1/status.json">任务状态</a></details><details><summary>本次 2　·　对象　·　未交付</summary><pre>{&quot;paragraphs&quot;:[{&quot;text&quot;:&quot;本章依据 Sylvestre Lacour 发表于 Comptes Rendus Physique（2023年第24卷特刊S2，第115–128页）的综述《Astrometry of directly imaged exoplanets with optical interferometry》。该文手稿于2022年12月6日收到、2023年2月7日接受，2023年4月25日在线发表，并接续2021年5月18日法国科学院&quot;
+}
+]
+}</pre><a href="live2/write.response.json">写作回复</a><a href="live2/status.json">任务状态</a></details><h2 id="old">旧失败回复回放</h2>
+<p>第一份缺少 passages，第二份是完整数组。回放使用存档写作回复和模拟的空审核意见，只验证兼容、提示和保存，不计入实测。</p><details><summary>回放 1　·　对象　·　未交付</summary><pre>{&quot;paragraphs&quot;:[{&quot;text&quot;:&quot;本章依据 Lacour 发表于 Comptes Rendus Physique（2023 年第 24 卷特刊 S2，第 115–128 页）的综述《Astrometry of directly imaged exoplanets with optical interferometry》。该文手稿于 2022 年 12 月 6 日收到、2023 年 2 月 7 日接受，2023 年 4 月 25 日在线发表，并接续法国科学院 2021 年 5 月 18 日举行的&quot;
+}]}</pre><a href="replay1/write.response.json">写作回复</a><a href="replay1/status.json">任务状态</a></details><details><summary>回放 2　·　数组　·　已保存</summary><aside>第 2、5 段可能未写完，请核对句尾。此提示不影响保存或确认。</aside><pre>Lacour（2023）的综述指出，光学干涉测量长期被视为天文学中一项有前景但困难的技术。在2018年之前，该技术的灵敏度受到严格限制，仅能观测星等低于10的天体（即亮于10等的目标）。这一星等门槛意味着绝大多数系外行星——其近红外星等通常远暗于此——无法被光学干涉仪直接探测。该报告将2018年作为灵敏度瓶颈的分界点，但未给出此前各干涉仪的具体极限星等分布或不同波段的差异；材料也未提供2018年前后灵敏度的定量对比曲线。 [1 p1][1 p2][1 p3]
+
+GRAVITY仪器安装于智利VLTI之后，通过两项关键技术改变了上述局面：条纹跟踪（fringe tracking）与双场干涉测量（dual field interferometry）。法文摘要进一步说明，条纹跟踪的功能在于 [1 p4][1 p5][1 p6]
+
+关于GRAVITY的硬件参数，另一篇文献（First light for GRAVITY）报告该仪器相干合成VLTI的光束，等效角分辨率对应130米口径望远镜，集光面积为200平方米。该文献同时指出，双光束天体测量模式——利用激光计量测量两个目标的相位差——在论文发表时仍处于调试阶段（under commissioning）。初步观测显示，对目标进行数月跟踪后残差可低至50微角秒。需要强调：该50微角秒数值来自调试期间的初步结果，原句未说明其对应的具体观测条件或源亮度；此后该模式是否已完成调试并投入常规运行，所给材料未予交代。 [2 p1][2 p2][2 p3]
+
+Lacour的综述明确论证了双场干涉测量为何成为探测暗弱伴星的关键技术。传统单场干涉测量中，参考星与科学目标共用同一视场，大气湍流引起的条纹漂移限制了可积分时间，从而制约了对暗弱源的灵敏度。双场模式将参考星（通常为明亮的宿主恒星）与科学目标（暗弱伴星）分置于两个独立视场，利用参考星的条纹信息实时校正大气相位扰动，使科学通道得以长时间相干积分。以HD 95086 b为例，该行星的近红外星等约为19.5等，远低于2018年前的灵敏度门槛；双场干涉技术使其检测成为可能，并从中提取了天体测量信息。然而，所给摘要段落未详述双场模式与传统模式在光路设计、延迟线配置或相位参考传递函数上的具体技术差异，这些细节需参阅正文。 [1 p7][1 p8][1 p9][1 p10]
+
+在天体测量精度方面，Lacour报告称双场干涉测量可实现10微角秒的精度，但同时存在 [1 p11][1 p12][1 p13][1 p14][1 p15][1 p16]
+
+GRAVITY+项目是GRAVITY协作组正在推进的灵敏度增强计划。论文明确列出了该项目旨在解决的两个具体技术瓶颈：（i）降低由非相干恒星污染（incoherent stellar contamination）引起的光子噪声；（ii）提高注入光纤的行星通量效率。对于暗弱行星（如HD 95086 b），天体测量精度的主要限制因素正是信号本身的暗弱度，而非系统误差——这意味着提升光子收集效率是直接改善精度的途径。论文发表时，GRAVITY+的多项改进措施正在实施中（currently implemented）；此后这些改进是否已全部完成并达到预期性能指标，所给材料未提供后续状态更新。此外，原文未给出GRAVITY+预期达到的具体极限星等或精度数值，因此无法量化其相对于现有GRAVITY的性能增益。 [1 p17][1 p18][1 p19][1 p16][1 p20]
+
+综合来看，所给证据勾勒了光学干涉测量从星等10的灵敏度壁垒到19.5等暗弱行星检测的技术跃迁路径，核心使能技术为条纹跟踪与双场干涉。但需注意以下证据边界：（1）2018年前的星等限制来自综述性陈述，未附具体仪器或观测日志的逐条验证；（2）GRAVITY双光束模式的50微角秒残差属于调试期初步结果，不能等同于常规运行性能；（3）10微角秒精度的实现条件及剩余偏差的完整清单仅在摘要中提及，正文细节未包含在所给段落中；（4）GRAVITY+的目标以定性描述为主，缺乏定量预测或已验证的改进幅度。未来章节将以具体观测案例检验上述技术声明的实证基础。 [1 p2][1 p4][1 p8][1 p11][1 p15][1 p20][2 p2][2 p3]</pre><details><summary>引用原文（23）</summary><blockquote>[1]　Optical interferometry has always been seen as a promising but di fficult technique for astronomy.</blockquote><blockquote>[2]　Until the year 2018, it was excrucially limited in sensitivity to magnitudes below 10.</blockquote><blockquote>[3]　Jusqu’à l’année 2018, sa sensibilité était limitée aux objets
+célestes les plus brillants, avec des magnitudes inférieures à 10.</blockquote><blockquote>[4]　However, thanks to the
+advent of the GRAVITY instrument, fringe tracking and dual field interferometry made it possible to observe
+very faint target.</blockquote><blockquote>[5]　L ’instrument GRAVITY, installé derrière le
+VLTI au Chili, a changé cela — grâce notamment à sa capacité de suivre et corriger le déplacement des franges
+et à son interféromètre double champ.</blockquote><blockquote>[6]　Avec GRAVITY, l’on peut désormais observer des cibles très faibles.</blockquote><blockquote>[7]　First light for GRAVITY: Phase referencing optical interferometry for the Very Large Telescope Interferometer
+https://openalex.org/W2612686510
+GRAVITY is a new instrument to coherently combine the light of the European Southern Observatory Very Large Telescope Interferometer to form a telescope with an equivalent 130 m diameter angular resolution and a collecting area of 200 m 2.</blockquote><blockquote>[8]　The dual-beam astrometry, measuring the phase difference of two objects with laser metrology, is still under commissioning.</blockquote><blockquote>[9]　First observations show residuals as low as 50 μ as when following objects over several months.</blockquote><blockquote>[10]　It shows why dual field interferometry has become the key technique for faint companions.</blockquote><blockquote>[11]　Taking the exemple of the HD 95086 b exoplanet, we show how dual field interferomtry can detect an
+exoplanet as faint as magnitude 19.5, and how its astrometry was extracted.</blockquote><blockquote>[12]　Il montre
+pourquoi l’interférométrie à double champ est devenue la technique clé pour les compagnons faibles.</blockquote><blockquote>[13]　En
+prenant l’exemple de l’exoplanète HD 95086 b, nous montrons comment l’interférométrie à double champ
+peut détecter des exoplanètes aussi faibles que la magnitude 19,5.</blockquote><blockquote>[14]　Use this example this paper
+explains how and why an astrometric accuracy of 10 µas is possible, and describes the remaining biases that
+can hinder this measurement.</blockquote><blockquote>[15]　Nous expliquons également comment
+nous obtenons des précisions astrométriques de 10 µas, et décrivons les biais restants qui peuvent entraver
+la mesure.</blockquote><blockquote>[16]　Sylvestre Lacour 125
+sensed inaccurately, with errors up to 10° (60 nm).</blockquote><blockquote>[17]　A solution consists in averaging these aber-
+rations over time.</blockquote><blockquote>[18]　Prospects of improvement
+Astrometry with optical interferometers is currently limited to 10 to 100 µas, depending on
+the brightness of the source.</blockquote><blockquote>[19]　For faint planets the astrometry is limited by the faintness of the signal (like HD95086 b).</blockquote><blockquote>[20]　Other mitigation techniques are currently developed by the GRAVITY collabo-
+ration in the context of GRAVITY +.</blockquote><blockquote>[21]　GRAVITY + is an ongoing e ffort to enhance the sensitivity of
+GRAVITY [10].</blockquote><blockquote>[22]　In the context of the implementation of GRAVITY + [10], several
+ameliorations are currently implemented to increase the accuracy of the astrometry of exoplan-
+ets.</blockquote><blockquote>[23]　Therefore, the goal of GRAVITY+ is to (i) decrease the photon noise caused by the incoherent stel-
+lar contamination and (ii) increase the planetary flux injected into the fiber.</blockquote></details><a href="replay2/result.png">编辑器截图</a><a href="replay2/write.response.json">写作回复</a><a href="replay2/status.json">任务状态</a></details></html>
